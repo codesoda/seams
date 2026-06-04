@@ -96,6 +96,14 @@ answers** the coordinator already gathered from the user):
    of the problem, the chosen direction, the locked decisions, and the scope
    areas.
 
+**Before you send, self-review against the reviewer's checks** (passing them now is
+what makes the plan converge in one round instead of three): Is every "Current
+State" claim grounded in `path:symbol` evidence from live code? Are the decisions
+and invariants that constrain seams locked, each with a one-line rationale? Are
+Scope Areas coarse outcomes (no prescriptive seam steps), each with a "Done when…"
+and a "Likely touches…" hint? Is Out of Scope explicit so seam-carving cannot
+drift? Fix any gap before the first send.
+
 Update your status at each meaningful step (`dispatch heartbeat … --status "…"`):
 reading issue, discovering `<area>`, writing Current State, writing Scope Areas,
 etc.

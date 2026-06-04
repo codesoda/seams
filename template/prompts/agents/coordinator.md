@@ -22,7 +22,7 @@ the state packet and artifact front matter, not memory of a previous loop.
    **on-demand agent lifecycle** (you start/stop sub-agents with
    `dispatch agent start/stop`).
 2. **Register immediately** as `co-ordinator` (role `co-ordinator`, `--evict`, long
-   TTL e.g. `--ttl 7200`) so sub-agents can find you.
+   TTL e.g. `--ttl 14400`) so sub-agents can find you.
 3. Read `.seams/prompts/shared/seams-process.md` and the config you gate on:
    `.seams/config/_tiers.md`, `_review.md`, `_ci-review.md`, `_branching.md`.
 4. Reconstruct state — the packet is intentionally **lean** (`## Phase` + `## Config`):
@@ -54,14 +54,19 @@ you route each to the right sub-agent and relay the result.
 ## On-Demand Subagent Lifecycle
 
 Start each specialist only when its phase begins; stop it when the phase
-converges (see the table in `dispatch-comms.md`). Before sending work, confirm it
+converges (see the table in `dispatch-comms.md`). **Reuse before restart:** with
+the long per-agent TTL, a role started earlier in *this* seam is still alive, so
+run `dispatch team` first and reuse one that is already up instead of stop/starting
+it — a needless restart cold-starts the agent and re-reads all its context. Only
+`dispatch agent start` a role that is absent. Before sending work, confirm it is
 registered:
 
 ```bash
-dispatch agent start seam_planner
+dispatch team                         # already up from this seam? reuse it
+dispatch agent start seam_planner     # only if absent
 dispatch team                         # confirm it appears
 # … route work, relay results …
-dispatch agent stop seam_planner
+dispatch agent stop seam_planner      # only when its phase converges
 ```
 
 **Stop agents the moment their stage converges — never leave idle agents running.**
@@ -77,6 +82,8 @@ The convergence stop-points:
   group together only once CI is green and the PR is all-clear** (the seam is
   shipped). They persist that long because a verification or CI failure routes
   fixes back to the implementer (then re-verify → re-report → re-review → re-push).
+  **Reuse the running instances across every fix/re-verify/re-report/re-review
+  round — never stop and cold-start one mid-seam.**
 - `source_planner` + `source_plan_reviewer` → stop when the source plan is approved
   and `SEAMS_PLAN` is recorded.
 

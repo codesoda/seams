@@ -59,6 +59,15 @@ expectation):
 7. **Send `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 
+**Before you send, self-review against the reviewer's checks** (it reviews for
+exactly these, so passing them now is what makes the plan converge in one round
+instead of three): Is this the *smallest* slice that still compiles, tests, and
+reviews on its own — can anything be deferred to a later seam? Is the tier right
+(behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
+Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
+matter complete and consistent with the body, leaving zero architecture decisions
+for the implementer? Fix any gap before the first send.
+
 Heartbeat at every meaningful step. On a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): ack, address every numbered finding,
 re-scan for consistency, re-send `seam_plan` listing how each finding was

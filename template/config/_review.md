@@ -100,6 +100,14 @@ The reviewer reports using this structure:
    - **Approve** -- every check passed with no observations.
    - **Approve with notes** -- every check passed, but observations that do not violate any check (e.g., optional style suggestions, future considerations).
 
+## Converge Fast
+
+Reviews should converge in as few rounds as possible:
+
+- **Surface everything once.** Front-load all blocking findings in the first pass; do not drip-feed issues across rounds.
+- **Reserve `Request changes` for blockers.** A failed check is a blocker. When only non-blocking observations remain, return `Approve with notes` rather than bouncing the artifact for another round.
+- **On revision rounds, only verify and escalate.** Confirm each prior finding was addressed and raise only genuine new blockers introduced by the change -- do not re-raise resolved findings or add fresh non-blocking nitpicks.
+
 ## User Reviews
 
 When the coordinator presents a seam plan or report for human review (Tier 3 approval, or informational for Tier 1/2), use `/discuss` for markdown narrative artifacts and `revdiff` for staged code diffs.
