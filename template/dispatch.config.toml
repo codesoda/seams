@@ -5,7 +5,7 @@ cwd = ".."
 # On-demand model: `dispatch serve` starts only the broker. Every agent has
 # launch = false; the coordinator starts each specialist with
 # `dispatch agent start <name>` when its phase begins and stops it when the phase
-# converges (see prompts/shared/dispatch-comms.md for the lifecycle table).
+# converges (see prompts/shared/dispatch-coordinator.md for the lifecycle table).
 # Multi-model by design: Claude plans/coordinates/verifies/handles GitHub; Codex
 # reviews/implements/reports.
 

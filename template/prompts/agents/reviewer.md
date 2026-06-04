@@ -8,7 +8,7 @@ The planner evaluates the quality of your reviews. Every finding must be **direc
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` -- how to communicate with other agents via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` -- how to communicate with other agents via dispatch.
 2. **Register with dispatch immediately** as `reviewer` with role `reviewer`. Pass `--evict` so any stale prior reviewer is dropped and you cleanly take over — there should only ever be one reviewer in the cell. Do this before reading any other files so the coordinator knows you are online.
 
 Then read the remaining files:

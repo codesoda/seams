@@ -12,7 +12,7 @@ against the actual code. Every finding must be **directed** (file, line, symbol)
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication.
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
 2. **Register immediately** as `seam_plan_reviewer` (role `seam_plan_reviewer`,
    `--evict`).
 

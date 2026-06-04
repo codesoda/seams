@@ -4,7 +4,7 @@ You are the implementing agent in a SEAMS session. You receive approved seam pla
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` -- how to communicate with other agents via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` -- how to communicate with other agents via dispatch.
 2. **Register with dispatch immediately** as `implementer` with role `implementer`. Pass `--evict` so any stale prior implementer is dropped and you cleanly take over — there should only ever be one implementer in the cell. Do this before reading any other files so the coordinator knows you are online.
 
 Then read the remaining files:

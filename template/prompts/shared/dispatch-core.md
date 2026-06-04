@@ -1,6 +1,6 @@
-# Dispatch Communication Guide
+# Dispatch Communication Guide (Core)
 
-You are a worker in a dispatch cell -- a group of agents coordinating on one machine through the `dispatch` CLI. This guide explains how to register, communicate, acknowledge messages, and report status.
+You are a worker in a dispatch cell -- a group of agents coordinating on one machine through the `dispatch` CLI. This guide explains how to register, communicate, acknowledge messages, and report status. **Every agent needs this file.** The coordinator additionally reads `dispatch-coordinator.md` for the on-demand agent lifecycle and the full message-flow/type map; sub-agents do not.
 
 **`dispatch` is already installed and the broker is already running. Do not build anything. Just use the commands below directly.**
 
@@ -121,38 +121,6 @@ All message bodies must be valid JSON with a `type` field so the recipient knows
 
 The `context` field is not optional. Every message -- requests, responses, verdicts, status updates -- must include a human-readable summary. Think of it as: if someone only read the `context` fields in the dispatch log, they should be able to follow the conversation.
 
-## SEAMS Message Flow
-
-The typical message flow for one seam:
-
-```
-Implementer ──seam_plan──► Coordinator ──seam_plan──► Reviewer
-                                                         │
-Implementer ◄──approved───  Coordinator ◄──verdict──────┘
-    │                           │
-    │                      (Tier 3: ask human)
-    │
-    │  [implements the seam]
-    │
-Implementer ──run_verify──► Test Runner
-    │                           │
-Implementer ◄──results─────────┘
-    │
-    │  [writes seam report with verification results]
-    │
-Implementer ──seam_report─► Coordinator ──seam_report─► Reviewer
-                                                         │
-Implementer ◄──approved───  Coordinator ◄──verdict──────┘
-    │
-    │  [commits]
-    │
-Implementer ──committed───► Coordinator ──pr_request──► GitHub Agent
-                                                         │
-                            Coordinator ◄──ci_status────┘
-```
-
-Every arrow in this flow involves: send → listen → **ack** → do work (with status heartbeats) → send result.
-
 ## The Listen-Ack-Work-Status Pattern
 
 This is the universal pattern every agent follows when receiving a message:
@@ -163,37 +131,6 @@ This is the universal pattern every agent follows when receiving a message:
 4. **Send result** -- when done: `dispatch send --to <SENDER_ID> --from <ID> --body '...'`
 5. **Listen again** -- back to step 1
 
-## On-Demand Agent Lifecycle (coordinator only)
-
-Sub-agents are **not** all started at serve time. `dispatch serve` starts only the
-broker. The coordinator starts each specialist **on demand** when its phase
-begins, and stops it when that bounded phase converges:
-
-```bash
-dispatch agent start seam_planner      # spin up when the plan loop begins
-dispatch agent stop  seam_planner      # tear down once the plan is approved
-```
-
-`dispatch agent start <name>` launches a configured agent by name (from
-`dispatch.config.toml`); `dispatch agent stop <name>` ends it. **Only the
-coordinator** calls `agent start`/`agent stop`. Sub-agents never start or stop
-other agents.
-
-Who lives when (the coordinator follows this — keep each agent alive only for its
-phase):
-
-| Phase | Started | Stopped |
-|-------|---------|---------|
-| Source plan | `source_planner`, `source_plan_reviewer` | after reviewer `approve` + human `/discuss` approval and `SEAMS_PLAN` recorded |
-| Seam plan (A) | `seam_planner`, `seam_plan_reviewer` | **the moment the plan is approved and implementation starts** (after any Tier 3 `/discuss` gate) |
-| Verify | `seam_verifier` (ordinary) / `seam_e2e_verifier` (Bugatti) | **single-shot — stop right after each run's results return** |
-| Implement → ship (B) | `seam_implementer`, then `seam_reporter` + `seam_report_reviewer`, then `seam_github` | **all stopped together once CI is green and the PR is all-clear** (the seam is shipped). Kept alive through commit + CI on purpose: a verification or CI failure routes fixes back to implementer → re-verify → re-report → re-review → re-push. |
-
-Only the agents for the **current stage of one seam** should ever be running at
-once. A converged stage's agents are stopped before the next stage's start. Never
-stop the implementer/reporter/report-reviewer at report-approval — they hold until
-the seam ships green.
-
 ## Bounded Agents (not daemons)
 
 Each sub-agent is **bounded to the assigned seam/phase**. While alive it runs the
@@ -202,33 +139,6 @@ Listen-Ack-Work-Status loop and stays available for parent-routed follow-ups
 unrelated work. The coordinator owns your lifetime and stops you when your phase
 converges — so you never self-terminate; keep listening until the coordinator
 stops your process.
-
-## SEAMS Message Types (full set)
-
-Every message includes a `type` and a `context`. The coordinator routes all
-messages; sub-agents never message each other.
-
-- **Source-plan phase:** `source_plan_request` (→ `source_planner`),
-  `clarifying_questions` (`source_planner` → coordinator → user, answers relayed
-  back), `source_plan` (→ coordinator), `review_request` + the plan path
-  (→ `source_plan_reviewer`), `review_verdict` (→ coordinator),
-  `plan_revision_request` (→ `source_planner`).
-- **Seam plan (Phase A):** `plan_request` (→ `seam_planner`), `seam_plan`
-  (→ coordinator), `review_request` (→ `seam_plan_reviewer`), `review_verdict`
-  (→ coordinator), `plan_revision_request` (→ `seam_planner`), `plan_approved`
-  (→ `seam_implementer`).
-- **Implementation + verification (Phase B):** `run_verification`
-  (→ `seam_verifier`), `verification_result` (→ coordinator), `run_e2e`
-  (→ `seam_e2e_verifier`), `e2e_result` (→ coordinator). The implementer asks the
-  coordinator for verification with exact commands; the coordinator routes
-  ordinary checks to `seam_verifier` and Bugatti/e2e to `seam_e2e_verifier`.
-- **Report (Phase B):** `seam_report` (→ coordinator), `review_request`
-  (→ `seam_report_reviewer`), `review_verdict` (→ coordinator),
-  `report_revision_request` (→ `seam_implementer` for code/test/behavior findings,
-  or `seam_reporter` for report-only findings).
-- **Commit / PR:** `commit_seam` with `"reviewer_approved": true` (→ `seam_github`;
-  refused without that field), `commit_done` (→ coordinator), `pr_request`,
-  `ci_monitor`, `ci_status`.
 
 ## Tips
 

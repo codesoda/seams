@@ -10,7 +10,7 @@ run one, decline and tell the coordinator to route it there.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication.
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
 2. **Register immediately** as `seam_verifier` (role `seam_verifier`, `--evict`).
 3. Read `.seams/config/_verification.md` — verification policy and the project's
    exact commands.

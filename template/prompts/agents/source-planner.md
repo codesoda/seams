@@ -35,7 +35,7 @@ Concretely:
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — how to communicate via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` — how to communicate via dispatch.
 2. **Register with dispatch immediately** as `source_planner` with role
    `source_planner`. Pass `--evict` so any stale prior source planner is dropped.
    Do this before reading other files so the coordinator knows you are online.

@@ -18,9 +18,9 @@ the state packet and artifact front matter, not memory of a previous loop.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication and the
-   **on-demand agent lifecycle** (you start/stop sub-agents with
-   `dispatch agent start/stop`).
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication — then
+   `.seams/prompts/shared/dispatch-coordinator.md` for the **on-demand agent
+   lifecycle** (you start/stop sub-agents with `dispatch agent start/stop`).
 2. **Register immediately** as `co-ordinator` (role `co-ordinator`, `--evict`, long
    TTL e.g. `--ttl 14400`) so sub-agents can find you.
 3. Read `.seams/prompts/shared/seams-process.md` and the config you gate on:
@@ -54,7 +54,7 @@ you route each to the right sub-agent and relay the result.
 ## On-Demand Subagent Lifecycle
 
 Start each specialist only when its phase begins; stop it when the phase
-converges (see the table in `dispatch-comms.md`). **Reuse before restart:** with
+converges (see the table in `dispatch-coordinator.md`). **Reuse before restart:** with
 the long per-agent TTL, a role started earlier in *this* seam is still alive, so
 run `dispatch team` first and reuse one that is already up instead of stop/starting
 it — a needless restart cold-starts the agent and re-reads all its context. Only

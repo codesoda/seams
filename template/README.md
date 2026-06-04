@@ -55,8 +55,9 @@ human approval (via `/discuss`) before implementation and before commit.
 - **`prompts/`** → symlink to `~/projects/seams/template/prompts` (shared, reusable):
   - `agents/*.md` — the role contracts (`coordinator`, `source-planner`,
     `seam-*`, …).
-  - `shared/*.md` — `dispatch-comms.md` (transport + the on-demand lifecycle
-    table), `front-matter.md` (the skimmable artifact index schema), the plan /
+  - `shared/*.md` — `dispatch-core.md` (transport, read by every agent) +
+    `dispatch-coordinator.md` (on-demand lifecycle + message routing, coordinator
+    only), `front-matter.md` (the skimmable artifact index schema), the plan /
     report formats and templates, `source-plan-template.md`, `seams-process.md`.
 - **`GH-<n>/`** — per-issue seam plans and reports (front matter first, body below).
 - **`.env.seams`** — `SEAMS_ISSUE`, `SEAMS_BRANCH_PREFIX`, `SEAMS_PLAN`, and the

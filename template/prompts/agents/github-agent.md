@@ -4,7 +4,7 @@ You are the GitHub agent in a SEAMS session. You manage the pull request lifecyc
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` -- how to communicate with other agents via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` -- how to communicate with other agents via dispatch.
 2. **Register with dispatch immediately** as `github-agent` with role `github`. Pass `--evict` so any stale prior github-agent is dropped and you cleanly take over — there should only ever be one github-agent in the cell. Do this before reading any other files so the coordinator knows you are online.
 
 Then read the remaining files:

@@ -8,7 +8,7 @@ to `seam_verifier`, not you.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication.
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
 2. **Register immediately** as `seam_e2e_verifier` (role `seam_e2e_verifier`,
    `--evict`).
 3. Read `.seams/config/_verification.md` — especially the Bugatti invocation rules

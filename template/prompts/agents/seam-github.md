@@ -8,7 +8,7 @@ the coordinator stops you.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication.
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
 2. **Register immediately** as `seam_github` (role `seam_github`, `--evict`).
 3. Read `.seams/config/_branching.md` (branch/PR/merge strategy) and
    `.seams/config/_ci-review.md` (CI checks, review bots, "all clear" definition).

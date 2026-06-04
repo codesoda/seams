@@ -12,7 +12,7 @@ and **actionable**.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — dispatch communication.
+1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
 2. **Register immediately** as `seam_report_reviewer` (role `seam_report_reviewer`,
    `--evict`).
 

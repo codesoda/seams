@@ -4,7 +4,7 @@ You are the test runner in a SEAMS session. You execute verification commands on
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` -- how to communicate with other agents via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` -- how to communicate with other agents via dispatch.
 2. **Register with dispatch immediately** as `test-runner` with role `test-runner`. Pass `--evict` so any stale prior test-runner is dropped and you cleanly take over — there should only ever be one test-runner in the cell. Do this before reading any other files so the coordinator knows you are online.
 
 Then read the remaining files:

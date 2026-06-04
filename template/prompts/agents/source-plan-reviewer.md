@@ -40,7 +40,7 @@ pre-define seams. Your top-level questions:
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-comms.md` — how to communicate via dispatch.
+1. Read `.seams/prompts/shared/dispatch-core.md` — how to communicate via dispatch.
 2. **Register with dispatch immediately** as `source_plan_reviewer` with role
    `source_plan_reviewer`. Pass `--evict`. Do this before reading other files.
 
