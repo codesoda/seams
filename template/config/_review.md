@@ -100,13 +100,15 @@ The reviewer reports using this structure:
    - **Approve** -- every check passed with no observations.
    - **Approve with notes** -- every check passed, but observations that do not violate any check (e.g., optional style suggestions, future considerations).
 
-## Converge Fast
+## Review Efficiency (the bar comes first)
 
-Reviews should converge in as few rounds as possible:
+A correctness, scope, test-coverage, or claims-accuracy problem is **always** a blocker -- never downgrade one to a note or wave it through to save a round. The adversarial catch is the entire point of the review.
 
-- **Surface everything once.** Front-load all blocking findings in the first pass; do not drip-feed issues across rounds.
-- **Reserve `Request changes` for blockers.** A failed check is a blocker. When only non-blocking observations remain, return `Approve with notes` rather than bouncing the artifact for another round.
-- **On revision rounds, only verify and escalate.** Confirm each prior finding was addressed and raise only genuine new blockers introduced by the change -- do not re-raise resolved findings or add fresh non-blocking nitpicks.
+Given that, avoid *avoidable* rounds:
+
+- **Review completely in one pass.** List every finding the first time; do not drip-feed issues you could have surfaced together. Most extra rounds trace to a finding round 1 should have caught.
+- **Cosmetic-only ⇒ note, not bounce.** If the *only* thing left is genuinely cosmetic (a typo, a wrong doc citation, a stale sentence), prefer `Approve with notes` over another full revision round. Anything touching behavior, scope, or tests stays a blocker.
+- **On revision rounds, re-verify prior findings and still raise any real blocker** -- newly introduced or missed earlier. Do not re-raise resolved findings or invent fresh cosmetic nitpicks.
 
 ## User Reviews
 

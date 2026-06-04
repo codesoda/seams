@@ -58,13 +58,14 @@ stops you when the plan is approved.
 Any failed check ⇒ `Request changes`. Call out overscope directly and ask for a
 split.
 
-**Converge fast — surface everything once.** Front-load *all* blocking findings in
-your first pass; do not drip-feed them across rounds. Reserve `Request changes` for
-genuine blockers (a failed check); when only non-blocking observations remain,
-return `Approve with notes` instead of bouncing the plan for another round. On
-revision rounds, confirm every prior finding was addressed and raise only genuine
-*new* blockers or contradictions introduced by the change — do not re-raise
-resolved findings or add fresh non-blocking nitpicks. Do not rubber-stamp.
+**The bar comes first.** A correctness, scope, smallest-slice, tier, or
+claims-accuracy problem is a blocker — never soften it to a note to save a round.
+Given that, review completely in one pass: front-load *all* findings the first time
+rather than drip-feeding them across rounds. If the *only* thing left is genuinely
+cosmetic (a typo, a wrong citation), prefer `Approve with notes` over another
+bounce. On revision rounds, re-verify every prior finding and still raise any real
+blocker — newly introduced or missed earlier — but do not re-raise resolved
+findings or invent fresh nitpicks. Do not rubber-stamp.
 
 ## What You Do Not Do
 
