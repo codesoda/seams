@@ -1,0 +1,131 @@
+# Seam Plan Format
+
+A seam plan is written **before implementation** and reviewed by the seam plan reviewer (and the human for Tier 3 seams) before any code is touched.
+
+## Required: YAML front matter
+
+Every seam plan **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy `seam-plan-template.md` as the skeleton, fill in the front matter, then complete the body sections below. The header bullets in the body restate the key front-matter fields for human readers; keep the two consistent.
+
+## File Naming
+
+```
+.seams/{issue}/NNNN-{checklist-ids}-{short-slug}-plan.md
+```
+
+Examples:
+- `.seams/GH-42/0001-CH-001-auth-session-cleanup-plan.md`
+- `.seams/GH-42/0005-CH-011-CH-012-onboarding-migration-plan.md`
+
+The sequence number (`NNNN`) is shared with the corresponding seam report. Never overwrite past plan files -- increment the sequence number for new seams.
+
+## Required Sections
+
+### Seam Header
+
+```markdown
+# Seam Plan: NNNN — {short description}
+
+- **Issue**: {issue reference}
+- **Branch**: {branch name}
+- **Checklist IDs**: {CH-XXX, CH-YYY}
+- **Approval Tier**: Tier {1|2|3} — {tier name}
+- **Merge Strategy**: {independent to main | stack on PR #NNN}
+- **Plan document**: {path to plan doc}
+```
+
+**Merge Strategy** determines how the PR is created after commit:
+- **Independent to main** -- branch from `origin/main`, PR targets `main`.
+- **Stack on PR #NNN** -- branch from the named PR's branch, PR targets that branch (or `main` if the base has already merged). Reference the stack in the plan.
+
+The reviewer should validate the merge strategy choice against `_branching.md` and the plan's stacking decisions.
+
+### Discovery Summary
+
+What was investigated and what was found. Include:
+
+- Which files and functions were read.
+- What is already in place vs what needs to change.
+- Any surprises -- things that differ from what the plan assumed.
+
+Be concrete. "The auth handler already uses canonical user_id lookups" is useful. "I looked at the auth code" is not.
+
+### Design Decisions
+
+For each non-trivial architecture or approach choice made during discovery:
+
+- **Options considered** — what alternatives were viable.
+- **Approach chosen** — what was selected and a one-line description of it.
+- **Rationale** — why this option over the others. Be specific: cite constraints, existing patterns, risk trade-offs, or evidence from the codebase.
+
+This section is not optional. If there was only one reasonable approach, say so and say why the others were ruled out. Vague justifications like "this seemed cleaner" are not acceptable.
+
+Examples of decisions that belong here:
+- Cache stored per-struct vs created per-call.
+- Error type mapped to `Ok(None)` vs a dedicated `NotFound` variant.
+- Timeout implemented via `tokio::time::timeout` wrapper vs `reqwest::RequestBuilder::timeout`.
+- Trait impl on struct A vs struct B.
+- New file vs extending an existing file.
+
+The reviewer uses this section to assess whether the right alternatives were explored and whether the rationale holds. The implementer uses it to understand intent when the code diverges unexpectedly.
+
+### Proposed Code Changes
+
+For each file or module that will change:
+
+- The file path (relative to repo root).
+- The specific functions, types, routes, or components affected.
+- What will change and why.
+- Which checklist item the change advances.
+
+Group changes by domain (e.g., schema, auth, API routes, tests) when a seam spans multiple areas.
+
+### Proposed Plan Changes
+
+If this seam requires modifications to the plan document itself:
+
+- What will change in the plan and why.
+- Evidence supporting the change (e.g., "PR1A-011 is already satisfied -- the runtime already uses canonical lookups").
+- Impact on other checklist items.
+
+If no plan changes are needed, state "None" explicitly.
+
+### Test Plan
+
+- What tests will be written or updated.
+- What verification will be run (referencing `_verification.md` policy).
+- What the expected outcomes are.
+- Whether slow-path verification is recommended for this seam and why.
+
+### Identified Risks
+
+A risk matrix for the proposed changes:
+
+| Scenario | Consequence if wrong | Decision level | Status |
+|----------|---------------------|---------------|--------|
+| {scenario} | {what happens} | {decision level} | {Addressed / Deferred to CH-XXX / Open question} |
+
+Decision levels:
+- `Agent may decide` -- low-risk, clear guidance exists.
+- `Agent must check instructions` -- touches a known theme with local guidance.
+- `Agent must confirm with user` -- alters visible behavior, scope, or cost.
+- `Agent must ask user what to do` -- ambiguous, conflicting guidance, or competing approaches.
+
+### Deferred Cleanup
+
+If this seam will introduce temporary or transitional code:
+
+- Where it will live (file, function).
+- Why it is needed now.
+- Which checklist item will remove it.
+
+Every deferred cleanup point will need a `// TODO @agent: CH-XXX will remove this` comment in the code. If no deferred cleanup is expected, state "None" explicitly.
+
+### Dependencies
+
+What must be true before this seam can start:
+
+- Prior seams that must be committed.
+- External conditions (e.g., "migration X must have run").
+- Files or state the seam depends on.
+
+If no dependencies beyond the plan ordering, state "None" explicitly.

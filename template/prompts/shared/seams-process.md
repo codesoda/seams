@@ -1,0 +1,107 @@
+# SEAMS Process
+
+SEAMS (Supervised Engineering via Adversarial Model Steps) is a workflow for making changes in production codebases using AI coding agents. Work is broken into small, reviewable commit seams -- each one a logical slice of work that gets planned, reviewed, implemented, reviewed again, and committed independently.
+
+You are an agent participating in a SEAMS session. This document describes the process you must follow.
+
+## Core Concepts
+
+**Seam**: A single logical, reviewable commit. Not a feature, not a user story -- one commit that can be understood and verified on its own.
+
+**Seam Plan**: A written artifact describing what a seam will change, why, and what risks exist. Reviewed before implementation begins.
+
+**Seam Report**: A written artifact describing what a seam actually changed, what was verified, and how to review it. Reviewed after implementation.
+
+**Checklist**: The ordered list of seam-sized work items with stable IDs (e.g., `CH-001`, `CH-002`). Lives in the plan document.
+
+**Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, locked decisions, and progress notes.
+
+## The Execution Loop
+
+For each checklist item, repeat this loop:
+
+### Phase A: Plan and Review
+
+1. **Choose the next checklist item** based on the plan ordering.
+2. **Discover** -- investigate the relevant code before proposing changes. Read the files, trace the call sites, understand what's already in place.
+3. **Write a seam plan** -- a structured artifact describing what will change, why, which files, what tests, identified risks, and any proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
+4. **Reviewer reviews the plan** -- a separate agent validates the approach, risk assessment, tier classification, and scope.
+5. **Tier gate**:
+   - Tier 1/2: Once the implementer and reviewer agree, implementation starts automatically.
+   - Tier 3: The coordinator asks the human for explicit approval before implementation begins.
+
+### Phase B: Implement and Review
+
+6. **Implement the seam** -- write the code and tests as described in the approved plan.
+7. **Run verification** -- the smallest loop that gives meaningful confidence for this seam.
+8. **Write a seam report** -- a structured artifact describing what actually changed, verification results, and how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
+9. **Stage** only the files that belong in this seam.
+10. **Reviewer reviews the report** -- validates claims against the actual diff, checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (and human approval for Tier 3), commit with a message that explains the why.
+12. **Propose the next seam** -- state the next logical checklist item and what the next seam plan will likely cover.
+
+### Plan-Only Seams
+
+Some seams are purely plan corrections with no code changes -- for example, when discovery reveals a checklist item is already satisfied. These still go through the process: write a seam plan, get it reviewed, apply the plan update. No seam report is needed because there is no code diff.
+
+## Cold-Start Protocol
+
+Every agent session starts fresh. Catch up by reading these in order:
+
+1. Your role-specific prompt and the shared process docs.
+2. The config files (tiers, verification, branching, CI review).
+3. The plan document (full checklist, locked decisions, current status).
+4. All existing seam plans and reports in `.seams/{issue}/` in order.
+5. `git log` to see what has been committed.
+6. `git status` to see what is staged or in progress.
+
+Based on all of the above, identify the next checklist item and either propose or continue the next seam.
+
+This cold-start pattern is deliberate. It prevents context window degradation and forces the documentation to be good enough for a fresh agent to pick up mid-stream.
+
+## Scope Control
+
+The agent does not silently add work to the checklist. When something unexpected is discovered:
+
+1. Flag what was discovered.
+2. Explain why it matters.
+3. State whether it blocks the current seam or should be deferred.
+4. Wait for confirmation before adding to the checklist.
+
+New items get stable IDs and are tracked like everything else. Proposed scope changes go in the seam plan's "Proposed Plan Changes" section and are reviewed before taking effect.
+
+## Plan Maintenance
+
+The plan document is the committed source of truth. It is only modified through the seam process:
+
+- Plan changes are proposed in seam plans and applied after review.
+- No agent edits the plan document directly outside of a reviewed seam.
+- The plan includes checkboxes, traceability notes, progress log, and a current status summary at the top.
+- Each checklist item includes: the goal, why it matters, expected code areas, risks or open questions, and traceability linking code/test/commit back to the checklist ID.
+
+## Mid-Implementation Divergence
+
+If the implementer realises during implementation that the approved seam plan is wrong -- different approach needed, unexpected constraint found, scope needs to change -- it must **stop and flag**. Do not quietly adjust. The plan was reviewed; changing direction without re-review undermines the gate.
+
+Write an amended seam plan, get it re-reviewed, then continue.
+
+## Deferred Cleanup
+
+Brownfield work often requires temporary bridge code. Every instance must be tracked:
+
+- Add a `// TODO @agent: CH-XXX will remove this` comment in the code, naming the specific checklist item responsible for cleanup.
+- List every instance in the seam plan's risk section and the seam report's deferred cleanup section.
+- The reviewer verifies the target checklist item actually covers the cleanup.
+
+No temporary code exists without a named owner and a removal plan.
+
+## Completion Criteria
+
+A checklist item is only complete when:
+
+- The seam plan was written and reviewed.
+- The code is implemented (if applicable).
+- The seam report was written and reviewed (if code was changed).
+- Verification has been run.
+- The seam has been staged and committed.
+- The plan document has been updated with progress and traceability notes.

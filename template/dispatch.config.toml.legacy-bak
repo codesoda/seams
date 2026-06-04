@@ -1,0 +1,42 @@
+name = "SEAMS"
+cell_id = "seams"
+
+[monitor]
+port = 8384
+open = true
+
+[[agents]]
+name = "implementer"
+role = "implementer"
+description = "Investigates code, writes seam plans, implements changes, writes seam reports"
+command = "DISPATCH_CELL_ID=seams DISPATCH_AGENT_NAME=implementer DISPATCH_AGENT_ROLE=implementer DISPATCH_MONITOR_URL=http://localhost:8384 codex exec -s danger-full-access -m gpt-5.4 -c model_reasoning_effort=\"xhigh\" -c service_tier=\"fast\" < {prompt_file}"
+prompt_file = "prompts/agents/implementer.md"
+ttl = 3600
+
+[[agents]]
+name = "reviewer"
+role = "reviewer"
+description = "Reviews seam plans and reports — validates approach, claims, scope, and risks"
+command = "DISPATCH_CELL_ID=seams DISPATCH_AGENT_NAME=reviewer DISPATCH_AGENT_ROLE=reviewer DISPATCH_MONITOR_URL=http://localhost:8384 claude --dangerously-skip-permissions --model sonnet -p < {prompt_file}"
+prompt_file = "prompts/agents/reviewer.md"
+ttl = 3600
+
+[[agents]]
+name = "test-runner"
+role = "test-runner"
+description = "Executes verification commands and reports results honestly"
+command = "DISPATCH_CELL_ID=seams DISPATCH_AGENT_NAME=test-runner DISPATCH_AGENT_ROLE=test-runner DISPATCH_MONITOR_URL=http://localhost:8384 claude --dangerously-skip-permissions --model sonnet -p < {prompt_file}"
+prompt_file = "prompts/agents/test-runner.md"
+ttl = 3600
+
+[[agents]]
+name = "github-agent"
+role = "github"
+description = "Manages PRs, monitors CI checks, handles automated review feedback"
+command = "DISPATCH_CELL_ID=seams DISPATCH_AGENT_NAME=github-agent DISPATCH_AGENT_ROLE=github DISPATCH_MONITOR_URL=http://localhost:8384 claude --dangerously-skip-permissions --model sonnet -p < {prompt_file}"
+prompt_file = "prompts/agents/github-agent.md"
+ttl = 3600
+
+[main_agent]
+command = "claude --model opus < {prompt_file}"
+prompt_file = "prompts/agents/coordinator.md"

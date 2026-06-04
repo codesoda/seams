@@ -1,0 +1,122 @@
+# Seam Plan Template
+
+Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. The YAML front
+matter is the skim index (see `front-matter.md`); the sections below it are the
+full reviewable body. Field semantics for every section live in
+`seam-plan-format.md`.
+
+```markdown
+---
+artifact: seam_plan
+issue: GH-000
+seam_id: "0001"
+title: "Short title"
+status: planned
+tier: 1
+tier_rationale: "Tier 1 because this is docs/config/test-only per .seams/config/_tiers.md."
+checklist_ids: ["CH-001"]
+branch: "branch-name"
+pr_strategy: "{per .seams/config/_branching.md}"
+seam_pr_shape: "{per .seams/config/_branching.md}"
+merge_strategy: "{per .seams/config/_branching.md}"
+plan_doc: docs/plans/example.md
+description: "Describe what this plan contains and why this seam exists."
+summary: "One sentence summary."
+key_points:
+  - "Key planned change."
+  - "Main boundary."
+  - "Verification focus."
+depends_on: []
+expected_files: []
+risk_flags: []
+requires_human_approval: false
+created_by: seam_planner
+created_at: "YYYY-MM-DD"
+---
+
+# Seam Plan: 0001 - Short title
+
+The front matter above is the skim index. The sections below remain the full
+reviewable plan body.
+
+## Header
+
+- **Issue**: `GH-000`
+- **Branch**: `branch-name`
+- **PR Strategy**: {per `.seams/config/_branching.md`}
+- **Seam PR Shape**: {per `.seams/config/_branching.md`}
+- **Checklist IDs**: `CH-001`
+- **Approval Tier**: Tier 1 - docs/config/test-only, per `.seams/config/_tiers.md`
+- **Tier Rationale**: one concise sentence matching front matter; detailed
+  evidence lives in **Tier Rationale and Gates** below.
+- **Merge Strategy**: {per `.seams/config/_branching.md`}
+- **Plan document**: `docs/plans/example.md`
+
+## Discovery Summary
+
+List concrete files, functions, and docs read. State what already exists, what is
+missing, and any surprises that change the expected approach.
+
+## Seam Boundary
+
+- **Smallest slice now**: the exact commit-sized change this seam will make.
+- **Checklist coverage**: the checklist IDs this seam contributes to. These IDs
+  are traceability tags, not permission to finish the full checklist item.
+- **Explicit non-scope**: the remaining parts of those checklist IDs left for
+  later seams.
+- **Why this is not smaller**: why this slice cannot be split further without
+  losing compile, test, review, or deploy coherence.
+
+## Tier Rationale and Gates
+
+- **Tier evidence**: cite the matching category from `.seams/config/_tiers.md`.
+  State exactly which surface makes the seam Tier 1, Tier 2, or Tier 3.
+- **Gate impact**: name the plan and report gates required by that tier. For
+  Tier 3, state that reviewer approval plus a `/discuss` human plan approval are
+  required before implementation, and report-reviewer approval plus a `/discuss`
+  human approval are required before commit (see `.seams/config/_review.md`).
+- **Risk alignment**: how the risk matrix below supports the tier. If the tier is
+  high only because independent concerns were bundled, split the seam instead.
+
+## Design Decisions
+
+For every non-trivial choice:
+
+- **Options considered**: viable alternatives.
+- **Approach chosen**: selected path.
+- **Rationale**: evidence, existing pattern, or risk trade-off. "Seemed cleaner"
+  is not acceptable rationale.
+
+## Proposed Code Changes
+
+Group by file or domain. Include exact symbols, signatures, and data shape when
+known. A complete plan leaves zero architecture decisions for the implementer.
+
+## Production Deploy Safety
+
+State the deploy/merge safety required by `.seams/config/_branching.md`.
+
+## Proposed Plan Changes
+
+State `None` when there are no plan-document changes.
+
+## Test Plan
+
+List tests to add/update and the exact verification commands to run (per
+`.seams/config/_verification.md`).
+
+## Identified Risks
+
+| Scenario | Consequence if wrong | Decision level | Status |
+|----------|----------------------|----------------|--------|
+| Example | Example consequence | Agent may decide | Addressed |
+
+## Deferred Cleanup
+
+State `None` or list every temporary bridge with the `// TODO @agent: CH-XXX`
+checklist ID that removes it.
+
+## Dependencies
+
+State `None` or list required prior seams, migrations, services, or approvals.
+```
