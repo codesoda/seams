@@ -1,0 +1,4 @@
+[seams]
+issue = "existing-plan"
+branch_prefix = "feat/existing-plan-"
+plan = "docs/plans/2026-06-21-existing-plan.md"

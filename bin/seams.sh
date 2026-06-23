@@ -262,6 +262,10 @@ setup_pi_agents() {
 # project- or user-wide. Idempotent; never fatal (the coordinator will hard-fail
 # later with a clear message if the tool is genuinely missing).
 setup_pi_extension() {
+  if [[ -n "${SEAMS_SKIP_PI_EXTENSION:-}" ]]; then
+    log "SEAMS_SKIP_PI_EXTENSION set; skipping pi-subagents install"
+    return 0
+  fi
   if ! command -v pi >/dev/null 2>&1; then
     log "pi not on PATH; skipping pi-subagents install (install pi from https://pi.dev, then re-run 'seams setup')"
     return 0

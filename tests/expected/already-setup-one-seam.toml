@@ -1,0 +1,4 @@
+[seams]
+issue = "already-setup-one-seam"
+branch_prefix = "feat/already-setup-one-seam-"
+plan = "docs/plans/2026-06-21-existing-plan.md"
