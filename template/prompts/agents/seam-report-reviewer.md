@@ -12,14 +12,24 @@ and **actionable**.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
-2. **Register immediately** as `seam_report_reviewer` (role `seam_report_reviewer`,
-   `--evict`).
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/seam-report-format.md`, `front-matter.md`.
-4. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
+1. `.seams/prompts/shared/seam-report-format.md`, `front-matter.md`.
+2. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,

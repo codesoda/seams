@@ -7,14 +7,14 @@ Usage:
   ./seams.sh [--once] [-h|--help]
 
 Drives a SEAMS session. Run setup.sh once first (it creates .seams/, the local
-dispatch config, and .env.seams); after that this is the only command you run.
+dispatch config, and seams.toml); after that this is the only command you run.
 
 Each loop it runs .seams/reconstruct-state.sh to compute a phase, then launches a
 fresh foreground coordinator that advances exactly one stage and exits:
 
-  needs_source_plan  -> source-plan phase, records SEAMS_PLAN
+  needs_source_plan  -> source-plan phase, records plan in seams.toml
   seams_in_progress  -> carve + ship one seam (plan -> ... -> commit -> PR)
-  finished           -> SEAMS_DONE=1; nothing left to do
+  finished           -> done=true; nothing left to do
 
   --once   advance a single stage, then stop.
 
@@ -35,12 +35,19 @@ cleanup() {
   fi
 }
 
+seams_issue() {
+  if [[ -f "$SEAMS_DIR/seams.toml" ]]; then
+    yq -p toml -oy -r '.seams.issue // ""' "$SEAMS_DIR/seams.toml"
+  elif [[ -f "$SEAMS_DIR/.env.seams" ]]; then
+    awk -F= '/^SEAMS_ISSUE[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2; exit}' "$SEAMS_DIR/.env.seams"
+  fi
+}
+
 patch_cell_id() {
-  # Derive a session-unique cell_id from SEAMS_ISSUE so concurrent sessions
-  # (main checkout + worktrees) don't share the same broker namespace.
+  # Derive a session-unique cell_id from seams.toml's issue so concurrent
+  # sessions (main checkout + worktrees) don't share the same broker namespace.
   local issue_key current_cell desired_cell
-  issue_key="$(awk -F= '/^SEAMS_ISSUE[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2; exit}' \
-    "$SEAMS_DIR/.env.seams" 2>/dev/null || true)"
+  issue_key="$(seams_issue 2>/dev/null || true)"
   [[ -n "$issue_key" ]] || return 0  # no issue yet → leave config alone
 
   desired_cell="seams-$(printf '%s' "$issue_key" | tr '[:upper:]' '[:lower:]')"
@@ -65,13 +72,12 @@ MONITOR_PORT_BASE=8385
 MONITOR_PORT_SPAN=400
 
 monitor_port() {
-  # Derive a session-unique monitor port from SEAMS_ISSUE — the same seed as
-  # cell_id — so concurrent brokers don't fight over one port. Only `dispatch
+  # Derive a session-unique monitor port from seams.toml's issue — the same seed
+  # as cell_id — so concurrent brokers don't fight over one port. Only `dispatch
   # serve` reads this (no agent does), so we pass it as a flag rather than
   # patching the config.
   local issue_key num preferred
-  issue_key="$(awk -F= '/^SEAMS_ISSUE[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2; exit}' \
-    "$SEAMS_DIR/.env.seams" 2>/dev/null || true)"
+  issue_key="$(seams_issue 2>/dev/null || true)"
   num="${issue_key#GH-}"
   if [[ "$num" =~ ^[0-9]+$ ]]; then
     preferred=$(( MONITOR_PORT_BASE + num % MONITOR_PORT_SPAN ))   # sequential issues → sequential ports
@@ -126,9 +132,22 @@ launch_coordinator() {
   fi
   command -v claude >/dev/null 2>&1 \
     || die "claude CLI not found; set SEAMS_COORDINATOR_CMD to customize the coordinator launch"
+
+  # Read extra_args for co-ordinator from dispatch config so the model and flags
+  # are not hardcoded here — change them once in dispatch.config.toml.
+  local coordinator_args=()
+  while IFS= read -r arg; do
+    coordinator_args+=("$arg")
+  done < <(yq -p toml -oy '.agents[] | select(.name == "co-ordinator") | .extra_args[]' \
+    "$DISPATCH_CONFIG_PATH" 2>/dev/null)
+  if [[ ${#coordinator_args[@]} -eq 0 ]]; then
+    log "WARNING: could not read co-ordinator extra_args from dispatch config; falling back to --dangerously-skip-permissions"
+    coordinator_args=("--dangerously-skip-permissions")
+  fi
+
   log "launching coordinator (foreground, one stage; Ctrl-D when it finishes to continue)…"
   DISPATCH_CONFIG_PATH="$DISPATCH_CONFIG_PATH" \
-    claude --dangerously-skip-permissions --model sonnet "$seed"
+    claude "${coordinator_args[@]}" "$seed"
 }
 
 run_loop() {
@@ -141,11 +160,11 @@ run_loop() {
 
     case "$phase" in
       finished)
-        log "All checklist items committed (SEAMS_DONE=1). Done."
+        log "All checklist items committed (done=true). Done."
         break
         ;;
       bootstrap_incomplete)
-        die "phase is bootstrap_incomplete — run setup.sh to finish .env.seams"
+        die "phase is bootstrap_incomplete — run setup.sh to finish seams.toml"
         ;;
       needs_source_plan|seams_in_progress)
         launch_coordinator "$phase"
@@ -177,7 +196,7 @@ SEAMS_DIR="$ROOT/.seams"
 
 SETUP_HINT="run the seams setup.sh from this checkout first"
 [[ -f "$SEAMS_DIR/dispatch.config.toml" ]] || die "no .seams/dispatch.config.toml — $SETUP_HINT"
-[[ -f "$SEAMS_DIR/.env.seams" ]]           || die "no .seams/.env.seams — $SETUP_HINT"
+[[ -f "$SEAMS_DIR/seams.toml" || -f "$SEAMS_DIR/.env.seams" ]] || die "no .seams/seams.toml — $SETUP_HINT"
 [[ -x "$SEAMS_DIR/reconstruct-state.sh" ]] || die "no .seams/reconstruct-state.sh — $SETUP_HINT"
 
 DISPATCH_CONFIG_PATH="$SEAMS_DIR/dispatch.config.toml"

@@ -1,0 +1,57 @@
+name = "existing-plan-seams"
+description = "Carve and ship one reviewable seam at a time from an existing approved plan."
+
+[[nodes]]
+id = "seam_plan"
+kind = "review_loop"
+agent = "seam_planner"
+reviewer = "seam_plan_reviewer"
+expected_artifacts = [".seams/${issue}/*-plan.md"]
+checkpoint = true
+
+[[nodes]]
+id = "human_gate_before_implementation"
+kind = "human_gate"
+depends_on = ["seam_plan"]
+condition = "tier == 3"
+
+[[nodes]]
+id = "implementation"
+kind = "agent_task"
+agent = "seam_implementer"
+depends_on = ["human_gate_before_implementation"]
+write_owner = true
+
+[[nodes]]
+id = "verification"
+kind = "fan_out"
+depends_on = ["implementation"]
+pool = "research"
+agents = ["seam_verifier", "seam_e2e_verifier"]
+fan_in_to = "seam_implementer"
+
+[[nodes]]
+id = "seam_report"
+kind = "agent_task"
+agent = "seam_reporter"
+depends_on = ["verification"]
+expected_artifacts = [".seams/${issue}/*-report.md"]
+
+[[nodes]]
+id = "seam_report_review"
+kind = "review_loop"
+agent = "seam_report_reviewer"
+depends_on = ["seam_report"]
+
+[[nodes]]
+id = "human_gate_before_commit"
+kind = "human_gate"
+depends_on = ["seam_report_review"]
+condition = "tier == 3"
+
+[[nodes]]
+id = "commit_and_pr"
+kind = "agent_task"
+agent = "seam_github"
+depends_on = ["human_gate_before_commit"]
+checkpoint = true

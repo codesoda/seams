@@ -2,6 +2,14 @@ name = "SEAMS"
 cell_id = ""
 cwd = ".."
 
+# File-level boot prompt: the single line every dispatch-started agent is fed at
+# launch (claude + codex alike). Claude loads the dispatch skill; codex has no
+# skill loader but still runs the register command and follows what comes back.
+# Either way the agent's real instructions arrive as the *response* to
+# `dispatch register --for-agent` (its prompt_file body), so this line only has
+# to trigger that one call. Overridable per agent in [[agents]].
+boot_prompt = "Use the dispatch skill: run `dispatch register --for-agent`, then follow the returned instructions exactly — that response is your role prompt."
+
 # On-demand model: `dispatch serve` starts only the broker. Every agent has
 # launch = false; the coordinator starts each specialist with
 # `dispatch agent start <name>` when its phase begins and stops it when the phase
@@ -11,7 +19,7 @@ cwd = ".."
 
 # Fallback monitor (web UI) port for a hand-run `dispatch serve`. seams.sh
 # overrides it per session via `serve --monitor <port>` (derived from
-# SEAMS_ISSUE) so concurrent sessions don't collide on one port.
+# seams.toml's issue) so concurrent sessions don't collide on one port.
 [monitor]
 port = 8384
 open = true

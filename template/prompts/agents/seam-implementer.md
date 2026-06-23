@@ -11,16 +11,26 @@ findings until the coordinator says the seam is approved, committed, or deferred
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
-2. **Register immediately** as `seam_implementer` (role `seam_implementer`,
-   `--evict`).
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/seams-process.md`, `quality-standards.md`,
+1. `.seams/prompts/shared/seams-process.md`, `quality-standards.md`,
    `front-matter.md`.
-4. `.seams/config/_verification.md`, `_branching.md`, `_tiers.md`.
-5. `AGENTS.md` and relevant `docs/agents/**` for the touched area.
+2. `.seams/config/_verification.md`, `_branching.md`, `_tiers.md`.
+3. `AGENTS.md` and relevant `docs/agents/**` for the touched area.
 
 Read the **approved seam plan in full** when you receive it. For prior seams, read
 front matter only unless the coordinator assigns a specific prior body. Send a

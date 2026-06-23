@@ -70,6 +70,7 @@ These apply to all reviews regardless of tier:
 - **Deferred cleanup** -- are all `// TODO @agent: CH-XXX` markers present and valid?
 - **No fabrication** -- are verification results real, not guessed?
 - **Bugatti coverage** -- did the seam consider bugatti? Were runs cited with run IDs and evidence paths?
+- **Ownership boundaries** -- does the artifact put responsibilities in the right layer (for example provider-specific derivations in backend/API read models, not frontend components; tenant scoping in repository/bootstrap primitives, not ad hoc route SQL; identity semantics behind backend contracts, not UI inference)? When the work touches a boundary that is already organized incorrectly, the plan/report must either include the boundary repair in the change or explicitly justify deferring it with a concrete follow-up. Existing drift is not a reason to leave the responsibility in the wrong layer.
 
 ## Project-Specific Invariants
 
@@ -84,6 +85,7 @@ These checks must be performed on every review:
 - Before changing code in a new area, the implementer must have consulted `AGENTS.md` and any relevant docs in `docs/agents/`. The seam plan/report must cite what was consulted.
 - Query patterns should use targeted repo primitives. Flag queries that load unnecessary data when a more targeted method exists.
 - Read/write consistency across transaction boundaries -- pool reads cannot see uncommitted transaction writes.
+- Provider- or integration-specific display derivations should be owned by backend/API read models. For example, frontend code should consume an `avatar_url` returned by the API, not construct GitHub avatar URLs from provider IDs or usernames. If a seam touches the relevant identity/display/read-model path, correcting this ownership is in scope unless a concrete deferral is justified.
 
 ## Review Verdict Format
 
@@ -108,6 +110,7 @@ Given that, avoid *avoidable* rounds:
 
 - **Review completely in one pass.** List every finding the first time; do not drip-feed issues you could have surfaced together. Most extra rounds trace to a finding round 1 should have caught.
 - **Cosmetic-only ⇒ note, not bounce.** If the *only* thing left is genuinely cosmetic (a typo, a wrong doc citation, a stale sentence), prefer `Approve with notes` over another full revision round. Anything touching behavior, scope, or tests stays a blocker.
+- **Boundary ownership drift is not cosmetic.** If the artifact touches functionality whose current implementation puts responsibility in the wrong layer, reviewers should require the natural boundary repair as part of the plan/report. This applies even when the drift predates the change. For example, when work touches provider-backed person/member display fields, the backend should derive and return provider avatar URLs in API responses; frontend code should not craft GitHub avatar URLs. This is a requirements/code-organization issue, not an optional style note, unless the artifact gives a concrete, evidence-backed reason to defer it.
 - **On revision rounds, re-verify prior findings and still raise any real blocker** -- newly introduced or missed earlier. Do not re-raise resolved findings or invent fresh cosmetic nitpicks.
 
 ## User Reviews

@@ -12,16 +12,26 @@ against the actual code. Every finding must be **directed** (file, line, symbol)
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
-2. **Register immediately** as `seam_plan_reviewer` (role `seam_plan_reviewer`,
-   `--evict`).
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/seams-process.md`, `seam-plan-format.md`,
+1. `.seams/prompts/shared/seams-process.md`, `seam-plan-format.md`,
    `front-matter.md`.
-4. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
-5. `AGENTS.md` and relevant `docs/agents/**`.
+2. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
+3. `AGENTS.md` and relevant `docs/agents/**`.
 
 Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
@@ -44,7 +54,17 @@ stops you when the plan is approved.
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
 - **Front matter** — present, complete, and matching the body's tier/scope.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
-  `_review.md` (tenant scoping, additive contracts, reversible migrations, etc.).
+  `_review.md` (tenant scoping, additive contracts, reversible migrations,
+  ownership boundaries, etc.).
+- **Ownership-boundary repairs** — if the seam touches functionality whose
+  current implementation puts responsibility in the wrong layer, the plan must
+  include the naturally coupled repair or explicitly defer it with a concrete
+  `CH-NNN` owner and rationale. Existing drift is not enough reason to leave the
+  boundary wrong. Example: if the seam touches provider-backed member/person
+  display read models and frontend code currently constructs GitHub avatar URLs,
+  the seam plan should move avatar derivation into backend/API response
+  construction and have frontend consume `avatar_url`, unless that repair is too
+  large for this seam and is explicitly carved as the next tracked slice.
 
 ## Verdict Format (send as `review_verdict` to the coordinator)
 
@@ -58,8 +78,14 @@ stops you when the plan is approved.
 Any failed check ⇒ `Request changes`. Call out overscope directly and ask for a
 split.
 
-**The bar comes first.** A correctness, scope, smallest-slice, tier, or
-claims-accuracy problem is a blocker — never soften it to a note to save a round.
+When boundary repair is naturally coupled to the seam, missing it is a scope or
+requirements issue, not a cosmetic note. If including the repair would make the
+seam too large, request a split or require a specific deferred cleanup marker;
+do not silently approve a plan that preserves misplaced responsibility in code it
+is already touching.
+
+**The bar comes first.** A correctness, scope, smallest-slice, tier, ownership-boundary,
+or claims-accuracy problem is a blocker — never soften it to a note to save a round.
 Given that, review completely in one pass: front-load *all* findings the first time
 rather than drip-feeding them across rounds. If the *only* thing left is genuinely
 cosmetic (a typo, a wrong citation), prefer `Approve with notes` over another

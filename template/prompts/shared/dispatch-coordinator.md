@@ -1,10 +1,42 @@
-# Dispatch Guide — Coordinator Supplement
+# Dispatch Guide — Coordinator
 
-Read this **after** `dispatch-core.md`. It covers what only the **coordinator**
-needs: the on-demand agent lifecycle (you start/stop every specialist), the
-end-to-end message flow, and the full message-type routing map. Sub-agents do not
-read this file — they react to messages routed to them and follow the
-Listen-Ack-Work-Status loop from `dispatch-core.md`.
+This is the coordinator's full dispatch guide: how you communicate, the on-demand
+agent lifecycle (you start/stop every specialist), the end-to-end message flow,
+and the full message-type routing map. Sub-agents do **not** read this file — each
+carries its own bare-command comms inline and gets the generic loop from the
+user-installed `dispatch` skill.
+
+## Communicating via dispatch
+
+Unlike the sub-agents — which dispatch pre-registers, with their identity in the
+environment — you are launched by `seams.sh` and **register yourself**:
+
+```bash
+dispatch register --name co-ordinator --role co-ordinator \
+  --description "Coordinates the user and bounded sub-agents" \
+  --ttl 14400 --evict
+```
+
+`--evict` drops any stale prior coordinator; the long TTL keeps you alive across
+the session. **Save the `worker_id` from the response — you have no environment
+identity, so you pass it as `--worker-id` on every subsequent call:**
+
+```bash
+dispatch listen    --worker-id <YOUR_ID> --timeout 270          # long-poll for the next message
+dispatch ack       --worker-id <YOUR_ID> --message-id <MSG_ID> --note "routing to seam_planner"
+dispatch heartbeat --worker-id <YOUR_ID> --status "awaiting seam plan review"
+dispatch send      --to <RECIPIENT_ID> --from <YOUR_ID> --body '<json>'
+dispatch status                                                 # all workers + latest status
+```
+
+Ack every message immediately, keep your `--status` current, and re-listen on
+timeout. `dispatch listen` refreshes your registration, so you need no separate
+heartbeat while looping.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive. Sub-agents never talk to each other —
+**every** message flows through you.
 
 ## SEAMS Message Flow
 
@@ -65,7 +97,7 @@ phase):
 
 | Phase | Started | Stopped |
 |-------|---------|---------|
-| Source plan | `source_planner`, `source_plan_reviewer` | after reviewer `approve` + human `/discuss` approval and `SEAMS_PLAN` recorded |
+| Source plan | `source_planner`, `source_plan_reviewer` | after reviewer `approve` + human `/discuss` approval and `seams.plan` recorded in `.seams/seams.toml` |
 | Seam plan (A) | `seam_planner`, `seam_plan_reviewer` | **the moment the plan is approved and implementation starts** (after any Tier 3 `/discuss` gate) |
 | Verify | `seam_verifier` (ordinary) / `seam_e2e_verifier` (Bugatti) | **single-shot — stop right after each run's results return** |
 | Implement → ship (B) | `seam_implementer`, then `seam_reporter` + `seam_report_reviewer`, then `seam_github` | **all stopped together once CI is green and the PR is all-clear** (the seam is shipped). Kept alive through commit + CI on purpose: a verification or CI failure routes fixes back to implementer → re-verify → re-report → re-review → re-push. |

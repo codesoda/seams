@@ -4,13 +4,14 @@ set -euo pipefail
 # Tests setup.sh + seams.sh against throwaway git repos, using this seams project
 # as the template home. Covers: symlink topology, --config per-file override +
 # fallback, rendered local dispatch config (absolute cwd), root ./seams.sh + local
-# ignore, .env.seams bootstrap/normalization, worktree handling, the "run setup
+# ignore, seams.toml bootstrap/normalization, worktree handling, the "run setup
 # first" guard, and phase transitions. Never touches real consumer state.
 
 SEAMS_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SETUP="$SEAMS_HOME/setup.sh"
 TPL="$SEAMS_HOME/template"
 SEAMS_SH="$TPL/seams.sh"
+CLEANUP_SH="$TPL/cleanup.sh"
 
 TMPDIR_ROOT="${TMPDIR:-/tmp}"
 TMP_DIR="$(mktemp -d "${TMPDIR_ROOT%/}/seams-test.XXXXXX")"
@@ -59,6 +60,7 @@ test_setup_default() {
   assert_symlink_to "$repo/.seams/prompts"              "$TPL/prompts"
   assert_symlink_to "$repo/.seams/seams.sh"             "$TPL/seams.sh"
   assert_symlink_to "$repo/.seams/reconstruct-state.sh" "$TPL/reconstruct-state.sh"
+  assert_symlink_to "$repo/.seams/cleanup.sh"           "$TPL/cleanup.sh"
   assert_symlink_to "$repo/.seams/README.md"            "$TPL/README.md"
   assert_symlink_to "$repo/.seams/config/_tiers.md"     "$TPL/config/_tiers.md"
 
@@ -66,9 +68,9 @@ test_setup_default() {
   assert_file_contains "$repo/.seams/dispatch.config.toml" "cwd = \"$repo_r\""
   assert_file_contains "$repo/.seams/dispatch.config.toml" "prompt_file = \"$repo_r/.seams/prompts/agents/coordinator.md\""
 
-  assert_real_file "$repo/.seams/.env.seams"
-  assert_file_contains "$repo/.seams/.env.seams" "SEAMS_ISSUE=GH-582"
-  assert_file_contains "$repo/.seams/.env.seams" "SEAMS_BRANCH_PREFIX=feat/gh582-"
+  assert_real_file "$repo/.seams/seams.toml"
+  assert_file_contains "$repo/.seams/seams.toml" "issue = \"GH-582\""
+  assert_file_contains "$repo/.seams/seams.toml" "branch_prefix = \"feat/gh582-\""
   [[ -d "$repo/.seams/GH-582" ]] || fail "GH-582 dir not created"
 
   assert_symlink_to "$repo/seams.sh" ".seams/seams.sh"
@@ -122,10 +124,10 @@ test_setup_worktree() {
 
   assert_symlink_to "$wt/.seams/prompts"  "$TPL/prompts"
   assert_symlink_to "$wt/.seams/seams.sh" "$TPL/seams.sh"
-  assert_real_file  "$wt/.seams/.env.seams"
+  assert_real_file  "$wt/.seams/seams.toml"
   assert_real_file  "$wt/.seams/dispatch.config.toml"
   assert_file_contains "$wt/.seams/dispatch.config.toml" "cwd = \"$wt_r\""
-  assert_file_contains "$wt/.seams/.env.seams" "SEAMS_ISSUE=GH-910"
+  assert_file_contains "$wt/.seams/seams.toml" "issue = \"GH-910\""
 }
 
 # ── seams.sh refuses to run before setup ─────────────────────────────────────
@@ -137,7 +139,7 @@ test_seams_requires_setup() {
   assert_contains "$CAPTURE_OUTPUT" "setup.sh"
 }
 
-# ── Re-running setup is idempotent and preserves .env.seams ──────────────────
+# ── Re-running setup is idempotent and preserves seams.toml ──────────────────
 test_setup_idempotent() {
   local repo="$TMP_DIR/idem"
   make_consumer_repo "$repo"
@@ -146,7 +148,28 @@ test_setup_idempotent() {
   # Second run needs no stdin (issue already recorded) and must not error.
   run_and_capture bash -c "cd '$repo' && '$SETUP'"
   [[ "$CAPTURE_STATUS" == "0" ]] || fail "re-run should succeed" "$CAPTURE_OUTPUT"
-  assert_file_contains "$repo/.seams/.env.seams" "SEAMS_ISSUE=GH-1"
+  assert_file_contains "$repo/.seams/seams.toml" "issue = \"GH-1\""
+}
+
+# ── Legacy .env.seams is migrated to seams.toml ──────────────────────────────
+test_setup_migrates_legacy_env() {
+  local repo="$TMP_DIR/legacy"
+  make_consumer_repo "$repo"
+  mkdir -p "$repo/.seams"
+  cat >"$repo/.seams/.env.seams" <<'ENV'
+SEAMS_ISSUE=GH-77
+SEAMS_BRANCH_PREFIX=feat/gh77-
+SEAMS_PLAN=docs/plans/2026-05-20-test-plan.md
+SEAMS_DONE=1
+ENV
+
+  run_and_capture bash -c "cd '$repo' && '$SETUP'"
+  [[ "$CAPTURE_STATUS" == "0" ]] || fail "legacy setup migration should succeed" "$CAPTURE_OUTPUT"
+  assert_file_contains "$repo/.seams/seams.toml" "issue = \"GH-77\""
+  assert_file_contains "$repo/.seams/seams.toml" "branch_prefix = \"feat/gh77-\""
+  assert_file_contains "$repo/.seams/seams.toml" "plan = \"docs/plans/2026-05-20-test-plan.md\""
+  assert_file_contains "$repo/.seams/seams.toml" "done = true"
+  [[ "$(phase_of "$repo")" == "finished" ]] || fail "expected migrated session to be finished"
 }
 
 # ── Phase transitions via the (symlinked) reconstruct-state.sh ───────────────
@@ -156,14 +179,15 @@ test_phase_transitions() {
   run_and_capture bash -c "cd '$repo' && printf '#582\n\n' | '$SETUP'"
   [[ "$CAPTURE_STATUS" == "0" ]] || fail "setup should succeed" "$CAPTURE_OUTPUT"
 
-  cat >"$repo/.seams/.env.seams" <<'ENV'
-SEAMS_ISSUE=GH-582
-SEAMS_BRANCH_PREFIX=feat/gh582-
-SEAMS_PLAN=docs/plans/2026-05-20-test-plan.md
-ENV
+  cat >"$repo/.seams/seams.toml" <<'TOML'
+[seams]
+issue = "GH-582"
+branch_prefix = "feat/gh582-"
+plan = "docs/plans/2026-05-20-test-plan.md"
+TOML
   [[ "$(phase_of "$repo")" == "seams_in_progress" ]] || fail "expected seams_in_progress"
 
-  printf 'SEAMS_DONE=1\n' >>"$repo/.seams/.env.seams"
+  yq -p toml -o toml -i '.seams.done = true' "$repo/.seams/seams.toml"
   [[ "$(phase_of "$repo")" == "finished" ]] || fail "expected finished"
 }
 
@@ -174,8 +198,11 @@ test_state_is_lean_and_scoped() {
   run_and_capture bash -c "cd '$repo' && printf '#582\n\n' | '$SETUP'"
   [[ "$CAPTURE_STATUS" == "0" ]] || fail "setup should succeed" "$CAPTURE_OUTPUT"
 
-  # .env.seams with no issue + a stray report dir from an unrelated item.
-  printf '# no issue here\nSEAMS_BRANCH_PREFIX=feat/x-\n' >"$repo/.seams/.env.seams"
+  # seams.toml with no issue + a stray report dir from an unrelated item.
+  cat >"$repo/.seams/seams.toml" <<'TOML'
+[seams]
+branch_prefix = "feat/x-"
+TOML
   mkdir -p "$repo/.seams/GH-999"
   printf -- '---\nartifact: seam_report\nissue: GH-999\ncommit: null\n---\n# stray\n' \
     >"$repo/.seams/GH-999/0001-stray-report.md"
@@ -188,6 +215,25 @@ test_state_is_lean_and_scoped() {
   if grep -qE 'Seam Artifacts|Front Matter Skim|Report Commit Cross-Check|Plan Headings|## Git Status' <<<"$out"; then
     fail "lean packet must not dump artifact/git sections" "$out"
   fi
+}
+
+# ── seams.sh launches the broker with a per-session monitor port ─────────────
+test_cleanup_script() {
+  local repo="$TMP_DIR/cleanup"
+  make_consumer_repo "$repo"
+  run_and_capture bash -c "cd '$repo' && printf '#44\n\n' | '$SETUP'"
+  [[ "$CAPTURE_STATUS" == "0" ]] || fail "setup should succeed" "$CAPTURE_OUTPUT"
+
+  run_and_capture bash -c "cd '$repo' && '$CLEANUP_SH'"
+  [[ "$CAPTURE_STATUS" != "0" ]] || fail "cleanup should refuse unfinished session" "$CAPTURE_OUTPUT"
+  assert_contains "$CAPTURE_OUTPUT" "appears unfinished"
+  [[ -d "$repo/.seams" ]] || fail "unfinished cleanup must leave .seams"
+
+  yq -p toml -o toml -i '.seams.done = true' "$repo/.seams/seams.toml"
+  run_and_capture bash -c "cd '$repo' && ./.seams/cleanup.sh"
+  [[ "$CAPTURE_STATUS" == "0" ]] || fail "cleanup should succeed for finished session" "$CAPTURE_OUTPUT"
+  [[ ! -e "$repo/.seams" ]] || fail "cleanup should remove .seams"
+  [[ ! -e "$repo/seams.sh" ]] || fail "cleanup should remove root seams.sh symlink"
 }
 
 # ── seams.sh launches the broker with a per-session monitor port ─────────────
@@ -239,8 +285,10 @@ test_setup_config_override
 test_setup_worktree
 test_seams_requires_setup
 test_setup_idempotent
+test_setup_migrates_legacy_env
 test_phase_transitions
 test_state_is_lean_and_scoped
+test_cleanup_script
 test_monitor_port_flag
 
 echo "seams tests passed"

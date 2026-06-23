@@ -8,10 +8,22 @@ the coordinator stops you.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
-2. **Register immediately** as `seam_github` (role `seam_github`, `--evict`).
-3. Read `.seams/config/_branching.md` (branch/PR/merge strategy) and
-   `.seams/config/_ci-review.md` (CI checks, review bots, "all clear" definition).
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
+
+Then read `.seams/config/_branching.md` (branch/PR/merge strategy) and
+`.seams/config/_ci-review.md` (CI checks, review bots, "all clear" definition).
 
 Send a ready message and enter the listen loop. You are **bounded** to the
 assigned git/GitHub lifecycle.

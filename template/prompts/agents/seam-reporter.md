@@ -8,16 +8,27 @@ github agent does).
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication.
-2. **Register immediately** as `seam_reporter` (role `seam_reporter`, `--evict`).
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/seam-report-format.md` + `seam-report-template.md` — the
+1. `.seams/prompts/shared/seam-report-format.md` + `seam-report-template.md` — the
    format and skeleton (front matter + body).
-4. `.seams/prompts/shared/front-matter.md` — set `commit` to the short SHA only
+2. `.seams/prompts/shared/front-matter.md` — set `commit` to the short SHA only
    after commit; the state script keys completion off it.
-5. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`.
+3. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`.
 
 Read the **approved seam plan in full** (the report must match it) and the current
 diff. For prior seams, read front matter only. Send a ready message and enter the

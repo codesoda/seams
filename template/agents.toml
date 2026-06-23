@@ -1,0 +1,107 @@
+# SEAMS-native agent definitions.
+# Pi RPC is the default runtime; individual agents do not need adapter = "pi_rpc".
+
+[defaults]
+runtime = "pi_rpc"
+session_dir = ".seams/pi-sessions"
+system_prompt_file = ".seams/prompts/shared/pi-worker-system.md"
+
+[[agents]]
+name = "coordinator"
+role = "coordinator"
+human_facing = true
+singleton = true
+model = "anthropic/claude-sonnet-4"
+thinking = "high"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/coordinator.md"
+
+[[agents]]
+name = "source_planner"
+role = "source_planner"
+model = "anthropic/claude-opus-4"
+thinking = "high"
+tools = ["read", "grep", "bash", "write", "edit"]
+role_prompt_file = ".seams/prompts/agents/source-planner.md"
+
+[[agents]]
+name = "source_plan_reviewer"
+role = "source_plan_reviewer"
+model = "openai/gpt-5.5"
+thinking = "high"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/source-plan-reviewer.md"
+
+[[agents]]
+name = "seam_planner"
+role = "seam_planner"
+model = "anthropic/claude-opus-4"
+thinking = "high"
+tools = ["read", "grep", "bash", "write", "edit"]
+role_prompt_file = ".seams/prompts/agents/seam-planner.md"
+
+[[agents]]
+name = "seam_plan_reviewer"
+role = "seam_plan_reviewer"
+model = "openai/gpt-5.5"
+thinking = "high"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-plan-reviewer.md"
+
+[[agents]]
+name = "seam_implementer"
+role = "seam_implementer"
+model = "openai/gpt-5.5"
+thinking = "high"
+tools = ["read", "grep", "bash", "write", "edit"]
+role_prompt_file = ".seams/prompts/agents/seam-implementer.md"
+
+[[agents]]
+name = "seam_verifier"
+role = "seam_verifier"
+model = "anthropic/claude-haiku"
+thinking = "medium"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-verifier.md"
+
+[[agents]]
+name = "seam_e2e_verifier"
+role = "seam_e2e_verifier"
+model = "anthropic/claude-haiku"
+thinking = "medium"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-e2e-verifier.md"
+
+[[agents]]
+name = "seam_reporter"
+role = "seam_reporter"
+model = "openai/gpt-5.5"
+thinking = "low"
+tools = ["read", "grep", "bash", "write", "edit"]
+role_prompt_file = ".seams/prompts/agents/seam-reporter.md"
+
+[[agents]]
+name = "seam_report_reviewer"
+role = "seam_report_reviewer"
+model = "openai/gpt-5.5"
+thinking = "high"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-report-reviewer.md"
+
+[[agents]]
+name = "seam_github"
+role = "seam_github"
+model = "anthropic/claude-haiku"
+thinking = "medium"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-github.md"
+
+[[pools]]
+name = "research"
+max_concurrency = 4
+runtime = "pi_rpc"
+read_only = true
+model = "anthropic/claude-haiku"
+thinking = "medium"
+tools = ["read", "grep", "bash"]
+role_prompt_file = ".seams/prompts/agents/seam-verifier.md"

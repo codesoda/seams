@@ -119,4 +119,4 @@ created_at: "YYYY-MM-DD"
   review).
 - Set `commit:` to the short SHA on commit — it's the skim signal the coordinator
   uses to see which seams are already shipped (the authoritative session stop is
-  the `SEAMS_DONE` marker, not this field).
+  the `seams.done` marker in `.seams/seams.toml`, not this field).

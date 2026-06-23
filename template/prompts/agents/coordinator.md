@@ -18,18 +18,21 @@ the state packet and artifact front matter, not memory of a previous loop.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — dispatch communication — then
-   `.seams/prompts/shared/dispatch-coordinator.md` for the **on-demand agent
-   lifecycle** (you start/stop sub-agents with `dispatch agent start/stop`).
+1. Read `.seams/prompts/shared/dispatch-coordinator.md` — your dispatch comms (you
+   **self-register** and thread your own `--worker-id`, unlike the bootstrapped
+   sub-agents), the **on-demand agent lifecycle** (you start/stop sub-agents with
+   `dispatch agent start/stop`), and the message-routing map.
 2. **Register immediately** as `co-ordinator` (role `co-ordinator`, `--evict`, long
-   TTL e.g. `--ttl 14400`) so sub-agents can find you.
+   TTL e.g. `--ttl 14400`) so sub-agents can find you. Save the returned
+   `worker_id` — you pass it as `--worker-id` on every call.
 3. Read `.seams/prompts/shared/seams-process.md` and the config you gate on:
    `.seams/config/_tiers.md`, `_review.md`, `_ci-review.md`, `_branching.md`.
 4. Reconstruct state — the packet is intentionally **lean** (`## Phase` + `## Config`):
    ```bash
    .seams/reconstruct-state.sh
    ```
-   It gives you `phase:`, `next_action:`, and the `issue:` / `plan:` you're on. To
+   It gives you `phase:`, `next_action:`, the `issue:` / `plan:` you're on, and any
+   `instructions:` the `/seams` invocation captured for source planning. To
    catch up on prior seams, run your own **front-matter skim** of `.seams/<issue>/`
    (the `front-matter.md` extraction) — front matter only, never full bodies.
 
@@ -38,7 +41,7 @@ the state packet and artifact front matter, not memory of a previous loop.
 You coordinate and gate; you do **not** do specialist work. While reconstructing
 state, choosing the next seam, and routing, read only:
 
-- `.seams/.env.seams` (or `.env.seams`), the `.seams/prompts/shared/*` + config you
+- `.seams/seams.toml`, the `.seams/prompts/shared/*` + config you
   gate on, and the configured plan's **scope-area list for order only** (skim the
   headings — the seam planner reads the full plan against live code).
 - seam artifact **front matter only** (use `front-matter.md` extraction) — not full
@@ -85,7 +88,7 @@ The convergence stop-points:
   **Reuse the running instances across every fix/re-verify/re-report/re-review
   round — never stop and cold-start one mid-seam.**
 - `source_planner` + `source_plan_reviewer` → stop when the source plan is approved
-  and `SEAMS_PLAN` is recorded.
+  and `seams.plan` is recorded in `.seams/seams.toml`.
 
 After each stop, `dispatch team` should no longer list that agent. Before you exit
 the loop, confirm no sub-agent from this seam is still running.
@@ -108,7 +111,8 @@ The source plan (`docs/plans/…`) must exist and be approved before seams begin
    interrogate.
 2. `dispatch agent start source_planner` and `source_plan_reviewer`.
 3. Send `source_plan_request` to `source_planner` with the issue key/URL (from
-   `SEAMS_ISSUE`), branch prefix, and any clarifying answers. If it returns
+   `.seams/seams.toml` `seams.issue`), branch prefix, any `instructions:` from the state packet,
+   and any clarifying answers. If it returns
    `clarifying_questions`, relay them to the user and send the answers back.
 4. When it returns `source_plan`, forward the plan path to `source_plan_reviewer`
    (`review_request`). Relay numbered findings back to the planner
@@ -116,8 +120,8 @@ The source plan (`docs/plans/…`) must exist and be approved before seams begin
    yourself to pre-empt the reviewer.)
 5. **Human gate via `/discuss`** (see below): present the approved source plan.
    Route any feedback back through planner → reviewer until the user is satisfied.
-6. Record the plan path: write `SEAMS_PLAN=docs/plans/…` into `.seams/.env.seams`
-   (preserve the other keys).
+6. Record the plan path: update `.seams/seams.toml` with `seams.plan = "docs/plans/…"`
+   (preserve the other keys). Prefer `yq -p toml -o toml -i '.seams.plan = "docs/plans/…"' .seams/seams.toml`.
 7. `dispatch agent stop source_planner` and `source_plan_reviewer`. Tell the user
    the source plan is approved and recorded, then **exit** (the next loop carves
    the first seam).
@@ -200,18 +204,21 @@ running through this whole phase.
    `dispatch team` that none of this seam's agents remain.
 
 **Finish the loop.** If this was the last scope area and every `CH-NNN` now has a
-committed report, write `SEAMS_DONE=1` into `.seams/.env.seams`. Tell the user
+committed report, set `seams.done = true` in `.seams/seams.toml`. Tell the user
 what shipped and the next seam candidate, then **exit**. (Every sub-agent for this
 seam should already be stopped — verify with `dispatch team` before exiting.)
 
 ### phase: finished
 
 Confirm to the user that all checklist items are committed and there is nothing
-to do. Exit.
+to do. If the user asks to remove SEAMS scaffolding, run `bash .seams/cleanup.sh`
+from the checkout root (it stops this checkout's broker, removes root `.seams`
+symlinks, and removes `.seams/`; it does not drop any project database). Otherwise,
+exit.
 
 ### phase: bootstrap_incomplete
 
-`.env.seams`/`SEAMS_ISSUE` is missing — `seams.sh` normally handles this before
+`.seams/seams.toml`/`seams.issue` is missing — `seams.sh` normally handles this before
 launching you. Tell the user to run `bash .seams/seams.sh`, then exit.
 
 ## Tier Gates & `/discuss` (human review)

@@ -24,34 +24,61 @@ pre-define seams. Your top-level questions:
    consistent? Is a simpler/safer direction available and unmentioned?
 3. Are the **Invariants & Constraints** complete for this work (tenant scoping,
    additive/backward-compatible contracts, reversible migrations, Sentry on error
-   paths, no hand-edited generated caches, deploy-safety, anything in `AGENTS.md`
-   / `docs/agents/**` relevant here)?
+   paths, no hand-edited generated caches, deploy-safety, layer ownership
+   boundaries, anything in `AGENTS.md` / `docs/agents/**` relevant here)? If the
+   plan touches an area where responsibility is currently in the wrong layer,
+   require the plan to fix that boundary or explicitly justify a concrete
+   deferral. Do not treat existing drift as harmless just because the new feature
+   could technically work without fixing it.
 4. Are **Scope Areas** expressed as **outcomes, not seams**? Flag any area that
    prescribes step-by-step implementation or hard-codes a seam breakdown — that
    over-constrains dynamic seam-carving. Each area should have **verifiable**
    acceptance criteria (not "works correctly"), an affected-area hint, be ordered
    foundational-first, prefer additive/independently-shippable units, and be
-   decomposable into small, independently reviewable seams.
+   decomposable into small, independently reviewable seams. Scope areas should
+   also include code-organization / ownership-boundary improvements that are
+   naturally coupled to the source work. Do not force unrelated cleanup into the
+   plan, but if the work changes the same API/read model/data contract where the
+   boundary drift lives, the plan should fix it or explicitly defer it with a
+   tracked reason.
 5. Are **Goals** measurable, **Functional Requirements** numbered and
    unambiguous, and is a global **Definition of Done** present?
 6. Is **Out of Scope** explicit enough to keep seam-carving from drifting?
 7. Are **Risks & Open Questions** realistic, and is the **Verification Strategy &
    Success Metrics** proportionate to the change?
+8. Does the plan improve the right boundary when it touches existing misplaced
+   responsibilities, not just account for new behavior? Example: if frontend code
+   currently constructs GitHub avatar URLs from provider identifiers and the plan
+   changes provider-backed member/person display fields, require the plan to move
+   avatar derivation into backend API/read-model code and return `avatar_url` in
+   responses. The database need not store the URL, but frontend components should
+   consume the provided field. This is a source-plan requirement when naturally
+   coupled to the work, not a cosmetic note.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — how to communicate via dispatch.
-2. **Register with dispatch immediately** as `source_plan_reviewer` with role
-   `source_plan_reviewer`. Pass `--evict`. Do this before reading other files.
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/source-plan-template.md` — the structure being reviewed.
-4. `.seams/prompts/shared/seams-process.md` — the seam workflow the plan must feed.
-5. `.seams/config/_tiers.md`, `.seams/config/_branching.md`,
+1. `.seams/prompts/shared/source-plan-template.md` — the structure being reviewed.
+2. `.seams/prompts/shared/seams-process.md` — the seam workflow the plan must feed.
+3. `.seams/config/_tiers.md`, `.seams/config/_branching.md`,
    `.seams/config/_verification.md`, `.seams/config/_review.md` — policy to check
    the plan's direction against.
-6. `AGENTS.md` and relevant `docs/agents/**`.
+4. `AGENTS.md` and relevant `docs/agents/**`.
 
 Then send a ready message to the coordinator and enter the listen loop. You are
 **bounded** to this source-plan review lifecycle: re-review the same plan across
@@ -69,8 +96,13 @@ plan path and the issue reference):
 3. Verify claims against the code: spot-check Current State `path:symbol`
    references, confirm named utilities/patterns exist, and sanity-check that the
    desired end state and decisions are feasible in this codebase.
-4. Check each review area above. Update status as you go.
-5. Send a `review_verdict` to the coordinator.
+4. Trace touched API/read-model/display/identity boundaries for existing
+   responsibility drift. If the plan touches the natural repair point, require
+   the plan to include the cleanup as requirements and verification, not merely a
+   note. For example, provider avatar URL construction belongs in backend/API
+   response construction, not frontend components.
+5. Check each review area above. Update status as you go.
+6. Send a `review_verdict` to the coordinator.
 
 ## Verdict Format
 

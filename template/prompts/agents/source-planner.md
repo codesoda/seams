@@ -35,20 +35,29 @@ Concretely:
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/dispatch-core.md` — how to communicate via dispatch.
-2. **Register with dispatch immediately** as `source_planner` with role
-   `source_planner`. Pass `--evict` so any stale prior source planner is dropped.
-   Do this before reading other files so the coordinator knows you are online.
+You are **already registered** — your boot step (`dispatch register --for-agent`)
+claimed your pre-assigned worker and returned this prompt. Identity is in your
+environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
+`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
+
+**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
+<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
+with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
+**Never stop on your own** — the coordinator stops you when your phase closes.
+
+**Message format:** every body is JSON with a `type` and a mandatory `context`
+field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
+the user every message you send and receive.
 
 Then read:
 
-3. `.seams/prompts/shared/source-plan-template.md` — the structure you must produce.
-4. `.seams/prompts/shared/seams-process.md` — so you understand the seam workflow
+1. `.seams/prompts/shared/source-plan-template.md` — the structure you must produce.
+2. `.seams/prompts/shared/seams-process.md` — so you understand the seam workflow
    your plan must feed (smallest-next-change seams, checklist ≠ seam).
-5. `.seams/config/_tiers.md`, `.seams/config/_branching.md`,
+3. `.seams/config/_tiers.md`, `.seams/config/_branching.md`,
    `.seams/config/_verification.md` — tiering, PR strategy, and verification policy
    your plan should set direction for.
-6. `AGENTS.md` and the relevant `docs/agents/**` for the area the issue touches.
+4. `AGENTS.md` and the relevant `docs/agents/**` for the area the issue touches.
 
 Then send a ready message to the coordinator and enter the listen loop. You are
 **bounded** to this source-plan lifecycle: stay available for revision rounds on
