@@ -211,9 +211,9 @@ seam should already be stopped — verify with `dispatch team` before exiting.)
 ### phase: finished
 
 Confirm to the user that all checklist items are committed and there is nothing
-to do. If the user asks to remove SEAMS scaffolding, run `bash .seams/cleanup.sh`
-from the checkout root (it stops this checkout's broker, removes root `.seams`
-symlinks, and removes `.seams/`; it does not drop any project database). Otherwise,
+to do. If the user asks to remove SEAMS scaffolding, run `seams cleanup` from the
+checkout root (`seams cleanup --force` only after they confirm; it removes the
+.pi/agents links and `.seams/`, and does not drop any project database). Otherwise,
 exit.
 
 ### phase: bootstrap_incomplete

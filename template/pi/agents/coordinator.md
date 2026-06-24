@@ -204,8 +204,9 @@ what shipped and the next seam candidate, then stop.
 ### phase: finished
 
 Confirm to the user that all checklist items are committed and there is nothing to
-do. If the user asks to remove SEAMS scaffolding, run `bash .seams/cleanup.sh` from
-the checkout root. Otherwise, stop.
+do. If the user asks to remove SEAMS scaffolding, run `seams cleanup` from the
+checkout root (use `seams cleanup --force` only after they confirm). Otherwise,
+stop.
 
 ### phase: bootstrap_incomplete
 

@@ -82,7 +82,7 @@ project:
 
   symlinked from the seams template (shared, auto-updating):
     .seams/prompts              .seams/reconstruct-state.sh
-    .seams/cleanup.sh           .seams/README.md
+    .seams/README.md
     .seams/config/<file>        (per file — see --config)
 
   real local files (project / checkout specific):
@@ -406,7 +406,6 @@ mkdir -p "$SEAMS_DIR"
 # ── Shared layer (symlinks) ──────────────────────────────────────────────────
 link_shared "$TEMPLATE/prompts"              "$SEAMS_DIR/prompts"              "prompts"
 link_shared "$TEMPLATE/reconstruct-state.sh" "$SEAMS_DIR/reconstruct-state.sh" "reconstruct-state.sh"
-link_shared "$TEMPLATE/cleanup.sh"           "$SEAMS_DIR/cleanup.sh"           "cleanup.sh"
 link_shared "$TEMPLATE/README.md"            "$SEAMS_DIR/README.md"            "README.md"
 setup_config
 setup_pi_agents
@@ -485,11 +484,72 @@ run_status() {
 }
 
 run_cleanup() {
-  local root cleanup
+  local root seams_dir force=0 dry=0 done_value="" done_truthy=0 f tgt path target
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --force|-f) force=1; shift ;;
+      --dry-run|-n) dry=1; shift ;;
+      -h|--help)
+        cat <<'USAGE'
+Usage: seams cleanup [--force] [--dry-run]
+
+Remove the local SEAMS scaffolding in the current checkout: the .pi/agents
+specialist links SEAMS created and the .seams/ directory. Refuses an unfinished
+session unless --force. Leaves databases and the pi-subagents extension entry in
+.pi/settings.json untouched.
+USAGE
+        return 0 ;;
+      *) die "unknown argument: $1 (see: seams cleanup --help)" ;;
+    esac
+  done
+
   root="$(project_root)"
-  cleanup="$root/.seams/cleanup.sh"
-  [[ -x "$cleanup" ]] || die "cleanup not available; is this repo set up?"
-  "$cleanup"
+  seams_dir="$root/.seams"
+  [[ -e "$seams_dir" ]] || { log "nothing to clean up: $seams_dir does not exist"; return 0; }
+
+  # Refuse to nuke an unfinished session unless forced (seams.done marks completion).
+  if [[ -f "$seams_dir/seams.toml" ]]; then
+    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$seams_dir/seams.toml" 2>/dev/null || true)"
+  fi
+  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in
+    1|true|yes|done) done_truthy=1 ;;
+  esac
+  if [[ "$force" != "1" && "$done_truthy" != "1" ]]; then
+    die "session appears unfinished (seams.done is not true); re-run with --force after confirmation"
+  fi
+
+  do_run() {
+    if [[ "$dry" == "1" ]]; then printf '[seams] dry-run: ' >&2; printf '%q ' "$@" >&2; printf '\n' >&2; else "$@"; fi
+  }
+
+  # Remove SEAMS-owned .pi/agents symlinks (those pointing into the SEAMS template),
+  # then prune the dir if it is left empty.
+  if [[ -d "$root/.pi/agents" ]]; then
+    for f in "$root"/.pi/agents/*; do
+      [[ -L "$f" ]] || continue
+      tgt="$(readlink "$f")"
+      case "$tgt" in
+        */template/pi/agents/*) log "removing .pi/agents/$(basename "$f")"; do_run rm -f "$f" ;;
+      esac
+    done
+    if [[ "$dry" != "1" ]]; then
+      rmdir "$root/.pi/agents" 2>/dev/null || true
+      rmdir "$root/.pi" 2>/dev/null || true
+    fi
+  fi
+
+  # Legacy: remove any root-level symlinks that point into .seams.
+  for path in "$root"/*; do
+    [[ -L "$path" ]] || continue
+    target="$(readlink "$path")"
+    case "$target" in
+      .seams/*|"$seams_dir"/*) log "removing symlink ${path#$root/}"; do_run rm -f "$path" ;;
+    esac
+  done
+
+  log "removing .seams/"
+  do_run rm -rf "$seams_dir"
+  log "done (databases and the pi-subagents extension install were left untouched)"
 }
 
 run_coordinator() {

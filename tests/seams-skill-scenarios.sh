@@ -102,7 +102,6 @@ verify_common_setup() {
   # Shared template layer (symlinks back to the template).
   assert_symlink "$repo/.seams/prompts"
   assert_symlink "$repo/.seams/reconstruct-state.sh"
-  assert_symlink "$repo/.seams/cleanup.sh"
   assert_symlink "$repo/.seams/README.md"
   # pi-subagents specialist agents + coordinator linked into .pi/agents.
   assert_symlink "$repo/.pi/agents/coordinator.md"

@@ -2,7 +2,6 @@ bin/seams.sh
 install.sh
 template/README.md
 template/agents.toml
-template/cleanup.sh
 template/config/_branching.md
 template/config/_ci-review.md
 template/config/_review.md
