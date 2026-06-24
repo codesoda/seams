@@ -25,8 +25,9 @@ Usage:
   seams                 Same as `seams run`
   seams run             Start SEAMS in the current repo; offer setup if needed
   seams setup [args]    Set up SEAMS in the current repo
+  seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
-  seams cleanup         Run project cleanup if available
+  seams cleanup         Remove finished session scaffolding (--force to override)
   seams --help          Show this help
 
 Install model:
@@ -72,7 +73,7 @@ setup() (
 usage() {
   cat <<'USAGE'
 Usage:
-  seams setup [--config <dir>] [--force-dispatch] [-h|--help]
+  seams setup [--config <dir>] [-h|--help]
 
 One-time SEAMS setup for a consumer repo (or worktree). Normally invoked via
 `seams setup` or automatically by `seams` in an uninitialized repo.
@@ -81,15 +82,10 @@ It creates a local .seams/ in the current checkout and wires it to this seams
 project:
 
   symlinked from the seams template (shared, auto-updating):
-    .seams/prompts              .seams/reconstruct-state.sh
-    .seams/README.md
+    .seams/prompts              .seams/README.md
     .seams/config/<file>        (per file — see --config)
 
   real local files (project / checkout specific):
-    .seams/dispatch.config.toml (legacy rendered config while migration runs)
-    .seams/agents.toml          (SEAMS-native Pi RPC agent/pool definitions)
-    .seams/workflow.toml        (selected source-plan-first or existing-plan workflow)
-    .seams/state.toml           (durable workflow checkpoint file, initially empty)
     .seams/seams.toml           (issue/session slug / branch_prefix / optional plan)
     .seams/<issue>/             (seam plans + reports)
 
@@ -103,14 +99,11 @@ Options:
   --config <dir>   Per-file config override folder (e.g. docs/seams_config,
                    committed in the consumer repo). For each gating file, setup
                    links <dir>/<file> if present, else the template default;
-                   extra files in <dir> are linked too. The dispatch config is
-                   rendered from <dir>/dispatch.config.toml if present, else the
-                   template default. Path is relative to the checkout root.
-  --force-dispatch Re-render .seams/dispatch.config.toml even if it already
-                   exists (otherwise an existing real file is left untouched).
+                   extra files in <dir> are linked too. Path is relative to the
+                   checkout root.
 
-Idempotent: re-running relinks the shared layer, preserves your seams.toml,
-local config overrides, and (unless --force-dispatch) your dispatch config.
+Idempotent: re-running relinks the shared layer and preserves your seams.toml
+and local config overrides.
 USAGE
 }
 
@@ -286,70 +279,6 @@ setup_pi_extension() {
   fi
 }
 
-# Render a real local dispatch config: absolute cwd (this checkout) and absolute
-# prompt paths (through this checkout's .seams/prompts symlink). Making it a real
-# local file is what lets every checkout — main or worktree — share one template
-# without the cwd resolving to the wrong repo.
-setup_dispatch() {
-  local dst="$SEAMS_DIR/dispatch.config.toml" src
-  if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/dispatch.config.toml" ]]; then
-    src="$CONFIG_DIR/dispatch.config.toml"
-  else
-    src="$TEMPLATE/dispatch.config.toml"
-  fi
-  [[ -f "$src" ]] || die "no dispatch.config.toml template at $src"
-  [[ -L "$dst" ]] && rm -f "$dst"
-  if [[ -f "$dst" && "$FORCE_DISPATCH" != "1" ]]; then
-    log "dispatch.config.toml exists; leaving as-is (--force-dispatch to re-render)"
-    return
-  fi
-  sed -E \
-    -e "s#^cwd[[:space:]]*=.*#cwd = \"$ROOT\"#" \
-    -e "s#^prompt_file[[:space:]]*=[[:space:]]*\"prompts/#prompt_file = \"$ROOT/.seams/prompts/#" \
-    "$src" > "$dst"
-  log "rendered dispatch.config.toml (cwd=$ROOT, source=$src)"
-}
-
-setup_native_runtime_files() {
-  local agents_dst="$SEAMS_DIR/agents.toml" workflow_dst="$SEAMS_DIR/workflow.toml" state_dst="$SEAMS_DIR/state.toml"
-  local workflow_src workflow_name
-
-  if [[ -f "$agents_dst" ]]; then
-    log "agents.toml exists; leaving as-is"
-  else
-    cp "$TEMPLATE/agents.toml" "$agents_dst"
-    log "created agents.toml (Pi RPC defaults)"
-  fi
-
-  if [[ -n "${PLAN:-}" && -f "$PLAN" ]]; then
-    workflow_src="$TEMPLATE/workflow.existing-plan-seams.toml"
-    workflow_name="existing-plan-seams"
-  else
-    workflow_src="$TEMPLATE/workflow.source-plan-first.toml"
-    workflow_name="source-plan-first"
-  fi
-
-  if [[ -f "$workflow_dst" ]]; then
-    log "workflow.toml exists; leaving as-is"
-  else
-    sed -e "s#\${issue}#$ISSUE#g" "$workflow_src" > "$workflow_dst"
-    log "created workflow.toml ($workflow_name)"
-  fi
-
-  if [[ -f "$state_dst" ]]; then
-    log "state.toml exists; leaving as-is"
-  else
-    cat > "$state_dst" <<TOML
-[workflow]
-name = "$workflow_name"
-current_node = ""
-
-[checkpoints]
-TOML
-    log "created state.toml"
-  fi
-}
-
 # Add a pattern to this repo's local (uncommitted) ignore list, idempotently.
 git_local_ignore() {
   local pattern="$1" exclude
@@ -361,12 +290,10 @@ git_local_ignore() {
 
 # ── Args ─────────────────────────────────────────────────────────────────────
 CONFIG_DIR=""
-FORCE_DISPATCH=0
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --config) CONFIG_DIR="${2:-}"; [[ -n "$CONFIG_DIR" ]] || die "--config needs a directory"; shift 2 ;;
     --config=*) CONFIG_DIR="${1#*=}"; shift ;;
-    --force-dispatch) FORCE_DISPATCH=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "unknown argument: $1" ;;
   esac
@@ -404,13 +331,11 @@ log "template: $TEMPLATE"
 mkdir -p "$SEAMS_DIR"
 
 # ── Shared layer (symlinks) ──────────────────────────────────────────────────
-link_shared "$TEMPLATE/prompts"              "$SEAMS_DIR/prompts"              "prompts"
-link_shared "$TEMPLATE/reconstruct-state.sh" "$SEAMS_DIR/reconstruct-state.sh" "reconstruct-state.sh"
-link_shared "$TEMPLATE/README.md"            "$SEAMS_DIR/README.md"            "README.md"
+link_shared "$TEMPLATE/prompts"   "$SEAMS_DIR/prompts"   "prompts"
+link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
 setup_config
 setup_pi_agents
 setup_pi_extension
-setup_dispatch
 
 # ── seams.toml bootstrap ─────────────────────────────────────────────────────
 CONFIG_FILE="$SEAMS_DIR/seams.toml"
@@ -459,7 +384,6 @@ fi
 PLAN="$(read_toml_value plan "$CONFIG_FILE" || true)"
 
 mkdir -p "$SEAMS_DIR/$ISSUE"
-setup_native_runtime_files
 
 if [[ -n "$PLAN" && -f "$PLAN" ]]; then
   log "done. Run:  seams        (existing-plan workflow)"
@@ -467,6 +391,50 @@ else
   log "done. Run:  seams        (source-plan-first workflow)"
 fi
 )
+
+# Lean SEAMS state packet (phase + identifying config), derived purely from
+# seams.toml + git state. The coordinator runs `seams state` to decide the stage.
+run_state() {
+  local root config_file="" issue="" plan="" branch_prefix="" instructions="" done_value="" done_truthy=0 phase next_action
+  root="$(project_root)"
+  cd "$root"
+  if [[ -f .seams/seams.toml ]]; then config_file=.seams/seams.toml
+  elif [[ -f seams.toml ]]; then config_file=seams.toml; fi
+  if [[ -n "$config_file" ]]; then
+    issue="$(yq -p toml -oy -r '.seams.issue // ""' "$config_file" 2>/dev/null || true)"
+    plan="$(yq -p toml -oy -r '.seams.plan // ""' "$config_file" 2>/dev/null || true)"
+    branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$config_file" 2>/dev/null || true)"
+    instructions="$(yq -p toml -oy -r '.seams.instructions // ""' "$config_file" 2>/dev/null || true)"
+    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$config_file" 2>/dev/null || true)"
+  fi
+  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in
+    1|true|yes|done) done_truthy=1 ;;
+  esac
+  phase="seams_in_progress"; next_action="Carve the next narrow seam from the plan."
+  if [[ -z "$config_file" || -z "$issue" ]]; then
+    phase="bootstrap_incomplete"; next_action="Run 'seams setup' to create .seams/seams.toml (issue / branch_prefix)."
+  elif [[ "$done_truthy" -eq 1 ]]; then
+    phase="finished"; next_action="done=true is set; all checklist items are committed. Nothing to do."
+  elif [[ -z "$plan" || ! -f "$plan" ]]; then
+    phase="needs_source_plan"; next_action="Run the source-plan phase, then record plan in seams.toml."
+  fi
+  cat <<EOF
+# SEAMS State Packet
+
+## Phase
+phase: $phase
+next_action: $next_action
+
+## Config
+config_file: ${config_file:-none}
+issue: ${issue:-none}
+plan: ${plan:-none}
+branch_prefix: ${branch_prefix:-none}
+instructions: ${instructions:-none}
+checkout: $root
+branch: $(git branch --show-current 2>/dev/null || true)
+EOF
+}
 
 run_status() {
   local root seams_dir
@@ -476,7 +444,6 @@ run_status() {
   if [[ -d "$seams_dir" ]]; then
     printf 'status: setup\n'
     [[ -f "$seams_dir/seams.toml" ]] && printf 'config: %s\n' "$seams_dir/seams.toml"
-    [[ -f "$seams_dir/workflow.toml" ]] && printf 'workflow: %s\n' "$seams_dir/workflow.toml"
     [[ -d "$root/.pi/agents" ]] && printf 'pi agents: %s\n' "$root/.pi/agents"
   else
     printf 'status: not setup\n'
@@ -574,7 +541,7 @@ run_coordinator() {
   prompt_mode="$(printf '%s' "$fm" | yq -p yaml -o yaml '.prompt_mode // "replace"' 2>/dev/null || true)"
 
   name="SEAMS coordinator: $(basename "$root")"
-  kickoff="Start or resume the SEAMS workflow for this project: run .seams/reconstruct-state.sh, then advance the next appropriate stage as described in your role. Spawn specialist subagents from .pi/agents with the Agent tool when needed."
+  kickoff="Start or resume the SEAMS workflow for this project: run 'seams state', then advance the next appropriate stage as described in your role. Spawn specialist subagents from .pi/agents with the Agent tool when needed."
 
   local -a pi_args=(--name "$name")
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
@@ -612,6 +579,7 @@ case "$cmd" in
   -h|--help|help) usage ;;
   setup) shift; setup "$@" ;;
   run) shift; run "$@" ;;
+  state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;
   "") run ;;

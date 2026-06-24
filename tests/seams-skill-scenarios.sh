@@ -4,7 +4,7 @@ set -euo pipefail
 # Scenario tests for the SEAMS setup contract. They simulate the deterministic
 # pre-seeding of .seams/seams.toml, run `seams setup`, then verify the resulting
 # local SEAMS state (symlinked template layer + rendered runtime files) and the
-# phase reported by reconstruct-state.sh.
+# phase reported by `seams state`.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SEAMS="$ROOT/bin/seams.sh"
@@ -70,11 +70,11 @@ TOML
 }
 
 phase_of() {
-  (cd "$1" && ./.seams/reconstruct-state.sh 2>/dev/null) | awk '/^phase:[[:space:]]/{print $2; exit}'
+  (cd "$1" && "$SEAMS" state 2>/dev/null) | awk '/^phase:[[:space:]]/{print $2; exit}'
 }
 
 state_of() {
-  (cd "$1" && ./.seams/reconstruct-state.sh 2>/dev/null)
+  (cd "$1" && "$SEAMS" state 2>/dev/null)
 }
 
 state_field() {
@@ -91,24 +91,13 @@ verify_common_setup() {
   local repo="$1" issue="$2"
   # Real local runtime files.
   assert_file "$repo/.seams/seams.toml"
-  assert_file "$repo/.seams/dispatch.config.toml"
-  assert_file "$repo/.seams/agents.toml"
-  assert_file "$repo/.seams/workflow.toml"
-  assert_file "$repo/.seams/state.toml"
-  grep -Fq 'runtime = "pi_rpc"' "$repo/.seams/agents.toml" \
-    || fail "agents.toml should default to Pi RPC"
-  grep -Fq 'human_facing = true' "$repo/.seams/agents.toml" \
-    || fail "agents.toml should define a human-facing coordinator"
   # Shared template layer (symlinks back to the template).
   assert_symlink "$repo/.seams/prompts"
-  assert_symlink "$repo/.seams/reconstruct-state.sh"
   assert_symlink "$repo/.seams/README.md"
   # pi-subagents specialist agents + coordinator linked into .pi/agents.
   assert_symlink "$repo/.pi/agents/coordinator.md"
   assert_symlink "$repo/.pi/agents/seam-planner.md"
   [[ -d "$repo/.seams/$issue" ]] || fail "expected issue artifact dir .seams/$issue"
-  grep -Fq "cwd = \"$(cd "$repo" && pwd -P)\"" "$repo/.seams/dispatch.config.toml" \
-    || fail "dispatch cwd should point at scenario repo" "$(grep -n '^cwd' "$repo/.seams/dispatch.config.toml")"
 }
 
 test_plain_no_plan() {
@@ -125,8 +114,6 @@ test_plain_no_plan() {
   assert_eq "$(yq -p toml -oy -r '.seams.branch_prefix' "$repo/.seams/seams.toml")" "feat/plain-no-plan-" "plain branch_prefix"
   assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "plain plan omitted"
   assert_eq "$(phase_of "$repo")" "needs_source_plan" "plain phase"
-  grep -Fq 'name = "source-plan-first"' "$repo/.seams/workflow.toml" \
-    || fail "plain no-plan should select source-plan-first workflow"
   assert_state_field "$repo" issue plain-no-plan
   assert_state_field "$repo" plan none
   assert_state_field "$repo" branch_prefix feat/plain-no-plan-
@@ -145,8 +132,6 @@ test_existing_plan() {
   assert_expected_config existing-plan "$repo"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "existing plan"
   assert_eq "$(phase_of "$repo")" "seams_in_progress" "existing plan phase"
-  grep -Fq 'name = "existing-plan-seams"' "$repo/.seams/workflow.toml" \
-    || fail "existing plan should select existing-plan-seams workflow"
   assert_state_field "$repo" issue existing-plan
   assert_state_field "$repo" plan "$plan"
   assert_state_field "$repo" branch_prefix feat/existing-plan-
@@ -166,8 +151,6 @@ test_instruction_no_plan() {
   assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "instruction plan omitted"
   assert_eq "$(yq -p toml -oy -r '.seams.instructions' "$repo/.seams/seams.toml")" "$instructions" "instructions preserved"
   assert_eq "$(phase_of "$repo")" "needs_source_plan" "instruction phase"
-  grep -Fq 'name = "source-plan-first"' "$repo/.seams/workflow.toml" \
-    || fail "instruction no-plan should select source-plan-first workflow"
   grep -Fq "instructions: $instructions" <<<"$(state_of "$repo")" \
     || fail "state packet should expose source-plan instructions" "$(state_of "$repo")"
   assert_state_field "$repo" issue instruction-no-plan
@@ -190,7 +173,7 @@ test_already_setup_one_seam() {
   assert_state_field "$repo" plan "$plan"
   assert_state_field "$repo" branch_prefix feat/already-setup-one-seam-
 
-  # reconstruct-state stays lean even when completed seam artifacts already exist;
+  # `seams state` stays lean even when completed seam artifacts already exist;
   # it should not dump or infer progress from artifact bodies/front matter.
   if grep -q 'CH-001\|abc1234\|Seam Report' <<<"$(state_of "$repo")"; then
     fail "state packet should not dump completed seam artifact details" "$(state_of "$repo")"

@@ -1,13 +1,11 @@
 bin/seams.sh
 install.sh
 template/README.md
-template/agents.toml
 template/config/_branching.md
 template/config/_ci-review.md
 template/config/_review.md
 template/config/_tiers.md
 template/config/_verification.md
-template/dispatch.config.toml
 template/pi/agents/coordinator.md
 template/pi/agents/seam-e2e-verifier.md
 template/pi/agents/seam-github.md
@@ -30,9 +28,7 @@ template/prompts/agents/seam-reporter.md
 template/prompts/agents/seam-verifier.md
 template/prompts/agents/source-plan-reviewer.md
 template/prompts/agents/source-planner.md
-template/prompts/shared/dispatch-coordinator.md
 template/prompts/shared/front-matter.md
-template/prompts/shared/pi-worker-system.md
 template/prompts/shared/quality-standards.md
 template/prompts/shared/seam-plan-format.md
 template/prompts/shared/seam-plan-template.md
@@ -40,8 +36,3 @@ template/prompts/shared/seam-report-format.md
 template/prompts/shared/seam-report-template.md
 template/prompts/shared/seams-process.md
 template/prompts/shared/source-plan-template.md
-template/reconstruct-state.sh
-template/seams-test.sh
-template/seams.sh
-template/workflow.existing-plan-seams.toml
-template/workflow.source-plan-first.toml

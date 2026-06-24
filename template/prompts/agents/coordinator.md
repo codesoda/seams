@@ -29,7 +29,7 @@ the state packet and artifact front matter, not memory of a previous loop.
    `.seams/config/_tiers.md`, `_review.md`, `_ci-review.md`, `_branching.md`.
 4. Reconstruct state — the packet is intentionally **lean** (`## Phase` + `## Config`):
    ```bash
-   .seams/reconstruct-state.sh
+   seams state
    ```
    It gives you `phase:`, `next_action:`, the `issue:` / `plan:` you're on, and any
    `instructions:` the `/seams` invocation captured for source planning. To
@@ -47,7 +47,7 @@ state, choosing the next seam, and routing, read only:
 - seam artifact **front matter only** (use `front-matter.md` extraction) — not full
   bodies.
 - `git status --short`, `git branch --show-current`, `git log --oneline -10`, and
-  the `reconstruct-state.sh` output.
+  the `seams state` output.
 
 If you are tempted to read source, diffs, tests, `docs/agents/**`, or full artifact
 bodies to decide what to do, **route that to the specialist** instead. You do not
