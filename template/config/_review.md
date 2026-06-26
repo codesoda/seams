@@ -4,7 +4,7 @@ How seam plans and reports are reviewed for the ai-barometer project.
 
 ## Review Tool
 
-The reviewer agent reviews via dispatch. The coordinator sends the artifact path; the reviewer reads it alongside relevant context.
+The reviewer is a separate subagent the coordinator launches with the artifact path; it reads the artifact alongside relevant context and returns its verdict.
 
 ## What the Reviewer Receives
 

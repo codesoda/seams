@@ -1,10 +1,6 @@
 # Verification Policy
 
-**The implementer never runs verification commands directly.** Send a `run_verification` dispatch to the test-runner with the commands. Listen for `verification_result`. Include results in the seam report.
-
-```json
-{"type": "run_verification", "seam_id": "0001", "context": "...", "commands": ["./scripts/cargo-agent.sh fmt", "cargo test -p cadence-providers"]}
-```
+**The implementer never runs verification commands directly.** It returns the exact commands and which verifier should run them to the coordinator (ordinary unit/integration/sqlx/lint/build → `seam-verifier`; Bugatti/e2e → `seam-e2e-verifier`). The coordinator launches that verifier and routes its results back; the results go into the seam report.
 
 Default to the smallest verification loop giving meaningful confidence for the seam.
 
