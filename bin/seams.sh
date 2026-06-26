@@ -224,7 +224,7 @@ project_root() {
 }
 
 setup() (
-# Embedded project setup implementation. Prefer `seams setup`; top-level setup.sh is only a compatibility shim.
+# Embedded project setup implementation. Invoked via `seams setup`.
 
 usage() {
   cat <<'USAGE'

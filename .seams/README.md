@@ -1,1 +1,0 @@
-/Users/chrisraethke/projects/seams/template/README.md

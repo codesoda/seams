@@ -1,7 +1,7 @@
 ---
 name: seams
 description: >-
-  Set up and launch a SEAMS session (Supervised Engineering via Adversarial Model Steps) for a piece of work. With no input, inspects the current worktree/branch for a clear recently-added plan/PRD and uses it; if none is found, provisions SEAMS so its source-plan phase creates and adversarially reviews the plan first. Then bootstraps `.seams/` via `~/projects/seams/setup.sh`, optionally pre-warms the cold cargo/pnpm build, and hands off to the user to run `./seams run` in a new tab. The database step offers three tiers: share the dev DB, a worktree-specific clone, or a worktree DB restored from a local dump. Also supports `/seams cleanup` to tear down an existing session (stop its runtime processes, remove `.seams/` and root symlinks). Use when the user types "/seams" or "/seams cleanup", or says "set up seams", "run seams on this", "start a seams session", "clean up seams", or wants to ship an issue/plan as adversarially-reviewed seams.
+  Set up and launch a SEAMS session (Supervised Engineering via Adversarial Model Steps) for a piece of work. With no input, inspects the current worktree/branch for a clear recently-added plan/PRD and uses it; if none is found, provisions SEAMS so its source-plan phase creates and adversarially reviews the plan first. Then bootstraps `.seams/` via `~/projects/seams/bin/seams.sh setup`, optionally pre-warms the cold cargo/pnpm build, and hands off to the user to run `./seams run` in a new tab. The database step offers three tiers: share the dev DB, a worktree-specific clone, or a worktree DB restored from a local dump. Also supports `/seams cleanup` to tear down an existing session (stop its runtime processes, remove `.seams/` and root symlinks). Use when the user types "/seams" or "/seams cleanup", or says "set up seams", "run seams on this", "start a seams session", "clean up seams", or wants to ship an issue/plan as adversarially-reviewed seams.
 ---
 
 # seams — provision a SEAMS session in a worktree
@@ -10,7 +10,7 @@ SEAMS ships a GitHub issue/plan as a sequence of the smallest reviewable commits
 planned → adversarially reviewed → implemented → verified → reported → re-reviewed → committed
 by a team of role-specialised dispatch agents (Claude + Codex). This skill does the **setup** so
 the user can launch the session against a **ready-to-go worktree** — one built from the
-first-class `seams` command plus the provided setup script (`~/projects/seams/setup.sh`) and the repo's `scripts/*.sh`. The default is a
+first-class `seams` command plus the provided setup command (`~/projects/seams/bin/seams.sh setup`) and the repo's `scripts/*.sh`. The default is a
 **zero-input setup**: infer the work from the current branch/worktree when possible, reuse a clear
 plan/PRD already added on this branch, and otherwise intentionally leave `seams.plan` unset so
 `./seams run` starts with the source-plan + adversarial review phase. Ask only when ambiguity changes
@@ -45,7 +45,7 @@ This skill takes an optional argument:
 
 ## Step 0 — Preflight
 
-1. Confirm the seams template exists: `~/projects/seams/setup.sh` and `~/projects/seams/template/`.
+1. Confirm the seams template exists: `~/projects/seams/bin/seams.sh` and `~/projects/seams/template/`.
    If missing, tell the user and stop.
 2. Required CLIs (the broker + agents): `dispatch`, `claude`, `codex`. Check with
    `command -v dispatch claude codex`. If any is missing, report which and stop — `seams.sh`
@@ -257,8 +257,8 @@ Notes:
 ## Step 4 — Bootstrap `.seams/`
 
 Setup here is non-interactive, so **pre-seed `seams.toml` first** (from Step 1's values), then run
-`setup.sh` (it skips its prompts when values already exist, and a valid `seams.plan` lets SEAMS skip
-its source-plan phase and go straight to carving seams — per `reconstruct-state.sh`).
+`seams setup` (it skips its prompts when values already exist, and a valid `seams.plan` lets SEAMS skip
+its source-plan phase and go straight to carving seams).
 
 1. **Write** `"$ROOT/.seams/seams.toml"` (create `.seams/` first). Include `plan` only if set:
    ```toml
@@ -276,7 +276,7 @@ its source-plan phase and go straight to carving seams — per `reconstruct-stat
    - else → no `--config` (template defaults)
 3. **Run setup** from the worktree root:
    ```bash
-   cd "$ROOT" && bash ~/projects/seams/setup.sh ${CFG:+--config "$CFG"}
+   cd "$ROOT" && bash ~/projects/seams/bin/seams.sh setup ${CFG:+--config "$CFG"}
    ```
    It symlinks the shared template layer (`prompts`, `seams.sh`, `reconstruct-state.sh`,
    `cleanup.sh`, `README`, `config/*`), renders `.seams/dispatch.config.toml` with `cwd = $ROOT`, symlinks `./seams.sh`, and
@@ -374,8 +374,8 @@ session's data without stopping its broker first.
 
 ## Idempotency & guardrails
 
-- **Re-running is safe.** `setup.sh` relinks the shared layer and preserves your `seams.toml`,
-  config overrides, and dispatch config; `worktree-dev.sh` reuses an existing clone.
+- **Re-running is safe.** `seams setup` relinks the shared layer and preserves your `seams.toml`
+  and config overrides; `worktree-dev.sh` reuses an existing clone.
 - **One issue key per concurrent session.** `cell_id` and the monitor port are derived from
   `seams.issue`; concurrent main + worktree sessions must use distinct keys.
 - **Setup never touches the main checkout's** `.env`, `.seams/`, or database. (Cleanup mode is the
@@ -385,7 +385,7 @@ session's data without stopping its broker first.
 - **Worktree migrations can lag main** — sync before cloning so the DB matches the branch.
 - **A restored dump's schema can lag the branch** — `restore-db-dump.sh` runs migrations to catch it
   up; the *data* stays a point-in-time snapshot.
-- **Prefer the provided scripts.** Build the worktree with `~/projects/seams/setup.sh` and the repo's
+- **Prefer the provided scripts.** Build the worktree with `~/projects/seams/bin/seams.sh setup` and the repo's
   `scripts/*.sh` (`worktree-dev.sh`, `restore-db-dump.sh`, `cargo-agent.sh`) rather than hand-rolled
   git/psql/sqlx steps — they encode the repo's conventions and leave the worktree ready to go.
 - Everything under `.seams/` is local tooling (gitignored); don't commit it.
@@ -394,8 +394,8 @@ session's data without stopping its broker first.
 
 | Thing | Path / command |
 |------|----------------|
-| Seams template + setup | `~/projects/seams/setup.sh`, `~/projects/seams/template/` |
-| Bootstrap (non-interactive) | pre-seed `.seams/seams.toml`, then `setup.sh [--config <dir>]` |
+| Seams template + setup | `~/projects/seams/bin/seams.sh setup`, `~/projects/seams/template/` |
+| Bootstrap (non-interactive) | pre-seed `.seams/seams.toml`, then `bin/seams.sh setup [--config <dir>]` |
 | Launch (user, new tab) | `./seams.sh` / `./seams.sh --once` |
 | State / phase | `.seams/reconstruct-state.sh` → `phase: bootstrap_incomplete\|needs_source_plan\|seams_in_progress\|finished` |
 | DB A — share dev | `cp "$MAIN/.env" "$ROOT/.env"` |

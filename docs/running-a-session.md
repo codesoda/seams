@@ -6,7 +6,7 @@ This document describes the concrete user experience of running a SEAMS session.
 
 ```bash
 cd ~/projects/my-project
-seams setup          # or: bash ~/projects/seams/setup.sh
+seams setup          # or: bash ~/projects/seams/bin/seams.sh setup
 ```
 
 Setup wires this checkout to the SEAMS template:
