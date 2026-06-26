@@ -38,7 +38,11 @@ What follows is the *remaining* opportunity set.
 
 ## A. Higher quality
 
-### A1. Fix stale dispatch/broker references (defect — quick win) ⭐
+### A1. Fix stale dispatch/broker references (defect — quick win) ✅ DONE
+
+*Done: `2475287` (dispatch → subagent model in `_verification.md`/`_review.md`) +
+`b40a826` (stale `ai-barometer` → `cadence` naming). Original note below.*
+
 The broker runtime is gone, but config still instructs the old model, and it gets
 **baked into agents**:
 - `template/config/_verification.md:3,6` — "Send a `run_verification` dispatch to
@@ -101,17 +105,58 @@ make it explicit in the coordinator flow.
 ## C. Cheaper (token cost)
 
 ### C1. Tier-adaptive model selection ⭐ (biggest cost lever)
-opus planning dominates cost. Use the `Agent` tool's `model` override so the
-coordinator launches:
-- `seam-planner` / `seam-plan-reviewer`: a cheaper model (e.g. sonnet) for **Tier
-  1/2**, opus/gpt-5.5 only for **Tier 3**.
-- Keep `source-planner` on opus (whole-plan reasoning, once per session).
+opus planning dominates cost (it runs on every seam, most of which are Tier 1/2).
+The `Agent` tool accepts a per-call `model` override (verified in
+`pi-subagents/invocation-config.ts`), so the coordinator can pick the model per
+launch while agent files keep their pinned default.
 
-Most seams are Tier 1/2, so this is a large recurring saving with little quality
-risk (Tier 3 — the risky work — keeps the strong models, and cross-model
-adversarial review stays intact). Requires the coordinator to know the tier *before*
-launching the planner; bootstrap with a cheap pre-classification or default Tier 3
-→ opus and downgrade on the reviewer's tier call.
+**Mechanism — planner-driven tier downgrade** (the tier decision is made by the
+*strong* model first, then only the bulk work is downgraded):
+
+1. Coordinator launches `seam-planner` on its **default (strong) model** (opus).
+2. The strong planner does discovery and **classifies the tier first**:
+   - **Tier 3** → continue on the strong model, write the full plan, return
+     `seam_plan`. One pass, correct model, no relaunch.
+   - **Tier 1/2** → **exit early** with a `tier_downgrade` result
+     `{tier, rationale, discovery_notes}` and **no plan body**.
+3. On `tier_downgrade`, the coordinator **relaunches `seam-planner` with
+   `model: <cheap>`** (e.g. sonnet), handing over the `discovery_notes` so it
+   skips re-discovery, and it writes the full Tier 1/2 plan cheaply.
+
+Why this ordering: tier mis-classification is the riskiest error (a cheap model
+under-tiering a behavior change). Here the **strong** model owns that call — and it
+is cheap because the planner exits right after classifying. The cheap model only
+does the low-risk bulk plan-writing, with discovery handed to it. Tier 3 stays
+strong end-to-end.
+
+**Producers cheap, critics strong.** Downgrade only producer agents; keep the
+adversarial reviewers on their strong models at every tier so the gate never
+weakens. By the time we implement/report the tier is known, so the coordinator can
+apply the same Tier-1/2 `model` override to `seam-implementer` / `seam-reporter`
+with no extra round-trip. `source-planner` stays on opus (whole-plan reasoning,
+once per session). `seam-verifier`/`seam-e2e-verifier`/`seam-github` are already
+haiku.
+
+**Backstops (same outcome either way):** (a) the planner self-classifies on the
+strong model; (b) if it ever under-tiers and writes a cheap plan, the strong
+reviewer critiques the tier and bounces it → coordinator escalates the relaunch to
+strong. Every Tier-3 plan ends up authored by the strong model.
+
+**Exact changes:**
+- `seam-planner.md`: front-matter `model:` stays the **strong** default; add a
+  rule "classify the tier after discovery; Tier 1/2 → return `tier_downgrade`
+  (tier + rationale + discovery notes), do not write the body; Tier 3 → write the
+  full plan"; define the `tier_downgrade` early-exit schema.
+- `coordinator.md` (Phase A): launch `seam-planner` (strong); on `tier_downgrade`
+  relaunch with `model: <cheap>` + `discovery_notes`, then proceed with the
+  returned `seam_plan`; on a direct `seam_plan` proceed (it was Tier 3). Optionally
+  apply the Tier-1/2 producer override to `seam-implementer`/`seam-reporter`.
+- *(optional)* `template/config/_models.md`: project-configurable `{strong, cheap}`
+  map baked into the coordinator, so model IDs aren't hardcoded in the prompt.
+
+**Validation first:** confirm in a live session that (a) the `Agent` `model`
+override takes effect per launch, (b) the early-exit + `discovery_notes` handoff
+works, (c) the strong model classifies tier reliably. C1 ships after the live run.
 
 ### C2. Fewer review rounds = fewer tokens
 Same mechanism as B1; every avoided round is a full artifact+code turn saved.
@@ -142,8 +187,8 @@ future sessions inherit it. Compounds quality over time.
 
 | Pri | Items | Why first |
 |-----|-------|-----------|
-| **P0 (now)** | A1 | Correctness defect; low effort |
-| **P1** | C1, B1/C2, B3 | Biggest cost + latency levers; moderate effort |
+| ~~P0~~ ✅ | A1 (+ naming cleanup) | Done — `2475287`, `b40a826` |
+| **P1 (next)** | **live validation run**, then C1, B1/C2, B3 | Biggest cost + latency levers; C1 spec ready (see C1) |
 | **P2** | B2, A2 | High value, more design/testing |
 | **P3** | B4, D1, D2, A3 | Incremental / compounding |
 
