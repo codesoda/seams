@@ -396,6 +396,7 @@ setup_pi_agents() {
     log "no built agents at $build_dir; run build.sh in the seams clone (or reinstall), then 'seams build'"
     return
   fi
+  log "baking .pi/agents from $build_dir (+ project config)"
   bake_agents "$build_dir" "$ROOT/.pi/agents" "$SEAMS_DIR/config"
   git_local_ignore "/.pi/agents"
 }
@@ -478,7 +479,8 @@ if [[ -n "$CONFIG_DIR" ]]; then
 fi
 
 log "checkout: $ROOT"
-log "template: $TEMPLATE"
+log "template: $TEMPLATE (config + README source)"
+log "build:    $SEAMS_HOME/build (baked-agent source)"
 mkdir -p "$SEAMS_DIR"
 
 # ── Shared layer (symlinks) ──────────────────────────────────────────────────
