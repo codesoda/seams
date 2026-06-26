@@ -52,6 +52,12 @@ mkdir -p "$SEAMS_HOME/bin" "$BIN_DIR"
 
 if [[ "$MODE" == "local" ]]; then
   log "local clone install from: $REPO"
+  # Stage 1 dist build: render shared partials into build/ before the manifest
+  # is regenerated so curl installs ship the same shared-rendered agents.
+  if [[ -f "$REPO/build.sh" ]]; then
+    chmod +x "$REPO/build.sh" 2>/dev/null || true
+    if bash "$REPO/build.sh"; then log "ran build.sh (rendered shared partials -> build/)"; fi
+  fi
   # Keep manifest.txt in sync with this checkout so curl installs match.
   if [[ -f "$REPO/bin/gen-manifest.sh" ]]; then
     chmod +x "$REPO/bin/gen-manifest.sh" 2>/dev/null || true
@@ -63,9 +69,10 @@ if [[ "$MODE" == "local" ]]; then
   # ~/.seams entries are symlinks back to the clone (auto-updating).
   ln -sfn "$REPO/bin/seams.sh" "$SEAMS_HOME/bin/seams.sh"
   ln -sfn "$REPO/template"     "$SEAMS_HOME/template"
+  ln -sfn "$REPO/build"        "$SEAMS_HOME/build"
   ln -sfn "$REPO/install.sh"   "$SEAMS_HOME/install.sh"
   [[ -f "$REPO/manifest.txt" ]] && ln -sfn "$REPO/manifest.txt" "$SEAMS_HOME/manifest.txt"
-  log "symlinked ~/.seams/{bin/seams.sh,template,install.sh,manifest.txt} -> clone"
+  log "symlinked ~/.seams/{bin/seams.sh,template,build,install.sh,manifest.txt} -> clone"
 else
   log "remote install from: $RAW_BASE"
   fetch "$RAW_BASE/manifest.txt" "$SEAMS_HOME/manifest.txt"

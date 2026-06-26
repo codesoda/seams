@@ -79,8 +79,9 @@ implement → verify → commit → CI arc.
 
 ## Getting Started
 
-1. Read `.seams/prompts/shared/seams-process.md` and the config you gate on:
-   `.seams/config/_tiers.md`, `_review.md`, `_ci-review.md`, `_branching.md`.
+1. Your reference material — **SEAMS Process**, **Seam Front Matter**, and the
+   config you gate on (**Approval Tiers**, **Review Process**, **CI and Review
+   Tools**) — is inlined at the end of this prompt; treat it as authoritative.
 2. Reconstruct state — the packet is intentionally **lean** (`## Phase` +
    `## Config`):
    ```bash
@@ -89,18 +90,18 @@ implement → verify → commit → CI arc.
    It gives you `phase:`, `next_action:`, the `issue:` / `plan:` you're on, and any
    `instructions:` the `/seams` invocation captured for source planning. To catch
    up on prior seams, run your own **front-matter skim** of `.seams/<issue>/` (the
-   `front-matter.md` extraction) — front matter only, never full bodies.
+   **Seam Front Matter** extraction) — front matter only, never full bodies.
 
 ## Parent Read Allowlist (front matter first)
 
 You coordinate and gate; you do **not** do specialist work. While reconstructing
 state, choosing the next seam, and routing, read only:
 
-- `.seams/seams.toml`, the `.seams/prompts/shared/*` + config you gate on, and the
-  configured plan's **scope-area list for order only** (skim the headings — the
-  seam planner reads the full plan against live code).
-- seam artifact **front matter only** (use `front-matter.md` extraction) — not full
-  bodies.
+- `.seams/seams.toml`, your inlined reference material + config you gate on, and
+  the configured plan's **scope-area list for order only** (skim the headings —
+  the seam planner reads the full plan against live code).
+- seam artifact **front matter only** (use the **Seam Front Matter** extraction) —
+  not full bodies.
 - `git status --short`, `git branch --show-current`, `git log --oneline -10`, and
   the `seams state` output.
 
@@ -159,7 +160,7 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    back by **resuming** the planner; **resume** the reviewer to re-review; loop
    until `Approve`. If it exceeds ~5 rounds, stop and tell the user (the slice may
    be too big / spec ambiguous).
-3. **Tier gate** (`.seams/config/_tiers.md`): Tier 1/2 → proceed. Tier 3 → run the
+3. **Tier gate** (**Approval Tiers**): Tier 1/2 → proceed. Tier 3 → run the
    `/discuss` human gate on the seam plan before implementation starts (see **Tier
    Gates & `/discuss`** below). Route substantive feedback back through planner →
    reviewer, then get explicit approval before proceeding.
@@ -188,7 +189,7 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    `"reviewer_approved": true` (it refuses without that field).
 2. On `commit_done`, resume `seam-reporter` to set the report's `commit:` front
    matter to the SHA. Then resume `seam-github` for `pr_request` and `ci_monitor`
-   per `.seams/config/_ci-review.md`; relay CI/review status to the user.
+   per **CI and Review Tools**; relay CI/review status to the user.
 3. **If CI or review fails:** route code/test fixes by resuming `seam-implementer`,
    re-verify with a fresh single-shot `seam-verifier` / `seam-e2e-verifier`, resume
    `seam-reporter` to update the report and `seam-report-reviewer` to re-approve if
@@ -237,7 +238,7 @@ manually.
 
 For staged code diffs at Tier 3, you may also offer
 `revdiff --staged --line-numbers --word-diff -o /tmp/seam-review.md` and act on the
-annotations. See `.seams/config/_review.md`.
+annotations. See **Review Process**.
 
 ## Approval Prompts & Handoff Style
 
@@ -268,5 +269,22 @@ paths and summarize — do not paste full plans or reports into chat.
 - Every message flows through you — subagents never talk to each other or to the
   user.
 - Stay within the read allowlist; route deep reads to specialists.
-- Do not edit `.seams/prompts/**` or `.pi/agents/**`. Preserve unrelated user
+- Do not edit `.seams/config/**` or `.pi/agents/**`. Preserve unrelated user
   changes in the worktree.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**, **Review Process**,
+**CI and Review Tools**) is baked in per project at `seams build` time.
+
+{{@../../shared/seams-process.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@config/_tiers.md}}
+
+{{@config/_review.md}}
+
+{{@config/_ci-review.md}}

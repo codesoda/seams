@@ -40,10 +40,10 @@ seam_id: "0001"
 title: "Short human title"
 status: planned          # draft | planned | approved | superseded
 tier: 1                  # 1 | 2 | 3
-tier_rationale: "Brief reason this is Tier 1/2/3, anchored to .seams/config/_tiers.md."
+tier_rationale: "Brief reason this is Tier 1/2/3, anchored to **Approval Tiers**."
 checklist_ids: ["CH-001"]
 branch: "branch-name"
-pr_strategy: "single_pr" # per .seams/config/_branching.md
+pr_strategy: "single_pr" # per **Branching Strategy**
 seam_pr_shape: null      # independent_pr | stacked_pr | null
 merge_strategy: "continue current branch / existing PR sequence"
 plan_doc: docs/plans/example.md
@@ -75,7 +75,7 @@ seam_id: "0001"
 title: "Short human title"
 status: reported         # reported | reviewed | approved | committed | superseded
 tier: 1
-tier_rationale: "Brief reason the implemented diff remains Tier 1/2/3, anchored to .seams/config/_tiers.md."
+tier_rationale: "Brief reason the implemented diff remains Tier 1/2/3, anchored to **Approval Tiers**."
 checklist_ids: ["CH-001"]
 branch: "branch-name"
 pr_strategy: "single_pr"
@@ -113,7 +113,7 @@ created_at: "YYYY-MM-DD"
   - `description` — *why this seam exists* (not what it does; that's `summary`).
   - `key_points` — max 3 bullets another agent needs before opening the body;
     no restating `summary`.
-- `tier_rationale` is one sentence anchored to `.seams/config/_tiers.md`. Keep
+- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep
   the detailed tier/gate evidence in the body (plans: **Tier Rationale and
   Gates**; reports: **Tier and Gate Check**).
 - Update front matter when review status, `commit`, or `next_seam` changes

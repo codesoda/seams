@@ -19,12 +19,168 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
 PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-session}"
 
+# ── Template renderer ────────────────────────────────────────────────────────
+# Expands {{@...}} include markers in a prompt template.
+#   {{@relative/path.md}}  resolved against the including file's dir; recursive.
+#   {{@config/<name>}}     resolved against $RENDER_CONFIG_DIR; inlined RAW (no
+#                          recursion). If RENDER_CONFIG_DIR is unset, the marker
+#                          is left verbatim so a later (project) build expands it.
+# Markers whose name has whitespace or '}' are not includes and pass through.
+RENDER_CONFIG_DIR=""
+
+render_die() { printf '[seams render] ERROR: %s\n' "$*" >&2; exit 1; }
+
+render_canonical_file() {
+  local file="$1" dir base
+  [[ -f "$file" ]] || render_die "file not found: $file"
+  dir="$(cd "$(dirname "$file")" && pwd -P)"
+  base="$(basename "$file")"
+  printf '%s/%s' "$dir" "$base"
+}
+
+render_stack_contains() {
+  local needle="$1" item
+  shift || true
+  for item in "$@"; do [[ "$item" == "$needle" ]] && return 0; done
+  return 1
+}
+
+render_cycle_die() {
+  local repeated="$1" item in_cycle=0
+  shift || true
+  printf '[seams render] ERROR: circular include detected:\n' >&2
+  for item in "$@"; do
+    [[ "$item" == "$repeated" ]] && in_cycle=1
+    [[ "$in_cycle" == 1 ]] && printf '  %s\n' "$item" >&2
+  done
+  printf '  %s\n' "$repeated" >&2
+  exit 1
+}
+
+render_file() {
+  local file="$1"; shift || true
+  local abs dir line rest before after after_open include raw include_abs did_include
+  abs="$(render_canonical_file "$file")"
+  render_stack_contains "$abs" "$@" && render_cycle_die "$abs" "$@"
+  dir="$(dirname "$abs")"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    rest="$line"; did_include=0
+    while [[ "$rest" == *'{{@'* ]]; do
+      before="${rest%%'{{@'*}"
+      after_open="${rest#*'{{@'}"
+      [[ "$after_open" == *'}}'* ]] || break
+      raw="${after_open%%'}}'*}"
+      raw="${raw%"${raw##*[![:space:]]}"}"   # rstrip
+      if [[ -z "$raw" || "$raw" == *[[:space:]]* || "$raw" == *'}'* ]]; then
+        printf '%s' "${before}{{@"; rest="$after_open"; continue
+      fi
+      after="${after_open#*'}}'}"
+      if [[ "$raw" == config/* ]]; then
+        # Config namespace: raw inline (no recursion), or defer when no config dir.
+        if [[ -n "$RENDER_CONFIG_DIR" ]]; then
+          [[ -f "$RENDER_CONFIG_DIR/${raw#config/}" ]] || render_die "config file not found: $RENDER_CONFIG_DIR/${raw#config/}"
+          printf '%s' "$before"; cat "$RENDER_CONFIG_DIR/${raw#config/}"
+          rest="$after"; did_include=1
+        else
+          printf '%s' "${before}{{@${raw}}}"; rest="$after"
+        fi
+        continue
+      fi
+      case "$raw" in
+        /*) include="$raw" ;;
+        *)  include="$dir/$raw" ;;
+      esac
+      include_abs="$(render_canonical_file "$include")"
+      printf '%s' "$before"
+      render_file "$include_abs" "$@" "$abs"
+      rest="$after"; did_include=1
+    done
+    if [[ "$did_include" == 1 && -z "$rest" ]]; then continue; fi
+    printf '%s\n' "$rest"
+  done < "$abs"
+}
+
+# seams render <file> [--config <dir>] [--out <file>]
+cmd_render() {
+  local file="" out=""
+  RENDER_CONFIG_DIR=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --config) RENDER_CONFIG_DIR="${2:-}"; [[ -n "$RENDER_CONFIG_DIR" ]] || die "--config needs a dir"; shift 2 ;;
+      --out)    out="${2:-}"; [[ -n "$out" ]] || die "--out needs a path"; shift 2 ;;
+      -*)       die "unknown render option: $1" ;;
+      *)        [[ -z "$file" ]] || die "render takes exactly one file"; file="$1"; shift ;;
+    esac
+  done
+  [[ -n "$file" ]] || die "usage: seams render <file> [--config <dir>] [--out <file>]"
+  if [[ -n "$RENDER_CONFIG_DIR" ]]; then
+    [[ -d "$RENDER_CONFIG_DIR" ]] || die "config dir not found: $RENDER_CONFIG_DIR"
+    RENDER_CONFIG_DIR="$(cd "$RENDER_CONFIG_DIR" && pwd -P)"
+  fi
+  if [[ -n "$out" ]]; then
+    mkdir -p "$(dirname "$out")"
+    render_file "$file" > "$out.tmp" && mv "$out.tmp" "$out"
+  else
+    render_file "$file"
+  fi
+}
+
+# True if $out is missing or older than its source or any config file.
+agent_stale() {
+  local out="$1" src="$2" cfg_dir="$3" f
+  [[ -f "$out" ]] || return 0
+  [[ "$src" -nt "$out" ]] && return 0
+  for f in "$cfg_dir"/*; do [[ -e "$f" && "$f" -nt "$out" ]] && return 0; done
+  return 1
+}
+
+# Render every built agent into $dst_dir, inlining project config. Stale-only
+# unless force=1. Sets RENDER_CONFIG_DIR for render_file (dynamic scope).
+bake_agents() {
+  local build_dir="$1" dst_dir="$2" cfg_dir="$3" force="${4:-0}" src base out n=0
+  RENDER_CONFIG_DIR="$(cd "$cfg_dir" && pwd -P)"
+  mkdir -p "$dst_dir"
+  for src in "$build_dir"/*.md; do
+    [[ -e "$src" ]] || continue
+    base="$(basename "$src")"; out="$dst_dir/$base"
+    if [[ "$force" != 1 ]] && ! agent_stale "$out" "$src" "$cfg_dir"; then continue; fi
+    render_file "$src" > "$out.tmp" && mv "$out.tmp" "$out"
+    log "baked $(basename "$dst_dir")/$base"; n=$((n+1))
+  done
+  RENDER_CONFIG_DIR=""
+  return 0
+}
+
+# seams build [--force]: bake ~/.seams/build agents + project config -> .pi/agents.
+cmd_build() {
+  local force=0 root build_dir cfg
+  [[ "${1:-}" == "--force" ]] && force=1
+  root="$(project_root)"
+  cfg="$root/.seams/config"
+  [[ -d "$cfg" ]] || die "no .seams/config in $root; run 'seams setup' first"
+  build_dir="$SEAMS_HOME/build/pi/agents"
+  [[ -d "$build_dir" ]] || die "no built agents at $build_dir; run build.sh in the seams clone or reinstall"
+  bake_agents "$build_dir" "$root/.pi/agents" "$cfg" "$force"
+  git_local_ignore_global "/.pi/agents"
+}
+
+# Top-level twin of setup's git_local_ignore (that one lives in the setup subshell).
+git_local_ignore_global() {
+  local pattern="$1" exclude
+  exclude="$(git rev-parse --git-path info/exclude 2>/dev/null || true)"
+  [[ -n "$exclude" ]] || return 0
+  mkdir -p "$(dirname "$exclude")"
+  grep -qxF "$pattern" "$exclude" 2>/dev/null || printf '%s\n' "$pattern" >> "$exclude"
+}
+
 usage() {
   cat <<'USAGE'
 Usage:
   seams                 Same as `seams run`
   seams run             Start SEAMS in the current repo; offer setup if needed
   seams setup [args]    Set up SEAMS in the current repo
+  seams build [--force] Bake .pi/agents from built prompts + project config
+  seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
@@ -82,15 +238,15 @@ It creates a local .seams/ in the current checkout and wires it to this seams
 project:
 
   symlinked from the seams template (shared, auto-updating):
-    .seams/prompts              .seams/README.md
-    .seams/config/<file>        (per file — see --config)
+    .seams/README.md
+    .seams/config/<file>        (per file — see --config; baked into agents)
 
   real local files (project / checkout specific):
     .seams/seams.toml           (issue/session slug / branch_prefix / optional plan)
     .seams/<issue>/             (seam plans + reports)
 
-  pi-subagents:
-    .pi/agents/<agent>.md           (SEAMS specialist agents for pi-subagents)
+  pi-subagents (baked real files: shared partials + project config inlined):
+    .pi/agents/<agent>.md           (self-contained SEAMS specialist agents)
     .pi/settings.json               (project-local install of the pi-subagents
                                      extension, unless already installed; this
                                      is what gives the coordinator the Agent tool)
@@ -231,21 +387,16 @@ setup_config() {
   fi
 }
 
+# Bake the self-contained agents into .pi/agents: render each built agent
+# (shared partials already inlined) with this project's config inlined. Real
+# files, not symlinks, so the coordinator's Agent tool loads them directly.
 setup_pi_agents() {
-  local src_dir="$TEMPLATE/pi/agents" dst_dir="$ROOT/.pi/agents" f base dst
-  [[ -d "$src_dir" ]] || { log "no pi subagent definitions at $src_dir; skipping"; return; }
-  mkdir -p "$dst_dir"
-  for f in "$src_dir"/*.md; do
-    [[ -e "$f" ]] || continue
-    base="$(basename "$f")"
-    dst="$dst_dir/$base"
-    if [[ -e "$dst" || -L "$dst" ]]; then
-      log ".pi/agents/$base exists; leaving as-is"
-      continue
-    fi
-    ln -s "$f" "$dst"
-    log "linked .pi/agents/$base -> $f"
-  done
+  local build_dir="$SEAMS_HOME/build/pi/agents"
+  if [[ ! -d "$build_dir" ]]; then
+    log "no built agents at $build_dir; run build.sh in the seams clone (or reinstall), then 'seams build'"
+    return
+  fi
+  bake_agents "$build_dir" "$ROOT/.pi/agents" "$SEAMS_DIR/config"
   git_local_ignore "/.pi/agents"
 }
 
@@ -311,7 +462,7 @@ done
 SEAMS_HOME="$(cd "$(dirname "$SETUP_SRC")/.." && pwd -P)"
 TEMPLATE="$SEAMS_HOME/template"
 [[ -d "$TEMPLATE" ]] || die "seams template not found at $TEMPLATE"
-[[ -d "$TEMPLATE/prompts" ]] || die "template is missing prompts/ at $TEMPLATE/prompts"
+[[ -d "$TEMPLATE/config" ]] || die "template is missing config/ at $TEMPLATE/config"
 command -v yq >/dev/null 2>&1 || die "yq CLI not found in PATH (needed to read/write seams.toml)"
 
 # ── Resolve the consumer checkout ────────────────────────────────────────────
@@ -331,7 +482,8 @@ log "template: $TEMPLATE"
 mkdir -p "$SEAMS_DIR"
 
 # ── Shared layer (symlinks) ──────────────────────────────────────────────────
-link_shared "$TEMPLATE/prompts"   "$SEAMS_DIR/prompts"   "prompts"
+# Shared methodology docs are baked into the agents at build time, so only the
+# project README and the overridable config files are linked here.
 link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
 setup_config
 setup_pi_agents
@@ -489,15 +641,21 @@ USAGE
     if [[ "$dry" == "1" ]]; then printf '[seams] dry-run: ' >&2; printf '%q ' "$@" >&2; printf '\n' >&2; else "$@"; fi
   }
 
-  # Remove SEAMS-owned .pi/agents symlinks (those pointing into the SEAMS template),
-  # then prune the dir if it is left empty.
+  # Remove SEAMS-owned .pi/agents entries: baked real files matching a built
+  # agent name, plus any legacy symlinks into the SEAMS template. Then prune the
+  # dir if empty.
   if [[ -d "$root/.pi/agents" ]]; then
-    for f in "$root"/.pi/agents/*; do
-      [[ -L "$f" ]] || continue
-      tgt="$(readlink "$f")"
-      case "$tgt" in
-        */template/pi/agents/*) log "removing .pi/agents/$(basename "$f")"; do_run rm -f "$f" ;;
-      esac
+    local build_agents="$SEAMS_HOME/build/pi/agents" base
+    for f in "$root"/.pi/agents/*.md; do
+      [[ -e "$f" || -L "$f" ]] || continue
+      base="$(basename "$f")"
+      if [[ -e "$build_agents/$base" ]]; then
+        log "removing .pi/agents/$base"; do_run rm -f "$f"; continue
+      fi
+      if [[ -L "$f" ]]; then
+        tgt="$(readlink "$f")"
+        case "$tgt" in */template/pi/agents/*) log "removing .pi/agents/$base"; do_run rm -f "$f" ;; esac
+      fi
     done
     if [[ "$dry" != "1" ]]; then
       rmdir "$root/.pi/agents" 2>/dev/null || true
@@ -571,6 +729,10 @@ run() {
     fi
     return
   fi
+  # Re-bake any agents whose built source or project config changed since the
+  # last bake, so the coordinator always launches up-to-date specialists.
+  local build_dir="$SEAMS_HOME/build/pi/agents"
+  [[ -d "$build_dir" && -d "$root/.seams/config" ]] && bake_agents "$build_dir" "$root/.pi/agents" "$root/.seams/config"
   run_coordinator
 }
 
@@ -579,6 +741,8 @@ case "$cmd" in
   -h|--help|help) usage ;;
   setup) shift; setup "$@" ;;
   run) shift; run "$@" ;;
+  build) shift; cmd_build "$@" ;;
+  render) shift; cmd_render "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;

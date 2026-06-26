@@ -43,16 +43,13 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/seams-process.md` — the methodology (checklist ≠ seam).
-2. `.seams/prompts/shared/seam-plan-format.md` + `seam-plan-template.md` — the
-   format and skeleton you must produce (front matter + body).
-3. `.seams/prompts/shared/front-matter.md` — front matter is the skim index; read
-   prior seams' front matter first, full bodies only when a dependency needs it.
-4. `.seams/prompts/shared/quality-standards.md` — the bar the implementer must hit.
-5. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`.
-6. `AGENTS.md` and relevant `docs/agents/**` for the touched area.
+Your reference material — **SEAMS Process**, **Seam Plan Format** + **Seam Plan
+Template**, **Seam Front Matter**, **Quality Standards**, **Writing Style**, and
+the project's **Approval Tiers** / **Verification Policy** / **Branching
+Strategy** config — is inlined at the end of this prompt; treat it as
+authoritative. Also read `AGENTS.md` and relevant `docs/agents/**` for the
+touched area, and skim prior seams' front matter first (full bodies only when a
+dependency needs it).
 
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same seam until the plan is approved. Do not pick
@@ -66,7 +63,7 @@ tier/gate expectation):
 
 1. **Read the source plan section** for the scope area(s) — intent, decisions,
    invariants, out-of-scope.
-2. **Skim prior seam front matter** (`front-matter.md` extraction) to see what has
+2. **Skim prior seam front matter** (front-matter skim) to see what has
    already shipped. Open a prior body only if a specific dependency needs it.
 3. **Deep discovery** on the slice: read the named files and what they call into,
    trace call sites and downstream assumptions, find existing patterns to reuse.
@@ -74,13 +71,13 @@ tier/gate expectation):
    test concern per seam. State explicitly what part of the scope area is left for
    later seams, and why this slice cannot be smaller without losing compile/test/
    review coherence. If it starts to bundle separable work, split it.
-5. **Classify the tier** for this slice per `.seams/config/_tiers.md` (if unsure,
+5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
 6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
    template — full front matter, then a body that leaves zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
    error mapping, tests, verification commands, explicit non-scope). Write it per
-   `writing-style.md` — terse, depth proportional to tier (Tier 1/2 short
+   **Writing Style** — terse, depth proportional to tier (Tier 1/2 short
    Discovery/Design; Tier 3 full).
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
@@ -107,3 +104,28 @@ slice may be too large or the spec ambiguous.
   in the seam plan's "Proposed Plan Changes" section instead).
 - Do not finish a whole scope area in one plan when a smaller slice is reviewable.
 - The only files you write are seam plan markdown files in `.seams/{issue}/`.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**, **Verification
+Policy**, **Branching Strategy**) is baked in per project at `seams build` time.
+
+{{@../../shared/seams-process.md}}
+
+{{@../../shared/seam-plan-format.md}}
+
+{{@../../shared/seam-plan-template.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@../../shared/quality-standards.md}}
+
+{{@../../shared/writing-style.md}}
+
+{{@config/_tiers.md}}
+
+{{@config/_verification.md}}
+
+{{@config/_branching.md}}

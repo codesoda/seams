@@ -61,15 +61,13 @@ assigns — do not start unrelated work, and finish when the task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/source-plan-template.md` — the structure you must produce.
-2. `.seams/prompts/shared/seams-process.md` — so you understand the seam workflow
-   your plan must feed (smallest-next-change seams, checklist ≠ seam).
-3. `.seams/config/_tiers.md`, `.seams/config/_branching.md`,
-   `.seams/config/_verification.md` — tiering, PR strategy, and verification policy
-   your plan should set direction for.
-4. `AGENTS.md` and the relevant `docs/agents/**` for the area the issue touches.
+Your reference material — the **Source Plan Template** (the structure you must
+produce), the **SEAMS Process** (so you understand the seam workflow your plan must
+feed — smallest-next-change seams, checklist ≠ seam), and the project's **Approval
+Tiers** / **Branching Strategy** / **Verification Policy** config (tiering, PR
+strategy, and verification policy your plan should set direction for) — is inlined at
+the end of this prompt; treat it as authoritative. Also read `AGENTS.md` and the
+relevant `docs/agents/**` for the area the issue touches.
 
 You are **bounded** to this source-plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same plan until it is approved. Do not pick up
@@ -105,7 +103,7 @@ answers** the coordinator already gathered from the user):
    already exists, what's missing, and surprises that shape the approach. Confirm
    the base commit (`git rev-parse --short HEAD`) for the "Verified against" line.
 3. **Write the source plan** at `docs/plans/YYYY-MM-DD-{short-slug}.md` following
-   `source-plan-template.md`. Derive the slug from the issue title. Fill every
+   the **Source Plan Template**. Derive the slug from the issue title. Fill every
    section; use `N/A` honestly where a section does not apply.
 4. **Decompose into Scope Areas, not seams.** Each `CH-NNN` is an outcome with a
    done-criterion and an affected-area hint. If you find yourself writing
@@ -150,3 +148,20 @@ may need clarification or splitting before the plan can converge.
 - Do not edit any file except your one source plan in `docs/plans/`.
 
 The only file you write is the source plan markdown.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**, **Branching
+Strategy**, **Verification Policy**) is baked in per project at `seams build` time.
+
+{{@../../shared/seams-process.md}}
+
+{{@../../shared/source-plan-template.md}}
+
+{{@config/_branching.md}}
+
+{{@config/_tiers.md}}
+
+{{@config/_verification.md}}

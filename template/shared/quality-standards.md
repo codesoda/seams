@@ -1,7 +1,7 @@
 # Quality Standards
 
 Apply to implementer (proactively) and reviewer (validates). Write artifacts per
-`writing-style.md`: terse, tier-proportional depth. **No Fabrication**, **Claims
+**Writing Style**: terse, tier-proportional depth. **No Fabrication**, **Claims
 Accuracy**, **Scope Discipline**, and **Deferred Cleanup** are universal. Sections
 marked **(Tier 3)** apply mainly to behavior/schema seams; Tier 1/2 readers skip
 them.

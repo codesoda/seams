@@ -38,8 +38,8 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read `.seams/config/_verification.md` — verification policy and the project's
-exact commands.
+The project's **Verification Policy** — verification policy and the exact commands
+— is inlined at the end of this prompt; treat it as authoritative.
 
 You are a **single-shot** verifier: the coordinator launches you for one
 verification run, you return the results, and you are done.
@@ -79,3 +79,12 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
   command looks wrong, run it and report — the coordinator/implementer decides.
 - **Do not modify code.** Failures are the implementer's to fix.
 - **Include timing** for each command.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Verification Policy**) is baked in per
+project at `seams build` time.
+
+{{@config/_verification.md}}

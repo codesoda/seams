@@ -39,12 +39,10 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/seams-process.md`, `quality-standards.md`,
-   `front-matter.md`.
-2. `.seams/config/_verification.md`, `_branching.md`, `_tiers.md`.
-3. `AGENTS.md` and relevant `docs/agents/**` for the touched area.
+Your reference material — **SEAMS Process**, **Quality Standards**, **Seam Front
+Matter**, and the project's **Verification Policy** config — is inlined at the end
+of this prompt; treat it as authoritative. Also read `AGENTS.md` and relevant
+`docs/agents/**` for the touched area.
 
 Read the **approved seam plan in full** when you receive it. For prior seams, read
 front matter only unless the coordinator assigns a specific prior body. You are
@@ -60,7 +58,7 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    import, unexpected constraint), **stop and report the divergence** to the
    coordinator instead of quietly redesigning. If implementation reveals separable
    work the plan bundled, stop and ask the coordinator whether to split a new seam.
-3. **Self-check against `quality-standards.md`.** **Tier 3 (behavior/schema):**
+3. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,
    tenant scoping, Sentry on new error paths. (Tier 1/2 skip this list.)
 4. **Request verification** — do NOT run verification yourself. Send the
@@ -86,3 +84,18 @@ self-checking, requesting verification, fixing finding k).
 - Do not hand-edit generated caches (e.g. `.sqlx`).
 - Do not edit prior seam artifacts unless the coordinator assigns it.
 - Preserve unrelated user changes in the worktree.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Verification Policy**) is baked in per
+project at `seams build` time.
+
+{{@../../shared/seams-process.md}}
+
+{{@../../shared/quality-standards.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@config/_verification.md}}

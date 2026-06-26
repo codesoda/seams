@@ -91,12 +91,15 @@ verify_common_setup() {
   local repo="$1" issue="$2"
   # Real local runtime files.
   assert_file "$repo/.seams/seams.toml"
-  # Shared template layer (symlinks back to the template).
-  assert_symlink "$repo/.seams/prompts"
   assert_symlink "$repo/.seams/README.md"
-  # pi-subagents specialist agents + coordinator linked into .pi/agents.
-  assert_symlink "$repo/.pi/agents/coordinator.md"
-  assert_symlink "$repo/.pi/agents/seam-planner.md"
+  # Shared methodology docs are baked into the agents, not linked.
+  [[ -e "$repo/.seams/prompts" ]] && fail "unexpected .seams/prompts (shared is baked, not linked)"
+  # Specialist agents are baked REAL files in .pi/agents: shared partials and
+  # project config inlined, no unresolved include markers.
+  assert_file "$repo/.pi/agents/coordinator.md"
+  assert_file "$repo/.pi/agents/seam-planner.md"
+  grep -q '{{@' "$repo/.pi/agents/seam-planner.md" && fail "unbaked include marker in seam-planner.md"
+  grep -q '^# Approval Tiers' "$repo/.pi/agents/seam-planner.md" || fail "project config not baked into seam-planner.md"
   [[ -d "$repo/.seams/$issue" ]] || fail "expected issue artifact dir .seams/$issue"
 }
 

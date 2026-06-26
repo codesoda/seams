@@ -1,9 +1,9 @@
 # Seam Report Template
 
 Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-report.md` (same `NNNN`
-as the plan). The YAML front matter is the skim index (see `front-matter.md`);
+as the plan). The YAML front matter is the skim index (see **Seam Front Matter**);
 the sections below it are the full reviewable body. Field semantics live in
-`seam-report-format.md`.
+**Seam Report Format**.
 
 ```markdown
 ---
@@ -13,12 +13,12 @@ seam_id: "0001"
 title: "Short title"
 status: reported
 tier: 1
-tier_rationale: "Tier 1 because the implemented diff remains docs/config/test-only per .seams/config/_tiers.md."
+tier_rationale: "Tier 1 because the implemented diff remains docs/config/test-only per **Approval Tiers**."
 checklist_ids: ["CH-001"]
 branch: "branch-name"
-pr_strategy: "{per .seams/config/_branching.md}"
-seam_pr_shape: "{per .seams/config/_branching.md}"
-merge_strategy: "{per .seams/config/_branching.md}"
+pr_strategy: "{per **Branching Strategy**}"
+seam_pr_shape: "{per **Branching Strategy**}"
+merge_strategy: "{per **Branching Strategy**}"
 plan_doc: docs/plans/example.md
 plan_path: .seams/GH-000/0001-CH-001-example-plan.md
 description: "Describe what this report contains and what changed."
@@ -42,7 +42,7 @@ created_at: "YYYY-MM-DD"
 The front matter above is the skim index — seam plan path, issue, branch, tier,
 checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so
 there is no separate header. The sections below remain the full reviewable report
-body. Write terse and tier-proportional per `writing-style.md`; the report is a
+body. Write terse and tier-proportional per **Writing Style**; the report is a
 **delta against the approved plan**, not a re-description of it.
 
 ## Tier 3 Callout
@@ -52,7 +52,7 @@ of the Tier 3 work actually done in this seam, so it is the first thing the
 reviewer and human read. State **what Tier 3 change shipped**, **where it lives**
 (the What Changed entry / file + symbol), and its **blast radius** (the
 user-visible behavior or stored-data change now in the diff). See
-`seam-report-format.md` for the field semantics and the bar each line must hit.
+**Seam Report Format** for the field semantics and the bar each line must hit.
 Full evidence and gates remain in **Tier and Gate Check** below.
 
 ## What Changed
@@ -73,7 +73,7 @@ design. Call out anything that diverged from the plan.
 ## Tier and Gate Check
 
 - **Approved tier**: restate the plan's tier and the exact category from
-  `.seams/config/_tiers.md`.
+  **Approval Tiers**.
 - **Actual diff tier**: whether the staged diff still matches the approved tier.
   If the diff changes the tier or adds a new tier-driving surface, stop and route
   back to the coordinator instead of broadening the report.
@@ -90,7 +90,7 @@ no known standard was found.
 
 ## Production Deploy Safety
 
-State the deploy/merge safety required by `.seams/config/_branching.md`.
+State the deploy/merge safety required by **Branching Strategy**.
 
 ## Staged Files
 

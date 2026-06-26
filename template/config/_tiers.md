@@ -2,7 +2,7 @@
 
 Tiers classify seam risk and set the approval gate. Apply to both seam plans (before implementation) and seam reports (after implementation).
 
-Each tier requires verification before staging/commit; for the exact commands per tier see `_verification.md`.
+Each tier requires verification before staging/commit; for the exact commands per tier see **Verification Policy**.
 
 Every tier still requires:
 - A seam plan, reviewed by the reviewer agent.
@@ -19,7 +19,7 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously.
 
-**Verification**: required (see `_verification.md`).
+**Verification**: required (see **Verification Policy**).
 
 ## Tier 2 -- Mechanical No-Behavior-Change
 
@@ -29,7 +29,7 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously. Issues spotted later are flagged and addressed in a follow-up seam.
 
-**Verification**: required (see `_verification.md`).
+**Verification**: required (see **Verification Policy**).
 
 ## Tier 3 -- Behavior / Schema Change
 
@@ -39,7 +39,7 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before commit.
 
-**Verification**: required, including full FTUE at flow boundaries (see `_verification.md`).
+**Verification**: required, including full FTUE at flow boundaries (see **Verification Policy**).
 
 ## Default
 

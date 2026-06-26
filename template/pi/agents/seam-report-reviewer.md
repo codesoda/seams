@@ -40,10 +40,9 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/seam-report-format.md`, `front-matter.md`.
-2. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
+Your reference material — **Seam Report Format**, **Seam Front Matter**, **Writing
+Style**, and the project's **Approval Tiers** config — is inlined at the end of
+this prompt; treat it as authoritative.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,
@@ -67,8 +66,8 @@ approved.
   with a valid owning ID.
 - **Conciseness / delta** — flag wordiness, depth out of proportion to tier, or a
   report that re-describes the plan instead of stating the delta, as a **note**
-  per `writing-style.md`.
-- **Project invariants** (`_review.md`) — tenant scoping, additive Temporal/API/
+  per **Writing Style**.
+- **Project invariants** (the **Review Process**) — tenant scoping, additive Temporal/API/
   webhook contracts, reversible migrations, Sentry on new error paths, no
   hand-edited `.sqlx`, read/write transaction consistency.
 
@@ -92,3 +91,18 @@ matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
 - Do not edit files, stage, commit, or run formatters.
 - Do not review plans (that is the seam plan reviewer).
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
+project at `seams build` time.
+
+{{@../../shared/seam-report-format.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@../../shared/writing-style.md}}
+
+{{@config/_tiers.md}}

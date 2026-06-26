@@ -2,7 +2,7 @@
 
 A seam plan is written **before implementation** and reviewed by the seam plan reviewer (and the human for Tier 3 seams) before any code is touched.
 
-**Write it per `writing-style.md`:** terse prose, depth proportional to tier.
+**Write it per Writing Style:** terse prose, depth proportional to tier.
 Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered
 when one approach is obvious, risk matrix may be "None material." Tier 2 — short
 Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus
@@ -16,7 +16,7 @@ in the tier section or re-state front-matter fields in the body.
 
 ## Required: YAML front matter
 
-Every seam plan **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy `seam-plan-template.md` as the skeleton, fill in the front matter, then complete the body sections below. The body does not restate identifying fields in a header — they live only in the front matter.
+Every seam plan **must** begin with the YAML front-matter block defined in **Seam Front Matter** — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy **Seam Plan Template** as the skeleton, fill in the front matter, then complete the body sections below. The body does not restate identifying fields in a header — they live only in the front matter.
 
 ## File Naming
 
@@ -32,13 +32,13 @@ The sequence number (`NNNN`) is shared with the corresponding seam report. Never
 
 ## Identifying Fields Live in Front Matter
 
-There is no separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (`front-matter.md`) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
+There is no separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (**Seam Front Matter**) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
 
 **`merge_strategy`** (front matter) determines how the PR is created after commit:
 - **Independent to main** -- branch from `origin/main`, PR targets `main`.
 - **Stack on PR #NNN** -- branch from the named PR's branch, PR targets that branch (or `main` if the base has already merged). Reference the stack in the plan body where relevant.
 
-The reviewer should validate the merge strategy choice against `_branching.md` and the plan's stacking decisions.
+The reviewer should validate the merge strategy choice against **Branching Strategy** and the plan's stacking decisions.
 
 ## Required Sections
 
@@ -107,7 +107,7 @@ If no plan changes are needed, state "None" explicitly.
 ### Test Plan
 
 - What tests will be written or updated.
-- What verification will be run (referencing `_verification.md` policy).
+- What verification will be run (referencing **Verification Policy**).
 - What the expected outcomes are.
 - Whether slow-path verification is recommended for this seam and why.
 

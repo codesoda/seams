@@ -18,7 +18,7 @@ You are an agent in a SEAMS session. This document is the process you must follo
 
 ## The Execution Loop
 
-For each checklist item, repeat this loop. Tier-proportional: Tier 1/2 may collapse steps (e.g. fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: `.seams/config/_tiers.md`.
+For each checklist item, repeat this loop. Tier-proportional: Tier 1/2 may collapse steps (e.g. fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
 
 ### Phase A: Plan and Review
 
@@ -26,7 +26,7 @@ For each checklist item, repeat this loop. Tier-proportional: Tier 1/2 may colla
 2. **Discover** -- investigate relevant code before proposing changes. Read files, trace call sites, understand what's in place.
 3. **Write a seam plan** -- structured artifact: what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
 4. **Reviewer reviews the plan** -- separate agent validates approach, risk assessment, tier classification, scope.
-5. **Tier gate** (per `.seams/config/_tiers.md`): Tier 1/2 implementation starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
+5. **Tier gate** (per **Approval Tiers**): Tier 1/2 implementation starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
 
 ### Phase B: Implement and Review
 
@@ -85,7 +85,7 @@ Write an amended seam plan, get it re-reviewed, then continue.
 
 ## Deferred Cleanup
 
-Brownfield work often requires temporary bridge code. Every instance must be tracked per the `// TODO @agent: CH-XXX` rule in `quality-standards.md` ("Deferred Cleanup Accountability"). No temporary code exists without a named owner and a removal plan.
+Brownfield work often requires temporary bridge code. Every instance must be tracked per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code exists without a named owner and a removal plan.
 
 ## Completion Criteria
 

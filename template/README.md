@@ -62,11 +62,13 @@ live under `.pi/agents/`.
 - **`.seams/seams.toml`** — `[seams] issue`, `branch_prefix`, optional `plan`, and
   the `done = true` stop marker. The single source of truth for `seams state`.
 - **`.seams/config/_*.md`** — project gating rules: `_tiers.md`, `_review.md`,
-  `_ci-review.md`, `_branching.md`, `_verification.md`.
-- **`.seams/prompts/`** → symlink to the SEAMS template `prompts/` (shared):
-  - `shared/*.md` — `seams-process.md`, `quality-standards.md`, `front-matter.md`
-    (the skimmable artifact-index schema), and the plan/report formats and
-    templates the specialists read.
+  `_ci-review.md`, `_branching.md`, `_verification.md`. Linked from the template
+  (overridable per project) and **baked into the agents** at `seams build` time.
+- **shared methodology docs** (`template/shared/*.md` — `seams-process.md`,
+  `quality-standards.md`, `front-matter.md`, the plan/report formats/templates,
+  `writing-style.md`, `boundary-drift.md`) are **inlined into the agents** by the
+  dist build, so there is no `.seams/prompts` link — each `.pi/agents/*.md` is
+  self-contained.
 - **`.seams/<issue>/`** — per-issue seam plans and reports (front matter first,
   body below).
 

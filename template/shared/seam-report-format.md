@@ -2,11 +2,11 @@
 
 A seam report is written **after implementation** and reviewed by the seam report reviewer before the seam is committed. It documents what actually changed, what was verified, and how to review it.
 
-**Write it per `writing-style.md`:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description of it. State what the diff actually did and anything that diverged; for unchanged rationale, reference the plan path rather than repeating it. Tier 1/2 reports stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
+**Write it per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description of it. State what the diff actually did and anything that diverged; for unchanged rationale, reference the plan path rather than repeating it. Tier 1/2 reports stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
 
 ## Required: YAML front matter
 
-Every seam report **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body, and the `commit:` field records the seam's SHA so the coordinator can see at a glance which seams have shipped. Copy `seam-report-template.md` as the skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
+Every seam report **must** begin with the YAML front-matter block defined in **Seam Front Matter** — it is the skim index other agents and the coordinator read to catch up without opening the full body, and the `commit:` field records the seam's SHA so the coordinator can see at a glance which seams have shipped. Copy **Seam Report Template** as the skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
 
 ## File Naming
 
@@ -24,7 +24,7 @@ Examples:
 
 ## Identifying Fields Live in Front Matter
 
-There is no separate header section in the body. The seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (`front-matter.md`) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
+There is no separate header section in the body. The seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (**Seam Front Matter**) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
 
 ## Required Sections
 

@@ -1,4 +1,4 @@
-# Ownership-Boundary Repair
+# Boundary Drift Rules
 
 Shared guidance for planners and reviewers. Referenced instead of restated.
 

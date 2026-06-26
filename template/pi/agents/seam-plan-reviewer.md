@@ -40,12 +40,10 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/seams-process.md`, `seam-plan-format.md`,
-   `front-matter.md`.
-2. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`, `_review.md`.
-3. `AGENTS.md` and relevant `docs/agents/**`.
+Your reference material — **SEAMS Process**, **Seam Plan Format**, **Seam Front
+Matter**, **Writing Style**, the **Boundary Drift Rules**, and the project's
+**Approval Tiers** config — is inlined at the end of this prompt; treat it as
+authoritative. Also read `AGENTS.md` and relevant `docs/agents/**`.
 
 Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
@@ -62,19 +60,19 @@ until the plan is approved.
   tags, not proof the whole scope area should be one seam.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that could be separate commits.
-- **Tier classification** — correct per `.seams/config/_tiers.md`? Behavior/auth/
+- **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
 - **Front matter** — present, complete, and matching the body's tier/scope; the
-  three skim fields don't echo each other or the body (`front-matter.md`).
+  three skim fields don't echo each other or the body (per **Seam Front Matter**).
 - **Conciseness / tier-proportional depth** — flag wordiness, redundancy, or
   depth out of proportion to tier (e.g. a Tier 1 plan with full options-considered
-  Design Decisions) as a **note**, not a blocker, per `writing-style.md`.
+  Design Decisions) as a **note**, not a blocker, per **Writing Style**.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
-  `_review.md` (tenant scoping, additive contracts, reversible migrations,
+  the **Review Process** (tenant scoping, additive contracts, reversible migrations,
   ownership boundaries, etc.).
-- **Ownership-boundary repairs** — per `.seams/prompts/shared/boundary-drift.md`:
+- **Ownership-boundary repairs** — per the **Boundary Drift Rules**:
   if the seam touches code whose responsibility sits in the wrong layer, the plan
   must include the coupled repair or defer it with a concrete `CH-NNN` owner.
   Existing drift is not reason to leave the boundary wrong in code it touches.
@@ -92,7 +90,7 @@ Any failed check ⇒ `Request changes`. Call out overscope directly and ask for 
 split.
 
 Boundary repair coupled to the seam is a scope/requirements blocker, not a
-cosmetic note (`boundary-drift.md`). If the repair makes the seam too large,
+cosmetic note (per the **Boundary Drift Rules**). If the repair makes the seam too large,
 request a split or a specific deferred-cleanup marker; never silently approve a
 plan that preserves misplaced responsibility in code it touches.
 
@@ -109,3 +107,22 @@ findings or invent fresh nitpicks. Do not rubber-stamp.
 
 - Do not edit files, stage, commit, or run formatters.
 - Do not review reports (that is the seam report reviewer).
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
+project at `seams build` time.
+
+{{@../../shared/seams-process.md}}
+
+{{@../../shared/seam-plan-format.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@../../shared/writing-style.md}}
+
+{{@../../shared/boundary-drift.md}}
+
+{{@config/_tiers.md}}

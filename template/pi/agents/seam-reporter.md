@@ -36,13 +36,11 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Then read:
-
-1. `.seams/prompts/shared/seam-report-format.md` + `seam-report-template.md` — the
-   format and skeleton (front matter + body).
-2. `.seams/prompts/shared/front-matter.md` — set `commit` to the short SHA only
-   after commit; the state script keys completion off it.
-3. `.seams/config/_tiers.md`, `_verification.md`, `_branching.md`.
+Your reference material — **Seam Report Format** + **Seam Report Template** (the
+format and skeleton), **Seam Front Matter** (set `commit` to the short SHA only
+after commit; the state script keys completion off it), **Writing Style**, and the
+project's **Approval Tiers** config — is inlined at the end of this prompt; treat
+it as authoritative.
 
 Read the **approved seam plan in full** (the report must match it) and the current
 diff. For prior seams, read front matter only. You are **bounded** to this seam's
@@ -60,7 +58,7 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
 2. **Write the report** at `.seams/{issue}/NNNN-{ids}-{slug}-report.md` using the
    template — full front matter, then the body. Include every verification command
    and its exact result (Bugatti results need run IDs + evidence paths). Write per
-   `writing-style.md` — terse, tier-proportional; the report is a **delta against
+   **Writing Style** — terse, tier-proportional; the report is a **delta against
    the approved plan**, not a re-description (say "per plan" for unchanged design).
 3. **Tier and gate check** — restate the approved tier, confirm the actual diff did
    not introduce a new tier-driving surface, and list the required gates. If the
@@ -83,3 +81,20 @@ and `commit:` = the short SHA (the coordinator/github agent provides it).
 - Do not modify source files (only the report).
 - Do not commit or open PRs.
 - Do not broaden the report to cover work beyond the approved slice.
+
+---
+
+# Reference Material
+
+Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
+project at `seams build` time.
+
+{{@../../shared/seam-report-format.md}}
+
+{{@../../shared/seam-report-template.md}}
+
+{{@../../shared/front-matter.md}}
+
+{{@../../shared/writing-style.md}}
+
+{{@config/_tiers.md}}

@@ -27,7 +27,7 @@ The reviewer reads:
 
 ## Review Depth by Tier
 
-Tiers are defined in `_tiers.md`; this section sets review depth per tier, not the risk categories themselves.
+Tiers are defined in **Approval Tiers**; this section sets review depth per tier, not the risk categories themselves.
 
 ### Tier 1 -- Light Review
 
@@ -72,7 +72,7 @@ These apply to all reviews regardless of tier:
 - **Deferred cleanup** -- are all `// TODO @agent: CH-XXX` markers present and valid?
 - **No fabrication** -- are verification results real, not guessed?
 - **Bugatti coverage** -- did the seam consider bugatti? Were runs cited with run IDs and evidence paths?
-- **Ownership boundaries** -- responsibilities sit in the right layer (provider-specific derivations in backend/API read models not frontend; tenant scoping in repository/bootstrap primitives not ad hoc route SQL; identity semantics behind backend contracts not UI inference). Apply the repair-or-defer rule in `.seams/prompts/shared/boundary-drift.md`.
+- **Ownership boundaries** -- responsibilities sit in the right layer (provider-specific derivations in backend/API read models not frontend; tenant scoping in repository/bootstrap primitives not ad hoc route SQL; identity semantics behind backend contracts not UI inference). Apply the repair-or-defer rule in the **Boundary Drift Rules**.
 
 ## Project-Specific Invariants
 
@@ -87,7 +87,7 @@ These checks must be performed on every review:
 - Before changing code in a new area, the implementer must have consulted `AGENTS.md` and any relevant docs in `docs/agents/`. The seam plan/report must cite what was consulted.
 - Query patterns should use targeted repo primitives. Flag queries that load unnecessary data when a more targeted method exists.
 - Read/write consistency across transaction boundaries -- pool reads cannot see uncommitted transaction writes.
-- Provider/integration-specific display derivations belong in backend/API read models (e.g. frontend consumes API `avatar_url`, not constructed GitHub URLs). See `.seams/prompts/shared/boundary-drift.md`.
+- Provider/integration-specific display derivations belong in backend/API read models (e.g. frontend consumes API `avatar_url`, not constructed GitHub URLs). See the **Boundary Drift Rules**.
 
 ## Review Verdict Format
 
@@ -112,7 +112,7 @@ Given that, avoid *avoidable* rounds:
 
 - **Review completely in one pass.** List every finding the first time; do not drip-feed issues you could have surfaced together. Most extra rounds trace to a finding round 1 should have caught.
 - **Cosmetic-only ⇒ note, not bounce.** If the *only* thing left is genuinely cosmetic (a typo, a wrong doc citation, a stale sentence), prefer `Approve with notes` over another full revision round. Anything touching behavior, scope, or tests stays a blocker.
-- **Boundary ownership drift is not cosmetic.** Require the natural boundary repair per `.seams/prompts/shared/boundary-drift.md` (a requirements/code-organization issue, not a style note), even when the drift predates the change, unless a concrete evidence-backed deferral is given.
+- **Boundary ownership drift is not cosmetic.** Require the natural boundary repair per the **Boundary Drift Rules** (a requirements/code-organization issue, not a style note), even when the drift predates the change, unless a concrete evidence-backed deferral is given.
 - **On revision rounds, re-verify prior findings and still raise any real blocker** -- newly introduced or missed earlier. Do not re-raise resolved findings or invent fresh cosmetic nitpicks.
 
 ## User Reviews

@@ -1,9 +1,9 @@
 # Seam Plan Template
 
 Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. The YAML front
-matter is the skim index (see `front-matter.md`); the sections below it are the
+matter is the skim index (see **Seam Front Matter**); the sections below it are the
 full reviewable body. Field semantics for every section live in
-`seam-plan-format.md`.
+**Seam Plan Format**.
 
 ```markdown
 ---
@@ -13,12 +13,12 @@ seam_id: "0001"
 title: "Short title"
 status: planned
 tier: 1
-tier_rationale: "Tier 1 because this is docs/config/test-only per .seams/config/_tiers.md."
+tier_rationale: "Tier 1 because this is docs/config/test-only per **Approval Tiers**."
 checklist_ids: ["CH-001"]
 branch: "branch-name"
-pr_strategy: "{per .seams/config/_branching.md}"
-seam_pr_shape: "{per .seams/config/_branching.md}"
-merge_strategy: "{per .seams/config/_branching.md}"
+pr_strategy: "{per **Branching Strategy**}"
+seam_pr_shape: "{per **Branching Strategy**}"
+merge_strategy: "{per **Branching Strategy**}"
 plan_doc: docs/plans/example.md
 description: "Describe what this plan contains and why this seam exists."
 summary: "One sentence summary."
@@ -39,14 +39,14 @@ created_at: "YYYY-MM-DD"
 The front matter above is the skim index — issue, branch, tier, checklist IDs,
 PR/merge strategy, and plan doc all live there, so there is no separate header.
 The sections below remain the full reviewable plan body. Write terse and
-tier-proportional per `writing-style.md`; keep all implementer-facing detail.
+tier-proportional per **Writing Style**; keep all implementer-facing detail.
 
 ## Tier 3 Callout
 
 **Tier 3 seams only — omit this section entirely for Tier 1/2.** Up-front summary
 of the risky surface so it is the first thing the reviewer and human read. State
 **what makes this Tier 3**, **where it lives** (Proposed Code Change entry), and
-its **blast radius**. See `seam-plan-format.md` for the field semantics and the
+its **blast radius**. See **Seam Plan Format** for the field semantics and the
 bar each line must hit. Full evidence and gates remain in **Tier Rationale and
 Gates** below.
 
@@ -68,12 +68,12 @@ lines.)*
 
 ## Tier Rationale and Gates
 
-- **Tier evidence**: cite the matching category from `.seams/config/_tiers.md`.
+- **Tier evidence**: cite the matching category from **Approval Tiers**.
   State exactly which surface makes the seam Tier 1, Tier 2, or Tier 3.
 - **Gate impact**: name the plan and report gates required by that tier. For
   Tier 3, state that reviewer approval plus a `/discuss` human plan approval are
   required before implementation, and report-reviewer approval plus a `/discuss`
-  human approval are required before commit (see `.seams/config/_review.md`).
+  human approval are required before commit (see **Review Process**).
 - **Risk alignment**: how the risk matrix below supports the tier. If the tier is
   high only because independent concerns were bundled, split the seam instead.
 
@@ -91,7 +91,7 @@ known. A complete plan leaves zero architecture decisions for the implementer.
 
 ## Production Deploy Safety
 
-State the deploy/merge safety required by `.seams/config/_branching.md`.
+State the deploy/merge safety required by **Branching Strategy**.
 
 ## Proposed Plan Changes
 
@@ -100,7 +100,7 @@ State `None` when there are no plan-document changes.
 ## Test Plan
 
 List tests to add/update and the exact verification commands to run (per
-`.seams/config/_verification.md`).
+**Verification Policy**).
 
 ## Identified Risks
 

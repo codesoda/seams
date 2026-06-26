@@ -71,8 +71,8 @@ Pull the project-specific guardrails relevant to this work from `AGENTS.md` and
 ## Definition of Done (applies to every seam)
 
 Global quality gates each seam must satisfy before commit (per-seam reviewer
-enforces). Beyond the universal bars in `quality-standards.md` and the commands in
-`.seams/config/_verification.md`, note any plan-specific gates here, e.g.:
+enforces). Beyond the universal bars in **Quality Standards** and the commands in
+**Verification Policy**, note any plan-specific gates here, e.g.:
 
 - Acceptance criteria for the slice met.
 - Tests written and passing; new non-trivial branches covered.
@@ -119,7 +119,7 @@ workaround. Resolve questions during the clarifying step so this stays minimal.
 
 How we'll know the whole change works: test types, integration/e2e or Bugatti
 flows, acceptance for the overall outcome, measurable success metrics. Per-seam
-verification is decided per seam (see `.seams/config/_verification.md`); this is
+verification is decided per seam (see **Verification Policy**); this is
 the end-to-end bar.
 
 ## Rollback / Safety

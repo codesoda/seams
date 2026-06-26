@@ -19,7 +19,7 @@ verification command. Cut everything that is not load-bearing: no decorative
 restating, no re-explaining what front matter already says, no narrating intent
 the code makes obvious.
 
-**Depth scales with tier** (`.seams/config/_tiers.md`):
+**Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
   each; skip "options considered" when one approach is obvious; risk matrix may be
