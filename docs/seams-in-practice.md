@@ -1,16 +1,16 @@
 # SEAMS in Practice
 
-This is the operational guide for running SEAMS. It covers setup, the concrete workflow, roles, artifacts, and the dispatch orchestration layer. Read [seams-101.md](seams-101.md) first for the concepts.
+This is the operational guide for running SEAMS. It covers setup, the concrete workflow, roles, artifacts, and how the Pi coordinator orchestrates its subagents. Read [seams-101.md](seams-101.md) first for the concepts.
 
 ## Prerequisites
 
 You need:
 
 - **Git** -- SEAMS is commit-oriented. You need a repo with a clean working tree.
-- **Two AI coding agents** -- one to implement, one to review. They should be different models (e.g., Claude + Codex, Claude + Gemini). The cross-model diversity is what makes adversarial review effective.
+- **Pi** -- the coordinator runs as a Pi session and spawns subagents. Configure the implementer and reviewer subagents as different models (e.g., Claude + Codex) in `.pi/agents/`; the cross-model diversity is what makes adversarial review effective.
 - **A terminal** -- SEAMS runs in your shell.
 
-No special tooling is required beyond what you already use for development. SEAMS is a process, not a platform. Dispatch automates the agent coordination but is not required to get started.
+Beyond your normal dev tooling you need **Pi** installed and on PATH (https://pi.dev). SEAMS runs as one Pi session — a parent coordinator that spawns specialist subagents with the `Agent` tool — so the coordination is automated for you. SEAMS is a process, not a platform; the multi-model split (implementer vs reviewer) is configured per subagent in `.pi/agents/`.
 
 ## Picking Your First Task
 
@@ -47,25 +47,21 @@ Save the plan to `docs/plans/{issue}-plan.md`. The plan is a committed file -- i
 
 ### 3. Set Up the File Structure
 
-Create the SEAMS scaffolding in your repo:
+Run setup, then fill in the session config:
 
 ```bash
-# Create the seams directory for your issue (gitignored)
-mkdir -p .seams/{issue}
+cd ~/projects/my-project
+seams setup          # links template, installs subagents + pi-subagents extension
+```
 
-# Add .seams to your .gitignore if it's not already there
-echo ".seams/" >> .gitignore
+`seams setup` creates `.seams/`, symlinks the shared template layer, installs the SEAMS specialist subagents into `.pi/agents/`, and writes `.seams/seams.toml`. Edit that file for your session:
 
-# Create the session config and fill in values
-cat > .seams/seams.toml <<'TOML'
+```toml
 [seams]
 issue = "GH-42"
 branch_prefix = "feat/gh42-"
 # plan = "docs/plans/example.md" # omit to run source-plan creation first
-TOML
 ```
-
-If using dispatch, symlink the template's `prompts/` directory into your project's `.seams/` folder, copy `config/` and `dispatch.config.toml`, and customize the config files for your project.
 
 The resulting structure:
 
@@ -73,13 +69,13 @@ The resulting structure:
 project/
 ├── docs/plans/
 │   └── {issue}-plan.md                  # The plan with checklist
-├── .seams/seams.toml                    # Session configuration
-├── prompts/                             # Agent prompts (from template)
-│   ├── shared/                          # Methodology docs (all agents)
-│   ├── config/                          # Overridable settings (_-prefixed)
-│   └── agents/                          # Role-specific behavior
-├── dispatch.config.toml                 # Dispatch cell definition
-└── .seams/                              # gitignored
+├── .pi/
+│   ├── agents/                          # SEAMS specialist subagents (from template)
+│   └── settings.json                    # pi-subagents extension (gives the Agent tool)
+└── .seams/                              # gitignored (except the symlinks below)
+    ├── seams.toml                       # Session configuration (real local file)
+    ├── prompts → template/prompts       # shared methodology docs (symlink)
+    ├── config/                          # overridable settings, _-prefixed (symlinks)
     └── {issue}/
         ├── 0001-CH-001-slug-plan.md     # Seam plans
         ├── 0001-CH-001-slug-report.md   # Seam reports
@@ -158,7 +154,7 @@ Manages the PR lifecycle: creates branches and PRs via `gh` CLI, monitors CI che
 
 ### Coordinator Agent
 
-The user's proxy inside the agent system. Orchestrates the other agents via dispatch, manages the two-phase review flow, enforces tier gates, and surfaces results, questions, and approval requests to the human. The coordinator is the only agent the user interacts with directly.
+The user's proxy inside the agent system, and the parent Pi session. Spawns the other agents as subagents with the `Agent` tool, manages the two-phase review flow, enforces tier gates, and surfaces results, questions, and approval requests to the human. The coordinator is the only agent the user interacts with directly.
 
 ### Human Supervisor
 
@@ -239,68 +235,45 @@ The template includes config files (prefixed with `_`) that are designed to be e
 
 These files are loaded by agents at startup. Edit them to match your project's tooling and risk profile.
 
-## Where Dispatch Fits
+## How Orchestration Works
 
-[Dispatch](https://github.com/codesoda/dispatch) is the local multi-agent orchestration layer that automates the handoffs between agents. It provides:
+SEAMS runs as a single Pi session. The **coordinator** is the parent; every other role is a **subagent** it launches with Pi's `Agent` tool. There is no broker and no message bus — a subagent is spawned with a task, does the work, and returns one final result the coordinator reads.
 
-- **Message-driven coordination** -- agents send messages to each other by role, not identity.
-- **Role-based discovery** -- "send this to a reviewer" rather than "send this to agent #3."
-- **TTL-based liveness** -- workers heartbeat every 5 minutes or expire automatically.
-- **No external dependencies** -- embedded Unix domain socket broker on a single machine.
+- **Coordinator-driven** -- the coordinator decides which subagent to spawn for the current phase and routes results between them.
+- **Cold-start subagents** -- each subagent starts fresh, reads its prompt + the artifacts it needs, returns one message. The durable state lives in the plan and `.seams/{issue}/` artifacts, not in any agent's memory.
+- **Per-agent models** -- each `.pi/agents/<agent>.md` sets its own model/thinking, so the implementer and reviewer can be different models (the cross-model diversity that makes adversarial review work).
 
-### What Dispatch Automates
+### What the coordinator automates
 
-| Without dispatch (manual) | With dispatch |
-|---------------------------|---------------|
-| Human copies seam plan/report to reviewer session | Implementer sends artifact to `reviewer` role via `dispatch send` |
-| Human relays reviewer findings back | Reviewer sends findings to `coordinator` role |
-| Human monitors CI and relays failures | GitHub agent polls CI and sends status to `coordinator` |
-| Human asks test runner to verify | Implementer sends verification request to `test-runner` role |
-| Human shuttles context between sessions | Agents read each other's messages via `dispatch listen` |
+| Manual hand-off | With the coordinator |
+|-----------------|----------------------|
+| Human copies seam plan/report to a reviewer session | Coordinator spawns the reviewer subagent with the artifact |
+| Human relays reviewer findings back | Coordinator routes findings to the planner/implementer subagent |
+| Human monitors CI and relays failures | github subagent checks CI and reports back to the coordinator |
+| Human asks for verification | Coordinator spawns the verifier subagent and feeds results back |
+| Human shuttles context between sessions | Subagents read the shared artifacts; the coordinator routes results |
 
-### What Dispatch Does Not Replace
+### What it does not replace
 
 - **Tier 3 approval** -- the human must still explicitly approve.
 - **Scope authority** -- the human decides what enters the checklist.
 - **Domain judgment** -- architectural decisions, business context.
 - **Merge authority** -- bots never merge.
 
-### Dispatch Configuration
+### The subagents
 
-The template includes a `dispatch.config.toml` defining five agents:
+`seams setup` installs the specialist subagents into `.pi/agents/` (the coordinator is the parent session; the rest are spawned on demand):
 
-```toml
-[[agents]]
-name = "implementer"
-role = "implementer"
-command = "claude --dangerously-skip-permissions --model opus"
-prompt_file = "prompts/agents/implementer.md"
+| Subagent | Role |
+|----------|------|
+| `source-planner` / `source-plan-reviewer` | Create and adversarially review the source plan |
+| `seam-planner` / `seam-plan-reviewer` | Cut the next seam plan and review it |
+| `seam-implementer` | Implement one approved seam plan |
+| `seam-verifier` / `seam-e2e-verifier` | Run targeted and broader verification |
+| `seam-reporter` / `seam-report-reviewer` | Write and review the seam report |
+| `seam-github` | Prepare commits and the GitHub PR hand-off |
 
-[[agents]]
-name = "reviewer"
-role = "reviewer"
-command = "claude --dangerously-skip-permissions --model sonnet"
-prompt_file = "prompts/agents/reviewer.md"
-
-[[agents]]
-name = "test-runner"
-role = "test-runner"
-command = "claude --dangerously-skip-permissions --model sonnet"
-prompt_file = "prompts/agents/test-runner.md"
-
-[[agents]]
-name = "github-agent"
-role = "github"
-command = "claude --dangerously-skip-permissions --model sonnet"
-prompt_file = "prompts/agents/github-agent.md"
-
-[main_agent]
-command = "claude"
-model = "opus"
-prompt_file = "prompts/agents/coordinator.md"
-```
-
-The coordinator is the main agent -- the one the user talks to. Everything else is a sub-agent that registers with dispatch, listens for work, and communicates via messages.
+Each is defined by one markdown file with front matter (model, thinking, tools) and a body (its role prompt). Edit those files to tune behavior; the coordinator picks them up via the `Agent` tool.
 
 ## Session Lifecycle
 

@@ -1,38 +1,38 @@
 # Running a SEAMS Session
 
-This document describes the concrete user experience of running a SEAMS session. The current migration provides a first-class `seams` command surface while retaining the legacy Dispatch-backed compatibility runtime underneath.
+This document describes the concrete user experience of running a SEAMS session. SEAMS runs as a single Pi session: a parent **coordinator** that spawns specialist SEAMS subagents with Pi's `Agent` tool.
 
 ## One-Time Setup (per project)
 
 ```bash
 cd ~/projects/my-project
-seams setup          # if the seams command is installed
-# or: bash ~/projects/seams/setup.sh
+seams setup          # or: bash ~/projects/seams/setup.sh
 ```
 
-Setup creates `.seams/seams.toml`, prompt/config links, compatibility scripts, and the SEAMS-native runtime files:
+Setup wires this checkout to the SEAMS template:
 
-- `.seams/agents.toml` — Pi RPC default agent/pool definitions, including a singleton human-facing coordinator.
-- `.seams/workflow.toml` — either `source-plan-first` or `existing-plan-seams`, selected from `seams.plan`.
-- `.seams/state.toml` — durable checkpoint file for the first-class runtime.
-- `.seams/dispatch.config.toml` — legacy compatibility config while the migration completes.
+- `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`.
+- `.seams/prompts` → symlink to the template (shared methodology docs, auto-updating).
+- `.seams/config/<file>` — per-file config links (override with `--config <dir>`).
+- `.pi/agents/<agent>.md` — the SEAMS specialist subagents (planner, reviewer, implementer, verifier, reporter, github, …).
+- `.pi/settings.json` — project-local install of the pi-subagents extension; this is what gives the coordinator the `Agent` tool.
+
+Pi must be installed and on PATH (https://pi.dev).
 
 ## Starting a Session
 
 ```bash
 cd ~/projects/my-project
-./seams run             # compatibility foreground coordinator, loop to completion
-./seams run --once      # advance exactly one compatibility stage
-./seams run --pi-rpc    # experimental Pi RPC coordinator/workers runtime
-./seams run --pi-rpc --monitor  # run Pi RPC runtime and serve monitor on :8384
-./seams status          # print the lean state packet
-./seams monitor         # serve the SEAMS monitor web UI on :8384
-./seams cleanup         # tear down local scaffolding when finished
+seams            # set up if needed, then start the coordinator session
+seams run        # start (or resume) the coordinator session
+seams state      # print the lean state packet
+seams status     # print current status
+seams cleanup    # tear down local scaffolding when finished
 ```
 
-`seams run` currently delegates to the compatibility run loop, which starts the local broker and foreground coordinator for you. `./seams run --pi-rpc` is implemented in the Rust `seams` binary: it starts a singleton human-facing coordinator in Pi RPC mode and uses Dispatch-style runtime routing (worker registry, redacted runtime events, direct task dispatch) to inject tasks into worker Pi RPC sessions using `/worker <agent> <task>`. Each Pi RPC subprocess is enclosed by the `PiRpcSession` wrapper (`src/pi_rpc.rs`), mirroring Dispatch's per-agent process wrapper boundary: spawn args, stdin JSONL, stdout events, abort/stop, logs, and registry state are owned there. `./seams.sh` remains as a legacy shim during migration.
+`seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), runs `seams state` to catch up, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. You only talk to the coordinator.
 
-The coordinator starts up, reads its prompt, registers with dispatch, and presents the current status:
+The coordinator starts up, reads its prompt and state, and presents the current status:
 
 ```
 SEAMS session for GH-42.
@@ -52,7 +52,7 @@ Once everything is running, you only interact with the coordinator terminal.
 You:  Let's start CH-004.
 
 Coordinator:  Sending to implementer for discovery...
-              [waits for dispatch message]
+              [spawns implementer subagent...]
 
               Implementer completed discovery for CH-004.
               Seam plan written: .seams/GH-42/0004-CH-004-cleanup-imports-plan.md
@@ -63,9 +63,9 @@ Coordinator:  Sending to implementer for discovery...
               Summary: Clean up unused imports across 3 files.
               Proceeding with implementation.
 
-              [implementer works, sends verification to test-runner...]
+              [implementer works, sends verification to the verifier subagent...]
               [implementer continues working while tests run...]
-              [test-runner reports results back to implementer...]
+              [verifier subagent reports results back...]
 
               Seam report written: .seams/GH-42/0004-CH-004-cleanup-imports-report.md
               [implementer ↔ reviewer iterate until report approved]
@@ -80,7 +80,7 @@ Coordinator:  Sending to implementer for discovery...
               Draft PR #468 created (independent to main).
               Monitoring CI...
 
-              [github-agent monitors checks and automated reviews
+              [github subagent monitors checks and automated reviews
                per _ci-review.md guidance...]
 
               CI passed. Automated reviews clear.
@@ -95,7 +95,7 @@ The coordinator pauses twice — once before implementation starts, once before 
 You:  Let's start CH-009.
 
 Coordinator:  Sending to implementer for discovery...
-              [waits for dispatch message]
+              [spawns implementer subagent...]
 
               Seam plan for CH-009 approved by reviewer.
               Tier 3 — behavior/schema change.
@@ -114,9 +114,9 @@ Coordinator:  Sending to implementer for discovery...
 
 You:  yes
 
-              [implementer works, sends verification to test-runner...]
+              [implementer works, sends verification to the verifier subagent...]
               [implementer continues while tests run...]
-              [test-runner reports results...]
+              [verifier subagent reports results...]
               [implementer ↔ reviewer iterate on report until approved...]
 
               Seam report for CH-009 approved by reviewer.
@@ -146,7 +146,7 @@ You:  approved
               Draft PR #467 created, stacked on #453.
               Monitoring CI...
 
-              [github-agent monitors checks and automated reviews
+              [github subagent monitors checks and automated reviews
                per _ci-review.md guidance...]
 
               CI checks passed. Copilot reviewed — no issues.
@@ -164,7 +164,7 @@ When discovery reveals a checklist item is already satisfied:
 You:  What's next?
 
 Coordinator:  Next is CH-011. Sending to implementer for discovery...
-              [waits for dispatch message]
+              [spawns implementer subagent...]
 
               Seam plan for CH-011 — plan correction only.
               Tier 1 — no code changes.
@@ -202,11 +202,10 @@ Coordinator:  Seam report for CH-005 reviewed.
 
 ## Summary
 
-Two commands to start a SEAMS session:
+One command starts a SEAMS session:
 
 ```bash
-dispatch serve    # Starts broker + all sub-agents
-claude --model opus --prompt-file .seams/prompts/agents/coordinator.md  # Your interactive session
+seams            # set up if needed, then start the coordinator
 ```
 
-From there, you talk to the coordinator. It drives everything else.
+From there, you talk to the coordinator. It spawns the specialist subagents and drives everything else.
