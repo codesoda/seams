@@ -60,7 +60,7 @@ print_cycle_and_die() {
 render_file() {
   local file="$1"
   shift || true
-  local abs dir line rest before marker after include raw include_abs
+  local abs dir line rest before after after_open include raw include_abs did_include
 
   abs="$(canonical_file "$file")"
   if stack_contains "$abs" "$@"; then
@@ -71,19 +71,42 @@ render_file() {
 
   while IFS= read -r line || [[ -n "$line" ]]; do
     rest="$line"
-    while [[ "$rest" =~ (.*)\{\{@([^}\ ]+)[[:space:]]*\}\}(.*) ]]; do
-      before="${BASH_REMATCH[1]}"
-      raw="${BASH_REMATCH[2]}"
-      after="${BASH_REMATCH[3]}"
+    did_include=0
+    # Expand each {{@...}} marker left to right. Match the FIRST marker via
+    # parameter expansion (a greedy regex would skip earlier markers on lines
+    # with more than one include).
+    while [[ "$rest" == *'{{@'* ]]; do
+      before="${rest%%'{{@'*}"
+      after_open="${rest#*'{{@'}"
+      # No closing }} on this line: leave the remainder untouched and stop.
+      [[ "$after_open" == *'}}'* ]] || break
+      raw="${after_open%%'}}'*}"
+      # Strip optional trailing whitespace the original regex allowed before }}.
+      raw="${raw%"${raw##*[![:space:]]}"}"
+      # A valid marker name has no whitespace and no '}' (the original [^}\ ]+
+      # charset). Anything else is not an include: emit the literal "{{@" and
+      # keep scanning the rest of the line for real markers.
+      if [[ -z "$raw" || "$raw" == *[[:space:]]* || "$raw" == *'}'* ]]; then
+        printf '%s' "${before}{{@"
+        rest="$after_open"
+        continue
+      fi
+      after="${after_open#*'}}'}"
       printf '%s' "$before"
       case "$raw" in
         /*) include="$raw" ;;
-        *) include="$dir/$raw" ;;
+        *)  include="$dir/$raw" ;;
       esac
       include_abs="$(canonical_file "$include")"
       render_file "$include_abs" "$@" "$abs"
       rest="$after"
+      did_include=1
     done
+    # When an include fully consumed the line, the rendered file already
+    # supplied the trailing newline -- don't add a second (blank) one.
+    if [[ "$did_include" == 1 && -z "$rest" ]]; then
+      continue
+    fi
     printf '%s\n' "$rest"
   done < "$abs"
 }
