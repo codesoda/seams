@@ -112,8 +112,9 @@ findings or invent fresh nitpicks. Do not rubber-stamp.
 
 # Reference Material
 
-Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
-project at `seams build` time.
+Inlined and authoritative. Project config (**Approval Tiers**, **Verification
+Policy**, **Branching Strategy**, **Review Process**) is baked in per project at
+`seams build` time.
 
 # SEAMS Process
 
@@ -541,3 +542,9 @@ derivation into backend/API response construction and have the frontend consume
 carved as the next tracked slice.
 
 {{@config/_tiers.md}}
+
+{{@config/_verification.md}}
+
+{{@config/_branching.md}}
+
+{{@config/_review.md}}

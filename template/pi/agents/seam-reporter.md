@@ -86,8 +86,8 @@ and `commit:` = the short SHA (the coordinator/github agent provides it).
 
 # Reference Material
 
-Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
-project at `seams build` time.
+Inlined and authoritative. Project config (**Approval Tiers**, **Verification
+Policy**, **Branching Strategy**) is baked in per project at `seams build` time.
 
 {{@../../shared/seam-report-format.md}}
 
@@ -98,3 +98,7 @@ project at `seams build` time.
 {{@../../shared/writing-style.md}}
 
 {{@config/_tiers.md}}
+
+{{@config/_verification.md}}
+
+{{@config/_branching.md}}

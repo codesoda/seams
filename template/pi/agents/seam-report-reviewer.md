@@ -96,8 +96,8 @@ matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
 # Reference Material
 
-Inlined and authoritative. Project config (**Approval Tiers**) is baked in per
-project at `seams build` time.
+Inlined and authoritative. Project config (**Approval Tiers**, **Verification
+Policy**, **Review Process**) is baked in per project at `seams build` time.
 
 {{@../../shared/seam-report-format.md}}
 
@@ -105,4 +105,10 @@ project at `seams build` time.
 
 {{@../../shared/writing-style.md}}
 
+{{@../../shared/boundary-drift.md}}
+
 {{@config/_tiers.md}}
+
+{{@config/_verification.md}}
+
+{{@config/_review.md}}
