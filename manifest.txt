@@ -17,17 +17,6 @@ template/pi/agents/seam-reporter.md
 template/pi/agents/seam-verifier.md
 template/pi/agents/source-plan-reviewer.md
 template/pi/agents/source-planner.md
-template/prompts/agents/coordinator.md
-template/prompts/agents/seam-e2e-verifier.md
-template/prompts/agents/seam-github.md
-template/prompts/agents/seam-implementer.md
-template/prompts/agents/seam-plan-reviewer.md
-template/prompts/agents/seam-planner.md
-template/prompts/agents/seam-report-reviewer.md
-template/prompts/agents/seam-reporter.md
-template/prompts/agents/seam-verifier.md
-template/prompts/agents/source-plan-reviewer.md
-template/prompts/agents/source-planner.md
 template/prompts/shared/boundary-drift.md
 template/prompts/shared/dispatch-loop.md
 template/prompts/shared/front-matter.md
