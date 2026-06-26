@@ -39,22 +39,20 @@ created_at: "YYYY-MM-DD"
 
 # Seam Report: 0001 - Short title
 
-The front matter above is the skim index. The sections below remain the full
-reviewable report body.
+The front matter above is the skim index — seam plan path, issue, branch, tier,
+checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so
+there is no separate header. The sections below remain the full reviewable report
+body.
 
-## Header
+## Tier 3 Callout
 
-- **Seam plan**: `.seams/GH-000/0001-CH-001-example-plan.md`
-- **Issue**: `GH-000`
-- **Branch**: `branch-name`
-- **PR Strategy**: {per `.seams/config/_branching.md`}
-- **Seam PR Shape**: {per `.seams/config/_branching.md`}
-- **Checklist IDs**: `CH-001`
-- **Approval Tier**: Tier 1 - docs/config/test-only, per `.seams/config/_tiers.md`
-- **Tier Rationale**: one concise sentence matching front matter; detailed
-  evidence lives in **Tier and Gate Check** below.
-- **Merge Strategy**: {per `.seams/config/_branching.md`}
-- **Plan document**: `docs/plans/example.md`
+**Tier 3 seams only — omit this section entirely for Tier 1/2.** Up-front summary
+of the Tier 3 work actually done in this seam, so it is the first thing the
+reviewer and human read. State **what Tier 3 change shipped**, **where it lives**
+(the What Changed entry / file + symbol), and its **blast radius** (the
+user-visible behavior or stored-data change now in the diff). See
+`seam-report-format.md` for the field semantics and the bar each line must hit.
+Full evidence and gates remain in **Tier and Gate Check** below.
 
 ## What Changed
 

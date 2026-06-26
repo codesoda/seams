@@ -62,7 +62,10 @@ expectation):
    later seams, and why this slice cannot be smaller without losing compile/test/
    review coherence. If it starts to bundle separable work, split it.
 5. **Classify the tier** for this slice per `.seams/config/_tiers.md` (if unsure,
-   Tier 3). Keep Tier 3 slices tiny.
+   Tier 3). Keep Tier 3 slices tiny. For a Tier 3 slice, fill the **Tier 3
+   Callout** section near the top of the plan (per `seam-plan-format.md`) naming
+   the exact behavior/schema/auth/billing/webhook/Temporal/data-state change,
+   where it lives, and its blast radius; omit that section for Tier 1/2.
 6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
    template — full front matter, then a body that leaves zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
@@ -75,7 +78,8 @@ exactly these, so passing them now is what makes the plan converge in one round
 instead of three): Is this the *smallest* slice that still compiles, tests, and
 reviews on its own — can anything be deferred to a later seam? Is the tier right
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
-Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
+For a Tier 3 slice, does the **Tier 3 Callout** name the precise risky surface
+and where it lives? Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
 matter complete and consistent with the body, leaving zero architecture decisions
 for the implementer? Fix any gap before the first send.
 

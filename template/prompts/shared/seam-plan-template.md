@@ -36,21 +36,18 @@ created_at: "YYYY-MM-DD"
 
 # Seam Plan: 0001 - Short title
 
-The front matter above is the skim index. The sections below remain the full
-reviewable plan body.
+The front matter above is the skim index — issue, branch, tier, checklist IDs,
+PR/merge strategy, and plan doc all live there, so there is no separate header.
+The sections below remain the full reviewable plan body.
 
-## Header
+## Tier 3 Callout
 
-- **Issue**: `GH-000`
-- **Branch**: `branch-name`
-- **PR Strategy**: {per `.seams/config/_branching.md`}
-- **Seam PR Shape**: {per `.seams/config/_branching.md`}
-- **Checklist IDs**: `CH-001`
-- **Approval Tier**: Tier 1 - docs/config/test-only, per `.seams/config/_tiers.md`
-- **Tier Rationale**: one concise sentence matching front matter; detailed
-  evidence lives in **Tier Rationale and Gates** below.
-- **Merge Strategy**: {per `.seams/config/_branching.md`}
-- **Plan document**: `docs/plans/example.md`
+**Tier 3 seams only — omit this section entirely for Tier 1/2.** Up-front summary
+of the risky surface so it is the first thing the reviewer and human read. State
+**what makes this Tier 3**, **where it lives** (Proposed Code Change entry), and
+its **blast radius**. See `seam-plan-format.md` for the field semantics and the
+bar each line must hit. Full evidence and gates remain in **Tier Rationale and
+Gates** below.
 
 ## Discovery Summary
 

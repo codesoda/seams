@@ -48,7 +48,10 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    and its exact result (Bugatti results need run IDs + evidence paths).
 3. **Tier and gate check** — restate the approved tier, confirm the actual diff did
    not introduce a new tier-driving surface, and list the required gates. If the
-   diff changes the tier, stop and report the mismatch to the coordinator.
+   diff changes the tier, stop and report the mismatch to the coordinator. For a
+   Tier 3 seam, fill the **Tier 3 Callout** section near the top (per
+   `seam-report-format.md`) naming the Tier 3 change that actually shipped, where
+   it lives in What Changed, and its blast radius; omit that section for Tier 1/2.
 4. **List staged files** (or the files that should be staged). If the coordinator
    asked you to stage, stage **only** seam-owned files (never seam plans/reports —
    `.seams/` is gitignored).

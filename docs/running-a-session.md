@@ -1,51 +1,36 @@
 # Running a SEAMS Session
 
-This document describes the concrete user experience of running a SEAMS session with dispatch.
+This document describes the concrete user experience of running a SEAMS session. The current migration provides a first-class `seams` command surface while retaining the legacy Dispatch-backed compatibility runtime underneath.
 
 ## One-Time Setup (per project)
 
 ```bash
 cd ~/projects/my-project
-
-# Symlink the universal prompts into .seams/
-mkdir -p .seams
-ln -s ~/projects/seams/template/prompts .seams/prompts
-
-# Copy the config files (these you'll edit)
-cp -r ~/projects/seams/template/config .seams/config
-cp ~/projects/seams/template/dispatch.config.toml .seams/dispatch.config.toml
-
-# Fill in project-specific values
-cat > .seams/.env.seams << 'EOF'
-SEAMS_ISSUE=GH-42
-SEAMS_PLAN=docs/plans/my-feature-plan.md
-SEAMS_BRANCH_PREFIX=feat/gh42-
-EOF
-
-# Make sure .seams is gitignored
-echo ".seams/" >> .gitignore
-
-# Edit the config files for your project
-# - .seams/config/_verification.md  → your test/lint/format commands
-# - .seams/config/_ci-review.md     → your CI tools and review bot signals
-# - .seams/config/_review.md        → project-specific invariants
-# - .seams/config/_tiers.md         → adjust tier definitions if needed
-# - .seams/config/_branching.md     → adjust branching strategy if needed
+seams setup          # if the seams command is installed
+# or: bash ~/projects/seams/setup.sh
 ```
+
+Setup creates `.seams/seams.toml`, prompt/config links, compatibility scripts, and the SEAMS-native runtime files:
+
+- `.seams/agents.toml` — Pi RPC default agent/pool definitions, including a singleton human-facing coordinator.
+- `.seams/workflow.toml` — either `source-plan-first` or `existing-plan-seams`, selected from `seams.plan`.
+- `.seams/state.toml` — durable checkpoint file for the first-class runtime.
+- `.seams/dispatch.config.toml` — legacy compatibility config while the migration completes.
 
 ## Starting a Session
 
 ```bash
 cd ~/projects/my-project
-
-# Start the dispatch broker and all sub-agents (implementer, reviewer, test-runner, github-agent)
-dispatch serve
-
-# Start the coordinator — this is YOUR terminal, you talk here
-claude --model opus --prompt-file .seams/prompts/agents/coordinator.md
+./seams run             # compatibility foreground coordinator, loop to completion
+./seams run --once      # advance exactly one compatibility stage
+./seams run --pi-rpc    # experimental Pi RPC coordinator/workers runtime
+./seams run --pi-rpc --monitor  # run Pi RPC runtime and serve monitor on :8384
+./seams status          # print the lean state packet
+./seams monitor         # serve the SEAMS monitor web UI on :8384
+./seams cleanup         # tear down local scaffolding when finished
 ```
 
-`dispatch serve` reads `dispatch.config.toml`, starts the broker, and launches all configured sub-agents. The coordinator is the only agent you start manually because it's your interactive session.
+`seams run` currently delegates to the compatibility run loop, which starts the local broker and foreground coordinator for you. `./seams run --pi-rpc` is implemented in the Rust `seams` binary: it starts a singleton human-facing coordinator in Pi RPC mode and uses Dispatch-style runtime routing (worker registry, redacted runtime events, direct task dispatch) to inject tasks into worker Pi RPC sessions using `/worker <agent> <task>`. Each Pi RPC subprocess is enclosed by the `PiRpcSession` wrapper (`src/pi_rpc.rs`), mirroring Dispatch's per-agent process wrapper boundary: spawn args, stdin JSONL, stdout events, abort/stop, logs, and registry state are owned there. `./seams.sh` remains as a legacy shim during migration.
 
 The coordinator starts up, reads its prompt, registers with dispatch, and presents the current status:
 

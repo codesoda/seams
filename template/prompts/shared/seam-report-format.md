@@ -20,21 +20,23 @@ Examples:
 
 **Seam reports are not written for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, fix the issue and push. No new seam report. Reports are for new logical seams, not for iterating on feedback.
 
+## Identifying Fields Live in Front Matter
+
+There is no separate header section in the body. The seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (`front-matter.md`) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
+
 ## Required Sections
 
-### Seam Header
+### Tier 3 Callout (Tier 3 only)
 
-```markdown
-# Seam Report: NNNN — {short description}
+For **Tier 3 seams only**, place a short callout at the top of the body — before What Changed — so the high-risk work that actually shipped is the first thing the reviewer and human see. Omit this section entirely for Tier 1/2 seams.
 
-- **Seam plan**: `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`
-- **Issue**: {issue reference}
-- **Branch**: {branch name}
-- **Checklist IDs**: {CH-XXX, CH-YYY}
-- **Approval Tier**: Tier {1|2|3} — {tier name}
-- **Merge Strategy**: {independent to main | stack on PR #NNN}
-- **Plan document**: {path to plan doc}
-```
+State in a few lines:
+
+- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change present in the staged diff, not just the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
+- **Where it lives** — the What Changed entry (file + symbol) that carries the risky change.
+- **Blast radius** — the user-visible behavior or stored data that changes after this seam, and what is explicitly out of scope.
+
+This callout must describe what the diff *actually* did, not what the plan intended. If implementation changed the tier or introduced a new tier-driving surface, that belongs in `Tier and Gate Check` as a stop-and-route-back, not glossed here. The full tier evidence and gate status still live in `Tier and Gate Check` below; this callout is the up-front summary that makes a Tier 3 report fast to review.
 
 ### What Changed
 

@@ -1,0 +1,1 @@
+/Users/chrisraethke/projects/seams/template/config/_tiers.md

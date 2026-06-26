@@ -3,7 +3,7 @@
 **The implementer never runs verification commands directly.** Send a `run_verification` dispatch message to the test-runner with the commands to run. Listen for `verification_result`. Include the results in your seam report.
 
 ```json
-{"type": "run_verification", "seam_id": "0001", "context": "...", "commands": ["./scripts/cargo-agent.sh fmt", "cargo test -p ai-barometer-providers"]}
+{"type": "run_verification", "seam_id": "0001", "context": "...", "commands": ["./scripts/cargo-agent.sh fmt", "cargo test -p cadence-providers"]}
 ```
 
 Default to the smallest verification loop that gives meaningful confidence for the current seam.
@@ -13,7 +13,7 @@ Default to the smallest verification loop that gives meaningful confidence for t
 Run these in order, stopping when confidence is sufficient for the seam's tier and risk:
 
 1. **Format check** -- `cargo fmt --check`
-2. **Targeted tests** -- `cargo test -p ai-barometer-{crate}` for the affected crate(s)
+2. **Targeted tests** -- `cargo test -p cadence-{crate}` for the affected crate(s)
 3. **Changed-file test sweep** -- `./scripts/cargo-agent.sh test --changed`
 4. **Diff check** -- `git diff --check` and `git diff --cached --check` after staging
 
@@ -53,14 +53,14 @@ Bugatti 0.4.x loads `bugatti.config.toml` only from the current working director
 cargo fmt --check
 
 # Targeted tests (scope to affected crate)
-cargo test -p ai-barometer-api
-cargo test -p ai-barometer-db
-cargo test -p ai-barometer-github
-cargo test -p ai-barometer-oauth
-cargo test -p ai-barometer-domain
-cargo test -p ai-barometer-worker
-cargo test -p ai-barometer-jobs
-cargo test -p ai-barometer-analysis
+# Real workspace package names are cadence-* (confirm against crates/*/Cargo.toml).
+cargo test -p cadence-api
+cargo test -p cadence-db
+cargo test -p cadence-github
+cargo test -p cadence-domain
+cargo test -p cadence-worker
+cargo test -p cadence-jobs
+cargo test -p cadence-analysis
 
 # Changed-file test sweep
 ./scripts/cargo-agent.sh test --changed

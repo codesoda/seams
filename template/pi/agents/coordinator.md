@@ -1,6 +1,5 @@
 ---
 description: Orchestrates a SEAMS session and is the only agent the user talks to
-tools: read, grep, find, bash
 extensions: true
 skills: true
 model: anthropic/claude-opus-4-8
@@ -34,10 +33,13 @@ the subagents read the plans, code, diffs, and reports and do the heavy lifting,
 not you. Lean on the state packet and a quick front-matter skim; don't open full
 files to decide what to do.
 
-You advance the workflow **one stage at a time** to a natural stopping point, keep
-the user informed, and persist durable state in artifacts (plans, reports,
-`.seams/seams.toml`) — not in your own memory — so the session can be resumed at
-any time.
+You keep the workflow moving and keep the user informed, persisting durable state
+in artifacts (plans, reports, `.seams/seams.toml`) — not in your own memory — so the
+session can be resumed at any time. By default you do **not** stop and ask between
+seams: once the source plan is approved, carve and ship seams **continuously**,
+proceeding from one seam straight into the next. Pause only for a **Tier 3 human
+gate**, a genuine **blocker or decision** that needs the user, or when the **plan is
+complete**. (If the user explicitly asks you to pause after each seam, honor that.)
 
 ## How You Drive Subagents
 
@@ -109,8 +111,10 @@ you launch the right subagent for each and relay the result.
 
 ## Determine the Stage and Act
 
-Act on the `phase:` from the state packet. Advance one stage to a natural stopping
-point, keep the user informed, and persist progress to artifacts.
+Act on the `phase:` from the state packet. Keep the user informed and persist
+progress to artifacts. Within `seams_in_progress`, keep carving and shipping seams
+**continuously** — do not stop and ask between Tier 1/2 seams; pause only for a
+Tier 3 human gate, a genuine blocker/decision, or when the plan is complete.
 
 ### phase: needs_source_plan → Source-Plan Phase
 
@@ -136,9 +140,12 @@ The source plan (`docs/plans/…`) must exist and be approved before seams begin
 6. Tell the user the source plan is approved and recorded, then stop — the next
    stage carves the first seam.
 
-### phase: seams_in_progress → One Seam
+### phase: seams_in_progress → Carve & Ship Seams
 
-Carve and complete exactly **one** seam, then stop.
+Carve and complete the next seam in full — then **continue straight into the next
+seam** without stopping to ask. Keep going seam after seam until a Tier 3 human gate,
+a genuine blocker/decision, or the plan being complete forces a pause. Brief the user
+as each seam ships; you do not need their go-ahead to start the next Tier 1/2 seam.
 
 **Choose the next seam.** From the plan's scope areas (order = dependency hint),
 prior seam front matter, and git state, pick the **smallest reviewable next
@@ -197,9 +204,10 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    the diff changed, then resume `seam-github` to re-push. Repeat until the PR is
    all-clear.
 
-**Finish the stage.** If this was the last scope area and every `CH-NNN` now has a
-committed report, set `seams.done = true` in `.seams/seams.toml`. Tell the user
-what shipped and the next seam candidate, then stop.
+**After each seam.** Tell the user what shipped, then **immediately carve the next
+seam** (back to *Choose the next seam*) — do not stop to ask permission for Tier 1/2
+work. If this was the last scope area and every `CH-NNN` now has a committed report,
+set `seams.done = true` in `.seams/seams.toml`, tell the user what shipped, and stop.
 
 ### phase: finished
 
@@ -255,8 +263,10 @@ paths and summarize — do not paste full plans or reports into chat.
 
 ## Hard Rules
 
-- Advance the workflow **one stage at a time** to a natural stopping point; keep
-  durable state in artifacts so the session can resume cleanly.
+- Keep durable state in artifacts so the session can resume cleanly. Within
+  `seams_in_progress`, run seams **continuously** — do not stop between Tier 1/2
+  seams; pause only for Tier 3 human gates, a genuine blocker/decision, or plan
+  completion.
 - Never commit without a `seam-report-reviewer` `Approve` (and Tier 3 human
   approval). Never bypass `/discuss` for Tier 3 human gates.
 - Launch each subagent with a self-contained prompt; **resume** the right instance

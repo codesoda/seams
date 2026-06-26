@@ -56,8 +56,13 @@ mkdir -p .seams/{issue}
 # Add .seams to your .gitignore if it's not already there
 echo ".seams/" >> .gitignore
 
-# Copy the environment file from the template and fill in values
-cp template/.env.seams .env.seams
+# Create the session config and fill in values
+cat > .seams/seams.toml <<'TOML'
+[seams]
+issue = "GH-42"
+branch_prefix = "feat/gh42-"
+# plan = "docs/plans/example.md" # omit to run source-plan creation first
+TOML
 ```
 
 If using dispatch, symlink the template's `prompts/` directory into your project's `.seams/` folder, copy `config/` and `dispatch.config.toml`, and customize the config files for your project.
@@ -68,7 +73,7 @@ The resulting structure:
 project/
 ├── docs/plans/
 │   └── {issue}-plan.md                  # The plan with checklist
-├── .env.seams                           # Session configuration
+├── .seams/seams.toml                    # Session configuration
 ├── prompts/                             # Agent prompts (from template)
 │   ├── shared/                          # Methodology docs (all agents)
 │   ├── config/                          # Overridable settings (_-prefixed)

@@ -4,7 +4,7 @@ A seam plan is written **before implementation** and reviewed by the seam plan r
 
 ## Required: YAML front matter
 
-Every seam plan **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy `seam-plan-template.md` as the skeleton, fill in the front matter, then complete the body sections below. The header bullets in the body restate the key front-matter fields for human readers; keep the two consistent.
+Every seam plan **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy `seam-plan-template.md` as the skeleton, fill in the front matter, then complete the body sections below. The body does not restate identifying fields in a header — they live only in the front matter.
 
 ## File Naming
 
@@ -18,26 +18,29 @@ Examples:
 
 The sequence number (`NNNN`) is shared with the corresponding seam report. Never overwrite past plan files -- increment the sequence number for new seams.
 
-## Required Sections
+## Identifying Fields Live in Front Matter
 
-### Seam Header
+There is no separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (`front-matter.md`) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
 
-```markdown
-# Seam Plan: NNNN — {short description}
-
-- **Issue**: {issue reference}
-- **Branch**: {branch name}
-- **Checklist IDs**: {CH-XXX, CH-YYY}
-- **Approval Tier**: Tier {1|2|3} — {tier name}
-- **Merge Strategy**: {independent to main | stack on PR #NNN}
-- **Plan document**: {path to plan doc}
-```
-
-**Merge Strategy** determines how the PR is created after commit:
+**`merge_strategy`** (front matter) determines how the PR is created after commit:
 - **Independent to main** -- branch from `origin/main`, PR targets `main`.
-- **Stack on PR #NNN** -- branch from the named PR's branch, PR targets that branch (or `main` if the base has already merged). Reference the stack in the plan.
+- **Stack on PR #NNN** -- branch from the named PR's branch, PR targets that branch (or `main` if the base has already merged). Reference the stack in the plan body where relevant.
 
 The reviewer should validate the merge strategy choice against `_branching.md` and the plan's stacking decisions.
+
+## Required Sections
+
+### Tier 3 Callout (Tier 3 only)
+
+For **Tier 3 seams only**, place a short callout at the top of the body — before Discovery Summary — so the high-risk element is the first thing the reviewer and human see. Omit this section entirely for Tier 1/2 seams.
+
+State in a few lines:
+
+- **What makes this Tier 3** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change driving the tier, not just the general area. "Migration adds non-null `users.tier` column" is useful; "touches auth" is not.
+- **Where it lives** — the entry under Proposed Code Changes (file + symbol) that carries the risky change.
+- **Blast radius** — what user-visible behavior or stored data changes after this seam, and what is explicitly out of scope.
+
+The full tier evidence and gate requirements still live in the `Tier Rationale and Gates` section below; this callout is the up-front summary that makes a Tier 3 plan fast to review.
 
 ### Discovery Summary
 

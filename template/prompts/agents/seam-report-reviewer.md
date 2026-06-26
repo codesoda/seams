@@ -46,7 +46,11 @@ the report is approved.
   changes if it implements separable work, silently finishes extra parts of a
   scope area, or bundles independently commit-sized concerns.
 - **Tier & gate check** — the diff still matches the approved tier; required gates
-  (incl. Tier 3 `/discuss` human approval before commit) are honored.
+  (incl. Tier 3 `/discuss` human approval before commit) are honored. For Tier 3,
+  the **Tier 3 Callout** near the top must name the Tier 3 work that actually
+  shipped, where it lives (a What Changed entry), and its blast radius — verify it
+  against the staged diff, not the prose. A missing, vague, or inaccurate callout
+  on a Tier 3 report is `Request changes`.
 - **Verification** — real and proportionate; every non-trivial new branch has a
   test; Bugatti cited with run IDs + evidence paths when required.
 - **Deferred cleanup** — every temporary bridge has a `// TODO @agent: CH-XXX`

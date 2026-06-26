@@ -49,7 +49,11 @@ stops you when the plan is approved.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that could be separate commits.
 - **Tier classification** — correct per `.seams/config/_tiers.md`? Behavior/auth/
-  schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
+  schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny. For Tier 3,
+  the **Tier 3 Callout** near the top must name the precise risky surface, where
+  it lives (a Proposed Code Change entry), and its blast radius — verify it
+  against the actual diff plan, not just the prose. A missing, vague, or
+  inaccurate callout on a Tier 3 plan is `Request changes`.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
 - **Front matter** — present, complete, and matching the body's tier/scope.
