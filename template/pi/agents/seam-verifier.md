@@ -65,7 +65,7 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
   "context": "Ran 3 checks for CH-005: fmt + targeted tests + changed sweep. 1 failed.",
   "results": [
     {"command": "./scripts/cargo-agent.sh fmt", "exit_code": 0, "passed": true, "output": "ok", "duration_seconds": 3.2},
-    {"command": "cargo test -p ai-barometer-db", "exit_code": 1, "passed": false, "output": "<relevant failure excerpt>", "duration_seconds": 12.1}
+    {"command": "cargo test -p cadence-db", "exit_code": 1, "passed": false, "output": "<relevant failure excerpt>", "duration_seconds": 12.1}
   ]
 }
 ```

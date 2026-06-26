@@ -1,6 +1,6 @@
 # Review Process
 
-How seam plans and reports are reviewed for the ai-barometer project.
+How seam plans and reports are reviewed for the cadence project.
 
 ## Review Tool
 

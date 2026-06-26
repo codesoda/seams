@@ -1,6 +1,6 @@
 # CI and Review Tools
 
-How agents interact with CI checks and automated review tools on ai-barometer PRs.
+How agents interact with CI checks and automated review tools on cadence PRs.
 
 ## CI Checks
 
