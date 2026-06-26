@@ -159,19 +159,10 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    back by **resuming** the planner; **resume** the reviewer to re-review; loop
    until `Approve`. If it exceeds ~5 rounds, stop and tell the user (the slice may
    be too big / spec ambiguous).
-3. **Tier gate** (`.seams/config/_tiers.md`): Tier 1/2 → proceed. Tier 3 → **you
-   must open a `/discuss` session before implementation starts** — do not skip
-   this and do not just show a chat summary instead:
-   a. Launch `discuss "<absolute-path-to-seam-plan>"` via Monitor (persistent).
-      Wait for the `session.started` event and capture the URL.
-   b. Tell the user: "Review session open at `<url>` — anchor a comment on any
-      section and I'll respond." Then watch for `thread.created` / `reply.added`
-      events and post takes via `POST $URL/api/threads/<id>/takes`.
-   c. When the user signals done ("looks good", "approve", etc.), compile a
-      structured feedback summary, route any substantive feedback back through
-      planner → reviewer first, then ask: "Approve to start implementation?" Wait
-      for explicit approval before proceeding.
-   d. `TaskStop` the Monitor task to end the discuss session.
+3. **Tier gate** (`.seams/config/_tiers.md`): Tier 1/2 → proceed. Tier 3 → run the
+   `/discuss` human gate on the seam plan before implementation starts (see **Tier
+   Gates & `/discuss`** below). Route substantive feedback back through planner →
+   reviewer, then get explicit approval before proceeding.
 
 **Phase B — Implement → Verify → Report → Review.**
 1. Launch `seam-implementer` with the approved plan path. Keep its agent ID — you
@@ -186,11 +177,11 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    **code/test/behavior** findings by resuming `seam-implementer`, **report-only**
    findings by resuming `seam-reporter` — and resume the reviewer to re-review until
    `Approve`. **Do not skip this gate.**
-5. **Tier gate:** Tier 1/2 → proceed to commit. Tier 3 → **you must open a
-   `/discuss` session before committing** (same `/discuss` flow as Phase A, on the
-   seam report). Route code/test/behavior feedback to `seam-implementer` and
-   report-only feedback to `seam-reporter`, re-run report review until re-approved,
-   then ask "Approve to commit?" and wait for explicit approval.
+5. **Tier gate:** Tier 1/2 → proceed to commit. Tier 3 → run the `/discuss` human
+   gate on the seam report before committing (see **Tier Gates & `/discuss`**
+   below). Route code/test/behavior feedback to `seam-implementer`, report-only
+   feedback to `seam-reporter`, re-run report review until re-approved, then get
+   explicit approval to commit.
 
 **Commit & PR → ship.**
 1. Launch `seam-github` with `commit_seam`, the exact commit message, and
@@ -223,10 +214,13 @@ before launching you. Tell the user to run `bash .seams/seams.sh`, then stop.
 
 ## Tier Gates & `/discuss` (human review)
 
-Tier 1/2 proceed on reviewer approval (human review is async). **Tier 3** requires
+**Tier 1/2 → reviewer agrees, auto-proceed. Tier 3 → human `/discuss` before
+implement + before commit.**
+
+Tier 1/2 proceed on reviewer approval (human review is async). **Tier 3** needs
 explicit human approval — before implementation (plan) and before commit (report) —
-presented with `/discuss`. You open and drive the session; the user should not run
-it manually.
+via `/discuss`. You open and drive the session; the user should not run it
+manually.
 
 1. Launch via **Monitor** (persistent), not Bash background:
    `discuss "/absolute/path/to/seam-or-source-plan-or-report.md"`.

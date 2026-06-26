@@ -66,19 +66,18 @@ until the plan is approved.
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
-- **Front matter** — present, complete, and matching the body's tier/scope.
+- **Front matter** — present, complete, and matching the body's tier/scope; the
+  three skim fields don't echo each other or the body (`front-matter.md`).
+- **Conciseness / tier-proportional depth** — flag wordiness, redundancy, or
+  depth out of proportion to tier (e.g. a Tier 1 plan with full options-considered
+  Design Decisions) as a **note**, not a blocker, per `writing-style.md`.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
   `_review.md` (tenant scoping, additive contracts, reversible migrations,
   ownership boundaries, etc.).
-- **Ownership-boundary repairs** — if the seam touches functionality whose
-  current implementation puts responsibility in the wrong layer, the plan must
-  include the naturally coupled repair or explicitly defer it with a concrete
-  `CH-NNN` owner and rationale. Existing drift is not enough reason to leave the
-  boundary wrong. Example: if the seam touches provider-backed member/person
-  display read models and frontend code currently constructs GitHub avatar URLs,
-  the seam plan should move avatar derivation into backend/API response
-  construction and have frontend consume `avatar_url`, unless that repair is too
-  large for this seam and is explicitly carved as the next tracked slice.
+- **Ownership-boundary repairs** — per `.seams/prompts/shared/boundary-drift.md`:
+  if the seam touches code whose responsibility sits in the wrong layer, the plan
+  must include the coupled repair or defer it with a concrete `CH-NNN` owner.
+  Existing drift is not reason to leave the boundary wrong in code it touches.
 
 ## Verdict Format (return as a `review_verdict` result)
 
@@ -92,11 +91,10 @@ until the plan is approved.
 Any failed check ⇒ `Request changes`. Call out overscope directly and ask for a
 split.
 
-When boundary repair is naturally coupled to the seam, missing it is a scope or
-requirements issue, not a cosmetic note. If including the repair would make the
-seam too large, request a split or require a specific deferred cleanup marker;
-do not silently approve a plan that preserves misplaced responsibility in code it
-is already touching.
+Boundary repair coupled to the seam is a scope/requirements blocker, not a
+cosmetic note (`boundary-drift.md`). If the repair makes the seam too large,
+request a split or a specific deferred-cleanup marker; never silently approve a
+plan that preserves misplaced responsibility in code it touches.
 
 **The bar comes first.** A correctness, scope, smallest-slice, tier, ownership-boundary,
 or claims-accuracy problem is a blocker — never soften it to a note to save a round.

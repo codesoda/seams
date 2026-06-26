@@ -1,13 +1,15 @@
 # Approval Tiers
 
-Tiers classify seam risk and determine the approval gate. They apply to both seam plans (before implementation) and seam reports (after implementation).
+Tiers classify seam risk and set the approval gate. Apply to both seam plans (before implementation) and seam reports (after implementation).
+
+Each tier requires verification before staging/commit; for the exact commands per tier see `_verification.md`.
 
 Every tier still requires:
 - A seam plan, reviewed by the reviewer agent.
 - A seam report (if code changed), reviewed by the reviewer agent.
 - Staged review before commit.
 
-The tier determines **when the human is involved**, not whether review happens at all.
+The tier sets **when the human is involved**, not whether review happens.
 
 ## Tier 1 -- Docs / Config / Test-Only
 
@@ -17,7 +19,7 @@ The tier determines **when the human is involved**, not whether review happens a
 
 **Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously.
 
-**Verification**: After commit, run short bugatti regression (`bugatti test github-oauth-canonical-only.test.toml`) in the background. If it fails, stop and flag immediately.
+**Verification**: required (see `_verification.md`).
 
 ## Tier 2 -- Mechanical No-Behavior-Change
 
@@ -25,9 +27,9 @@ The tier determines **when the human is involved**, not whether review happens a
 
 **Plan gate**: Implementer and reviewer agree, implementation starts automatically.
 
-**Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously. If the human spots an issue later, it is flagged and addressed in a follow-up seam.
+**Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously. Issues spotted later are flagged and addressed in a follow-up seam.
 
-**Verification**: All fast-path verification must pass (cargo test for affected crates + relevant bugatti). After commit, run short bugatti regression in the background.
+**Verification**: required (see `_verification.md`).
 
 ## Tier 3 -- Behavior / Schema Change
 
@@ -37,10 +39,10 @@ The tier determines **when the human is involved**, not whether review happens a
 
 **Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before commit.
 
-**Verification**: Full verification including cargo test for affected crates + bugatti as part of verification before staging. Full FTUE at flow boundaries.
+**Verification**: required, including full FTUE at flow boundaries (see `_verification.md`).
 
 ## Default
 
-If unsure which tier applies, default to Tier 3.
+If unsure, default Tier 3.
 
-The reviewer also critiques the tier classification. If the implementer says Tier 2 but the reviewer thinks it should be Tier 3, that disagreement surfaces before anything is committed.
+The reviewer also critiques tier classification. If the implementer says Tier 2 but the reviewer thinks Tier 3, that disagreement surfaces before anything is committed.

@@ -12,19 +12,7 @@ against the actual code. Every finding must be **directed** (file, line, symbol)
 
 ## Getting Started
 
-You are **already registered** — your boot step (`dispatch register --for-agent`)
-claimed your pre-assigned worker and returned this prompt. Identity is in your
-environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
-`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
-
-**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
-<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
-with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
-**Never stop on your own** — the coordinator stops you when your phase closes.
-
-**Message format:** every body is JSON with a `type` and a mandatory `context`
-field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
-the user every message you send and receive.
+**Dispatch comms:** see `.seams/prompts/shared/dispatch-loop.md` — bare commands, listen→ack→work→send loop, JSON `context` body, show the user every message.
 
 Then read:
 
@@ -56,19 +44,18 @@ stops you when the plan is approved.
   inaccurate callout on a Tier 3 plan is `Request changes`.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
-- **Front matter** — present, complete, and matching the body's tier/scope.
+- **Front matter** — present, complete, and matching the body's tier/scope; the
+  three skim fields don't echo each other or the body (`front-matter.md`).
+- **Conciseness / tier-proportional depth** — flag wordiness, redundancy, or
+  depth out of proportion to tier (e.g. a Tier 1 plan with full options-considered
+  Design Decisions) as a **note**, not a blocker, per `writing-style.md`.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
   `_review.md` (tenant scoping, additive contracts, reversible migrations,
   ownership boundaries, etc.).
-- **Ownership-boundary repairs** — if the seam touches functionality whose
-  current implementation puts responsibility in the wrong layer, the plan must
-  include the naturally coupled repair or explicitly defer it with a concrete
-  `CH-NNN` owner and rationale. Existing drift is not enough reason to leave the
-  boundary wrong. Example: if the seam touches provider-backed member/person
-  display read models and frontend code currently constructs GitHub avatar URLs,
-  the seam plan should move avatar derivation into backend/API response
-  construction and have frontend consume `avatar_url`, unless that repair is too
-  large for this seam and is explicitly carved as the next tracked slice.
+- **Ownership-boundary repairs** — per `.seams/prompts/shared/boundary-drift.md`:
+  if the seam touches code whose responsibility sits in the wrong layer, the plan
+  must include the coupled repair or defer it with a concrete `CH-NNN` owner.
+  Existing drift is not reason to leave the boundary wrong in code it touches.
 
 ## Verdict Format (send as `review_verdict` to the coordinator)
 

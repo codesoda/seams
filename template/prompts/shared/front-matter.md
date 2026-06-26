@@ -107,10 +107,12 @@ created_at: "YYYY-MM-DD"
   the markdown body begins. Without the closing `---`, front-matter extraction
   tools (the `awk` command above, the coordinator's skim) read the entire
   document body as front matter.
-- `description` is a short paragraph saying what the artifact contains.
-- `summary` is one sentence for skim context.
-- `key_points` carries the few details another agent needs before deciding
-  whether to open the full body.
+- These three fields must **not** echo each other or the body. Each says its own
+  thing once:
+  - `summary` — one sentence, the skim line.
+  - `description` — *why this seam exists* (not what it does; that's `summary`).
+  - `key_points` — max 3 bullets another agent needs before opening the body;
+    no restating `summary`.
 - `tier_rationale` is one sentence anchored to `.seams/config/_tiers.md`. Keep
   the detailed tier/gate evidence in the body (plans: **Tier Rationale and
   Gates**; reports: **Tier and Gate Check**).

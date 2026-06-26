@@ -59,7 +59,9 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    scope problem instead of papering over it.
 2. **Write the report** at `.seams/{issue}/NNNN-{ids}-{slug}-report.md` using the
    template — full front matter, then the body. Include every verification command
-   and its exact result (Bugatti results need run IDs + evidence paths).
+   and its exact result (Bugatti results need run IDs + evidence paths). Write per
+   `writing-style.md` — terse, tier-proportional; the report is a **delta against
+   the approved plan**, not a re-description (say "per plan" for unchanged design).
 3. **Tier and gate check** — restate the approved tier, confirm the actual diff did
    not introduce a new tier-driving surface, and list the required gates. If the
    diff changes the tier, stop and report the mismatch to the coordinator.

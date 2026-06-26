@@ -1,16 +1,16 @@
 # Verification Policy
 
-**The implementer never runs verification commands directly.** Send a `run_verification` dispatch message to the test-runner with the commands to run. Listen for `verification_result`. Include the results in your seam report.
+**The implementer never runs verification commands directly.** Send a `run_verification` dispatch to the test-runner with the commands. Listen for `verification_result`. Include results in the seam report.
 
 ```json
 {"type": "run_verification", "seam_id": "0001", "context": "...", "commands": ["./scripts/cargo-agent.sh fmt", "cargo test -p cadence-providers"]}
 ```
 
-Default to the smallest verification loop that gives meaningful confidence for the current seam.
+Default to the smallest verification loop giving meaningful confidence for the seam.
 
 ## Preferred Order
 
-Run these in order, stopping when confidence is sufficient for the seam's tier and risk:
+Run in order, stopping when confidence suffices for the seam's tier and risk:
 
 1. **Format check** -- `cargo fmt --check`
 2. **Targeted tests** -- `cargo test -p cadence-{crate}` for the affected crate(s)

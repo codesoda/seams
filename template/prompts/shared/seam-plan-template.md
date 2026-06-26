@@ -38,7 +38,8 @@ created_at: "YYYY-MM-DD"
 
 The front matter above is the skim index — issue, branch, tier, checklist IDs,
 PR/merge strategy, and plan doc all live there, so there is no separate header.
-The sections below remain the full reviewable plan body.
+The sections below remain the full reviewable plan body. Write terse and
+tier-proportional per `writing-style.md`; keep all implementer-facing detail.
 
 ## Tier 3 Callout
 
@@ -52,7 +53,8 @@ Gates** below.
 ## Discovery Summary
 
 List concrete files, functions, and docs read. State what already exists, what is
-missing, and any surprises that change the expected approach.
+missing, and any surprises that change the expected approach. *(Tier 1/2: 1-3
+lines.)*
 
 ## Seam Boundary
 
@@ -77,12 +79,10 @@ missing, and any surprises that change the expected approach.
 
 ## Design Decisions
 
-For every non-trivial choice:
-
-- **Options considered**: viable alternatives.
-- **Approach chosen**: selected path.
-- **Rationale**: evidence, existing pattern, or risk trade-off. "Seemed cleaner"
-  is not acceptable rationale.
+For every non-trivial choice: **Options considered** / **Approach chosen** /
+**Rationale** (evidence, existing pattern, or risk trade-off — "seemed cleaner" is
+not acceptable). *(Tier 1/2: only real choices; skip when one approach is
+obvious.)*
 
 ## Proposed Code Changes
 
@@ -107,6 +107,8 @@ List tests to add/update and the exact verification commands to run (per
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|----------------------|----------------|--------|
 | Example | Example consequence | Agent may decide | Addressed |
+
+*(Tier 1: "None material" is acceptable.)*
 
 ## Deferred Cleanup
 

@@ -9,11 +9,11 @@ git fetch origin main
 git checkout -b feat/gh364-{checklist-id}-{short-slug} origin/main
 ```
 
-After a seam PR is merged, start the next seam from fresh `origin/main` again. Do not stack branches by default.
+After a seam PR merges, start the next seam from fresh `origin/main`. Do not stack by default.
 
 ## When to Stack
 
-Stacking is the exception, not the default. Use it when:
+Stack only when:
 
 - Seams have strict ordering dependencies (each depends on the previous).
 - The work is a release blocker and must ship as a sequence.
@@ -31,8 +31,8 @@ Track the stack reference in the plan (e.g., `#444 -> #446 -> #447`).
 
 ## Show the Stack in Each PR Body
 
-Whenever a seam PR is stacked (its base is another PR's branch — e.g. the plan
-branch), make the parent/child relationship visible in the PR body. GitHub's native
+When a seam PR is stacked (base is another PR's branch — e.g. the plan branch),
+make the parent/child relationship visible in the PR body. GitHub's native
 stacked-PR UI is still preview/waitlist, so the base branch plus an explicit stack
 section are how reviewers see the chain today. Put this near the top of the body:
 
@@ -49,8 +49,8 @@ section are how reviewers see the chain today. Put this near the top of the body
   and append `← this PR`.
 - Use `#NNN` refs so GitHub auto-links them (cross-references appear in each PR's
   timeline, navigable both directions).
-- Keep it current: when you open a later seam PR on the same base, refresh the
-  prior siblings' stack sections too.
+- Keep current: when you open a later seam PR on the same base, refresh prior
+  siblings' stack sections too.
 
 ## Merge Tiers Within a Stack
 
@@ -62,7 +62,7 @@ When stacking, classify seams:
 
 ## Merge Commit Strategy
 
-This repo uses merge commits (not squash-merge) for PRs. Each seam's individual commits are preserved in the history, which keeps the seam-by-seam narrative intact and makes `git log` useful for tracing changes back to checklist IDs.
+This repo uses merge commits (not squash-merge) for PRs. Each seam's commits are preserved, keeping the seam-by-seam narrative intact and making `git log` useful for tracing changes back to checklist IDs.
 
 ## Branch Naming
 

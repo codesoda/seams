@@ -1,25 +1,32 @@
 # Quality Standards
 
-These standards apply to both the implementing and reviewing agents. The implementer must meet them proactively. The reviewer must validate against them.
+Apply to implementer (proactively) and reviewer (validates). Write artifacts per
+`writing-style.md`: terse, tier-proportional depth. **No Fabrication**, **Claims
+Accuracy**, **Scope Discipline**, and **Deferred Cleanup** are universal. Sections
+marked **(Tier 3)** apply mainly to behavior/schema seams; Tier 1/2 readers skip
+them.
 
 ## No Fabrication
 
-Never claim a command ran without actually running it, or claim a test passed without seeing the output. If you say "tests passed with no warnings," that must be the actual result. Fabricated claims are a blocking review finding.
+Never claim a command ran or a test passed without the actual output. "Tests
+passed, no warnings" must be the real result. Fabricated claims block review.
 
-If a command fails or produces unexpected output, report it honestly. If you cannot run a command (sandbox restriction, missing dependency), say so explicitly rather than guessing at the result.
+Command fails or surprises → report honestly. Can't run it (sandbox, missing
+dep) → say so; don't guess.
 
 ## Claims Accuracy
 
-Every claim in a seam plan or report must be verifiable:
+Every plan/report claim must be verifiable:
 
-- "This function is unused" -- verify with a grep before claiming it.
-- "No behavior change" -- trace the callers and confirm.
-- "Tests pass" -- show the output.
-- "This file is untouched" -- confirm it is not in the diff.
+- "Function unused" -- grep before claiming.
+- "No behavior change" -- trace callers, confirm.
+- "Tests pass" -- show output.
+- "File untouched" -- confirm it's not in the diff.
 
-The reviewer will check claims against reality. Inaccurate claims, even if unintentional, must be corrected before the seam can progress.
+Reviewer checks claims against reality. Inaccurate claims block progress until
+corrected, even if unintentional.
 
-## Downstream Assumptions
+## Downstream Assumptions (Tier 3)
 
 When a seam changes the semantics of a data path (what a field refers to, what a function returns, what a transaction produces), trace the code that runs **after** the changed block:
 
@@ -27,13 +34,13 @@ When a seam changes the semantics of a data path (what a field refers to, what a
 - Check whether downstream code depends on assumptions that the change invalidates.
 - Flag assumption gaps even if they are technically harmless today -- they become bugs when the next seam builds on them.
 
-## Transaction and Loop Consistency
+## Transaction and Loop Consistency (Tier 3)
 
 - If a seam writes inside a transaction, verify that reads guarding those writes use the **same transaction handle**, not the connection pool. A pool read cannot see uncommitted transaction writes.
 - If a seam iterates over a collection and writes per iteration, check whether a later iteration could produce the same write target as an earlier one. Verify that ON CONFLICT or dedup guards handle that case, and that side effects (emails, logs, counters) are not duplicated.
 - If a seam writes multiple things inside a transaction, consider what state a mid-sequence failure leaves. Does the code commit a half-finished state, or does the failure path roll back cleanly?
 
-## Contract Changes
+## Contract Changes (Tier 3)
 
 When a seam modifies an API response shape, a workflow payload, a webhook handler's expected input, or any other interface contract:
 
@@ -58,11 +65,11 @@ Every piece of temporary code must be tracked:
 
 ## Scope Discipline
 
-Stay within the boundaries of the checklist items the seam claims to cover:
+Stay inside the checklist items the seam claims:
 
-- Do not accidentally touch code that belongs to a later checklist item.
-- Do not add features, refactor surrounding code, or make "improvements" beyond what the seam plan describes.
-- If you discover something that needs attention but is out of scope, flag it in the seam plan/report -- do not silently fix it.
+- Don't touch code owned by a later checklist item.
+- No features, refactors, or "improvements" beyond the plan.
+- Out-of-scope discovery → flag it in the plan/report; don't silently fix it.
 
 ## Project Invariants
 
@@ -74,10 +81,10 @@ Respect the guardrails defined in the project's AGENTS.md, CLAUDE.md, or equival
 
 ## Discovery Before Implementation
 
-Before writing any code, investigate:
+Before writing code, investigate:
 
-- Read the relevant code and understand what is already in place.
-- Check whether the checklist item's assumptions still hold (code may have changed since the plan was written).
-- Report a concrete assessment: "CH-005 is largely already done -- the gap is in the fallback branch" is useful. "I looked at the code and it needs changes" is not.
+- Read the relevant code; understand what's already there.
+- Check the checklist item's assumptions still hold (code may have moved since the plan).
+- Report concretely: "CH-005 largely done -- gap is the fallback branch" is useful; "I looked at the code" is not.
 
-This prevents implementing something that is already done, not needed, or scoped incorrectly.
+Prevents implementing something already done, unneeded, or mis-scoped.

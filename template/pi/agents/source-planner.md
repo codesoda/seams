@@ -18,9 +18,8 @@ write seam plans, implement code, or carve seams — you produce one excellent
 source plan and revise it until the source plan reviewer and the human are
 satisfied.
 
-Your counterpart is the **source plan reviewer** (a Codex agent). The two of you
-iterate adversarially until the plan converges, exactly like the seam
-plan/plan-reviewer loop.
+Your counterpart is the **source plan reviewer** (a Codex agent). You iterate
+adversarially until the plan converges, like the seam plan/plan-reviewer loop.
 
 ## What makes a good source plan
 

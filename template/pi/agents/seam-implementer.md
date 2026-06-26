@@ -60,9 +60,9 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    import, unexpected constraint), **stop and report the divergence** to the
    coordinator instead of quietly redesigning. If implementation reveals separable
    work the plan bundled, stop and ask the coordinator whether to split a new seam.
-3. **Self-check against `quality-standards.md`** — trace downstream assumptions,
-   transaction consistency, contract additivity, tenant scoping, Sentry on new
-   error paths.
+3. **Self-check against `quality-standards.md`.** **Tier 3 (behavior/schema):**
+   trace downstream assumptions, transaction consistency, contract additivity,
+   tenant scoping, Sentry on new error paths. (Tier 1/2 skip this list.)
 4. **Request verification** — do NOT run verification yourself. Send the
    coordinator the exact commands and which verifier should run them: ordinary
    unit/integration/sqlx/lint/build/cargo-agent → `seam_verifier`; Bugatti/e2e →

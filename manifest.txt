@@ -28,6 +28,8 @@ template/prompts/agents/seam-reporter.md
 template/prompts/agents/seam-verifier.md
 template/prompts/agents/source-plan-reviewer.md
 template/prompts/agents/source-planner.md
+template/prompts/shared/boundary-drift.md
+template/prompts/shared/dispatch-loop.md
 template/prompts/shared/front-matter.md
 template/prompts/shared/quality-standards.md
 template/prompts/shared/seam-plan-format.md
@@ -36,3 +38,4 @@ template/prompts/shared/seam-report-format.md
 template/prompts/shared/seam-report-template.md
 template/prompts/shared/seams-process.md
 template/prompts/shared/source-plan-template.md
+template/prompts/shared/writing-style.md

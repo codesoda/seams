@@ -2,6 +2,8 @@
 
 A seam report is written **after implementation** and reviewed by the seam report reviewer before the seam is committed. It documents what actually changed, what was verified, and how to review it.
 
+**Write it per `writing-style.md`:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description of it. State what the diff actually did and anything that diverged; for unchanged rationale, reference the plan path rather than repeating it. Tier 1/2 reports stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
+
 ## Required: YAML front matter
 
 Every seam report **must** begin with the YAML front-matter block defined in `front-matter.md` — it is the skim index other agents and the coordinator read to catch up without opening the full body, and the `commit:` field records the seam's SHA so the coordinator can see at a glance which seams have shipped. Copy `seam-report-template.md` as the skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
@@ -51,12 +53,7 @@ Group related changes under short category labels:
 - **Tests**
   - `path/to/tests.rs:fn test_canonical_login` — new integration test for the updated auth path.
 
-For each entry, explain:
-- The file path (relative to repo root).
-- The specific functions, types, routes, or components changed.
-- What changed and why.
-- Which checklist item the change advances.
-- What standard or agreement it followed.
+For each entry: file path, the symbol/route/component changed, what changed, which checklist item it advances, what standard it followed. Where the plan already gave the rationale and the diff matched it, say "per plan" and don't repeat the design.
 
 Call out schema, auth, state, session, routing, or data-model implications explicitly. Mention risky or subtle logic separately.
 
@@ -90,6 +87,8 @@ List every command or test run and its result:
 If verification was scoped rather than full, state exactly what was and was not covered. If something could not be run, explain why. Never claim a command ran without actually running it.
 
 ### Risk Matrix
+
+Only changes or new risks vs the plan's matrix; if nothing changed, state "Unchanged from plan."
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|---------------------|---------------|--------|

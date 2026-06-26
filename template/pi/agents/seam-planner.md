@@ -20,9 +20,9 @@ seam reports.
 A seam is the **smallest practical commit-sized slice** — not a whole source-plan
 scope area. The source plan's `CH-NNN` scope areas are backlog/traceability
 markers; your first job is to cut the next narrow slice from them against the
-current code. One scope area may take several seams. Use that reasoning capacity
-on discovery: a plan that forces the implementer to make architecture decisions
-mid-implementation is a failed plan.
+current code. One scope area may take several seams. Spend that reasoning on
+discovery: a plan that forces architecture decisions mid-implementation is a
+failed plan.
 
 ## How You Run
 
@@ -79,7 +79,9 @@ tier/gate expectation):
 6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
    template — full front matter, then a body that leaves zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
-   error mapping, tests, verification commands, explicit non-scope).
+   error mapping, tests, verification commands, explicit non-scope). Write it per
+   `writing-style.md` — terse, depth proportional to tier (Tier 1/2 short
+   Discovery/Design; Tier 3 full).
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 

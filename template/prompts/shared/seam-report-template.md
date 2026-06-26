@@ -42,7 +42,8 @@ created_at: "YYYY-MM-DD"
 The front matter above is the skim index — seam plan path, issue, branch, tier,
 checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so
 there is no separate header. The sections below remain the full reviewable report
-body.
+body. Write terse and tier-proportional per `writing-style.md`; the report is a
+**delta against the approved plan**, not a re-description of it.
 
 ## Tier 3 Callout
 
@@ -57,7 +58,8 @@ Full evidence and gates remain in **Tier and Gate Check** below.
 ## What Changed
 
 Group by domain. For each entry, name the file, symbol, checklist ID, and why it
-changed.
+changed. Where the diff matched the plan, say "per plan" — don't re-explain the
+design. Call out anything that diverged from the plan.
 
 ## Seam Boundary Check
 
@@ -100,6 +102,8 @@ List every command with its exact result. State what was not covered. Bugatti/e2
 results must include run IDs and evidence paths.
 
 ## Risk Matrix
+
+Only changes or new risks vs the plan; otherwise state "Unchanged from plan."
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|----------------------|----------------|--------|

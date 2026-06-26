@@ -25,51 +25,27 @@ pre-define seams. Your top-level questions:
 3. Are the **Invariants & Constraints** complete for this work (tenant scoping,
    additive/backward-compatible contracts, reversible migrations, Sentry on error
    paths, no hand-edited generated caches, deploy-safety, layer ownership
-   boundaries, anything in `AGENTS.md` / `docs/agents/**` relevant here)? If the
-   plan touches an area where responsibility is currently in the wrong layer,
-   require the plan to fix that boundary or explicitly justify a concrete
-   deferral. Do not treat existing drift as harmless just because the new feature
-   could technically work without fixing it.
+   boundaries, anything in `AGENTS.md` / `docs/agents/**` relevant here)? Where the
+   plan touches misplaced responsibility, require the coupled repair or a concrete
+   deferral, per `.seams/prompts/shared/boundary-drift.md`.
 4. Are **Scope Areas** expressed as **outcomes, not seams**? Flag any area that
    prescribes step-by-step implementation or hard-codes a seam breakdown — that
    over-constrains dynamic seam-carving. Each area should have **verifiable**
    acceptance criteria (not "works correctly"), an affected-area hint, be ordered
    foundational-first, prefer additive/independently-shippable units, and be
    decomposable into small, independently reviewable seams. Scope areas should
-   also include code-organization / ownership-boundary improvements that are
-   naturally coupled to the source work. Do not force unrelated cleanup into the
-   plan, but if the work changes the same API/read model/data contract where the
-   boundary drift lives, the plan should fix it or explicitly defer it with a
-   tracked reason.
+   also include ownership-boundary improvements naturally coupled to the source
+   work (per `.seams/prompts/shared/boundary-drift.md`). Do not force unrelated
+   cleanup into the plan.
 5. Are **Goals** measurable, **Functional Requirements** numbered and
    unambiguous, and is a global **Definition of Done** present?
 6. Is **Out of Scope** explicit enough to keep seam-carving from drifting?
 7. Are **Risks & Open Questions** realistic, and is the **Verification Strategy &
    Success Metrics** proportionate to the change?
-8. Does the plan improve the right boundary when it touches existing misplaced
-   responsibilities, not just account for new behavior? Example: if frontend code
-   currently constructs GitHub avatar URLs from provider identifiers and the plan
-   changes provider-backed member/person display fields, require the plan to move
-   avatar derivation into backend API/read-model code and return `avatar_url` in
-   responses. The database need not store the URL, but frontend components should
-   consume the provided field. This is a source-plan requirement when naturally
-   coupled to the work, not a cosmetic note.
 
 ## Getting Started
 
-You are **already registered** — your boot step (`dispatch register --for-agent`)
-claimed your pre-assigned worker and returned this prompt. Identity is in your
-environment, so every `dispatch` command is **bare**: never pass `--worker-id` or
-`--from`. (The **dispatch skill** documents the full register → listen → ack loop.)
-
-**Dispatch loop:** `dispatch listen` → on a message, `dispatch ack --message-id
-<id>` immediately → do the work (heartbeat as you progress) → reply to the sender
-with `dispatch send --to <SENDER_ID> --body '<json>'` → `dispatch listen` again.
-**Never stop on your own** — the coordinator stops you when your phase closes.
-
-**Message format:** every body is JSON with a `type` and a mandatory `context`
-field (plain-English what + why), built with `jq -cn` — never hand-assembled. Show
-the user every message you send and receive.
+**Dispatch comms:** see `.seams/prompts/shared/dispatch-loop.md` — bare commands, listen→ack→work→send loop, JSON `context` body, show the user every message.
 
 Then read:
 
@@ -97,10 +73,9 @@ plan path and the issue reference):
    references, confirm named utilities/patterns exist, and sanity-check that the
    desired end state and decisions are feasible in this codebase.
 4. Trace touched API/read-model/display/identity boundaries for existing
-   responsibility drift. If the plan touches the natural repair point, require
-   the plan to include the cleanup as requirements and verification, not merely a
-   note. For example, provider avatar URL construction belongs in backend/API
-   response construction, not frontend components.
+   responsibility drift. If the plan touches the natural repair point, require the
+   cleanup as requirements and verification, not a note — per
+   `.seams/prompts/shared/boundary-drift.md`.
 5. Check each review area above. Update status as you go.
 6. Send a `review_verdict` to the coordinator.
 

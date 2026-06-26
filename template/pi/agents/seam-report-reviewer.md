@@ -65,6 +65,9 @@ approved.
   test; Bugatti cited with run IDs + evidence paths when required.
 - **Deferred cleanup** — every temporary bridge has a `// TODO @agent: CH-XXX`
   with a valid owning ID.
+- **Conciseness / delta** — flag wordiness, depth out of proportion to tier, or a
+  report that re-describes the plan instead of stating the delta, as a **note**
+  per `writing-style.md`.
 - **Project invariants** (`_review.md`) — tenant scoping, additive Temporal/API/
   webhook contracts, reversible migrations, Sentry on new error paths, no
   hand-edited `.sqlx`, read/write transaction consistency.

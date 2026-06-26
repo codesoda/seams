@@ -1,10 +1,10 @@
 # CI and Review Tools
 
-How agents interact with CI checks and automated review tools on pull requests for the ai-barometer project.
+How agents interact with CI checks and automated review tools on ai-barometer PRs.
 
 ## CI Checks
 
-CI checks appear in the GitHub checks tab on a PR. The agent must wait for all required checks to pass before considering the PR ready.
+CI checks appear in the GitHub checks tab. Wait for all required checks to pass before considering the PR ready.
 
 ```
 # Required checks:
@@ -16,30 +16,15 @@ CI checks appear in the GitHub checks tab on a PR. The agent must wait for all r
 
 ## Automated Review Tools
 
-### GitHub Copilot
-
-- **Appears as**: A PR review comment.
-- **Started signal**: Comment appears on the PR.
-- **Completed signal**: Review is submitted (approve, comment, or request changes).
-- **How to handle**: Read each comment. Address actionable findings in the code, reply to each thread explaining what was done, and resolve the thread. Re-request review from Copilot after pushing fixes if needed.
-
-### Sentry
-
-- **Appears as**: A PR comment.
-- **Started signal**: Adds :eyes: reaction to the PR description.
-- **Completed signal**: Posts a comment with findings or "no issues found."
-- **How to handle**: Review any flagged issues. Address or explicitly dismiss each one with a justification.
-
-### Cadence
-
-- **Appears as**: A PR comment.
-- **Started signal**: Adds :eyes: reaction to the PR description.
-- **Completed signal**: Posts a comment with findings.
-- **How to handle**: Review findings. Address actionable items, reply to threads explaining what was done.
+| Tool | Appears as | Started signal | Completed signal | How to handle |
+|------|-----------|----------------|------------------|---------------|
+| GitHub Copilot | PR review comment | Comment appears on PR | Review submitted (approve, comment, or request changes) | Read each comment. Address actionable findings in code, reply to each thread explaining what was done, resolve the thread. Re-request review from Copilot after pushing fixes if needed. |
+| Sentry | PR comment | Adds :eyes: reaction to PR description | Posts comment with findings or "no issues found." | Review flagged issues. Address or explicitly dismiss each with a justification. |
+| Cadence | PR comment | Adds :eyes: reaction to PR description | Posts comment with findings | Review findings. Address actionable items, reply to threads explaining what was done. |
 
 ## "All Clear" Definition
 
-A PR is ready for human review when:
+PR ready for human review when:
 
 1. All required CI checks are green.
 2. GitHub Copilot has submitted its review.
