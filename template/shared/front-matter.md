@@ -1,30 +1,20 @@
 # Seam Front Matter
 
-Every SEAMS plan and report begins with a YAML front-matter block. The front
-matter is the **low-context index** for future agents: another agent (or the
-coordinator) reads only the front matter to catch up, and reads the full body
-below it only when its role actually needs the detail.
+Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan or report
-still appears below the closing `---` in the same markdown file. Keep long
-command output, large diffs, and detailed rationale in the body, not the front
-matter.
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
 
 ## Reading order (front matter first)
 
-For prior seam artifacts, read front matter **only** by default. Read a full
-prior body only when your assigned role needs that exact artifact body to plan,
-review, implement, report, verify scope, or perform an approved git/GitHub
-action. The coordinator's front-matter skim (it reads `.seams/<issue>/` to catch
-up) relies on these fields existing.
+For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action. The coordinator's front-matter skim of `.seams/<issue>/` relies on these fields existing.
 
-To print only the front matter of one artifact:
+Print only one artifact's front matter:
 
 ```bash
 awk 'NR==1 { if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/ { exit } { print }' .seams/GH-000/0001-example-plan.md
 ```
 
-To skim every artifact for an issue:
+Skim every artifact for an issue:
 
 ```bash
 rg -n "^---$|^artifact:|^issue:|^seam_id:|^title:|^status:|^tier:|^tier_rationale:|^checklist_ids:|^summary:|^description:|^key_points:|^changed_files:|^verification_summary:|^review_verdict:|^commit:|^next_seam:" .seams/{issue}
@@ -62,8 +52,7 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the source plan document. They do
-**not** mean the seam must implement the whole checklist item.
+`checklist_ids` are traceability tags back to the source plan document. They do **not** mean the seam implements the whole checklist item.
 
 ## Report fields
 
@@ -102,23 +91,11 @@ created_at: "YYYY-MM-DD"
 
 ## Rules
 
-- **Always open and close the YAML block with `---` delimiters.** The block must
-  start with `---` on line 1 and end with a matching `---` on its own line before
-  the markdown body begins. Without the closing `---`, front-matter extraction
-  tools (the `awk` command above, the coordinator's skim) read the entire
-  document body as front matter.
-- These three fields must **not** echo each other or the body. Each says its own
-  thing once:
+- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, extraction tools (the `awk` above, the coordinator's skim) read the whole body as front matter.
+- These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.
   - `description` — *why this seam exists* (not what it does; that's `summary`).
-  - `key_points` — max 3 bullets another agent needs before opening the body;
-    no restating `summary`.
-- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep
-  the detailed tier/gate evidence in the body (plans: **Tier Rationale and
-  Gates**; reports: **Tier and Gate Check**).
-- Update front matter when review status, `commit`, or `next_seam` changes
-  (`status: committed` + the short SHA after commit; `review_verdict` after each
-  review).
-- Set `commit:` to the short SHA on commit — it's the skim signal the coordinator
-  uses to see which seams are already shipped (the authoritative session stop is
-  the `seams.done` marker in `.seams/seams.toml`, not this field).
+  - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
+- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
+- Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
+- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (authoritative session stop is the `seams.done` marker in `.seams/seams.toml`, not this field).

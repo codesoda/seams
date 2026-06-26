@@ -1,20 +1,10 @@
 # Source Plan Template
 
-The **source plan** is the committed source-of-truth document in `docs/plans/`,
-written by the source planner, reviewed by the source plan reviewer, human-approved
-via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
+The **source plan** is the committed source-of-truth in `docs/plans/`, written by the source planner, reviewed by the source plan reviewer, human-approved via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
 
-**Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam
-planner reads this plan plus current code and dynamically carves the **smallest
-reviewable next change**, repeatedly. So this document captures *intent, evidence,
-decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas**
-below are dependency-ordered outcomes (like PRD user stories); one area may take
-several seams. Seam count is not knowable up front — the seam planner decides
-boundaries.
+**Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
 
-Clarify before drafting: if the issue is ambiguous on problem, scope, or success
-criteria, reflect the clarifying answers here (coordinator gathers from user, PRD
-interview style). Capture anything unresolved under **Open Questions**.
+Clarify before drafting: if the issue is ambiguous on problem, scope, or success criteria, reflect clarifying answers here (coordinator gathers from user, PRD interview style). Capture anything unresolved under **Open Questions**.
 
 ## File Naming
 
@@ -45,34 +35,33 @@ Specific, measurable objectives (bullet list). What this work achieves.
 
 ## Current State (evidence)
 
-How it actually works today, with concrete `path:symbol` references. What exists,
-what is missing, what is partially done. Ground truth the seam planner reasons
-against — specific and verified, not assumed.
+How it works today, with concrete `path:symbol` references. What exists, what is
+missing, what is partially done. Ground truth the seam planner reasons against —
+specific and verified, not assumed.
 
 ## Desired End State
 
-What "done" looks like in terms of behavior, data shape, and contracts — the
-*shape* of the solution, not the steps to get there.
+What "done" looks like — behavior, data shape, contracts. The *shape* of the
+solution, not the steps to get there.
 
 ## Locked Decisions
 
-Non-negotiable choices, each with a one-line rationale (options considered →
-chosen → why). These constrain every seam. Anything open goes under Open
-Questions, not here.
+Non-negotiable choices, each with a one-line rationale (options → chosen → why).
+These constrain every seam. Anything open goes under Open Questions, not here.
 
 ## Invariants & Constraints
 
-Rules every seam must respect regardless of how it is sliced — e.g. tenant
-scoping, additive/backward-compatible contract changes, reversible migrations,
-error paths report to Sentry, no hand-edited generated caches, deploy-safety.
-Pull the project-specific guardrails relevant to this work from `AGENTS.md` and
+Rules every seam must respect however it's sliced — e.g. tenant scoping,
+additive/backward-compatible contract changes, reversible migrations, error paths
+report to Sentry, no hand-edited generated caches, deploy-safety. Pull
+project-specific guardrails relevant to this work from `AGENTS.md` and
 `docs/agents/**`.
 
 ## Definition of Done (applies to every seam)
 
 Global quality gates each seam must satisfy before commit (per-seam reviewer
 enforces). Beyond the universal bars in **Quality Standards** and the commands in
-**Verification Policy**, note any plan-specific gates here, e.g.:
+**Verification Policy**, note plan-specific gates here, e.g.:
 
 - Acceptance criteria for the slice met.
 - Tests written and passing; new non-trivial branches covered.
@@ -106,8 +95,8 @@ outcomes (each could in principle land without breaking the system).
 
 ## Out of Scope (Non-Goals)
 
-What this plan explicitly does **not** cover. This boundary keeps dynamic
-seam-carving from drifting.
+What this plan explicitly does **not** cover. Keeps dynamic seam-carving from
+drifting.
 
 ## Risks & Open Questions
 
@@ -119,8 +108,8 @@ workaround. Resolve questions during the clarifying step so this stays minimal.
 
 How we'll know the whole change works: test types, integration/e2e or Bugatti
 flows, acceptance for the overall outcome, measurable success metrics. Per-seam
-verification is decided per seam (see **Verification Policy**); this is
-the end-to-end bar.
+verification is decided per seam (see **Verification Policy**); this is the
+end-to-end bar.
 
 ## Rollback / Safety
 

@@ -1,9 +1,8 @@
 # Seam Plan Template
 
-Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. The YAML front
-matter is the skim index (see **Seam Front Matter**); the sections below it are the
-full reviewable body. Field semantics for every section live in
-**Seam Plan Format**.
+Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. YAML front matter
+is the skim index (see **Seam Front Matter**); sections below are the full
+reviewable body. Field semantics live in **Seam Plan Format**.
 
 ```markdown
 ---
@@ -36,58 +35,54 @@ created_at: "YYYY-MM-DD"
 
 # Seam Plan: 0001 - Short title
 
-The front matter above is the skim index — issue, branch, tier, checklist IDs,
-PR/merge strategy, and plan doc all live there, so there is no separate header.
-The sections below remain the full reviewable plan body. Write terse and
-tier-proportional per **Writing Style**; keep all implementer-facing detail.
+Front matter above is the skim index — issue, branch, tier, checklist IDs,
+PR/merge strategy, and plan doc all live there, so no separate header. Sections
+below are the full reviewable body. Write terse and tier-proportional per
+**Writing Style**; keep all implementer-facing detail.
 
 ## Tier 3 Callout
 
-**Tier 3 seams only — omit this section entirely for Tier 1/2.** Up-front summary
-of the risky surface so it is the first thing the reviewer and human read. State
-**what makes this Tier 3**, **where it lives** (Proposed Code Change entry), and
-its **blast radius**. See **Seam Plan Format** for the field semantics and the
-bar each line must hit. Full evidence and gates remain in **Tier Rationale and
-Gates** below.
+**Tier 3 seams only — omit entirely for Tier 1/2.** Up-front summary of the risky
+surface, read first. State **what makes this Tier 3**, **where it lives**
+(Proposed Code Change entry), and its **blast radius**. See **Seam Plan Format**
+for field semantics and the bar each line must hit. Full evidence and gates remain
+in **Tier Rationale and Gates** below.
 
 ## Discovery Summary
 
-List concrete files, functions, and docs read. State what already exists, what is
-missing, and any surprises that change the expected approach. *(Tier 1/2: 1-3
-lines.)*
+List concrete files, functions, and docs read. State what exists, what is missing,
+and surprises that change the approach. *(Tier 1/2: 1-3 lines.)*
 
 ## Seam Boundary
 
-- **Smallest slice now**: the exact commit-sized change this seam will make.
-- **Checklist coverage**: the checklist IDs this seam contributes to. These IDs
-  are traceability tags, not permission to finish the full checklist item.
-- **Explicit non-scope**: the remaining parts of those checklist IDs left for
-  later seams.
-- **Why this is not smaller**: why this slice cannot be split further without
-  losing compile, test, review, or deploy coherence.
+- **Smallest slice now**: the exact commit-sized change this seam makes.
+- **Checklist coverage**: checklist IDs this seam contributes to — traceability
+  tags, not permission to finish the full item.
+- **Explicit non-scope**: remaining parts of those IDs left for later seams.
+- **Why this is not smaller**: why the slice cannot be split further without losing
+  compile, test, review, or deploy coherence.
 
 ## Tier Rationale and Gates
 
-- **Tier evidence**: cite the matching category from **Approval Tiers**.
-  State exactly which surface makes the seam Tier 1, Tier 2, or Tier 3.
-- **Gate impact**: name the plan and report gates required by that tier. For
-  Tier 3, state that reviewer approval plus a `/discuss` human plan approval are
-  required before implementation, and report-reviewer approval plus a `/discuss`
-  human approval are required before commit (see **Review Process**).
-- **Risk alignment**: how the risk matrix below supports the tier. If the tier is
-  high only because independent concerns were bundled, split the seam instead.
+- **Tier evidence**: cite the matching category from **Approval Tiers**. State
+  which surface makes the seam Tier 1, 2, or 3.
+- **Gate impact**: name the plan and report gates that tier requires. Tier 3:
+  reviewer approval plus a `/discuss` human plan approval before implementation,
+  and report-reviewer approval plus a `/discuss` human approval before commit
+  (see **Review Process**).
+- **Risk alignment**: how the risk matrix below supports the tier. If high only
+  because independent concerns were bundled, split the seam.
 
 ## Design Decisions
 
-For every non-trivial choice: **Options considered** / **Approach chosen** /
-**Rationale** (evidence, existing pattern, or risk trade-off — "seemed cleaner" is
-not acceptable). *(Tier 1/2: only real choices; skip when one approach is
-obvious.)*
+Every non-trivial choice: **Options considered** / **Approach chosen** /
+**Rationale** (evidence, existing pattern, or risk trade-off — "seemed cleaner" not
+acceptable). *(Tier 1/2: only real choices; skip when one approach is obvious.)*
 
 ## Proposed Code Changes
 
-Group by file or domain. Include exact symbols, signatures, and data shape when
-known. A complete plan leaves zero architecture decisions for the implementer.
+Group by file or domain. Include exact symbols, signatures, and data shape. A
+complete plan leaves zero architecture decisions for the implementer.
 
 ## Production Deploy Safety
 

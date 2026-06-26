@@ -1,8 +1,8 @@
 # Seam Report Template
 
 Copy this skeleton to `.seams/{issue}/NNNN-{ids}-{slug}-report.md` (same `NNNN`
-as the plan). The YAML front matter is the skim index (see **Seam Front Matter**);
-the sections below it are the full reviewable body. Field semantics live in
+as the plan). YAML front matter is the skim index (see **Seam Front Matter**);
+sections below are the full reviewable body. Field semantics live in
 **Seam Report Format**.
 
 ```markdown
@@ -39,54 +39,50 @@ created_at: "YYYY-MM-DD"
 
 # Seam Report: 0001 - Short title
 
-The front matter above is the skim index — seam plan path, issue, branch, tier,
-checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so
-there is no separate header. The sections below remain the full reviewable report
-body. Write terse and tier-proportional per **Writing Style**; the report is a
-**delta against the approved plan**, not a re-description of it.
+Front matter above is the skim index — seam plan path, issue, branch, tier,
+checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so no
+separate header. Sections below are the full reviewable body. Write terse and
+tier-proportional per **Writing Style**; the report is a **delta against the
+approved plan**, not a re-description.
 
 ## Tier 3 Callout
 
-**Tier 3 seams only — omit this section entirely for Tier 1/2.** Up-front summary
-of the Tier 3 work actually done in this seam, so it is the first thing the
-reviewer and human read. State **what Tier 3 change shipped**, **where it lives**
-(the What Changed entry / file + symbol), and its **blast radius** (the
-user-visible behavior or stored-data change now in the diff). See
-**Seam Report Format** for the field semantics and the bar each line must hit.
-Full evidence and gates remain in **Tier and Gate Check** below.
+**Tier 3 seams only — omit entirely for Tier 1/2.** Up-front summary of the Tier 3
+work done in this seam, read first. State **what Tier 3 change shipped**, **where
+it lives** (What Changed entry / file + symbol), and its **blast radius** (the
+user-visible behavior or stored-data change now in the diff). See **Seam Report
+Format** for field semantics and the bar each line must hit. Full evidence and
+gates remain in **Tier and Gate Check** below.
 
 ## What Changed
 
-Group by domain. For each entry, name the file, symbol, checklist ID, and why it
-changed. Where the diff matched the plan, say "per plan" — don't re-explain the
-design. Call out anything that diverged from the plan.
+Group by domain. Per entry: file, symbol, checklist ID, why it changed. Where the
+diff matched the plan, say "per plan" — don't re-explain the design. Call out
+anything that diverged.
 
 ## Seam Boundary Check
 
-- **Approved slice**: restate the commit-sized slice from the approved plan.
-- **Implemented slice**: whether the staged diff stays inside that slice.
-- **Checklist remainder**: parts of the checklist IDs intentionally left for
-  later seams.
-- **Overscope check**: `Pass`, or explain any separable work that should be split
+- **Approved slice**: the commit-sized slice from the approved plan.
+- **Implemented slice**: whether the staged diff stays inside it.
+- **Checklist remainder**: parts of the checklist IDs left for later seams.
+- **Overscope check**: `Pass`, or explain separable work that should be split
   before approval.
 
 ## Tier and Gate Check
 
-- **Approved tier**: restate the plan's tier and the exact category from
-  **Approval Tiers**.
-- **Actual diff tier**: whether the staged diff still matches the approved tier.
-  If the diff changes the tier or adds a new tier-driving surface, stop and route
-  back to the coordinator instead of broadening the report.
-- **Gate status**: which plan/report gates apply. For Tier 3, the plan already
-  required reviewer plus `/discuss` human approval before implementation, and the
-  report still requires report-reviewer approval plus `/discuss` human approval
-  before commit.
+- **Approved tier**: the plan's tier and exact category from **Approval Tiers**.
+- **Actual diff tier**: whether the staged diff still matches it. If the diff
+  changes the tier or adds a new tier-driving surface, stop and route back to the
+  coordinator instead of broadening the report.
+- **Gate status**: which plan/report gates apply. Tier 3: plan already required
+  reviewer plus `/discuss` human approval before implementation; report still
+  requires report-reviewer approval plus `/discuss` human approval before commit.
 - **Risk alignment**: tie the implemented risk matrix to the tier/gate decision.
 
 ## Grounding and Standards
 
-List `AGENTS.md`, `docs/agents/**`, ADRs, local patterns consulted, or state that
-no known standard was found.
+List `AGENTS.md`, `docs/agents/**`, ADRs, local patterns consulted, or state no
+known standard was found.
 
 ## Production Deploy Safety
 
@@ -98,7 +94,7 @@ List every staged file relative to repo root.
 
 ## Verification Completed
 
-List every command with its exact result. State what was not covered. Bugatti/e2e
+Every command with its exact result. State what was not covered. Bugatti/e2e
 results must include run IDs and evidence paths.
 
 ## Risk Matrix

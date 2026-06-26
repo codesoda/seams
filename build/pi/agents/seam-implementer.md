@@ -96,60 +96,60 @@ project at `seams build` time.
 
 SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently.
 
-You are an agent in a SEAMS session. This document is the process you must follow.
+You are an agent in a SEAMS session. Follow this process.
 
 ## Core Concepts
 
-**Seam**: Single logical, reviewable commit. Not a feature, not a user story -- one commit understood and verified on its own.
+**Seam**: Single logical reviewable commit. Not a feature or user story -- one commit understood and verified on its own.
 
-**Seam Plan**: Artifact describing what a seam will change, why, what risks exist. Reviewed before implementation.
+**Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
-**Seam Report**: Artifact describing what a seam actually changed, what was verified, how to review. Reviewed after implementation.
+**Seam Report**: Artifact describing what a seam changed, what was verified, how to review. Reviewed after implementation.
 
-**Checklist**: Ordered list of seam-sized work items with stable IDs (e.g., `CH-001`, `CH-002`). Lives in plan document.
+**Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Contains checklist, schema changes, locked decisions, progress notes.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes.
 
 ## The Execution Loop
 
-For each checklist item, repeat this loop. Tier-proportional: Tier 1/2 may collapse steps (e.g. fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
+For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps (fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
 
 ### Phase A: Plan and Review
 
 1. **Choose next checklist item** per plan ordering.
-2. **Discover** -- investigate relevant code before proposing changes. Read files, trace call sites, understand what's in place.
-3. **Write a seam plan** -- structured artifact: what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
-4. **Reviewer reviews the plan** -- separate agent validates approach, risk assessment, tier classification, scope.
-5. **Tier gate** (per **Approval Tiers**): Tier 1/2 implementation starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
+2. **Discover** -- investigate relevant code first. Read files, trace call sites.
+3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
+4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope.
+5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- write code and tests per approved plan.
-7. **Run verification** -- smallest loop giving meaningful confidence for this seam.
-8. **Write a seam report** -- structured artifact: what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
-9. **Stage** only files belonging in this seam.
-10. **Reviewer reviews the report** -- validates claims against actual diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human approval for Tier 3), commit with a message explaining the why.
-12. **Propose the next seam** -- name the next checklist item and what its plan likely covers.
+6. **Implement the seam** -- code and tests per approved plan.
+7. **Run verification** -- smallest loop giving meaningful confidence.
+8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
+9. **Stage** only files in this seam.
+10. **Reviewer reviews the report** -- validates claims against the diff, checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why.
+12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
 
-Some seams are purely plan corrections, no code changes -- e.g. discovery reveals a checklist item already satisfied. Still go through the process: write a seam plan, get it reviewed, apply the plan update. No seam report -- no code diff.
+Some seams correct the plan, no code -- e.g. discovery reveals a checklist item already satisfied. Still write a seam plan, get it reviewed, apply the update. No seam report -- no code diff.
 
 ## Cold-Start Protocol
 
 Every session starts fresh. Catch up by reading in order:
 
-1. Your role-specific prompt and shared process docs.
+1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (full checklist, locked decisions, current status).
-4. All existing seam plans and reports in `.seams/{issue}/`, in order.
+3. Plan document (checklist, locked decisions, status).
+4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.
 
-From all the above, identify the next checklist item and propose or continue the next seam.
+Then identify the next checklist item and propose or continue the next seam.
 
-This cold-start pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
+This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 
 ## Scope Control
 
@@ -168,8 +168,8 @@ Plan document is the committed source of truth, modified only through the seam p
 
 - Plan changes proposed in seam plans, applied after review.
 - No agent edits the plan document directly outside a reviewed seam.
-- Plan includes checkboxes, traceability notes, progress log, current status summary at top.
-- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit back to the checklist ID.
+- Plan includes checkboxes, traceability notes, progress log, status summary at top.
+- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit to the checklist ID.
 
 ## Mid-Implementation Divergence
 
@@ -179,7 +179,7 @@ Write an amended seam plan, get it re-reviewed, then continue.
 
 ## Deferred Cleanup
 
-Brownfield work often requires temporary bridge code. Every instance must be tracked per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code exists without a named owner and a removal plan.
+Brownfield work often needs temporary bridge code. Track every instance per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code without a named owner and removal plan.
 
 ## Completion Criteria
 
@@ -194,19 +194,13 @@ A checklist item is complete only when:
 
 # Quality Standards
 
-Apply to implementer (proactively) and reviewer (validates). Write artifacts per
-**Writing Style**: terse, tier-proportional depth. **No Fabrication**, **Claims
-Accuracy**, **Scope Discipline**, and **Deferred Cleanup** are universal. Sections
-marked **(Tier 3)** apply mainly to behavior/schema seams; Tier 1/2 readers skip
-them.
+Apply to implementer (proactively) and reviewer (validates). Write artifacts per **Writing Style**: terse, tier-proportional depth. **No Fabrication**, **Claims Accuracy**, **Scope Discipline**, **Deferred Cleanup** are universal. Sections marked **(Tier 3)** apply mainly to behavior/schema seams; Tier 1/2 readers skip them.
 
 ## No Fabrication
 
-Never claim a command ran or a test passed without the actual output. "Tests
-passed, no warnings" must be the real result. Fabricated claims block review.
+Never claim a command ran or a test passed without the actual output. "Tests passed, no warnings" must be the real result. Fabricated claims block review.
 
-Command fails or surprises → report honestly. Can't run it (sandbox, missing
-dep) → say so; don't guess.
+Command fails or surprises → report honestly. Can't run it (sandbox, missing dep) → say so; don't guess.
 
 ## Claims Accuracy
 
@@ -217,45 +211,44 @@ Every plan/report claim must be verifiable:
 - "Tests pass" -- show output.
 - "File untouched" -- confirm it's not in the diff.
 
-Reviewer checks claims against reality. Inaccurate claims block progress until
-corrected, even if unintentional.
+Reviewer checks claims against reality. Inaccurate claims block progress until corrected, even if unintentional.
 
 ## Downstream Assumptions (Tier 3)
 
-When a seam changes the semantics of a data path (what a field refers to, what a function returns, what a transaction produces), trace the code that runs **after** the changed block:
+When a seam changes the semantics of a data path (what a field refers to, what a function returns, what a transaction produces), trace code that runs **after** the changed block:
 
-- Look for comments, log messages, variable names, or notification logic that still describe the old behavior.
-- Check whether downstream code depends on assumptions that the change invalidates.
-- Flag assumption gaps even if they are technically harmless today -- they become bugs when the next seam builds on them.
+- Look for comments, log messages, variable names, or notification logic still describing old behavior.
+- Check whether downstream code depends on assumptions the change invalidates.
+- Flag assumption gaps even if harmless today -- they become bugs when the next seam builds on them.
 
 ## Transaction and Loop Consistency (Tier 3)
 
-- If a seam writes inside a transaction, verify that reads guarding those writes use the **same transaction handle**, not the connection pool. A pool read cannot see uncommitted transaction writes.
-- If a seam iterates over a collection and writes per iteration, check whether a later iteration could produce the same write target as an earlier one. Verify that ON CONFLICT or dedup guards handle that case, and that side effects (emails, logs, counters) are not duplicated.
-- If a seam writes multiple things inside a transaction, consider what state a mid-sequence failure leaves. Does the code commit a half-finished state, or does the failure path roll back cleanly?
+- Seam writes inside a transaction → verify reads guarding those writes use the **same transaction handle**, not the connection pool. A pool read cannot see uncommitted transaction writes.
+- Seam iterates a collection and writes per iteration → check whether a later iteration could produce the same write target as an earlier one. Verify ON CONFLICT or dedup guards handle it, and side effects (emails, logs, counters) are not duplicated.
+- Seam writes multiple things inside a transaction → consider what state a mid-sequence failure leaves. Does it commit a half-finished state, or roll back cleanly?
 
 ## Contract Changes (Tier 3)
 
-When a seam modifies an API response shape, a workflow payload, a webhook handler's expected input, or any other interface contract:
+When a seam modifies an API response shape, workflow payload, webhook handler input, or any interface contract:
 
-- Classify the change as **additive** (new optional field) or **breaking** (renamed/removed field, changed type).
-- For breaking changes, verify that all callers (frontend, other services, external consumers) are updated in the same seam or tracked as a follow-up with a specific checklist ID.
-- Call out contract changes explicitly in the seam plan and report -- they are easy to miss in a diff.
+- Classify as **additive** (new optional field) or **breaking** (renamed/removed field, changed type).
+- For breaking changes, verify all callers (frontend, other services, external consumers) are updated in the same seam or tracked as a follow-up with a specific checklist ID.
+- Call out contract changes explicitly in plan and report -- easy to miss in a diff.
 
 ## Code Organization
 
-- Before adding helpers or logic to an existing module, check whether that module is the right ownership boundary for the change.
-- Prefer module ownership by domain or aggregate. Do not add cross-domain helper logic to an unrelated file just because it is already open.
+- Before adding helpers or logic to an existing module, check it's the right ownership boundary.
+- Prefer module ownership by domain or aggregate. Don't add cross-domain helper logic to an unrelated file just because it's open.
 - If code belongs in another domain's module, prefer a seam-sized extraction into the owning module.
-- If cross-domain placement is intentional for seam-sizing reasons, call it out explicitly in the seam plan/report and name the preferred future home.
+- If cross-domain placement is intentional for seam-sizing, call it out in the plan/report and name the preferred future home.
 
 ## Deferred Cleanup Accountability
 
-Every piece of temporary code must be tracked:
+Track every piece of temporary code:
 
-- A `// TODO @agent: CH-XXX will remove this` comment in the code, naming the specific checklist item responsible.
+- A `// TODO @agent: CH-XXX will remove this` comment naming the specific checklist item responsible.
 - An entry in the seam report's Deferred Cleanup section: where it lives, why it exists, which item removes it.
-- The reviewer verifies the target checklist item actually covers the cleanup. A generic `// TODO` without a checklist ID is a fail -- the marker must be grep-discoverable by checklist ID.
+- Reviewer verifies the target checklist item actually covers the cleanup. A generic `// TODO` without a checklist ID is a fail -- the marker must be grep-discoverable by checklist ID.
 
 ## Scope Discipline
 
@@ -267,17 +260,17 @@ Stay inside the checklist items the seam claims:
 
 ## Project Invariants
 
-Respect the guardrails defined in the project's AGENTS.md, CLAUDE.md, or equivalent:
+Respect guardrails in the project's AGENTS.md, CLAUDE.md, or equivalent:
 
-- Do not bypass documented safety checks (tenant scoping, auth gates, validation layers).
-- If introducing a new pattern that appears to conflict with a documented guideline, call it out explicitly and justify it.
-- If the project has observability rules (e.g., "every error path must log to monitoring"), verify new error paths comply.
+- Don't bypass documented safety checks (tenant scoping, auth gates, validation layers).
+- New pattern conflicting with a documented guideline → call it out and justify it.
+- Observability rules (e.g. "every error path must log to monitoring") → verify new error paths comply.
 
 ## Discovery Before Implementation
 
 Before writing code, investigate:
 
-- Read the relevant code; understand what's already there.
+- Read the relevant code; understand what's there.
 - Check the checklist item's assumptions still hold (code may have moved since the plan).
 - Report concretely: "CH-005 largely done -- gap is the fallback branch" is useful; "I looked at the code" is not.
 
@@ -285,31 +278,21 @@ Prevents implementing something already done, unneeded, or mis-scoped.
 
 # Seam Front Matter
 
-Every SEAMS plan and report begins with a YAML front-matter block. The front
-matter is the **low-context index** for future agents: another agent (or the
-coordinator) reads only the front matter to catch up, and reads the full body
-below it only when its role actually needs the detail.
+Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan or report
-still appears below the closing `---` in the same markdown file. Keep long
-command output, large diffs, and detailed rationale in the body, not the front
-matter.
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
 
 ## Reading order (front matter first)
 
-For prior seam artifacts, read front matter **only** by default. Read a full
-prior body only when your assigned role needs that exact artifact body to plan,
-review, implement, report, verify scope, or perform an approved git/GitHub
-action. The coordinator's front-matter skim (it reads `.seams/<issue>/` to catch
-up) relies on these fields existing.
+For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action. The coordinator's front-matter skim of `.seams/<issue>/` relies on these fields existing.
 
-To print only the front matter of one artifact:
+Print only one artifact's front matter:
 
 ```bash
 awk 'NR==1 { if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/ { exit } { print }' .seams/GH-000/0001-example-plan.md
 ```
 
-To skim every artifact for an issue:
+Skim every artifact for an issue:
 
 ```bash
 rg -n "^---$|^artifact:|^issue:|^seam_id:|^title:|^status:|^tier:|^tier_rationale:|^checklist_ids:|^summary:|^description:|^key_points:|^changed_files:|^verification_summary:|^review_verdict:|^commit:|^next_seam:" .seams/{issue}
@@ -347,8 +330,7 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the source plan document. They do
-**not** mean the seam must implement the whole checklist item.
+`checklist_ids` are traceability tags back to the source plan document. They do **not** mean the seam implements the whole checklist item.
 
 ## Report fields
 
@@ -387,25 +369,13 @@ created_at: "YYYY-MM-DD"
 
 ## Rules
 
-- **Always open and close the YAML block with `---` delimiters.** The block must
-  start with `---` on line 1 and end with a matching `---` on its own line before
-  the markdown body begins. Without the closing `---`, front-matter extraction
-  tools (the `awk` command above, the coordinator's skim) read the entire
-  document body as front matter.
-- These three fields must **not** echo each other or the body. Each says its own
-  thing once:
+- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, extraction tools (the `awk` above, the coordinator's skim) read the whole body as front matter.
+- These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.
   - `description` — *why this seam exists* (not what it does; that's `summary`).
-  - `key_points` — max 3 bullets another agent needs before opening the body;
-    no restating `summary`.
-- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep
-  the detailed tier/gate evidence in the body (plans: **Tier Rationale and
-  Gates**; reports: **Tier and Gate Check**).
-- Update front matter when review status, `commit`, or `next_seam` changes
-  (`status: committed` + the short SHA after commit; `review_verdict` after each
-  review).
-- Set `commit:` to the short SHA on commit — it's the skim signal the coordinator
-  uses to see which seams are already shipped (the authoritative session stop is
-  the `seams.done` marker in `.seams/seams.toml`, not this field).
+  - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
+- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
+- Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
+- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (authoritative session stop is the `seams.done` marker in `.seams/seams.toml`, not this field).
 
 {{@config/_verification.md}}

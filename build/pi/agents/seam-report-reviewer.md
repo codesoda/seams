@@ -101,13 +101,13 @@ Policy**, **Review Process**) is baked in per project at `seams build` time.
 
 # Seam Report Format
 
-A seam report is written **after implementation** and reviewed by the seam report reviewer before the seam is committed. It documents what actually changed, what was verified, and how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before commit. Documents what actually changed, what was verified, how to review it.
 
-**Write it per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description of it. State what the diff actually did and anything that diverged; for unchanged rationale, reference the plan path rather than repeating it. Tier 1/2 reports stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
+**Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
 
 ## Required: YAML front matter
 
-Every seam report **must** begin with the YAML front-matter block defined in **Seam Front Matter** — it is the skim index other agents and the coordinator read to catch up without opening the full body, and the `commit:` field records the seam's SHA so the coordinator can see at a glance which seams have shipped. Copy **Seam Report Template** as the skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
+Every seam report **must** begin with the YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read to catch up without opening the body; `commit:` records the seam's SHA so the coordinator sees which seams have shipped. Copy **Seam Report Template** as skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
 
 ## File Naming
 
@@ -115,31 +115,30 @@ Every seam report **must** begin with the YAML front-matter block defined in **S
 .seams/{issue}/NNNN-{checklist-ids}-{short-slug}-report.md
 ```
 
-The sequence number (`NNNN`) matches the corresponding seam plan. Never overwrite past report files.
+`NNNN` matches the corresponding seam plan. Never overwrite past report files.
 
-Examples:
-- `.seams/GH-42/0001-CH-001-auth-session-cleanup-report.md`
+Example:
 - `.seams/GH-42/0005-CH-011-CH-012-onboarding-migration-report.md`
 
-**Seam reports are not written for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, fix the issue and push. No new seam report. Reports are for new logical seams, not for iterating on feedback.
+**No seam reports for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, fix and push — no new report. Reports are for new logical seams, not iterating on feedback.
 
 ## Identifying Fields Live in Front Matter
 
-There is no separate header section in the body. The seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (**Seam Front Matter**) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
+No separate header section in the body. Seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (**Seam Front Matter**), not restated below. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
 
 ## Required Sections
 
 ### Tier 3 Callout (Tier 3 only)
 
-For **Tier 3 seams only**, place a short callout at the top of the body — before What Changed — so the high-risk work that actually shipped is the first thing the reviewer and human see. Omit this section entirely for Tier 1/2 seams.
+**Tier 3 seams only.** Short callout at the top of the body — before What Changed — so the high-risk work that shipped is seen first. Omit for Tier 1/2.
 
 State in a few lines:
 
-- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change present in the staged diff, not just the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
-- **Where it lives** — the What Changed entry (file + symbol) that carries the risky change.
-- **Blast radius** — the user-visible behavior or stored data that changes after this seam, and what is explicitly out of scope.
+- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change in the staged diff, not the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
+- **Where it lives** — the What Changed entry (file + symbol) carrying the risky change.
+- **Blast radius** — user-visible behavior or stored data that changes after this seam, and what is out of scope.
 
-This callout must describe what the diff *actually* did, not what the plan intended. If implementation changed the tier or introduced a new tier-driving surface, that belongs in `Tier and Gate Check` as a stop-and-route-back, not glossed here. The full tier evidence and gate status still live in `Tier and Gate Check` below; this callout is the up-front summary that makes a Tier 3 report fast to review.
+Describe what the diff *actually* did, not what the plan intended. If implementation changed the tier or introduced a new tier-driving surface, that belongs in `Tier and Gate Check` as a stop-and-route-back, not glossed here. Full tier evidence and gate status live in `Tier and Gate Check` below.
 
 ### What Changed
 
@@ -154,16 +153,16 @@ Group related changes under short category labels:
 - **Tests**
   - `path/to/tests.rs:fn test_canonical_login` — new integration test for the updated auth path.
 
-For each entry: file path, the symbol/route/component changed, what changed, which checklist item it advances, what standard it followed. Where the plan already gave the rationale and the diff matched it, say "per plan" and don't repeat the design.
+Per entry: file path, symbol/route/component changed, what changed, which checklist item it advances, what standard it followed. Where the plan gave the rationale and the diff matched, say "per plan" — don't repeat the design.
 
 Call out schema, auth, state, session, routing, or data-model implications explicitly. Mention risky or subtle logic separately.
 
 ### Grounding and Standards
 
 For each material change group:
-- The checklist ID it advances.
-- The local grounding source(s) consulted (AGENTS.md, ADRs, architecture docs, code comments).
-- The standard or agreement followed.
+- Checklist ID it advances.
+- Local grounding source(s) consulted (AGENTS.md, ADRs, architecture docs, code comments).
+- Standard or agreement followed.
 
 If no existing standard was found:
 ```
@@ -172,11 +171,11 @@ No known practices or standards; best intent used: {one-line intent statement}
 
 ### Staged Files
 
-List every file staged for this seam, relative to repo root.
+Every file staged for this seam, relative to repo root.
 
 ### Verification Completed
 
-List every command or test run and its result:
+Every command or test run and its result:
 
 ```markdown
 - `npm run lint` — passed, no warnings
@@ -185,7 +184,7 @@ List every command or test run and its result:
 - `git diff --cached --check` — clean
 ```
 
-If verification was scoped rather than full, state exactly what was and was not covered. If something could not be run, explain why. Never claim a command ran without actually running it.
+If verification was scoped rather than full, state exactly what was and was not covered. If something could not run, explain why. Never claim a command ran without running it.
 
 ### Risk Matrix
 
@@ -205,11 +204,11 @@ Decision levels:
 
 If this seam leaves temporary, transitional, or legacy code inline, list every instance:
 
-- The file and function where it lives.
+- File and function where it lives.
 - Why it still exists in this seam.
-- Which checklist item will remove it.
+- Which checklist item removes it.
 
-Every instance must also have a `// TODO @agent: CH-XXX will remove this` comment in the code. If the seam has no deferred cleanup, state "None" explicitly.
+Every instance needs a `// TODO @agent: CH-XXX will remove this` comment in the code. If none, state "None".
 
 ### Manual Review Guide
 
@@ -228,36 +227,26 @@ Tell the reviewer exactly how to verify this seam. Group by review activity:
 
 ### If Approved
 
-- The proposed commit message.
-- The next logical checklist item and the likely scope of the next seam plan.
+- Proposed commit message.
+- Next logical checklist item and likely scope of the next seam plan.
 
 # Seam Front Matter
 
-Every SEAMS plan and report begins with a YAML front-matter block. The front
-matter is the **low-context index** for future agents: another agent (or the
-coordinator) reads only the front matter to catch up, and reads the full body
-below it only when its role actually needs the detail.
+Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan or report
-still appears below the closing `---` in the same markdown file. Keep long
-command output, large diffs, and detailed rationale in the body, not the front
-matter.
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
 
 ## Reading order (front matter first)
 
-For prior seam artifacts, read front matter **only** by default. Read a full
-prior body only when your assigned role needs that exact artifact body to plan,
-review, implement, report, verify scope, or perform an approved git/GitHub
-action. The coordinator's front-matter skim (it reads `.seams/<issue>/` to catch
-up) relies on these fields existing.
+For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action. The coordinator's front-matter skim of `.seams/<issue>/` relies on these fields existing.
 
-To print only the front matter of one artifact:
+Print only one artifact's front matter:
 
 ```bash
 awk 'NR==1 { if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/ { exit } { print }' .seams/GH-000/0001-example-plan.md
 ```
 
-To skim every artifact for an issue:
+Skim every artifact for an issue:
 
 ```bash
 rg -n "^---$|^artifact:|^issue:|^seam_id:|^title:|^status:|^tier:|^tier_rationale:|^checklist_ids:|^summary:|^description:|^key_points:|^changed_files:|^verification_summary:|^review_verdict:|^commit:|^next_seam:" .seams/{issue}
@@ -295,8 +284,7 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the source plan document. They do
-**not** mean the seam must implement the whole checklist item.
+`checklist_ids` are traceability tags back to the source plan document. They do **not** mean the seam implements the whole checklist item.
 
 ## Report fields
 
@@ -335,26 +323,14 @@ created_at: "YYYY-MM-DD"
 
 ## Rules
 
-- **Always open and close the YAML block with `---` delimiters.** The block must
-  start with `---` on line 1 and end with a matching `---` on its own line before
-  the markdown body begins. Without the closing `---`, front-matter extraction
-  tools (the `awk` command above, the coordinator's skim) read the entire
-  document body as front matter.
-- These three fields must **not** echo each other or the body. Each says its own
-  thing once:
+- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, extraction tools (the `awk` above, the coordinator's skim) read the whole body as front matter.
+- These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.
   - `description` — *why this seam exists* (not what it does; that's `summary`).
-  - `key_points` — max 3 bullets another agent needs before opening the body;
-    no restating `summary`.
-- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep
-  the detailed tier/gate evidence in the body (plans: **Tier Rationale and
-  Gates**; reports: **Tier and Gate Check**).
-- Update front matter when review status, `commit`, or `next_seam` changes
-  (`status: committed` + the short SHA after commit; `review_verdict` after each
-  review).
-- Set `commit:` to the short SHA on commit — it's the skim signal the coordinator
-  uses to see which seams are already shipped (the authoritative session stop is
-  the `seams.done` marker in `.seams/seams.toml`, not this field).
+  - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
+- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
+- Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
+- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (authoritative session stop is the `seams.done` marker in `.seams/seams.toml`, not this field).
 
 # Writing Style
 

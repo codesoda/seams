@@ -120,60 +120,60 @@ Policy**, **Branching Strategy**, **Review Process**) is baked in per project at
 
 SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently.
 
-You are an agent in a SEAMS session. This document is the process you must follow.
+You are an agent in a SEAMS session. Follow this process.
 
 ## Core Concepts
 
-**Seam**: Single logical, reviewable commit. Not a feature, not a user story -- one commit understood and verified on its own.
+**Seam**: Single logical reviewable commit. Not a feature or user story -- one commit understood and verified on its own.
 
-**Seam Plan**: Artifact describing what a seam will change, why, what risks exist. Reviewed before implementation.
+**Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
-**Seam Report**: Artifact describing what a seam actually changed, what was verified, how to review. Reviewed after implementation.
+**Seam Report**: Artifact describing what a seam changed, what was verified, how to review. Reviewed after implementation.
 
-**Checklist**: Ordered list of seam-sized work items with stable IDs (e.g., `CH-001`, `CH-002`). Lives in plan document.
+**Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Contains checklist, schema changes, locked decisions, progress notes.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes.
 
 ## The Execution Loop
 
-For each checklist item, repeat this loop. Tier-proportional: Tier 1/2 may collapse steps (e.g. fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
+For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps (fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
 
 ### Phase A: Plan and Review
 
 1. **Choose next checklist item** per plan ordering.
-2. **Discover** -- investigate relevant code before proposing changes. Read files, trace call sites, understand what's in place.
-3. **Write a seam plan** -- structured artifact: what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
-4. **Reviewer reviews the plan** -- separate agent validates approach, risk assessment, tier classification, scope.
-5. **Tier gate** (per **Approval Tiers**): Tier 1/2 implementation starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
+2. **Discover** -- investigate relevant code first. Read files, trace call sites.
+3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
+4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope.
+5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- write code and tests per approved plan.
-7. **Run verification** -- smallest loop giving meaningful confidence for this seam.
-8. **Write a seam report** -- structured artifact: what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
-9. **Stage** only files belonging in this seam.
-10. **Reviewer reviews the report** -- validates claims against actual diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human approval for Tier 3), commit with a message explaining the why.
-12. **Propose the next seam** -- name the next checklist item and what its plan likely covers.
+6. **Implement the seam** -- code and tests per approved plan.
+7. **Run verification** -- smallest loop giving meaningful confidence.
+8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
+9. **Stage** only files in this seam.
+10. **Reviewer reviews the report** -- validates claims against the diff, checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why.
+12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
 
-Some seams are purely plan corrections, no code changes -- e.g. discovery reveals a checklist item already satisfied. Still go through the process: write a seam plan, get it reviewed, apply the plan update. No seam report -- no code diff.
+Some seams correct the plan, no code -- e.g. discovery reveals a checklist item already satisfied. Still write a seam plan, get it reviewed, apply the update. No seam report -- no code diff.
 
 ## Cold-Start Protocol
 
 Every session starts fresh. Catch up by reading in order:
 
-1. Your role-specific prompt and shared process docs.
+1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (full checklist, locked decisions, current status).
-4. All existing seam plans and reports in `.seams/{issue}/`, in order.
+3. Plan document (checklist, locked decisions, status).
+4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.
 
-From all the above, identify the next checklist item and propose or continue the next seam.
+Then identify the next checklist item and propose or continue the next seam.
 
-This cold-start pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
+This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 
 ## Scope Control
 
@@ -192,8 +192,8 @@ Plan document is the committed source of truth, modified only through the seam p
 
 - Plan changes proposed in seam plans, applied after review.
 - No agent edits the plan document directly outside a reviewed seam.
-- Plan includes checkboxes, traceability notes, progress log, current status summary at top.
-- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit back to the checklist ID.
+- Plan includes checkboxes, traceability notes, progress log, status summary at top.
+- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit to the checklist ID.
 
 ## Mid-Implementation Divergence
 
@@ -203,7 +203,7 @@ Write an amended seam plan, get it re-reviewed, then continue.
 
 ## Deferred Cleanup
 
-Brownfield work often requires temporary bridge code. Every instance must be tracked per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code exists without a named owner and a removal plan.
+Brownfield work often needs temporary bridge code. Track every instance per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code without a named owner and removal plan.
 
 ## Completion Criteria
 
@@ -218,23 +218,16 @@ A checklist item is complete only when:
 
 # Seam Plan Format
 
-A seam plan is written **before implementation** and reviewed by the seam plan reviewer (and the human for Tier 3 seams) before any code is touched.
+Written **before implementation**, reviewed by the seam plan reviewer (and the human for Tier 3) before any code is touched.
 
-**Write it per Writing Style:** terse prose, depth proportional to tier.
-Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered
-when one approach is obvious, risk matrix may be "None material." Tier 2 — short
-Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus
-the Tier 3 Callout. Across all tiers the body must still leave **zero architecture
-decisions for the implementer**: keep every exact file, symbol, signature, data
-shape, error mapping, and verification command.
+**Write per Writing Style:** terse, depth proportional to tier.
+Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered when one approach is obvious, risk matrix may be "None material." Tier 2 — short Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus the Tier 3 Callout. All tiers: leave **zero architecture decisions for the implementer** — keep every exact file, symbol, signature, data shape, error mapping, and verification command.
 
-State each thing once. Scope lives in **Seam Boundary** (the slice + non-scope);
-tier evidence and gates live in **Tier Rationale and Gates**. Don't re-state scope
-in the tier section or re-state front-matter fields in the body.
+State each thing once. Scope lives in **Seam Boundary** (slice + non-scope); tier evidence and gates live in **Tier Rationale and Gates**. Don't re-state scope in the tier section or front-matter fields in the body.
 
 ## Required: YAML front matter
 
-Every seam plan **must** begin with the YAML front-matter block defined in **Seam Front Matter** — it is the skim index other agents and the coordinator read to catch up without opening the full body. Copy **Seam Plan Template** as the skeleton, fill in the front matter, then complete the body sections below. The body does not restate identifying fields in a header — they live only in the front matter.
+Every seam plan **must** begin with the YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read to catch up without opening the body. Copy **Seam Plan Template** as skeleton, fill front matter, complete the body sections below. The body does not restate identifying fields in a header.
 
 ## File Naming
 
@@ -242,116 +235,110 @@ Every seam plan **must** begin with the YAML front-matter block defined in **Sea
 .seams/{issue}/NNNN-{checklist-ids}-{short-slug}-plan.md
 ```
 
-Examples:
-- `.seams/GH-42/0001-CH-001-auth-session-cleanup-plan.md`
+Example:
 - `.seams/GH-42/0005-CH-011-CH-012-onboarding-migration-plan.md`
 
-The sequence number (`NNNN`) is shared with the corresponding seam report. Never overwrite past plan files -- increment the sequence number for new seams.
+`NNNN` is shared with the corresponding seam report. Never overwrite past plan files — increment the sequence number for new seams.
 
 ## Identifying Fields Live in Front Matter
 
-There is no separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (**Seam Front Matter**) and are not restated below it. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
+No separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (**Seam Front Matter**), not restated below. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
 
 **`merge_strategy`** (front matter) determines how the PR is created after commit:
-- **Independent to main** -- branch from `origin/main`, PR targets `main`.
-- **Stack on PR #NNN** -- branch from the named PR's branch, PR targets that branch (or `main` if the base has already merged). Reference the stack in the plan body where relevant.
+- **Independent to main** — branch from `origin/main`, PR targets `main`.
+- **Stack on PR #NNN** — branch from the named PR's branch, PR targets that branch (or `main` if the base merged). Reference the stack in the body where relevant.
 
-The reviewer should validate the merge strategy choice against **Branching Strategy** and the plan's stacking decisions.
+Reviewer validates the merge strategy against **Branching Strategy** and the plan's stacking decisions.
 
 ## Required Sections
 
 ### Tier 3 Callout (Tier 3 only)
 
-For **Tier 3 seams only**, place a short callout at the top of the body — before Discovery Summary — so the high-risk element is the first thing the reviewer and human see. Omit this section entirely for Tier 1/2 seams.
+**Tier 3 seams only.** Short callout at the top of the body — before Discovery Summary — so the high-risk element is seen first. Omit for Tier 1/2.
 
 State in a few lines:
 
-- **What makes this Tier 3** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change driving the tier, not just the general area. "Migration adds non-null `users.tier` column" is useful; "touches auth" is not.
-- **Where it lives** — the entry under Proposed Code Changes (file + symbol) that carries the risky change.
-- **Blast radius** — what user-visible behavior or stored data changes after this seam, and what is explicitly out of scope.
+- **What makes this Tier 3** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change driving the tier, not the general area. "Migration adds non-null `users.tier` column" is useful; "touches auth" is not.
+- **Where it lives** — the Proposed Code Changes entry (file + symbol) carrying the risky change.
+- **Blast radius** — what user-visible behavior or stored data changes after this seam, and what is out of scope.
 
-The full tier evidence and gate requirements still live in the `Tier Rationale and Gates` section below; this callout is the up-front summary that makes a Tier 3 plan fast to review.
+Full tier evidence and gate requirements live in `Tier Rationale and Gates` below; this is the up-front summary.
 
 ### Discovery Summary
 
-What was investigated and what was found. Include:
+What was investigated and found:
 
-- Which files and functions were read.
+- Files and functions read.
 - What is already in place vs what needs to change.
-- Any surprises -- things that differ from what the plan assumed.
+- Surprises — things differing from plan assumptions.
 
-Be concrete. "The auth handler already uses canonical user_id lookups" is useful. "I looked at the auth code" is not.
+Be concrete. "The auth handler already uses canonical user_id lookups" is useful; "I looked at the auth code" is not.
 
 ### Design Decisions
 
-For each non-trivial architecture or approach choice made during discovery:
+For each non-trivial architecture or approach choice:
 
-- **Options considered** — what alternatives were viable.
-- **Approach chosen** — what was selected and a one-line description of it.
-- **Rationale** — why this option over the others. Be specific: cite constraints, existing patterns, risk trade-offs, or evidence from the codebase.
+- **Options considered** — viable alternatives.
+- **Approach chosen** — what was selected, one-line description.
+- **Rationale** — why this over others. Cite constraints, existing patterns, risk trade-offs, or codebase evidence.
 
-This section is not optional. If there was only one reasonable approach, say so and say why the others were ruled out. Vague justifications like "this seemed cleaner" are not acceptable.
+Not optional. If only one reasonable approach, say so and why others were ruled out. "Seemed cleaner" is not acceptable.
 
-Examples of decisions that belong here:
-- Cache stored per-struct vs created per-call.
-- Error type mapped to `Ok(None)` vs a dedicated `NotFound` variant.
-- Timeout implemented via `tokio::time::timeout` wrapper vs `reqwest::RequestBuilder::timeout`.
-- Trait impl on struct A vs struct B.
-- New file vs extending an existing file.
+Example decisions: cache per-struct vs per-call; error mapped to `Ok(None)` vs a `NotFound` variant; timeout via `tokio::time::timeout` vs `reqwest::RequestBuilder::timeout`; trait impl on struct A vs B; new file vs extending existing.
 
-The reviewer uses this section to assess whether the right alternatives were explored and whether the rationale holds. The implementer uses it to understand intent when the code diverges unexpectedly.
+Reviewer uses this to assess whether the right alternatives were explored and the rationale holds. Implementer uses it to understand intent when code diverges.
 
 ### Proposed Code Changes
 
-For each file or module that will change:
+For each file or module that changes:
 
-- The file path (relative to repo root).
-- The specific functions, types, routes, or components affected.
-- What will change and why.
-- Which checklist item the change advances.
+- File path (relative to repo root).
+- Specific functions, types, routes, or components affected.
+- What changes and why.
+- Which checklist item it advances.
 
-Group changes by domain (e.g., schema, auth, API routes, tests) when a seam spans multiple areas.
+Group by domain (schema, auth, API routes, tests) when a seam spans areas.
 
 ### Proposed Plan Changes
 
-If this seam requires modifications to the plan document itself:
+If this seam modifies the plan document itself:
 
-- What will change in the plan and why.
-- Evidence supporting the change (e.g., "PR1A-011 is already satisfied -- the runtime already uses canonical lookups").
+- What changes and why.
+- Supporting evidence (e.g., "PR1A-011 already satisfied — runtime already uses canonical lookups").
 - Impact on other checklist items.
 
-If no plan changes are needed, state "None" explicitly.
+If no plan changes, state "None".
 
 ### Test Plan
 
-- What tests will be written or updated.
-- What verification will be run (referencing **Verification Policy**).
-- What the expected outcomes are.
-- Whether slow-path verification is recommended for this seam and why.
+- Tests to write or update.
+- Verification to run (per **Verification Policy**).
+- Expected outcomes.
+- Whether slow-path verification is recommended and why.
 
 ### Identified Risks
 
-A risk matrix for the proposed changes:
+Risk matrix:
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|---------------------|---------------|--------|
 | {scenario} | {what happens} | {decision level} | {Addressed / Deferred to CH-XXX / Open question} |
 
 Decision levels:
-- `Agent may decide` -- low-risk, clear guidance exists.
-- `Agent must check instructions` -- touches a known theme with local guidance.
-- `Agent must confirm with user` -- alters visible behavior, scope, or cost.
-- `Agent must ask user what to do` -- ambiguous, conflicting guidance, or competing approaches.
+- `Agent may decide` — low-risk, clear guidance exists.
+- `Agent must check instructions` — touches a known theme with local guidance.
+- `Agent must confirm with user` — alters visible behavior, scope, or cost.
+- `Agent must ask user what to do` — ambiguous or conflicting guidance.
 
 ### Deferred Cleanup
 
-If this seam will introduce temporary or transitional code:
+If this seam introduces temporary or transitional code:
 
-- Where it will live (file, function).
-- Why it is needed now.
-- Which checklist item will remove it.
+- Where it lives (file, function).
+- Why needed now.
+- Which checklist item removes it.
 
-Every deferred cleanup point will need a `// TODO @agent: CH-XXX will remove this` comment in the code. If no deferred cleanup is expected, state "None" explicitly.
+Every deferred cleanup point needs a `// TODO @agent: CH-XXX will remove this` comment in the code. If none, state "None".
 
 ### Dependencies
 
@@ -359,37 +346,27 @@ What must be true before this seam can start:
 
 - Prior seams that must be committed.
 - External conditions (e.g., "migration X must have run").
-- Files or state the seam depends on.
+- Files or state depended on.
 
-If no dependencies beyond the plan ordering, state "None" explicitly.
+If none beyond plan ordering, state "None".
 
 # Seam Front Matter
 
-Every SEAMS plan and report begins with a YAML front-matter block. The front
-matter is the **low-context index** for future agents: another agent (or the
-coordinator) reads only the front matter to catch up, and reads the full body
-below it only when its role actually needs the detail.
+Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan or report
-still appears below the closing `---` in the same markdown file. Keep long
-command output, large diffs, and detailed rationale in the body, not the front
-matter.
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
 
 ## Reading order (front matter first)
 
-For prior seam artifacts, read front matter **only** by default. Read a full
-prior body only when your assigned role needs that exact artifact body to plan,
-review, implement, report, verify scope, or perform an approved git/GitHub
-action. The coordinator's front-matter skim (it reads `.seams/<issue>/` to catch
-up) relies on these fields existing.
+For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action. The coordinator's front-matter skim of `.seams/<issue>/` relies on these fields existing.
 
-To print only the front matter of one artifact:
+Print only one artifact's front matter:
 
 ```bash
 awk 'NR==1 { if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/ { exit } { print }' .seams/GH-000/0001-example-plan.md
 ```
 
-To skim every artifact for an issue:
+Skim every artifact for an issue:
 
 ```bash
 rg -n "^---$|^artifact:|^issue:|^seam_id:|^title:|^status:|^tier:|^tier_rationale:|^checklist_ids:|^summary:|^description:|^key_points:|^changed_files:|^verification_summary:|^review_verdict:|^commit:|^next_seam:" .seams/{issue}
@@ -427,8 +404,7 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the source plan document. They do
-**not** mean the seam must implement the whole checklist item.
+`checklist_ids` are traceability tags back to the source plan document. They do **not** mean the seam implements the whole checklist item.
 
 ## Report fields
 
@@ -467,26 +443,14 @@ created_at: "YYYY-MM-DD"
 
 ## Rules
 
-- **Always open and close the YAML block with `---` delimiters.** The block must
-  start with `---` on line 1 and end with a matching `---` on its own line before
-  the markdown body begins. Without the closing `---`, front-matter extraction
-  tools (the `awk` command above, the coordinator's skim) read the entire
-  document body as front matter.
-- These three fields must **not** echo each other or the body. Each says its own
-  thing once:
+- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, extraction tools (the `awk` above, the coordinator's skim) read the whole body as front matter.
+- These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.
   - `description` — *why this seam exists* (not what it does; that's `summary`).
-  - `key_points` — max 3 bullets another agent needs before opening the body;
-    no restating `summary`.
-- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep
-  the detailed tier/gate evidence in the body (plans: **Tier Rationale and
-  Gates**; reports: **Tier and Gate Check**).
-- Update front matter when review status, `commit`, or `next_seam` changes
-  (`status: committed` + the short SHA after commit; `review_verdict` after each
-  review).
-- Set `commit:` to the short SHA on commit — it's the skim signal the coordinator
-  uses to see which seams are already shipped (the authoritative session stop is
-  the `seams.done` marker in `.seams/seams.toml`, not this field).
+  - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
+- `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
+- Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
+- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (authoritative session stop is the `seams.done` marker in `.seams/seams.toml`, not this field).
 
 # Writing Style
 
