@@ -711,7 +711,14 @@ run_coordinator() {
   pi_args+=(--system-prompt "$body")
   [[ "$prompt_mode" == "append" ]] || pi_args+=(--no-context-files)
 
-  log "starting coordinator parent pi session (model=${model:-default}, thinking=${thinking:-default})"
+  # Extended (1h) prompt-cache retention. The coordinator is long-lived and every
+  # specialist is relaunched across seams (gaps > the default 5-min cache), so the
+  # large baked system prompts only pay a cache write once per hour instead of per
+  # launch. Applies to all in-process subagents too. Override by pre-setting
+  # PI_CACHE_RETENTION (e.g. to "" for the 5-min default).
+  export PI_CACHE_RETENTION="${PI_CACHE_RETENTION:-long}"
+
+  log "starting coordinator parent pi session (model=${model:-default}, thinking=${thinking:-default}, cache=${PI_CACHE_RETENTION:-default})"
   cd "$root"
   exec pi "${pi_args[@]}" "$kickoff"
 }
