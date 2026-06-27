@@ -181,6 +181,9 @@ Usage:
   seams setup [args]    Set up SEAMS in the current repo
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
+  seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
+  seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
+  seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
@@ -619,6 +622,43 @@ cmd_matter() {
   done
 }
 
+# seams ask --agent <type> [--seam <id>] "<query>"  — fallback context request.
+# Does NOT look anything up: it logs the request (so we can see what agents reach
+# for and tune prompts/commands), then points to the real sources.
+cmd_ask() {
+  local agent="" seam="" query="" logfile=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --agent) agent="${2:-}"; shift 2 ;;
+      --seam)  seam="${2:-}";  shift 2 ;;
+      -*) die "unknown ask option: $1" ;;
+      *) query="${query:+$query }$1"; shift ;;
+    esac
+  done
+  [[ -n "$query" ]] || die "usage: seams ask --agent <type> [--seam <id>] \"<query>\""
+  local root issue branch master_plan dir afp ts
+  root="$(project_root)"; issue="$(seams_issue "$root")"
+  logfile="${SEAMS_ASK_LOG:-$root/.seams/ask.jsonl}"
+  branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  master_plan="$(seams_plan_path "$root")"; dir="$(artifact_dir "$root")"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  mkdir -p "$(dirname "$logfile")" 2>/dev/null || true
+  TS="$ts" AGENT="$agent" ISSUE="$issue" SEAM="$seam" BRANCH="$branch" CWD="$root" QUERY="$query" \
+    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"issue":strenv(ISSUE),"seam":strenv(SEAM),"branch":strenv(BRANCH),"cwd":strenv(CWD),"query":strenv(QUERY)}' \
+    >> "$logfile" 2>/dev/null || true
+  afp="<artifact_folder>/"; [[ -n "$dir" ]] && afp="${dir#$root/}/"
+  cat <<EOF
+No indexed context for that query.
+
+Try, in order:
+- seams progress              shipped / in flight / anomalies / next
+- seams state                 phase + current seam + locations
+- master plan: ${master_plan:-(none yet)}   — find the relevant section
+- a seam's meta: seams matter ${afp}<NNNN>-*-plan.md   (or -report.md; read the body only if needed)
+- git log --oneline -15  /  git diff --cached
+EOF
+}
+
 run_state() {
   local root cf="" issue="" plan="" branch_prefix="" done_value="" done_truthy=0 phase next_action dir
   root="$(project_root)"; cd "$root"
@@ -907,6 +947,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   progress) shift; cmd_progress "$@" ;;
+  ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;
