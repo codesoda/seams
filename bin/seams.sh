@@ -718,6 +718,11 @@ run_coordinator() {
   # PI_CACHE_RETENTION (e.g. to "" for the 5-min default).
   export PI_CACHE_RETENTION="${PI_CACHE_RETENTION:-long}"
 
+  # Allow headless subagent-launched shell monitors (pi-event-monitor) without a
+  # prompt. Note: only affects headless (no-UI) sessions; the interactive
+  # coordinator still confirms (the extension gates this behind !hasUI).
+  export PI_MONITOR_ALLOW_HEADLESS_SHELL="${PI_MONITOR_ALLOW_HEADLESS_SHELL:-1}"
+
   log "starting coordinator parent pi session (model=${model:-default}, thinking=${thinking:-default}, cache=${PI_CACHE_RETENTION:-default})"
   cd "$root"
   exec pi "${pi_args[@]}" "$kickoff"
