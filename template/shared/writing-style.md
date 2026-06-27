@@ -1,18 +1,11 @@
 # Writing Style
 
-How SEAMS agents write. Two targets, two rules.
-
-## Instruction/process prose (these prompt + config files)
-
-Terse. Drop articles, filler (just/really/basically/simply), hedging, and
+Write terse. Drop articles, filler (just/really/basically/simply), hedging, and
 pleasantries. Fragments fine. Short synonyms (big not extensive, fix not
-"implement a solution for"). Say each rule once; link instead of repeating. Never
-drop a technical rule, exact path, command, flag, field name, or tier semantic to
-save words.
+"implement a solution for"). Say each thing once. Never drop a technical rule,
+exact path, command, flag, field name, or tier semantic to save words.
 
-## Artifact bodies (seam plans + seam reports)
-
-Same terse prose **plus** tier-proportional depth. Write the body so the
+For seam plans and reports, add **tier-proportional depth**. Write the body so the
 implementer can follow it closely with zero architecture decisions left open —
 keep every exact file, symbol, signature, data shape, error mapping, and
 verification command. Cut everything that is not load-bearing: no decorative

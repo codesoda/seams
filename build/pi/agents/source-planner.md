@@ -61,12 +61,12 @@ assigns — do not start unrelated work, and finish when the task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — the **Source Plan Template** (the structure you must
+Follow the **Source Plan Template** (the structure you must
 produce), the **SEAMS Process** (so you understand the seam workflow your plan must
 feed — smallest-next-change seams, checklist ≠ seam), and the project's **Approval
-Tiers** / **Branching Strategy** / **Verification Policy** config (tiering, PR
-strategy, and verification policy your plan should set direction for) — is inlined at
-the end of this prompt; treat it as authoritative. Also read `AGENTS.md` and the
+Tiers** / **Branching Strategy** / **Verification Policy** below as authoritative
+parts of this prompt (tiering, PR strategy, and verification policy your plan
+should set direction for). Also read `AGENTS.md` and the
 relevant `docs/agents/**` for the area the issue touches.
 
 You are **bounded** to this source-plan lifecycle: the coordinator may re-invoke
@@ -152,9 +152,6 @@ The only file you write is the source plan markdown.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Branching
-Strategy**, **Verification Policy**) is baked in per project at `seams build` time.
 
 # SEAMS Process
 

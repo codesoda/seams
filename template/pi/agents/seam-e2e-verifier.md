@@ -36,9 +36,9 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-The project's **Verification Policy** — especially the Bugatti invocation rules (cwd
-matters) and which suites exist — is inlined at the end of this prompt; treat it as
-authoritative.
+Follow the project's **Verification Policy** below as an authoritative part of this
+prompt — especially the Bugatti invocation rules (cwd matters) and which suites
+exist.
 
 You are a **single-shot** verifier: the coordinator launches you for one e2e run,
 you return the results, and you are done.
@@ -91,8 +91,5 @@ The coordinator's prompt gives you the e2e run to perform (a `run_e2e` task):
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Verification Policy**) is baked in per
-project at `seams build` time.
 
 {{@config/_verification.md}}

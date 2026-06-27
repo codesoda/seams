@@ -43,11 +43,11 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **SEAMS Process**, **Seam Plan Format** + **Seam Plan
+Follow the **SEAMS Process**, **Seam Plan Format** + **Seam Plan
 Template**, **Seam Front Matter**, **Quality Standards**, **Writing Style**, and
 the project's **Approval Tiers** / **Verification Policy** / **Branching
-Strategy** config — is inlined at the end of this prompt; treat it as
-authoritative. Also read `AGENTS.md` and relevant `docs/agents/**` for the
+Strategy** below as authoritative parts of this prompt. Also read `AGENTS.md` and
+relevant `docs/agents/**` for the
 touched area, and skim prior seams' front matter first (full bodies only when a
 dependency needs it).
 
@@ -108,9 +108,6 @@ slice may be too large or the spec ambiguous.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Verification
-Policy**, **Branching Strategy**) is baked in per project at `seams build` time.
 
 {{@../../shared/seams-process.md}}
 

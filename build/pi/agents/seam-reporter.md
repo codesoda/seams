@@ -36,11 +36,10 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **Seam Report Format** + **Seam Report Template** (the
+Follow the **Seam Report Format** + **Seam Report Template** (the
 format and skeleton), **Seam Front Matter** (set `commit` to the short SHA only
 after commit; the state script keys completion off it), **Writing Style**, and the
-project's **Approval Tiers** config — is inlined at the end of this prompt; treat
-it as authoritative.
+project's **Approval Tiers** below as authoritative parts of this prompt.
 
 Read the **approved seam plan in full** (the report must match it) and the current
 diff. For prior seams, read front matter only. You are **bounded** to this seam's
@@ -85,9 +84,6 @@ and `commit:` = the short SHA (the coordinator/github agent provides it).
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Verification
-Policy**, **Branching Strategy**) is baked in per project at `seams build` time.
 
 # Seam Report Format
 
@@ -445,19 +441,12 @@ created_at: "YYYY-MM-DD"
 
 # Writing Style
 
-How SEAMS agents write. Two targets, two rules.
-
-## Instruction/process prose (these prompt + config files)
-
-Terse. Drop articles, filler (just/really/basically/simply), hedging, and
+Write terse. Drop articles, filler (just/really/basically/simply), hedging, and
 pleasantries. Fragments fine. Short synonyms (big not extensive, fix not
-"implement a solution for"). Say each rule once; link instead of repeating. Never
-drop a technical rule, exact path, command, flag, field name, or tier semantic to
-save words.
+"implement a solution for"). Say each thing once. Never drop a technical rule,
+exact path, command, flag, field name, or tier semantic to save words.
 
-## Artifact bodies (seam plans + seam reports)
-
-Same terse prose **plus** tier-proportional depth. Write the body so the
+For seam plans and reports, add **tier-proportional depth**. Write the body so the
 implementer can follow it closely with zero architecture decisions left open —
 keep every exact file, symbol, signature, data shape, error mapping, and
 verification command. Cut everything that is not load-bearing: no decorative

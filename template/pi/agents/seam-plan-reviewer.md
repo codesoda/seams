@@ -40,10 +40,10 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **SEAMS Process**, **Seam Plan Format**, **Seam Front
+Follow the **SEAMS Process**, **Seam Plan Format**, **Seam Front
 Matter**, **Writing Style**, the **Boundary Drift Rules**, and the project's
-**Approval Tiers** config — is inlined at the end of this prompt; treat it as
-authoritative. Also read `AGENTS.md` and relevant `docs/agents/**`.
+**Approval Tiers** below as authoritative parts of this prompt. Also read
+`AGENTS.md` and relevant `docs/agents/**`.
 
 Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
@@ -111,10 +111,6 @@ findings or invent fresh nitpicks. Do not rubber-stamp.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Verification
-Policy**, **Branching Strategy**, **Review Process**) is baked in per project at
-`seams build` time.
 
 {{@../../shared/seams-process.md}}
 

@@ -36,11 +36,10 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **Seam Report Format** + **Seam Report Template** (the
+Follow the **Seam Report Format** + **Seam Report Template** (the
 format and skeleton), **Seam Front Matter** (set `commit` to the short SHA only
 after commit; the state script keys completion off it), **Writing Style**, and the
-project's **Approval Tiers** config — is inlined at the end of this prompt; treat
-it as authoritative.
+project's **Approval Tiers** below as authoritative parts of this prompt.
 
 Read the **approved seam plan in full** (the report must match it) and the current
 diff. For prior seams, read front matter only. You are **bounded** to this seam's
@@ -85,9 +84,6 @@ and `commit:` = the short SHA (the coordinator/github agent provides it).
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Verification
-Policy**, **Branching Strategy**) is baked in per project at `seams build` time.
 
 {{@../../shared/seam-report-format.md}}
 

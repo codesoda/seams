@@ -40,9 +40,9 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **Seam Report Format**, **Seam Front Matter**, **Writing
-Style**, and the project's **Approval Tiers** config — is inlined at the end of
-this prompt; treat it as authoritative.
+Follow the **Seam Report Format**, **Seam Front Matter**, **Writing
+Style**, and the project's **Approval Tiers** below as authoritative parts of
+this prompt.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,
@@ -95,9 +95,6 @@ matches the report. Do not rubber-stamp — this is the pre-commit gate.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Verification
-Policy**, **Review Process**) is baked in per project at `seams build` time.
 
 {{@../../shared/seam-report-format.md}}
 

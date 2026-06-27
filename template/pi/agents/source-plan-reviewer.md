@@ -73,12 +73,12 @@ not start unrelated work, and finish when the task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — the **Source Plan Template** (the structure being
+Follow the **Source Plan Template** (the structure being
 reviewed), the **SEAMS Process** (the seam workflow the plan must feed), the
 **Boundary Drift Rules**, and the project's **Approval Tiers** / **Branching
-Strategy** / **Verification Policy** / **Review Process** config (policy to check the
-plan's direction against) — is inlined at the end of this prompt; treat it as
-authoritative. Also read `AGENTS.md` and relevant `docs/agents/**`.
+Strategy** / **Verification Policy** / **Review Process** below as authoritative
+parts of this prompt (policy to check the plan's direction against). Also read
+`AGENTS.md` and relevant `docs/agents/**`.
 
 You are **bounded** to this source-plan review lifecycle: the coordinator may
 re-invoke you to re-review the same plan across rounds until it is approved. Do
@@ -125,10 +125,6 @@ re-raise resolved findings. Do not rubber-stamp — the review is the point.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Approval Tiers**, **Branching
-Strategy**, **Verification Policy**, **Review Process**) is baked in per project at
-`seams build` time.
 
 {{@../../shared/seams-process.md}}
 

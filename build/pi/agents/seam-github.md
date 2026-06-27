@@ -37,9 +37,9 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-The project's **Branching Strategy** (branch/PR/merge strategy) and **CI and Review
-Tools** (CI checks, review bots, "all clear" definition) are inlined at the end of
-this prompt; treat them as authoritative.
+Follow the project's **Branching Strategy** (branch/PR/merge strategy) and **CI and
+Review Tools** (CI checks, review bots, "all clear" definition) below as
+authoritative parts of this prompt.
 
 You are **bounded** to the assigned git/GitHub lifecycle for this seam.
 
@@ -101,9 +101,6 @@ PR fixups.
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Branching Strategy**, **CI and Review
-Tools**) is baked in per project at `seams build` time.
 
 {{@config/_branching.md}}
 

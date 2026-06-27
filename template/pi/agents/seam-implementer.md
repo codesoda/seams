@@ -39,9 +39,9 @@ task is done.
 mandatory `context` field (plain-English what + why) so the coordinator can route
 it. The schemas below show what to return.
 
-Your reference material — **SEAMS Process**, **Quality Standards**, **Seam Front
-Matter**, and the project's **Verification Policy** config — is inlined at the end
-of this prompt; treat it as authoritative. Also read `AGENTS.md` and relevant
+Follow the **SEAMS Process**, **Quality Standards**, **Seam Front
+Matter**, and the project's **Verification Policy** below as authoritative parts
+of this prompt. Also read `AGENTS.md` and relevant
 `docs/agents/**` for the touched area.
 
 Read the **approved seam plan in full** when you receive it. For prior seams, read
@@ -88,9 +88,6 @@ self-checking, requesting verification, fixing finding k).
 ---
 
 # Reference Material
-
-Inlined and authoritative. Project config (**Verification Policy**) is baked in per
-project at `seams build` time.
 
 {{@../../shared/seams-process.md}}
 
