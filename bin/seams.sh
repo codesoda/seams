@@ -548,45 +548,179 @@ fi
 
 # Lean SEAMS state packet (phase + identifying config), derived purely from
 # seams.toml + git state. The coordinator runs `seams state` to decide the stage.
+# ── Front-matter helpers (shared by matter/state/progress) ────────────────────
+trunc() { local s="$1" n="${2:-72}"; if (( ${#s} > n )); then printf '%s…' "${s:0:n}"; else printf '%s' "$s"; fi; }
+fm_block() { awk 'NR==1{ if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/{exit} { print }' "$1" 2>/dev/null; }
+fm_get() { fm_block "$1" | yq -p yaml -oy -r "$2 // \"\"" 2>/dev/null || true; }
+seams_issue() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true; }
+seams_plan_path() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true; }
+artifact_dir() { local i; i="$(seams_issue "$1")"; [[ -n "$i" ]] && printf '%s/.seams/%s' "$1" "$i"; return 0; }
+is_committed() { local v; v="$(fm_get "$1" '.commit')"; [[ -n "$v" && "$v" != "null" ]]; }
+# First matching file or nothing; always returns 0 (glob, not ls, to stay pipefail-safe).
+seam_plan_file()   { local m; for m in "$1/$2"-*-plan.md;   do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
+seam_report_file() { local m; for m in "$1/$2"-*-report.md; do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
+latest_seam_id() {
+  local dir="$1" f base id last=""
+  for f in "$dir"/[0-9]*-*.md; do
+    [[ -e "$f" ]] || continue
+    base="$(basename "$f")"; id="${base%%-*}"
+    [[ -z "$last" || "$id" > "$last" ]] && last="$id"
+  done
+  printf '%s' "$last"
+}
+
+# seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
+cmd_matter() {
+  local fields="" all=0 json=0; local -a files=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --fields) fields="${2:-}"; [[ -n "$fields" ]] || die "--fields needs a comma list"; shift 2 ;;
+      --all) all=1; shift ;;
+      --json) json=1; shift ;;
+      -*) die "unknown matter option: $1" ;;
+      *) files+=("$1"); shift ;;
+    esac
+  done
+  if [[ "$all" == 1 ]]; then
+    local dir; dir="$(artifact_dir "$(project_root)")"
+    [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+    local g; for g in "$dir"/[0-9]*.md; do [[ -e "$g" ]] && files+=("$g"); done
+  fi
+  [[ "${#files[@]}" -gt 0 ]] || die "usage: seams matter [--fields a,b,c] [--all] [--json] <file...>"
+  local f k fmj obj
+  if [[ "$json" == 1 ]]; then
+    local out="[" first=1; local -a _ks=()
+    [[ -n "$fields" ]] && IFS=',' read -ra _ks <<< "$fields"
+    for f in "${files[@]}"; do
+      [[ -f "$f" ]] || continue
+      fmj="$(fm_block "$f" | yq -p yaml -o json -I0 2>/dev/null)"; [[ -n "$fmj" ]] || fmj="{}"
+      if [[ -n "$fields" ]]; then
+        local expr="{\"file\":\"$f\""
+        for k in "${_ks[@]}"; do k="${k// /}"; expr+=",\"$k\":(.$k)"; done
+        expr+="}"
+        obj="$(printf '%s' "$fmj" | yq -p json -o json -I0 "$expr" 2>/dev/null || echo '{}')"
+      else
+        obj="$(printf '%s' "$fmj" | yq -p json -o json -I0 "{\"file\":\"$f\",\"front_matter\":.}" 2>/dev/null || echo '{}')"
+      fi
+      [[ "$first" == 1 ]] || out+=","; first=0; out+="$obj"
+    done
+    out+="]"
+    printf '%s' "$out" | yq -p json -o json 2>/dev/null || printf '%s\n' "$out"
+    return
+  fi
+  for f in "${files[@]}"; do
+    if [[ ! -f "$f" ]]; then printf '%s\n  (not found)\n' "$f"; continue; fi
+    if [[ -n "$fields" ]]; then
+      printf '%s\n' "$f"
+      IFS=',' read -ra _ks <<< "$fields"
+      for k in "${_ks[@]}"; do k="${k// /}"; printf '  %s: %s\n' "$k" "$(fm_get "$f" ".${k}")"; done
+    else
+      printf '# %s\n' "$f"; fm_block "$f"; printf '\n'
+    fi
+  done
+}
+
 run_state() {
-  local root config_file="" issue="" plan="" branch_prefix="" instructions="" done_value="" done_truthy=0 phase next_action
-  root="$(project_root)"
-  cd "$root"
-  if [[ -f .seams/seams.toml ]]; then config_file=.seams/seams.toml
-  elif [[ -f seams.toml ]]; then config_file=seams.toml; fi
-  if [[ -n "$config_file" ]]; then
-    issue="$(yq -p toml -oy -r '.seams.issue // ""' "$config_file" 2>/dev/null || true)"
-    plan="$(yq -p toml -oy -r '.seams.plan // ""' "$config_file" 2>/dev/null || true)"
-    branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$config_file" 2>/dev/null || true)"
-    instructions="$(yq -p toml -oy -r '.seams.instructions // ""' "$config_file" 2>/dev/null || true)"
-    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$config_file" 2>/dev/null || true)"
+  local root cf="" issue="" plan="" branch_prefix="" done_value="" done_truthy=0 phase next_action dir
+  root="$(project_root)"; cd "$root"
+  cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
+  if [[ -n "$cf" ]]; then
+    issue="$(yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true)"
+    plan="$(yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true)"
+    branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$cf" 2>/dev/null || true)"
+    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$cf" 2>/dev/null || true)"
   fi
-  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in
-    1|true|yes|done) done_truthy=1 ;;
-  esac
+  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
   phase="seams_in_progress"; next_action="Carve the next narrow seam from the plan."
-  if [[ -z "$config_file" || -z "$issue" ]]; then
-    phase="bootstrap_incomplete"; next_action="Run 'seams setup' to create .seams/seams.toml (issue / branch_prefix)."
+  if [[ -z "$cf" || -z "$issue" ]]; then
+    phase="bootstrap_incomplete"; next_action="Run 'seams setup' to create .seams/seams.toml."
   elif [[ "$done_truthy" -eq 1 ]]; then
-    phase="finished"; next_action="done=true is set; all checklist items are committed. Nothing to do."
-  elif [[ -z "$plan" || ! -f "$plan" ]]; then
-    phase="needs_source_plan"; next_action="Run the source-plan phase, then record plan in seams.toml."
+    phase="finished"; next_action="done=true; all checklist items committed. Nothing to do."
+  elif [[ -z "$plan" || ! -f "$root/$plan" ]]; then
+    phase="needs_source_plan"; next_action="Run the source-plan phase, then record the plan in seams.toml."
   fi
+  dir="$(artifact_dir "$root")"
+  local cur="" cur_plan="" cur_report="" tier="" title="" status="" src="" statusline="" inprog=0 nocur="n/a (no seams yet)"
+  if [[ -n "$dir" && -d "$dir" ]]; then
+    cur="$(latest_seam_id "$dir")"
+    if [[ -n "$cur" ]]; then
+      cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
+      src="${cur_report:-$cur_plan}"
+      title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
+      if [[ -n "$cur_report" ]] && is_committed "$cur_report"; then
+        nocur="none in progress — last committed $cur; next is a fresh seam (no plan yet)"
+      else
+        inprog=1
+        if [[ -n "$cur_report" ]]; then statusline="${status:-reported} (not committed)"; else statusline="${status:-planned}"; fi
+      fi
+    fi
+  fi
+
   cat <<EOF
-# SEAMS State Packet
+# SEAMS State
 
-## Phase
-phase: $phase
-next_action: $next_action
+## State
+phase:        $phase
+next_action:  $next_action
+EOF
+  if [[ "$inprog" == 1 ]]; then
+    local pl="(none yet)" rp="(none yet)"
+    [[ -n "$cur_plan" ]]   && pl="${cur_plan#$root/}"
+    [[ -n "$cur_report" ]] && rp="${cur_report#$root/}"
+    printf 'current_seam: %s\n' "$cur"
+    printf '  %-8s %s\n' 'title:'  "${title:-(untitled)}"
+    printf '  %-8s %s\n' 'tier:'   "${tier:-?}"
+    printf '  %-8s %s\n' 'status:' "$statusline"
+    printf '  %-8s %s\n' 'plan:'   "$pl"
+    printf '  %-8s %s\n' 'report:' "$rp"
+  else
+    printf 'current_seam: %s\n' "$nocur"
+  fi
+  local af="(none)"; [[ -n "$dir" ]] && af="${dir#$root/}/"
+  cat <<EOF
 
-## Config
-config_file: ${config_file:-none}
-issue: ${issue:-none}
-plan: ${plan:-none}
-branch_prefix: ${branch_prefix:-none}
-instructions: ${instructions:-none}
-checkout: $root
-branch: $(git branch --show-current 2>/dev/null || true)
+## Locations
+artifact_folder:  $af
+master_plan:      ${plan:-none}
+checkout:         $root
+branch:           $(git branch --show-current 2>/dev/null || true)
+branch_prefix:    ${branch_prefix:-none}
+EOF
+}
+
+# seams progress — cross-seam rollup (shipped / in flight / where to look)
+cmd_progress() {
+  local root dir issue plan; root="$(project_root)"; cd "$root"
+  dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"; plan="$(seams_plan_path "$root")"
+  [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+  local -a ids=(); local f base id
+  for f in "$dir"/[0-9]*-*-plan.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
+  [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
+  local shipped="" inflight="" n_ship=0 n_fly=0 pf rf src tier title ch status commit nextseam
+  for id in "${ids[@]}"; do
+    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="${rf:-$pf}"
+    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
+    ch="$(fm_get "$src" '.checklist_ids[0]')"
+    commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
+    if [[ -n "$commit" && "$commit" != "null" ]]; then
+      shipped+="$(printf '%-5s %-8s t%-2s ✓ %-9s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$(trunc "$title")")"$'\n'; n_ship=$((n_ship+1))
+    else
+      inflight+="$(printf 'seam:       %s  %s  \"%s\"\ntier:       %s\nstatus:     %s%s' "$id" "${ch:--}" "$(trunc "$title")" "${tier:-?}" "${status:-?}" "$([[ -z "$rf" ]] && echo ' (no report)' || echo ' (not committed)')")"$'\n'
+      nextseam="$(fm_get "$src" '.next_seam')"; [[ -n "$nextseam" ]] && inflight+="$(printf 'next_seam:  %s' "$nextseam")"$'\n'
+      n_fly=$((n_fly+1))
+    fi
+  done
+  [[ -n "$shipped" ]] || shipped=$'(none yet)\n'
+  [[ -n "$inflight" ]] || inflight=$'(none)\n'
+  printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
+  printf '## Shipped (%s committed)\n%s\n' "$n_ship" "$shipped"
+  printf '## In flight (%s)\n%s\n' "$n_fly" "$inflight"
+  cat <<EOF
+## Where to look
+master_plan:      ${plan:-none}
+artifact_folder:  ${dir#$root/}/
+skim_artifact:    seams matter <file>   (add --fields a,b,c / --all)
+staged_diff:      git diff --cached
 EOF
 }
 
@@ -757,6 +891,8 @@ case "$cmd" in
   run) shift; run "$@" ;;
   build) shift; cmd_build "$@" ;;
   render) shift; cmd_render "$@" ;;
+  matter) shift; cmd_matter "$@" ;;
+  progress) shift; cmd_progress "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;

@@ -117,10 +117,9 @@ test_plain_no_plan() {
   assert_eq "$(yq -p toml -oy -r '.seams.branch_prefix' "$repo/.seams/seams.toml")" "feat/plain-no-plan-" "plain branch_prefix"
   assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "plain plan omitted"
   assert_eq "$(phase_of "$repo")" "needs_source_plan" "plain phase"
-  assert_state_field "$repo" issue plain-no-plan
-  assert_state_field "$repo" plan none
+  assert_state_field "$repo" artifact_folder .seams/plain-no-plan/
+  assert_state_field "$repo" master_plan none
   assert_state_field "$repo" branch_prefix feat/plain-no-plan-
-  assert_state_field "$repo" instructions none
 }
 
 test_existing_plan() {
@@ -135,8 +134,8 @@ test_existing_plan() {
   assert_expected_config existing-plan "$repo"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "existing plan"
   assert_eq "$(phase_of "$repo")" "seams_in_progress" "existing plan phase"
-  assert_state_field "$repo" issue existing-plan
-  assert_state_field "$repo" plan "$plan"
+  assert_state_field "$repo" artifact_folder .seams/existing-plan/
+  assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/existing-plan-
 }
 
@@ -152,12 +151,9 @@ test_instruction_no_plan() {
   verify_common_setup "$repo" instruction-no-plan
   assert_expected_config instruction-no-plan "$repo"
   assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "instruction plan omitted"
-  assert_eq "$(yq -p toml -oy -r '.seams.instructions' "$repo/.seams/seams.toml")" "$instructions" "instructions preserved"
   assert_eq "$(phase_of "$repo")" "needs_source_plan" "instruction phase"
-  grep -Fq "instructions: $instructions" <<<"$(state_of "$repo")" \
-    || fail "state packet should expose source-plan instructions" "$(state_of "$repo")"
-  assert_state_field "$repo" issue instruction-no-plan
-  assert_state_field "$repo" plan none
+  assert_state_field "$repo" artifact_folder .seams/instruction-no-plan/
+  assert_state_field "$repo" master_plan none
 }
 
 test_already_setup_one_seam() {
@@ -172,8 +168,8 @@ test_already_setup_one_seam() {
   assert_file "$repo/.seams/already-setup-one-seam/0001-CH-001-first-thing-report.md"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "already setup plan"
   assert_eq "$(phase_of "$repo")" "seams_in_progress" "already setup phase"
-  assert_state_field "$repo" issue already-setup-one-seam
-  assert_state_field "$repo" plan "$plan"
+  assert_state_field "$repo" artifact_folder .seams/already-setup-one-seam/
+  assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/already-setup-one-seam-
 
   # `seams state` stays lean even when completed seam artifacts already exist;
