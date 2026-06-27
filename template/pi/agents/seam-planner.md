@@ -109,6 +109,8 @@ slice may be too large or the spec ambiguous.
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/seam-plan-format.md}}

@@ -84,4 +84,6 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@config/_verification.md}}

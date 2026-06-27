@@ -126,6 +126,8 @@ re-raise resolved findings. Do not rubber-stamp — the review is the point.
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/source-plan-template.md}}

@@ -96,6 +96,8 @@ matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seam-report-format.md}}
 
 {{@../../shared/front-matter.md}}

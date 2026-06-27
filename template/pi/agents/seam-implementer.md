@@ -89,6 +89,8 @@ self-checking, requesting verification, fixing finding k).
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/quality-standards.md}}

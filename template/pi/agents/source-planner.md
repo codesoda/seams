@@ -153,6 +153,8 @@ The only file you write is the source plan markdown.
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/source-plan-template.md}}

@@ -112,6 +112,8 @@ findings or invent fresh nitpicks. Do not rubber-stamp.
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/seam-plan-format.md}}

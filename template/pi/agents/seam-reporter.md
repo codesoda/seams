@@ -85,6 +85,8 @@ and `commit:` = the short SHA (the coordinator/github agent provides it).
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@../../shared/seam-report-format.md}}
 
 {{@../../shared/seam-report-template.md}}

@@ -92,4 +92,6 @@ The coordinator's prompt gives you the e2e run to perform (a `run_e2e` task):
 
 # Reference Material
 
+{{@../../shared/context-commands.md}}
+
 {{@config/_verification.md}}

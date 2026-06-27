@@ -86,6 +86,8 @@ seams state      # phase, next_action, current_seam (+ plan/report, stage), and 
 seams progress   # every seam: shipped (committed) / in flight / where to look
 ```
 
+- Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
+
 - `seams state` gives the `phase:` you route on, the `current_seam` and its stage,
   and the `artifact_folder` / `master_plan` / `branch` you brief subagents with.
 - `seams progress` is your catch-up on what's shipped vs in flight (it surfaces
