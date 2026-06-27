@@ -549,7 +549,6 @@ fi
 # Lean SEAMS state packet (phase + identifying config), derived purely from
 # seams.toml + git state. The coordinator runs `seams state` to decide the stage.
 # ── Front-matter helpers (shared by matter/state/progress) ────────────────────
-trunc() { local s="$1" n="${2:-72}"; if (( ${#s} > n )); then printf '%s…' "${s:0:n}"; else printf '%s' "$s"; fi; }
 fm_block() { awk 'NR==1{ if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/{exit} { print }' "$1" 2>/dev/null; }
 fm_get() { fm_block "$1" | yq -p yaml -oy -r "$2 // \"\"" 2>/dev/null || true; }
 seams_issue() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true; }
@@ -696,25 +695,40 @@ cmd_progress() {
   local -a ids=(); local f base id
   for f in "$dir"/[0-9]*-*-plan.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
   [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
-  local shipped="" inflight="" n_ship=0 n_fly=0 pf rf src tier title ch status commit nextseam
+  # pass 1: highest committed id (to detect stranded earlier seams)
+  local id rf commit max_committed=""
+  for id in "${ids[@]}"; do
+    rf="$(seam_report_file "$dir" "$id")"; commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
+    if [[ -n "$commit" && "$commit" != "null" ]]; then [[ -z "$max_committed" || "$id" > "$max_committed" ]] && max_committed="$id"; fi
+  done
+  # pass 2: classify
+  local shipped="" inflight="" anomalies="" next_seam="" n_ship=0 n_fly=0 n_anom=0 pf src tier title ch status stg ns plrel rprel
   for id in "${ids[@]}"; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="${rf:-$pf}"
-    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
-    ch="$(fm_get "$src" '.checklist_ids[0]')"
+    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
     commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
+    ns=""; [[ -n "$rf" ]] && ns="$(fm_get "$rf" '.next_seam')"
+    [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"   # keep the highest seam's next_seam (loop ascends)
+    plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
+    rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
     if [[ -n "$commit" && "$commit" != "null" ]]; then
-      shipped+="$(printf '%-5s %-8s t%-2s ✓ %-9s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$(trunc "$title")")"$'\n'; n_ship=$((n_ship+1))
+      shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
+    elif [[ -n "$max_committed" && "$id" < "$max_committed" ]]; then
+      anomalies+="$(printf '%s  %s  \"%s\"\n      reported but never committed while later seams are committed — likely stranded.\n      plan:    %s\n      report:  %s\n      recommended: review its report + diff, then commit it, mark it superseded, or remove the artifact; reconcile before carving new seams.' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
-      inflight+="$(printf 'seam:       %s  %s  \"%s\"\ntier:       %s\nstatus:     %s%s' "$id" "${ch:--}" "$(trunc "$title")" "${tier:-?}" "${status:-?}" "$([[ -z "$rf" ]] && echo ' (no report)' || echo ' (not committed)')")"$'\n'
-      nextseam="$(fm_get "$src" '.next_seam')"; [[ -n "$nextseam" ]] && inflight+="$(printf 'next_seam:  %s' "$nextseam")"$'\n'
-      n_fly=$((n_fly+1))
+      if [[ -z "$rf" ]]; then stg="${status:-planned} (no report yet)"; else stg="${status:-reported} (not committed)"; fi
+      inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
     fi
   done
   [[ -n "$shipped" ]] || shipped=$'(none yet)\n'
   [[ -n "$inflight" ]] || inflight=$'(none)\n'
   printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
-  printf '## Shipped (%s committed)\n%s\n' "$n_ship" "$shipped"
+  printf '## Shipped (%s committed)\n' "$n_ship"
+  printf '%-6s %-9s %-5s %-11s %s\n' 'seam' 'item' 'tier' 'commit' 'title'
+  printf '%s\n' "$shipped"
   printf '## In flight (%s)\n%s\n' "$n_fly" "$inflight"
+  [[ "$n_anom" -gt 0 ]] && printf '## ⚠ Anomalies (%s)\n%s\n' "$n_anom" "$anomalies"
+  printf '## Next\n%s\n\n' "${next_seam:-(no next_seam recorded — carve from the master plan)}"
   cat <<EOF
 ## Where to look
 master_plan:      ${plan:-none}
