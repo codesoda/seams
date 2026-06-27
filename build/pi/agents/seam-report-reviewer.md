@@ -353,6 +353,9 @@ verification command. Cut everything that is not load-bearing: no decorative
 restating, no re-explaining what front matter already says, no narrating intent
 the code makes obvious.
 
+Reference shared rules and project config **by name** — **Approval Tiers**,
+**Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
+
 **Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
