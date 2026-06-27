@@ -281,18 +281,19 @@ Front matter does **not** replace the body. The full reviewable plan/report appe
 
 ## Reading order (front matter first)
 
-For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action. The coordinator's front-matter skim of `.seams/<issue>/` relies on these fields existing.
+For prior seam artifacts, read front matter **only** by default. Open a full prior body only when your role needs that exact body to plan, review, implement, report, verify scope, or perform an approved git/GitHub action.
 
-Print only one artifact's front matter:
+Read one artifact's front matter (no `awk`/`grep` needed):
 
 ```bash
-awk 'NR==1 { if ($0 !~ /^---[[:space:]]*$/) exit; next } /^---[[:space:]]*$/ { exit } { print }' .seams/GH-000/0001-example-plan.md
+seams matter <file>                 # add --fields seam_id,title,status,tier to select keys
 ```
 
-Skim every artifact for an issue:
+Catch up on every seam for the issue:
 
 ```bash
-rg -n "^---$|^artifact:|^issue:|^seam_id:|^title:|^status:|^tier:|^tier_rationale:|^checklist_ids:|^summary:|^description:|^key_points:|^changed_files:|^verification_summary:|^review_verdict:|^commit:|^next_seam:" .seams/{issue}
+seams progress                      # rollup: shipped (committed) / in flight / where to look
+seams matter --all --fields seam_id,title,status,tier,commit   # raw per-artifact skim
 ```
 
 ## Plan fields
@@ -366,7 +367,7 @@ created_at: "YYYY-MM-DD"
 
 ## Rules
 
-- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, extraction tools (the `awk` above, the coordinator's skim) read the whole body as front matter.
+- **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, front-matter extraction (`seams matter`, `seams progress`) reads the whole body as front matter.
 - These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.
   - `description` — *why this seam exists* (not what it does; that's `summary`).

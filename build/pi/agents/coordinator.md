@@ -79,22 +79,19 @@ implement → verify → commit → CI arc.
 
 ## Getting Started
 
-1. Reconstruct state — the packet is intentionally **lean** (`## Phase` +
-   `## Config`):
-   ```bash
-   seams state
-   ```
-   It gives you `phase:`, `next_action:`, the `issue:` / `plan:` you're on, and any
-   `instructions:` the `/seams` invocation captured for source planning.
-2. **Skim prior seams' front matter** to catch up — front matter only, never full
-   bodies. An artifact's skim block is the YAML between its first two `---`; the
-   fields you act on are `tier`, `status`, `commit`, `seam_id`, `checklist_ids`,
-   `title`, `next_seam`. Skim the whole issue at once:
-   ```bash
-   rg -n "^(seam_id|title|status|tier|checklist_ids|commit|next_seam):" .seams/<issue>
-   ```
-   You do not need the plan/report bodies or their full field schemas — the
-   specialists own those.
+Reconstruct state with the deterministic context commands — never crawl plan files:
+
+```bash
+seams state      # phase, next_action, current_seam (+ plan/report, stage), and Locations
+seams progress   # every seam: shipped (committed) / in flight / where to look
+```
+
+- `seams state` gives the `phase:` you route on, the `current_seam` and its stage,
+  and the `artifact_folder` / `master_plan` / `branch` you brief subagents with.
+- `seams progress` is your catch-up on what's shipped vs in flight (it surfaces
+  e.g. a reported-but-not-committed seam).
+- Need one artifact's meta? `seams matter <file>` (add `--fields …`). Open a full
+  plan/report **body** only when a decision needs it — the specialists own those.
 
 ## Parent Read Allowlist (front matter first)
 
@@ -103,9 +100,10 @@ state, choosing the next seam, and routing, read only:
 
 - `.seams/seams.toml` and the configured plan's **scope-area list for order only**
   (skim the headings — the seam planner reads the full plan against live code).
-- seam artifact **front matter only** (the YAML skim above) — not full bodies.
+- seam artifact **front matter only** (via `seams progress` / `seams matter`) —
+  not full bodies.
 - `git status --short`, `git branch --show-current`, `git log --oneline -10`, and
-  the `seams state` output.
+  the `seams state` / `seams progress` output.
 
 If you are tempted to read source, diffs, tests, `docs/agents/**`, or full artifact
 bodies to decide what to do, **route that to the specialist** instead. You do not
@@ -127,8 +125,8 @@ The source plan (`docs/plans/…`) must exist and be approved before seams begin
    scope, or success criteria, ask the user 3-5 clarifying questions with lettered
    options (so they can answer "1B, 2A"). Keep it to 1-3 rounds — converge, don't
    interrogate.
-2. Launch `source-planner` with the issue key/URL (from `.seams/seams.toml`
-   `seams.issue`), branch prefix, any `instructions:` from the state packet, and any
+2. Launch `source-planner` with the issue key/URL (from `seams state` /
+   `.seams/seams.toml`), branch prefix, the steering from your clarify step, and any
    clarifying answers. If it returns `clarifying_questions`, relay them to the user
    and **resume** the planner with the answers.
 3. When it returns `source_plan`, launch `source-plan-reviewer` with the plan path
