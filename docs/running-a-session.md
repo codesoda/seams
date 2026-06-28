@@ -12,12 +12,15 @@ seams setup          # or: bash ~/projects/seams/bin/seams.sh setup
 Setup wires this checkout to the SEAMS template:
 
 - `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`.
-- `.seams/prompts` → symlink to the template (shared methodology docs, auto-updating).
-- `.seams/config/<file>` — per-file config links (override with `--config <dir>`).
+- `.seams/config/<file>` — per-file config links (override with `--config <dir>`); the shared methodology is baked into the agents, not linked.
 - `.pi/agents/<agent>.md` — the SEAMS specialist subagents (planner, reviewer, implementer, verifier, reporter, github, …).
 - `.pi/settings.json` — project-local install of the pi-subagents extension; this is what gives the coordinator the `Agent` tool.
 
 Pi must be installed and on PATH (https://pi.dev).
+
+On a fresh setup from a main checkout, `seams setup` offers to create an isolated git **worktree** (recommended) and re-roots into it — keeping SEAMS's many small branches and destructive verification off your main checkout. Override the location with `--worktree-dir <dir>` (default `.worktrees`, relative to the main checkout unless absolute); skip with `--no-worktree`.
+
+If the consumer repo provides `<config dir>/setup-hook.sh`, setup runs it **last** (with `SEAMS_*` env) for project-specific provisioning — e.g. a database and a pre-warmed build. A hook failure fails setup.
 
 ## Starting a Session
 

@@ -54,7 +54,7 @@ cd ~/projects/my-project
 seams setup          # links template, installs subagents + pi-subagents extension
 ```
 
-`seams setup` creates `.seams/`, symlinks the shared template layer, installs the SEAMS specialist subagents into `.pi/agents/`, and writes `.seams/seams.toml`. Edit that file for your session:
+`seams setup` creates `.seams/`, symlinks the shared template layer, installs the SEAMS specialist subagents into `.pi/agents/`, and writes `.seams/seams.toml`. On a fresh main-checkout setup it also offers an isolated git worktree (recommended; `--worktree-dir`/`--no-worktree`) and, if the repo provides `<config dir>/setup-hook.sh`, runs it last for project provisioning (DB, build warmup). Edit `.seams/seams.toml` for your session:
 
 ```toml
 [seams]
