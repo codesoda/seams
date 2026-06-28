@@ -19,9 +19,11 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
 PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-session}"
 
-# Bump on releases. Augmented with the clone's short SHA when run from a git
-# checkout (e.g. a local-clone install), so `seams --version` pins the exact code.
-SEAMS_VERSION="0.1.0"
+# Version: single source of truth is the VERSION file shipped beside this script
+# ($SEAMS_HOME = the clone in a local install, ~/.seams in a remote install).
+# Augmented with the clone's short SHA when run from a git checkout so
+# `seams --version` pins the exact code.
+SEAMS_VERSION="$(cat "$SEAMS_HOME/VERSION" 2>/dev/null || true)"; SEAMS_VERSION="${SEAMS_VERSION:-0.0.0+unknown}"
 version() {
   local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
   [[ -n "$sha" ]] && printf 'seams %s (%s)\n' "$SEAMS_VERSION" "$sha" || printf 'seams %s\n' "$SEAMS_VERSION"

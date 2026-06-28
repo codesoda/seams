@@ -71,8 +71,9 @@ if [[ "$MODE" == "local" ]]; then
   ln -sfn "$REPO/template"     "$SEAMS_HOME/template"
   ln -sfn "$REPO/build"        "$SEAMS_HOME/build"
   ln -sfn "$REPO/install.sh"   "$SEAMS_HOME/install.sh"
+  [[ -f "$REPO/VERSION" ]] && ln -sfn "$REPO/VERSION" "$SEAMS_HOME/VERSION"
   [[ -f "$REPO/manifest.txt" ]] && ln -sfn "$REPO/manifest.txt" "$SEAMS_HOME/manifest.txt"
-  log "symlinked ~/.seams/{bin/seams.sh,template,build,install.sh,manifest.txt} -> clone"
+  log "symlinked ~/.seams/{bin/seams.sh,template,build,VERSION,install.sh,manifest.txt} -> clone"
 else
   log "remote install from: $RAW_BASE"
   fetch "$RAW_BASE/manifest.txt" "$SEAMS_HOME/manifest.txt"

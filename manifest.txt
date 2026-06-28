@@ -1,7 +1,10 @@
 bin/seams.sh
 install.sh
 build.sh
+VERSION
 build/pi/agents/coordinator.md
+build/pi/agents/master-plan-reviewer.md
+build/pi/agents/master-planner.md
 build/pi/agents/seam-e2e-verifier.md
 build/pi/agents/seam-github.md
 build/pi/agents/seam-implementer.md
@@ -10,8 +13,6 @@ build/pi/agents/seam-planner.md
 build/pi/agents/seam-report-reviewer.md
 build/pi/agents/seam-reporter.md
 build/pi/agents/seam-verifier.md
-build/pi/agents/source-plan-reviewer.md
-build/pi/agents/source-planner.md
 template/README.md
 template/config/_branching.md
 template/config/_ci-review.md
@@ -19,6 +20,8 @@ template/config/_review.md
 template/config/_tiers.md
 template/config/_verification.md
 template/pi/agents/coordinator.md
+template/pi/agents/master-plan-reviewer.md
+template/pi/agents/master-planner.md
 template/pi/agents/seam-e2e-verifier.md
 template/pi/agents/seam-github.md
 template/pi/agents/seam-implementer.md
@@ -27,15 +30,14 @@ template/pi/agents/seam-planner.md
 template/pi/agents/seam-report-reviewer.md
 template/pi/agents/seam-reporter.md
 template/pi/agents/seam-verifier.md
-template/pi/agents/source-plan-reviewer.md
-template/pi/agents/source-planner.md
 template/shared/boundary-drift.md
+template/shared/context-commands.md
 template/shared/front-matter.md
+template/shared/master-plan-template.md
 template/shared/quality-standards.md
 template/shared/seam-plan-format.md
 template/shared/seam-plan-template.md
 template/shared/seam-report-format.md
 template/shared/seam-report-template.md
 template/shared/seams-process.md
-template/shared/source-plan-template.md
 template/shared/writing-style.md

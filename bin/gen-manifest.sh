@@ -16,6 +16,7 @@ emit() { [[ -f "$1" ]] && printf '%s\n' "$1"; }
 emit bin/seams.sh
 emit install.sh
 emit build.sh
+emit VERSION
 
 find template build -type f \
   ! -name '.DS_Store' \
