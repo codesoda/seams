@@ -29,6 +29,20 @@ version() {
   [[ -n "$sha" ]] && printf 'seams %s (%s)\n' "$SEAMS_VERSION" "$sha" || printf 'seams %s\n' "$SEAMS_VERSION"
 }
 
+# SEAMS wordmark + version. Printed to stderr so it decorates human-facing
+# commands without polluting machine/agent-facing stdout.
+banner() {
+  cat >&2 <<'ART'
+
+ ▄▄▄▄▄▄▄  ▄▄▄▄▄▄▄   ▄▄▄▄   ▄▄▄      ▄▄▄  ▄▄▄▄▄▄▄ 
+█████▀▀▀ ███▀▀▀▀▀ ▄██▀▀██▄ ████▄  ▄████ █████▀▀▀ 
+ ▀████▄  ███▄▄    ███  ███ ███▀████▀███  ▀████▄  
+   ▀████ ███      ███▀▀███ ███  ▀▀  ███    ▀████ 
+███████▀ ▀███████ ███  ███ ███      ███ ███████▀
+ART
+  printf '  Supervised Engineering via Adversarial Model Steps\n  %s\n\n' "$(version)" >&2
+}
+
 # ── Template renderer ────────────────────────────────────────────────────────
 # Expands {{@...}} include markers in a prompt template.
 #   {{@relative/path.md}}  resolved against the including file's dir; recursive.
@@ -1145,6 +1159,12 @@ done
 set -- ${_argv[@]+"${_argv[@]}"}
 cmd="${1:-}"
 [[ "$NOLOG" == 1 ]] || log_invocation "$@"
+# Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
+# stay quiet so their stdout is clean to parse.
+case "$cmd" in
+  state|progress|info|diff|matter|ask|render|-V|--version|version) ;;
+  *) banner ;;
+esac
 case "$cmd" in
   -h|--help|help) usage ;;
   -V|--version|version) version ;;
