@@ -314,9 +314,10 @@ Options:
   --no-worktree    Skip the worktree prompt; set up in the current checkout.
 
 For a fresh setup on the main checkout, setup offers to create an isolated git
-worktree (recommended) and re-roots into it. If the consumer repo provides
-<config dir>/setup-hook.sh, it runs last with SEAMS_* env for project-specific
-provisioning (DB, build warmup); a hook failure fails setup.
+worktree (recommended) and re-roots into it. When --config is omitted, setup
+offers docs/seams_config if that dir exists (checkout, then main checkout). If the
+chosen config provides setup-hook.sh, it runs last with SEAMS_* env for
+project-specific provisioning (DB, build warmup); a hook failure fails setup.
 
 Idempotent: re-running relinks the shared layer and preserves your seams.toml
 and local config overrides.
@@ -643,6 +644,21 @@ if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
       ;;
     *) log "no worktree; setting up in the current checkout" ;;
   esac
+fi
+
+# Auto-detect project config when --config wasn't given. docs/seams_config holds
+# the gating overrides + optional setup-hook.sh; it's often present only in the
+# main checkout (untracked), so check the final ROOT then MAIN. Offer, don't force.
+if [[ -z "$CONFIG_DIR" ]]; then
+  for _cand in "$ROOT/docs/seams_config" "$MAIN/docs/seams_config"; do
+    [[ -d "$_cand" ]] || continue
+    _ans="$(prompt_with_default "Found project config at $_cand — use it (links config + runs its setup-hook)?" "Y")"
+    case "$(printf '%s' "$_ans" | tr '[:upper:]' '[:lower:]')" in
+      y|yes) CONFIG_DIR="$(resolve_existing_dir "$_cand")"; log "using project config: $CONFIG_DIR" ;;
+      *)     log "skipping project config $_cand" ;;
+    esac
+    break
+  done
 fi
 
 mkdir -p "$SEAMS_DIR"
