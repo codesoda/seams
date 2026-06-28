@@ -618,6 +618,7 @@ if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
       wt_branch="$(prompt_with_default "Worktree branch name" "${PREFIX%-}")"
       case "$WORKTREE_DIR" in /*) wt_base="$WORKTREE_DIR" ;; *) wt_base="$MAIN/$WORKTREE_DIR" ;; esac
       wt_path="$wt_base/$wt_name"
+      git -C "$MAIN" worktree prune >/dev/null 2>&1 || true   # clear stale 'missing but registered' worktrees
       if [[ -e "$wt_path" ]]; then
         log "worktree path already exists; reusing: $wt_path"
       else
