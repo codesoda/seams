@@ -812,7 +812,7 @@ cmd_info() {
   printf '\n## Files\n%-9s %s\n%-9s %s\n' 'plan:' "$plrel" 'report:' "$rprel"
   printf '\n## Diff\n'
   if [[ -n "$commit" && "$commit" != "null" ]]; then
-    git -C "$root" show "$commit" --stat --format='commit %h · %ad · %an%n  %s%n' --date=short 2>/dev/null || echo "(commit $commit not found locally)"
+    git -C "$root" show "$commit" --stat --format='commit %h · %ad · %an%n%n%w(0,2,2)%B' --date=short 2>/dev/null || echo "(commit $commit not found locally)"
     printf '\nfull diff: git show %s\n' "$commit"
   else
     cflist="$(fm_get "$src" '.changed_files | join("\n")')"
