@@ -249,7 +249,8 @@ Typical use:
   cd ~/projects/my-project
   seams
 
-If .seams/ is missing, `seams run` asks whether to run `seams setup` first.
+If .seams/ is missing, `seams run` tells you to run `seams setup` first
+(add --config <dir> to also link project config + run its setup-hook).
 Setup creates project-local .seams/ state and .pi/agents/ SEAMS subagent links.
 After setup, `seams run` starts the parent Pi coordinator session; the
 coordinator uses pi-subagents to run specialist SEAMS agents.
@@ -1124,16 +1125,12 @@ run() {
   local root
   root="$(project_root)"
   if [[ ! -d "$root/.seams" ]]; then
-    log "this repo is not set up for SEAMS: $root"
-    if confirm "Run setup now?" n; then
-      setup
-      if confirm "Setup complete. Start SEAMS now?" y; then
-        run_coordinator
-      fi
-    else
-      log "no changes made. Run 'seams setup' when ready."
-    fi
-    return
+    log "not set up for SEAMS here: $root"
+    log "Run setup first — it offers an isolated worktree, so this checkout stays clean:"
+    log "  seams setup"
+    log "  seams setup --config <dir>   # also link project config + run its setup-hook"
+    log "                               # (e.g. --config docs/seams_config)"
+    return 0
   fi
   # Re-bake any agents whose built source or project config changed since the
   # last bake, so the coordinator always launches up-to-date specialists.
