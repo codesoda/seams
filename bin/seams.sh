@@ -254,7 +254,7 @@ setup() (
 usage() {
   cat <<'USAGE'
 Usage:
-  seams setup [--config <dir>] [-h|--help]
+  seams setup [--config <dir>] [--worktree-dir <dir>] [--no-worktree] [-h|--help]
 
 One-time SEAMS setup for a consumer repo (or worktree). Normally invoked via
 `seams setup` or automatically by `seams` in an uninitialized repo.
@@ -282,6 +282,15 @@ Options:
                    links <dir>/<file> if present, else the template default;
                    extra files in <dir> are linked too. Path is relative to the
                    checkout root.
+  --worktree-dir <dir>
+                   Where to create the session worktree (default: .worktrees).
+                   Relative to the main checkout unless it starts with '/'.
+  --no-worktree    Skip the worktree prompt; set up in the current checkout.
+
+For a fresh setup on the main checkout, setup offers to create an isolated git
+worktree (recommended) and re-roots into it. If the consumer repo provides
+<config dir>/setup-hook.sh, it runs last with SEAMS_* env for project-specific
+provisioning (DB, build warmup); a hook failure fails setup.
 
 Idempotent: re-running relinks the shared layer and preserves your seams.toml
 and local config overrides.
@@ -456,21 +465,28 @@ setup_pi_extension() {
   fi
 }
 
-# Add a pattern to this repo's local (uncommitted) ignore list, idempotently.
+# Add a pattern to ROOT's local (uncommitted) ignore list, idempotently. Uses
+# ROOT (not cwd) so it targets the right exclude after a re-root into a worktree.
 git_local_ignore() {
   local pattern="$1" exclude
-  exclude="$(git rev-parse --git-path info/exclude 2>/dev/null || true)"
+  exclude="$(git -C "$ROOT" rev-parse --git-path info/exclude 2>/dev/null || true)"
   [[ -n "$exclude" ]] || return 0
+  case "$exclude" in /*) : ;; *) exclude="$ROOT/$exclude" ;; esac
   mkdir -p "$(dirname "$exclude")"
   grep -qxF "$pattern" "$exclude" 2>/dev/null || printf '%s\n' "$pattern" >> "$exclude"
 }
 
 # ── Args ─────────────────────────────────────────────────────────────────────
 CONFIG_DIR=""
+WORKTREE_DIR=".worktrees"
+NO_WORKTREE=0
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --config) CONFIG_DIR="${2:-}"; [[ -n "$CONFIG_DIR" ]] || die "--config needs a directory"; shift 2 ;;
     --config=*) CONFIG_DIR="${1#*=}"; shift ;;
+    --worktree-dir) WORKTREE_DIR="${2:-}"; [[ -n "$WORKTREE_DIR" ]] || die "--worktree-dir needs a path"; shift 2 ;;
+    --worktree-dir=*) WORKTREE_DIR="${1#*=}"; shift ;;
+    --no-worktree) NO_WORKTREE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "unknown argument: $1" ;;
   esac
@@ -495,6 +511,14 @@ command -v yq >/dev/null 2>&1 || die "yq CLI not found in PATH (needed to read/w
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die "run setup from inside the target git checkout"
 ROOT="$(resolve_existing_dir "$ROOT")"
 SEAMS_DIR="$ROOT/.seams"
+# Main checkout = parent of the shared git common dir; equals ROOT except in a
+# linked worktree. Used to place worktrees and is passed to the project hook.
+_gcd="$(git -C "$ROOT" rev-parse --git-common-dir)"
+case "$_gcd" in /*) : ;; *) _gcd="$ROOT/$_gcd" ;; esac
+_gcd="$(cd "$_gcd" && pwd -P)"
+MAIN="$(cd "$_gcd/.." && pwd -P)"
+IS_WORKTREE=0
+[[ "$(git -C "$ROOT" rev-parse --absolute-git-dir)" != "$_gcd" ]] && IS_WORKTREE=1
 
 if [[ -n "$CONFIG_DIR" ]]; then
   case "$CONFIG_DIR" in /*) : ;; *) CONFIG_DIR="$ROOT/$CONFIG_DIR" ;; esac
@@ -506,23 +530,19 @@ fi
 log "checkout: $ROOT"
 log "template: $TEMPLATE (config + README source)"
 log "build:    $SEAMS_HOME/build (baked-agent source)"
-mkdir -p "$SEAMS_DIR"
 
-# ── Shared layer (symlinks) ──────────────────────────────────────────────────
-# Shared methodology docs are baked into the agents at build time, so only the
-# project README and the overridable config files are linked here.
-link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
-setup_config
-setup_pi_agents
-setup_pi_extension
-
-# ── seams.toml bootstrap ─────────────────────────────────────────────────────
+# ── Resolve session identity (issue / branch_prefix / plan) ──────────────────
+# Gather first (read existing seams.toml or prompt) so a worktree can be named
+# and the toml seeded into the FINAL root. A pre-existing seams.toml (or legacy
+# env) means this checkout is already a session -> stay in place, no worktree.
 CONFIG_FILE="$SEAMS_DIR/seams.toml"
 LEGACY_ENV_FILE="$SEAMS_DIR/.env.seams"
+FRESH=1
+[[ -f "$CONFIG_FILE" || -f "$LEGACY_ENV_FILE" ]] && FRESH=0
 
-# One-way compatibility migration for existing checkouts. We leave the legacy
-# file in place for user visibility, but all current scripts read seams.toml.
+# One-way compatibility migration (legacy .env.seams -> seams.toml), in place.
 if [[ ! -f "$CONFIG_FILE" && -f "$LEGACY_ENV_FILE" ]]; then
+  mkdir -p "$SEAMS_DIR"
   log "migrating legacy .env.seams -> seams.toml"
   legacy_issue="$(read_env_value SEAMS_ISSUE "$LEGACY_ENV_FILE" || true)"
   legacy_prefix="$(read_env_value SEAMS_BRANCH_PREFIX "$LEGACY_ENV_FILE" || true)"
@@ -540,8 +560,6 @@ ISSUE="$(read_toml_value issue "$CONFIG_FILE" || true)"
 if [[ -z "$ISSUE" ]]; then
   raw="$(prompt_required "GitHub issue/PR or session slug (number, #582, GH-582, URL, or slug)")"
   ISSUE="$(normalize_issue_key "$raw")"
-  upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
-  log "issue=$ISSUE"
 else
   log "issue=$ISSUE (existing)"
 fi
@@ -554,17 +572,87 @@ if [[ -z "$PREFIX" ]]; then
     *)        default_prefix="feat/gh${issue_num}-" ;;
   esac
   PREFIX="$(prompt_with_default "Branch prefix for seam branches" "$default_prefix")"
-  upsert_toml_string branch_prefix "$PREFIX" "$CONFIG_FILE"
-  log "branch_prefix=$PREFIX"
 else
   log "branch_prefix=$PREFIX (existing)"
 fi
 
 PLAN="$(read_toml_value plan "$CONFIG_FILE" || true)"
 
+# ── Worktree (optional, recommended) ─────────────────────────────────────────
+# SEAMS runs many small branches and destructive verification; an isolated
+# worktree keeps that off the main checkout. Offered only for a fresh setup on
+# the main checkout. On yes, re-root the rest of setup into the worktree.
+if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
+  ans="$(prompt_with_default "Create an isolated git worktree for this session? (recommended)" "Y")"
+  case "$(printf '%s' "$ans" | tr '[:upper:]' '[:lower:]')" in
+    y|yes)
+      wt_name="$(printf '%s' "$ISSUE" | tr '[:upper:]' '[:lower:]' | sed -E 's#[^a-z0-9._-]+#-#g; s#^-+##; s#-+$##')"
+      wt_branch="$(prompt_with_default "Worktree branch name" "${PREFIX%-}")"
+      case "$WORKTREE_DIR" in /*) wt_base="$WORKTREE_DIR" ;; *) wt_base="$MAIN/$WORKTREE_DIR" ;; esac
+      wt_path="$wt_base/$wt_name"
+      if [[ -e "$wt_path" ]]; then
+        log "worktree path already exists; reusing: $wt_path"
+      else
+        mkdir -p "$wt_base"
+        log "creating worktree $wt_path (branch $wt_branch off origin/main)"
+        git -C "$MAIN" fetch origin main >/dev/null 2>&1 || true
+        if git -C "$MAIN" show-ref --verify --quiet "refs/heads/$wt_branch"; then
+          git -C "$MAIN" worktree add "$wt_path" "$wt_branch" >&2 || die "failed to create worktree at $wt_path"
+        else
+          git -C "$MAIN" worktree add "$wt_path" -b "$wt_branch" origin/main >&2 \
+            || git -C "$MAIN" worktree add "$wt_path" -b "$wt_branch" >&2 \
+            || die "failed to create worktree at $wt_path"
+        fi
+      fi
+      ROOT="$(resolve_existing_dir "$wt_path")"; SEAMS_DIR="$ROOT/.seams"; CONFIG_FILE="$SEAMS_DIR/seams.toml"; IS_WORKTREE=1
+      # Keep the worktree dir out of the MAIN checkout's git status.
+      case "$WORKTREE_DIR" in
+        /*) : ;;
+        *) _mex="$(git -C "$MAIN" rev-parse --git-path info/exclude 2>/dev/null || true)"
+           case "$_mex" in /*) : ;; *) [[ -n "$_mex" ]] && _mex="$MAIN/$_mex" ;; esac
+           if [[ -n "$_mex" ]]; then mkdir -p "$(dirname "$_mex")"; grep -qxF "/${WORKTREE_DIR%/}/" "$_mex" 2>/dev/null || printf '/%s/\n' "${WORKTREE_DIR%/}" >> "$_mex"; fi ;;
+      esac
+      log "re-rooted into worktree: $ROOT"
+      ;;
+    *) log "no worktree; setting up in the current checkout" ;;
+  esac
+fi
+
+mkdir -p "$SEAMS_DIR"
+git_local_ignore "/.seams/"
+
+# ── Shared layer (symlinks) ──────────────────────────────────────────────────
+# Shared methodology docs are baked into the agents at build time, so only the
+# project README and the overridable config files are linked here.
+link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
+setup_config
+setup_pi_agents
+setup_pi_extension
+
+# ── seams.toml (real local file in the final root) ───────────────────────────
+upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
+upsert_toml_string branch_prefix "$PREFIX" "$CONFIG_FILE"
+[[ -n "$PLAN" ]] && upsert_toml_string plan "$PLAN" "$CONFIG_FILE"
+log "issue=$ISSUE  branch_prefix=$PREFIX${PLAN:+  plan=$PLAN}"
+
 mkdir -p "$SEAMS_DIR/$ISSUE"
 
-if [[ -n "$PLAN" && -f "$PLAN" ]]; then
+# ── Project setup hook (last; fatal on failure) ──────────────────────────────
+# A consumer repo may provide <config dir>/setup-hook.sh for project-specific
+# provisioning (DB, env, build warmup). It runs with SEAMS_* env and must exit 0
+# — a failure means setup is incomplete, so it fails setup.
+if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
+  log "running project setup hook: $CONFIG_DIR/setup-hook.sh"
+  SEAMS_ROOT="$ROOT" SEAMS_MAIN="$MAIN" SEAMS_DIR="$SEAMS_DIR" \
+  SEAMS_ISSUE="$ISSUE" SEAMS_BRANCH_PREFIX="$PREFIX" SEAMS_PLAN="$PLAN" \
+  SEAMS_IS_WORKTREE="$IS_WORKTREE" SEAMS_WORKTREE_DIR="$WORKTREE_DIR" \
+  SEAMS_CONFIG_DIR="$CONFIG_DIR" \
+    bash "$CONFIG_DIR/setup-hook.sh" \
+      || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
+  log "project setup hook complete"
+fi
+
+if [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]]; then
   log "done. Run:  seams        (existing-plan workflow)"
 else
   log "done. Run:  seams        (source-plan-first workflow)"

@@ -160,8 +160,38 @@ test_already_setup_one_seam() {
   fi
 }
 
+# A project setup hook (<config dir>/setup-hook.sh) runs last, with SEAMS_* env.
+test_setup_hook_runs() {
+  local repo="$TMP_DIR/setup-hook" cfg="$TMP_DIR/setup-hook/seams_config"
+  make_repo plain-no-plan "$repo" feat/setup-hook
+  seed_toml "$repo" setup-hook feat/setup-hook-
+  mkdir -p "$cfg"
+  cat >"$cfg/setup-hook.sh" <<'HOOK'
+echo "ISSUE=$SEAMS_ISSUE PREFIX=$SEAMS_BRANCH_PREFIX IS_WT=$SEAMS_IS_WORKTREE ROOT=$SEAMS_ROOT" > "$SEAMS_ROOT/.seams/hook-ran.txt"
+HOOK
+  (cd "$repo" && "$SEAMS" setup --config seams_config --no-worktree >/tmp/seams-scenario-hook.out 2>&1) \
+    || fail "setup failed with a passing hook" "$(cat /tmp/seams-scenario-hook.out)"
+  assert_file "$repo/.seams/hook-ran.txt"
+  grep -q "ISSUE=setup-hook" "$repo/.seams/hook-ran.txt" || fail "hook did not receive SEAMS_ISSUE" "$(cat "$repo/.seams/hook-ran.txt")"
+}
+
+# A non-zero hook must fail setup (setup is incomplete).
+test_setup_hook_failure_fails_setup() {
+  local repo="$TMP_DIR/setup-hook-fail" cfg="$TMP_DIR/setup-hook-fail/seams_config"
+  make_repo plain-no-plan "$repo" feat/setup-hook-fail
+  seed_toml "$repo" setup-hook-fail feat/setup-hook-fail-
+  mkdir -p "$cfg"
+  printf 'exit 7\n' >"$cfg/setup-hook.sh"
+  if (cd "$repo" && "$SEAMS" setup --config seams_config --no-worktree >/tmp/seams-scenario-hookfail.out 2>&1); then
+    fail "setup should fail when the hook exits non-zero" "$(cat /tmp/seams-scenario-hookfail.out)"
+  fi
+  grep -qi "hook failed" /tmp/seams-scenario-hookfail.out || fail "expected 'hook failed' message" "$(cat /tmp/seams-scenario-hookfail.out)"
+}
+
 test_plain_no_plan
 test_existing_plan
 test_already_setup_one_seam
+test_setup_hook_runs
+test_setup_hook_failure_fails_setup
 
 echo "seams skill scenario tests passed"
