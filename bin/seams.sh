@@ -184,6 +184,7 @@ Usage:
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
+  seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
@@ -815,13 +816,37 @@ cmd_info() {
     git -C "$root" show "$commit" --stat --date=iso \
       --format='commit %H%nAuthor:     %an <%ae>%nAuthorDate: %ad%nCommit:     %cn <%ce>%nCommitDate: %cd%n%n%w(0,2,2)%B' \
       2>/dev/null || echo "(commit $commit not found locally)"
-    printf '\nfull diff: git show %s\n' "$commit"
+    printf '\nfull diff: seams diff %s\n' "$seam"
   else
     cflist="$(fm_get "$src" '.changed_files | join("\n")')"
     [[ -n "$cflist" && "$cflist" != "null" ]] && { printf 'expected files (front matter):\n'; printf '%s\n' "$cflist" | sed 's/^/  /'; }
     printf '\nuncommitted — live staged diff:\n'
     git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
-    printf '(full: git diff --cached)\n'
+    printf '(full: seams diff %s)\n' "$seam"
+  fi
+}
+
+# seams diff <seam_id | commit> — full diff for a seam (resolved via its report
+# commit) or any git ref. Uncommitted seam -> the staged diff.
+cmd_diff() {
+  local ref="${1:-}"
+  [[ -n "$ref" ]] || die "usage: seams diff <seam_id | commit>"
+  local root; root="$(project_root)"; cd "$root"
+  if [[ "$ref" =~ ^[0-9]{1,4}$ ]]; then
+    local dir seam pf rf commit
+    dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+    printf -v seam '%04d' "$((10#$ref))"
+    rf="$(seam_report_file "$dir" "$seam")"; pf="$(seam_plan_file "$dir" "$seam")"
+    [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
+    commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
+    if [[ -n "$commit" && "$commit" != "null" ]]; then
+      git -C "$root" show "$commit"
+    else
+      printf '# seam %s — not committed; staged diff:\n\n' "$seam"
+      git -C "$root" diff --cached
+    fi
+  else
+    git -C "$root" show "$ref"
   fi
 }
 
@@ -995,6 +1020,7 @@ case "$cmd" in
   matter) shift; cmd_matter "$@" ;;
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
+  diff) shift; cmd_diff "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
