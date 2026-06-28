@@ -19,6 +19,14 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
 PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-session}"
 
+# Bump on releases. Augmented with the clone's short SHA when run from a git
+# checkout (e.g. a local-clone install), so `seams --version` pins the exact code.
+SEAMS_VERSION="0.1.0"
+version() {
+  local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
+  [[ -n "$sha" ]] && printf 'seams %s (%s)\n' "$SEAMS_VERSION" "$sha" || printf 'seams %s\n' "$SEAMS_VERSION"
+}
+
 # ── Template renderer ────────────────────────────────────────────────────────
 # Expands {{@...}} include markers in a prompt template.
 #   {{@relative/path.md}}  resolved against the including file's dir; recursive.
@@ -206,6 +214,7 @@ Usage:
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
   seams --help          Show this help
+  seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
   --agent <type>        Tag the caller in .seams/commands.jsonl (optional)
@@ -1136,6 +1145,7 @@ cmd="${1:-}"
 [[ "$NOLOG" == 1 ]] || log_invocation "$@"
 case "$cmd" in
   -h|--help|help) usage ;;
+  -V|--version|version) version ;;
   setup) shift; setup "$@" ;;
   run) shift; run "$@" ;;
   build) shift; cmd_build "$@" ;;
