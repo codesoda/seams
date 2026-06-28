@@ -608,6 +608,7 @@ PLAN="$(read_toml_value plan "$CONFIG_FILE" || true)"
 # SEAMS runs many small branches and destructive verification; an isolated
 # worktree keeps that off the main checkout. Offered only for a fresh setup on
 # the main checkout. On yes, re-root the rest of setup into the worktree.
+CREATED_WORKTREE=0
 if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
   ans="$(prompt_with_default "Create an isolated git worktree for this session? (recommended)" "Y")"
   case "$(printf '%s' "$ans" | tr '[:upper:]' '[:lower:]')" in
@@ -630,7 +631,7 @@ if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
             || die "failed to create worktree at $wt_path"
         fi
       fi
-      ROOT="$(resolve_existing_dir "$wt_path")"; SEAMS_DIR="$ROOT/.seams"; CONFIG_FILE="$SEAMS_DIR/seams.toml"; IS_WORKTREE=1
+      ROOT="$(resolve_existing_dir "$wt_path")"; SEAMS_DIR="$ROOT/.seams"; CONFIG_FILE="$SEAMS_DIR/seams.toml"; IS_WORKTREE=1; CREATED_WORKTREE=1
       # Keep the worktree dir out of the MAIN checkout's git status.
       case "$WORKTREE_DIR" in
         /*) : ;;
@@ -678,10 +679,13 @@ if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
   log "project setup hook complete"
 fi
 
-if [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]]; then
-  log "done. Run:  seams        (existing-plan workflow)"
+wf="master-plan-first"; [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]] && wf="existing-plan"
+if [[ "$CREATED_WORKTREE" == 1 ]]; then
+  log "done. Next — enter the worktree, then launch SEAMS:"
+  log "  cd $ROOT"
+  log "  seams        ($wf workflow)"
 else
-  log "done. Run:  seams        (master-plan-first workflow)"
+  log "done. Run:  seams        ($wf workflow)"
 fi
 )
 
