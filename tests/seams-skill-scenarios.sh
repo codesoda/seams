@@ -33,7 +33,7 @@ assert_expected_config() {
   local scenario="$1" repo="$2" key
   local expected="$ROOT/tests/expected/${scenario}.toml"
   assert_file "$expected"
-  for key in issue branch_prefix plan instructions done; do
+  for key in issue branch_prefix plan done; do
     local want got
     want="$(yq -p toml -oy -r ".seams.${key} // \"\"" "$expected")"
     got="$(yq -p toml -oy -r ".seams.${key} // \"\"" "$repo/.seams/seams.toml")"
@@ -54,7 +54,7 @@ make_repo() {
 }
 
 seed_toml() {
-  local repo="$1" issue="$2" prefix="$3" plan="${4:-}" instructions="${5:-}"
+  local repo="$1" issue="$2" prefix="$3" plan="${4:-}"
   mkdir -p "$repo/.seams"
   cat >"$repo/.seams/seams.toml" <<TOML
 [seams]
@@ -63,9 +63,6 @@ branch_prefix = "$prefix"
 TOML
   if [[ -n "$plan" ]]; then
     plan="$plan" yq -p toml -o toml -i '.seams.plan = strenv(plan)' "$repo/.seams/seams.toml"
-  fi
-  if [[ -n "$instructions" ]]; then
-    instructions="$instructions" yq -p toml -o toml -i '.seams.instructions = strenv(instructions)' "$repo/.seams/seams.toml"
   fi
 }
 
@@ -139,22 +136,6 @@ test_existing_plan() {
   assert_state_field "$repo" branch_prefix feat/existing-plan-
 }
 
-test_instruction_no_plan() {
-  local repo="$TMP_DIR/instruction-no-plan"
-  local instructions="Focus the source plan on adding Pi adapter support and keepalive behavior."
-  make_repo instruction-no-plan "$repo" feat/instruction-no-plan
-  seed_toml "$repo" instruction-no-plan feat/instruction-no-plan- "" "$instructions"
-
-  (cd "$repo" && "$SEAMS" setup >/tmp/seams-scenario-instruction.out 2>&1) \
-    || fail "setup failed for instruction no-plan" "$(cat /tmp/seams-scenario-instruction.out)"
-
-  verify_common_setup "$repo" instruction-no-plan
-  assert_expected_config instruction-no-plan "$repo"
-  assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "instruction plan omitted"
-  assert_eq "$(phase_of "$repo")" "needs_source_plan" "instruction phase"
-  assert_state_field "$repo" artifact_folder .seams/instruction-no-plan/
-  assert_state_field "$repo" master_plan none
-}
 
 test_already_setup_one_seam() {
   local repo="$TMP_DIR/already-setup-one-seam" plan="docs/plans/2026-06-21-existing-plan.md"
@@ -181,7 +162,6 @@ test_already_setup_one_seam() {
 
 test_plain_no_plan
 test_existing_plan
-test_instruction_no_plan
 test_already_setup_one_seam
 
 echo "seams skill scenario tests passed"
