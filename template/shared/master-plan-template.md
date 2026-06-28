@@ -1,6 +1,6 @@
-# Source Plan Template
+# Master Plan Template
 
-The **source plan** is the committed source-of-truth in `docs/plans/`, written by the source planner, reviewed by the source plan reviewer, human-approved via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
+The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, human-approved via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
 
 **Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
 

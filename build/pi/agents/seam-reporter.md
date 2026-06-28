@@ -408,7 +408,7 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the source plan document. They do **not** mean the seam implements the whole checklist item.
+`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item.
 
 ## Report fields
 

@@ -655,7 +655,7 @@ fi
 if [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]]; then
   log "done. Run:  seams        (existing-plan workflow)"
 else
-  log "done. Run:  seams        (source-plan-first workflow)"
+  log "done. Run:  seams        (master-plan-first workflow)"
 fi
 )
 
@@ -785,7 +785,7 @@ run_state() {
   elif [[ "$done_truthy" -eq 1 ]]; then
     phase="finished"; next_action="done=true; all checklist items committed. Nothing to do."
   elif [[ -z "$plan" || ! -f "$root/$plan" ]]; then
-    phase="needs_source_plan"; next_action="Run the source-plan phase, then record the plan in seams.toml."
+    phase="needs_master_plan"; next_action="Run the master-plan phase, then record the plan in seams.toml."
   fi
   dir="$(artifact_dir "$root")"
   local cur="" cur_plan="" cur_report="" tier="" title="" status="" src="" statusline="" inprog=0 nocur="n/a (no seams yet)"

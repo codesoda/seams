@@ -18,8 +18,8 @@ seams cleanup   # remove finished session scaffolding (--force to override)
 
 If `.seams/seams.toml` is missing, setup prompts for the GitHub issue/PR (a number,
 `#582`, `GH-582`, or URL) or a no-ticket slug, plus a branch prefix. When no plan
-exists yet, `seams.plan` is omitted and the first stage enters `needs_source_plan`:
-the source planner writes a PRD-grade plan in `docs/plans/`, the source-plan
+exists yet, `seams.plan` is omitted and the first stage enters `needs_master_plan`:
+the master planner writes a PRD-grade plan in `docs/plans/`, the master-plan
 reviewer adversarially reviews it, and the coordinator records `seams.plan` before
 seam carving begins.
 
@@ -35,7 +35,7 @@ you talk to. It is defined once as a pi-subagents agent in `.pi/agents/coordinat
 
 | phase | what the coordinator does |
 |-------|---------------------------|
-| `needs_source_plan` | runs the source-plan phase (`source-planner` + `source-plan-reviewer`), opens it in `/discuss`, records `seams.plan` |
+| `needs_master_plan` | runs the master-plan phase (`master-planner` + `master-plan-reviewer`), opens it in `/discuss`, records `seams.plan` |
 | `seams_in_progress` | carves and ships **one** seam: plan → review → implement → verify → report → review → commit → PR |
 | `finished` | `seams.done = true` is set; nothing left to do |
 
@@ -55,7 +55,7 @@ Everything under `.seams/` is local tooling (gitignored); the specialist agents
 live under `.pi/agents/`.
 
 - **`.pi/agents/*.md`** — the pi-subagents specialist agents the coordinator
-  spawns (`coordinator`, `source-planner`, `source-plan-reviewer`, `seam-planner`,
+  spawns (`coordinator`, `master-planner`, `master-plan-reviewer`, `seam-planner`,
   `seam-plan-reviewer`, `seam-implementer`, `seam-verifier`, `seam-e2e-verifier`,
   `seam-reporter`, `seam-report-reviewer`, `seam-github`). Each carries its own
   front matter (model, thinking, tools, `persist_session`) and role contract.

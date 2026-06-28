@@ -2,7 +2,7 @@
 
 > **Reference copy for plan authors.** This is a copy of the canonical process
 > doc (`template/prompts/shared/seams-process.md`, the version the SEAMS agents
-> actually read). Keep it here so that when you write a source plan you can write
+> actually read). Keep it here so that when you write a master plan you can write
 > it *for* SEAMS.
 >
 > **The one rule to design plans around: a seam is the single simplest, smallest

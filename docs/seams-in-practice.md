@@ -60,7 +60,7 @@ seams setup          # links template, installs subagents + pi-subagents extensi
 [seams]
 issue = "GH-42"
 branch_prefix = "feat/gh42-"
-# plan = "docs/plans/example.md" # omit to run source-plan creation first
+# plan = "docs/plans/example.md" # omit to run master-plan creation first
 ```
 
 The resulting structure:
@@ -266,7 +266,7 @@ SEAMS runs as a single Pi session. The **coordinator** is the parent; every othe
 
 | Subagent | Role |
 |----------|------|
-| `source-planner` / `source-plan-reviewer` | Create and adversarially review the source plan |
+| `master-planner` / `master-plan-reviewer` | Create and adversarially review the master plan |
 | `seam-planner` / `seam-plan-reviewer` | Cut the next seam plan and review it |
 | `seam-implementer` | Implement one approved seam plan |
 | `seam-verifier` / `seam-e2e-verifier` | Run targeted and broader verification |

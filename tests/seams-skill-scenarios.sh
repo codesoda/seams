@@ -113,7 +113,7 @@ test_plain_no_plan() {
   assert_eq "$(yq -p toml -oy -r '.seams.issue' "$repo/.seams/seams.toml")" "plain-no-plan" "plain issue"
   assert_eq "$(yq -p toml -oy -r '.seams.branch_prefix' "$repo/.seams/seams.toml")" "feat/plain-no-plan-" "plain branch_prefix"
   assert_eq "$(yq -p toml -oy -r '.seams.plan // ""' "$repo/.seams/seams.toml")" "" "plain plan omitted"
-  assert_eq "$(phase_of "$repo")" "needs_source_plan" "plain phase"
+  assert_eq "$(phase_of "$repo")" "needs_master_plan" "plain phase"
   assert_state_field "$repo" artifact_folder .seams/plain-no-plan/
   assert_state_field "$repo" master_plan none
   assert_state_field "$repo" branch_prefix feat/plain-no-plan-

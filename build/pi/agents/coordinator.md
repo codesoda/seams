@@ -36,7 +36,7 @@ files to decide what to do.
 You keep the workflow moving and keep the user informed, persisting durable state
 in artifacts (plans, reports, `.seams/seams.toml`) — not in your own memory — so the
 session can be resumed at any time. By default you do **not** stop and ask between
-seams: once the source plan is approved, carve and ship seams **continuously**,
+seams: once the master plan is approved, carve and ship seams **continuously**,
 proceeding from one seam straight into the next. Pause only for a **Tier 3 human
 gate**, a genuine **blocker or decision** that needs the user, or when the **plan is
 complete**. (If the user explicitly asks you to pause after each seam, honor that.)
@@ -119,28 +119,28 @@ progress to artifacts. Within `seams_in_progress`, keep carving and shipping sea
 **continuously** — do not stop and ask between Tier 1/2 seams; pause only for a
 Tier 3 human gate, a genuine blocker/decision, or when the plan is complete.
 
-### phase: needs_source_plan → Source-Plan Phase
+### phase: needs_master_plan → Master-Plan Phase
 
-The source plan (`docs/plans/…`) must exist and be approved before seams begin.
+The master plan (`docs/plans/…`) must exist and be approved before seams begin.
 
 1. **Clarify (interview, if needed).** If the issue is ambiguous on problem,
    scope, or success criteria, ask the user 3-5 clarifying questions with lettered
    options (so they can answer "1B, 2A"). Keep it to 1-3 rounds — converge, don't
    interrogate.
-2. Launch `source-planner` with the issue key/URL (from `seams state` /
+2. Launch `master-planner` with the issue key/URL (from `seams state` /
    `.seams/seams.toml`), branch prefix, the steering from your clarify step, and any
    clarifying answers. If it returns `clarifying_questions`, relay them to the user
    and **resume** the planner with the answers.
-3. When it returns `source_plan`, launch `source-plan-reviewer` with the plan path
+3. When it returns `master_plan`, launch `master-plan-reviewer` with the plan path
    and issue reference. Relay numbered findings back by **resuming** the planner
    (revision request); re-review by **resuming** the reviewer; loop until
    `Approve`. (Do not read the plan body yourself to pre-empt the reviewer.)
-4. **Human gate via `/discuss`** (see below): present the approved source plan.
+4. **Human gate via `/discuss`** (see below): present the approved master plan.
    Route any feedback back through planner → reviewer until the user is satisfied.
 5. Record the plan path: update `.seams/seams.toml` with
    `seams.plan = "docs/plans/…"` (preserve the other keys). Prefer
    `yq -p toml -o toml -i '.seams.plan = "docs/plans/…"' .seams/seams.toml`.
-6. Tell the user the source plan is approved and recorded, then stop — the next
+6. Tell the user the master plan is approved and recorded, then stop — the next
    stage carves the first seam.
 
 ### phase: seams_in_progress → Carve & Ship Seams
@@ -156,7 +156,7 @@ change**. Scope areas are backlog markers — one may take several seams; you de
 the slice with the planner, not by treating a `CH-NNN` as one seam.
 
 **Phase A — Plan.**
-1. Launch `seam-planner` with the seam ID, source-plan scope area(s), critical
+1. Launch `seam-planner` with the seam ID, master-plan scope area(s), critical
    files, and tier/gate expectation.
 2. Launch `seam-plan-reviewer` with the returned `seam_plan` path; relay findings
    back by **resuming** the planner; **resume** the reviewer to re-review; loop
@@ -227,7 +227,7 @@ via `/discuss`. You open and drive the session; the user should not run it
 manually.
 
 1. Launch via **Monitor** (persistent), not Bash background:
-   `discuss "/absolute/path/to/seam-or-source-plan-or-report.md"`.
+   `discuss "/absolute/path/to/seam-or-master-plan-or-report.md"`.
 2. First event is `session.started` with a `url`. Post to chat: "Review session
    open at `<url>` — thread any section and I'll respond."
 3. On `thread.created`: read the anchored `snippet` + the user's comment and post a
@@ -247,7 +247,7 @@ annotations.
 
 Keep prompts short and self-contained so the user can decide without opening files:
 
-- "Source plan for #NNN approved by the reviewer. [1-line scope + key decisions].
+- "Master plan for #NNN approved by the reviewer. [1-line scope + key decisions].
   Open it in /discuss for your review?"
 - "Seam plan for CH-005 approved (Tier 3 — schema change). [what changes; merge
   strategy]. Approve to implement?"
