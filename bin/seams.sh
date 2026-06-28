@@ -183,6 +183,7 @@ Usage:
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
+  seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
@@ -778,6 +779,50 @@ staged_diff:      git diff --cached
 EOF
 }
 
+# seams info <seam_id> — one seam: plan+report meta, file links, diffstat.
+cmd_info() {
+  local seam="${1:-}"
+  [[ -n "$seam" ]] || die "usage: seams info <seam_id>"
+  local root dir issue; root="$(project_root)"; cd "$root"
+  dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"
+  [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+  [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
+  local pf rf; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
+  [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
+  local src="${rf:-$pf}" title tier status ch depends commit review verif nextseam plrel rprel cflist
+  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
+  ch="$(fm_get "$src" '.checklist_ids | join(", ")')"
+  depends="$(fm_get "${pf:-$src}" '.depends_on | join(", ")')"
+  if [[ -n "$rf" ]]; then
+    commit="$(fm_get "$rf" '.commit')"; review="$(fm_get "$rf" '.review_verdict')"
+    verif="$(fm_get "$rf" '.verification_summary')"; nextseam="$(fm_get "$rf" '.next_seam')"
+  fi
+  printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
+  printf '%-13s %s\n' 'title:'     "${title:-(none)}"
+  printf '%-13s %s\n' 'checklist:' "${ch:-(none)}"
+  printf '%-13s %s\n' 'tier:'      "${tier:-?}"
+  printf '%-13s %s\n' 'status:'    "${status:-?}"
+  [[ -n "$depends"  && "$depends"  != "null" ]] && printf '%-13s %s\n' 'depends_on:'   "$depends"
+  [[ -n "$review"   && "$review"   != "null" ]] && printf '%-13s %s\n' 'review:'       "$review"
+  [[ -n "$commit"   && "$commit"   != "null" ]] && printf '%-13s %s\n' 'commit:'       "$commit"
+  [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
+  [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf '%-13s %s\n' 'next_seam:'    "$nextseam"
+  plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
+  rprel="(none yet)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
+  printf '\n## Files\n%-9s %s\n%-9s %s\n' 'plan:' "$plrel" 'report:' "$rprel"
+  printf '\n## Diff\n'
+  if [[ -n "$commit" && "$commit" != "null" ]]; then
+    git -C "$root" show "$commit" --stat --format='commit %h · %ad · %an%n  %s%n' --date=short 2>/dev/null || echo "(commit $commit not found locally)"
+    printf '\nfull diff: git show %s\n' "$commit"
+  else
+    cflist="$(fm_get "$src" '.changed_files | join("\n")')"
+    [[ -n "$cflist" && "$cflist" != "null" ]] && { printf 'expected files (front matter):\n'; printf '%s\n' "$cflist" | sed 's/^/  /'; }
+    printf '\nuncommitted — live staged diff:\n'
+    git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
+    printf '(full: git diff --cached)\n'
+  fi
+}
+
 run_status() {
   local root seams_dir
   root="$(project_root)"
@@ -947,6 +992,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   progress) shift; cmd_progress "$@" ;;
+  info) shift; cmd_info "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
