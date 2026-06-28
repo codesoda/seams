@@ -1,4 +1,0 @@
-[seams]
-issue = "instruction-no-plan"
-branch_prefix = "feat/instruction-no-plan-"
-instructions = "Focus the source plan on adding Pi adapter support and keepalive behavior."
