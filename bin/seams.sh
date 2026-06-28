@@ -893,13 +893,13 @@ cmd_progress() {
   [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
   # pass 1: highest committed id (to detect stranded earlier seams)
   local id rf commit max_committed=""
-  for id in "${ids[@]}"; do
+  for id in ${ids[@]+"${ids[@]}"}; do
     rf="$(seam_report_file "$dir" "$id")"; commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
     if [[ -n "$commit" && "$commit" != "null" ]]; then [[ -z "$max_committed" || "$id" > "$max_committed" ]] && max_committed="$id"; fi
   done
   # pass 2: classify
   local shipped="" inflight="" anomalies="" next_seam="" n_ship=0 n_fly=0 n_anom=0 pf src tier title ch status stg ns plrel rprel
-  for id in "${ids[@]}"; do
+  for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="${rf:-$pf}"
     title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
     commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
