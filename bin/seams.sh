@@ -184,8 +184,8 @@ log_invocation() {
   [[ -d "$root/.seams" ]] || return 0
   local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" ts branch
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
-  TS="$ts" CMD="$cmd" ARGS="$*" CWD="$root" BRANCH="$branch" \
-    yq -n -o json -I0 '{"ts":strenv(TS),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
+  TS="$ts" CMD="$cmd" AGENT="${AGENT:-}" ARGS="$*" CWD="$root" BRANCH="$branch" \
+    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
     >> "$logfile" 2>/dev/null || true
 }
 
@@ -206,6 +206,10 @@ Usage:
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
   seams --help          Show this help
+
+Global flags (any command):
+  --agent <type>        Tag the caller in .seams/commands.jsonl (optional)
+  --no-log              Mark an internal/nested call; skip usage logging
 
 Install model:
   ./install.sh has two modes (auto-detected):
@@ -644,10 +648,9 @@ cmd_matter() {
 # Does NOT look anything up: it logs the request (so we can see what agents reach
 # for and tune prompts/commands), then points to the real sources.
 cmd_ask() {
-  local agent="" seam="" query="" logfile=""
+  local agent="${AGENT:-}" seam="" query="" logfile=""
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
-      --agent) agent="${2:-}"; shift 2 ;;
       --seam)  seam="${2:-}";  shift 2 ;;
       -*) die "unknown ask option: $1" ;;
       *) query="${query:+$query }$1"; shift ;;
@@ -1026,10 +1029,21 @@ run() {
   run_coordinator
 }
 
-# Leading --no-log marks an internal/nested call (e.g. build.sh -> seams render);
-# strip it and skip usage logging.
+# Global flags, accepted before or after the subcommand:
+#   --no-log         internal/nested call (e.g. build.sh -> seams render); skip logging
+#   --agent <type>   caller identity, tagged into the usage log (optional; commands ignore it)
 NOLOG=0
-[[ "${1:-}" == "--no-log" ]] && { NOLOG=1; shift; }
+AGENT=""
+_argv=()
+while [[ "$#" -gt 0 ]]; do
+  case "$1" in
+    --no-log)  NOLOG=1; shift ;;
+    --agent)   AGENT="${2:-}"; shift 2 ;;
+    --agent=*) AGENT="${1#--agent=}"; shift ;;
+    *)         _argv+=("$1"); shift ;;
+  esac
+done
+set -- ${_argv[@]+"${_argv[@]}"}
 cmd="${1:-}"
 [[ "$NOLOG" == 1 ]] || log_invocation "$@"
 case "$cmd" in
