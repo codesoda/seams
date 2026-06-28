@@ -173,6 +173,22 @@ git_local_ignore_global() {
   grep -qxF "$pattern" "$exclude" 2>/dev/null || printf '%s\n' "$pattern" >> "$exclude"
 }
 
+# Log a top-level `seams` invocation to ./.seams/commands.jsonl (beside ask.jsonl),
+# so we can reflect on how the commands are actually driven. Nested/internal calls
+# pass a leading --no-log and are skipped. Never fatal.
+log_invocation() {
+  local cmd="${1:-run}"
+  case "$cmd" in -h|--help|help|--version|version) return 0 ;; esac
+  shift 2>/dev/null || true
+  local root; root="$(project_root 2>/dev/null)" || return 0
+  [[ -d "$root/.seams" ]] || return 0
+  local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" ts branch
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  TS="$ts" CMD="$cmd" ARGS="$*" CWD="$root" BRANCH="$branch" \
+    yq -n -o json -I0 '{"ts":strenv(TS),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
+    >> "$logfile" 2>/dev/null || true
+}
+
 usage() {
   cat <<'USAGE'
 Usage:
@@ -1010,7 +1026,12 @@ run() {
   run_coordinator
 }
 
+# Leading --no-log marks an internal/nested call (e.g. build.sh -> seams render);
+# strip it and skip usage logging.
+NOLOG=0
+[[ "${1:-}" == "--no-log" ]] && { NOLOG=1; shift; }
 cmd="${1:-}"
+[[ "$NOLOG" == 1 ]] || log_invocation "$@"
 case "$cmd" in
   -h|--help|help) usage ;;
   setup) shift; setup "$@" ;;

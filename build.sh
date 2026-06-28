@@ -22,7 +22,8 @@ for src in "$SRC_DIR"/*.md; do
   [[ -e "$src" ]] || continue
   base="$(basename "$src")"
   # No --config: shared partials inline; {{@config/...}} markers pass through.
-  bash "$SEAMS" render "$src" --out "$OUT_DIR/$base"
+  # --no-log: this is an internal build call, not a top-level invocation.
+  bash "$SEAMS" --no-log render "$src" --out "$OUT_DIR/$base"
   count=$((count + 1))
 done
 
