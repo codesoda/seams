@@ -1094,7 +1094,7 @@ USAGE
 }
 
 run_coordinator() {
-  local root prompt_file name fm body model thinking tools prompt_mode kickoff
+  local root prompt_file name fm body model thinking tools context_files kickoff
   root="$(project_root)"
   [[ -d "$root/.seams" ]] || die "no .seams directory in $root; run 'seams setup' first"
   # The coordinator is defined once as a pi-subagents agent. pi can't boot the
@@ -1112,7 +1112,7 @@ run_coordinator() {
   model="$(printf '%s' "$fm" | yq -p yaml -o yaml '.model // ""' 2>/dev/null || true)"
   thinking="$(printf '%s' "$fm" | yq -p yaml -o yaml '.thinking // ""' 2>/dev/null || true)"
   tools="$(printf '%s' "$fm" | yq -p yaml -o yaml '.tools // ""' 2>/dev/null | tr -d ' ' || true)"
-  prompt_mode="$(printf '%s' "$fm" | yq -p yaml -o yaml '.prompt_mode // "replace"' 2>/dev/null || true)"
+  context_files="$(printf '%s' "$fm" | yq -p yaml -o yaml '.context_files // false' 2>/dev/null || true)"
 
   name="SEAMS coordinator: $(basename "$root")"
   # Pre-run the deterministic context so the coordinator boots already oriented,
@@ -1135,9 +1135,10 @@ ${kprogress:-(unavailable)}"
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
   [[ -n "$thinking" ]] && pi_args+=(--thinking "$thinking")
   [[ -n "$tools" ]]    && pi_args+=(--tools "$tools")
-  # prompt_mode: replace => body is the full system prompt, no AGENTS.md/CLAUDE.md.
+  # The body is the coordinator's full system prompt. Also load the repo's
+  # AGENTS.md/CLAUDE.md as context when the agent opts in (context_files: true).
   pi_args+=(--system-prompt "$body")
-  [[ "$prompt_mode" == "append" ]] || pi_args+=(--no-context-files)
+  [[ "$context_files" == "true" ]] || pi_args+=(--no-context-files)
 
   # Extended (1h) prompt-cache retention. The coordinator is long-lived and every
   # specialist is relaunched across seams (gaps > the default 5-min cache), so the

@@ -5,6 +5,7 @@ skills: true
 model: anthropic/claude-opus-4-8
 thinking: high
 prompt_mode: replace
+context_files: true
 persist_session: true
 ---
 
