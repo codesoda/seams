@@ -1123,9 +1123,7 @@ run_coordinator() {
   kprogress="$( cmd_progress 2>/dev/null || true )"
   kickoff="Start or resume the SEAMS workflow for this project.
 
-To orient yourself, SEAMS gives you deterministic context commands: 'seams state' reports the phase you route on, the current seam and its stage, and the key locations (artifact folder, master plan, branch); 'seams progress' rolls up every seam — what's shipped vs in flight, plus any anomalies. Both were run for you at launch, and their output is included below as a fresh snapshot of where this session stands right now. Treat the two blocks below exactly as if you had just run those commands yourself — you do NOT need to run them again as your first step.
-
-This snapshot goes stale as you work. Whenever an action changes the session — a seam is committed, a plan is written or updated, a stage advances — re-run 'seams state' and/or 'seams progress' yourself to refresh it before deciding what to do next.
+'seams state' and 'seams progress' were pre-run at launch — output below. Treat it as already-run; don't re-run as your first step. Re-run after any change that affects them (seam committed, plan written, stage advanced).
 
 \$ seams state
 ${kstate:-(unavailable)}
@@ -1133,7 +1131,7 @@ ${kstate:-(unavailable)}
 \$ seams progress
 ${kprogress:-(unavailable)}
 
-Now advance the next appropriate stage as described in your role, and spawn specialist subagents from .pi/agents with the Agent tool when needed."
+Advance the next appropriate stage per your role; spawn specialist subagents from .pi/agents with the Agent tool when needed."
 
   local -a pi_args=(--name "$name")
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
