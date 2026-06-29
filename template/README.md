@@ -11,10 +11,15 @@ committed by a small team of role-specialised agents.
 seams setup     # one-time: wire .seams/ + .pi/agents into this checkout
 seams           # same as `seams run` — start/resume the coordinator
 seams run       # launch the coordinator pi session
-seams state     # print the lean state packet (phase + identifying config)
-seams status    # show basic setup/session status
+seams state     # lean state packet (phase + identifying config)
+seams progress  # cross-seam rollup: shipped / in flight / anomalies / next
+seams status    # basic setup/session status
 seams cleanup   # remove finished session scaffolding (--force to override)
+seams --version # version (+ clone SHA when run from a checkout)
 ```
+
+Per-seam detail: `seams info <seam_id>`, `seams diff <seam_id|commit>`,
+`seams matter <file>` (front matter). See **Context commands** below.
 
 If `.seams/seams.toml` is missing, setup prompts for the GitHub issue/PR (a number,
 `#582`, `GH-582`, or URL) or a no-ticket slug, plus a branch prefix. When no plan
@@ -23,15 +28,21 @@ the master planner writes a PRD-grade plan in `docs/plans/`, the master-plan
 reviewer adversarially reviews it, and the coordinator records `seams.plan` before
 seam carving begins.
 
-Works from the main checkout or a linked worktree.
+On a fresh setup from a main checkout, setup offers an isolated **worktree**
+(recommended; `--worktree-dir <dir>`, default `.worktrees`; `--no-worktree` to
+skip) and re-roots into it. If `--config <dir>` is given — or `docs/seams_config`
+is detected — setup links that dir's project gating config and runs its optional
+`setup-hook.sh` last for project provisioning (DB, build warmup); a hook failure
+fails setup. Works from the main checkout or a linked worktree.
 
 ## How it works
 
 `seams run` launches the **coordinator** as the main pi session — the only agent
 you talk to. It is defined once as a pi-subagents agent in `.pi/agents/coordinator.md`;
 `seams.sh` reads that file's front matter into pi flags (`--model`/`--thinking`/
-`--tools`) and uses its body as the system prompt. The coordinator runs
-`seams state` to find the phase, then advances the workflow:
+`--tools`) and uses its body as the system prompt. The coordinator boots with
+`seams state` + `seams progress` pre-run into its first message, then advances the
+workflow:
 
 | phase | what the coordinator does |
 |-------|---------------------------|
@@ -72,11 +83,23 @@ live under `.pi/agents/`.
 - **`.seams/<issue>/`** — per-issue seam plans and reports (front matter first,
   body below).
 
-## Commands that drive state
+## Context commands
+
+The coordinator (and every specialist) reconstructs state from deterministic
+commands instead of crawling files — meta and pointers, not file bodies:
 
 - **`seams state`** — lean read-only state packet (`phase:` + identifying config),
-  derived purely from `seams.toml` + git. The coordinator reads it, then pulls any
-  detail (git, artifact front matter) on demand.
+  derived purely from `seams.toml` + git.
+- **`seams progress`** — cross-seam rollup: shipped / in flight / ⚠ anomalies / next.
+- **`seams info <seam_id>`** — one seam: plan+report front-matter meta, file links,
+  and a diffstat.
+- **`seams diff <seam_id|commit>`** — one seam's full diff (or any git ref).
+- **`seams matter <file>`** — an artifact's front matter (`--fields`, `--all`, `--json`).
+- **`seams ask --agent <type> "<q>"`** — logged context-request fallback that points
+  to the right artifact.
 - **`seams cleanup`** — removes the SEAMS-owned `.pi/agents` links and `.seams/`.
   Refuses an unfinished session unless `--force`. Leaves databases and the
   pi-subagents extension entry untouched.
+
+Top-level invocations are logged to `.seams/commands.jsonl` (tag the caller with
+`--agent <type>`).
