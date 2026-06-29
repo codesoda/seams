@@ -34,13 +34,13 @@ version() {
 banner() {
   cat >&2 <<'ART'
 
- ▄▄▄▄▄▄▄  ▄▄▄▄▄▄▄   ▄▄▄▄   ▄▄▄      ▄▄▄  ▄▄▄▄▄▄▄ 
-█████▀▀▀ ███▀▀▀▀▀ ▄██▀▀██▄ ████▄  ▄████ █████▀▀▀ 
- ▀████▄  ███▄▄    ███  ███ ███▀████▀███  ▀████▄  
-   ▀████ ███      ███▀▀███ ███  ▀▀  ███    ▀████ 
+ ▄▄▄▄▄▄▄  ▄▄▄▄▄▄▄   ▄▄▄▄   ▄▄▄      ▄▄▄  ▄▄▄▄▄▄▄
+█████▀▀▀ ███▀▀▀▀▀ ▄██▀▀██▄ ████▄  ▄████ █████▀▀▀
+ ▀████▄  ███▄▄    ███  ███ ███▀████▀███  ▀████▄
+   ▀████ ███      ███▀▀███ ███  ▀▀  ███    ▀████
 ███████▀ ▀███████ ███  ███ ███      ███ ███████▀
 ART
-  printf '  Supervised Engineering via Adversarial Model Steps\n  %s\n\n' "$(version)" >&2
+  printf '\n  Supervised Engineering via Adversarial Model Steps\n  %s\n\n' "$(version)" >&2
 }
 
 # ── Template renderer ────────────────────────────────────────────────────────
@@ -1123,15 +1123,13 @@ run_coordinator() {
   kprogress="$( cmd_progress 2>/dev/null || true )"
   kickoff="Start or resume the SEAMS workflow for this project.
 
-'seams state' and 'seams progress' were pre-run at launch — output below. Treat it as already-run; don't re-run as your first step. Re-run after any change that affects them (seam committed, plan written, stage advanced).
+Some seams context has been preloaded — output below. Only re-run after any change that affects them.
 
 \$ seams state
 ${kstate:-(unavailable)}
 
 \$ seams progress
-${kprogress:-(unavailable)}
-
-Advance the next appropriate stage per your role; spawn specialist subagents from .pi/agents with the Agent tool when needed."
+${kprogress:-(unavailable)}"
 
   local -a pi_args=(--name "$name")
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
