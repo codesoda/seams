@@ -1115,7 +1115,23 @@ run_coordinator() {
   prompt_mode="$(printf '%s' "$fm" | yq -p yaml -o yaml '.prompt_mode // "replace"' 2>/dev/null || true)"
 
   name="SEAMS coordinator: $(basename "$root")"
-  kickoff="Start or resume the SEAMS workflow for this project: run 'seams state', then advance the next appropriate stage as described in your role. Spawn specialist subagents from .pi/agents with the Agent tool when needed."
+  # Pre-run the deterministic context so the coordinator boots already oriented,
+  # saving it a startup tool round-trip. Injected into the kickoff as if it had
+  # run them itself (functions, so not logged to commands.jsonl).
+  local kstate kprogress
+  kstate="$( run_state 2>/dev/null || true )"
+  kprogress="$( cmd_progress 2>/dev/null || true )"
+  kickoff="Start or resume the SEAMS workflow for this project.
+
+Your deterministic session state was pre-run at launch and is included below — treat it as the result of running these yourself, so do NOT run them as your first step. Re-run 'seams state' / 'seams progress' yourself only after an action that changes them (a seam committed, a plan written, etc.).
+
+\$ seams state
+${kstate:-(unavailable)}
+
+\$ seams progress
+${kprogress:-(unavailable)}
+
+Now advance the next appropriate stage as described in your role. Spawn specialist subagents from .pi/agents with the Agent tool when needed."
 
   local -a pi_args=(--name "$name")
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
