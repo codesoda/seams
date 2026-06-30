@@ -225,6 +225,9 @@ Usage:
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
+  seams summary <id>    One-line factual summary of a seam (for handoffs)
+  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix)
+  seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
@@ -1004,6 +1007,66 @@ cmd_diff() {
   fi
 }
 
+# seams set <key> <value> — mutate seams.toml via a validated fçade so agents never
+# touch toml structure. Keys: plan|done|issue|branch_prefix.
+cmd_set() {
+  local key="${1:-}" val="${2:-}"
+  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix)"
+  local root cf; root="$(project_root)"; cf="$root/.seams/seams.toml"
+  [[ -f "$cf" ]] || die "no .seams/seams.toml (run 'seams setup' first)"
+  case "$key" in
+    plan)
+      [[ -n "$val" ]] || die "usage: seams set plan <path>"
+      local abs; case "$val" in /*) abs="$val" ;; *) abs="$root/$val" ;; esac
+      [[ -f "$abs" ]] || die "plan file not found: $val"
+      val="$val" yq -p toml -o toml -i '.seams.plan = strenv(val)' "$cf"; log "plan = $val" ;;
+    done)
+      local b
+      case "$(printf '%s' "${val:-true}" | tr '[:upper:]' '[:lower:]')" in
+        true|1|yes|done) b=true ;;
+        false|0|no) b=false ;;
+        *) die "done must be true/false (got: $val)" ;;
+      esac
+      yq -p toml -o toml -i ".seams.done = $b" "$cf"; log "done = $b" ;;
+    issue|branch_prefix)
+      [[ -n "$val" ]] || die "usage: seams set $key <value>"
+      val="$val" yq -p toml -o toml -i ".seams.$key = strenv(val)" "$cf"; log "$key = $val" ;;
+    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix)" ;;
+  esac
+}
+
+# seams get <key> — read one seams.toml field (read counterpart to set).
+cmd_get() {
+  local key="${1:-}"; [[ -n "$key" ]] || die "usage: seams get <key>"
+  local cf; cf="$(project_root)/.seams/seams.toml"
+  [[ -f "$cf" ]] || die "no .seams/seams.toml"
+  yq -p toml -oy -r ".seams.${key} // \"\"" "$cf" 2>/dev/null || true
+}
+
+# seams summary <seam_id> — one-line factual summary of a seam (prose projection of
+# the info data), for building handoffs.
+cmd_summary() {
+  local seam="${1:-}"; [[ -n "$seam" ]] || die "usage: seams summary <seam_id>"
+  local root dir; root="$(project_root)"; cd "$root"; dir="$(artifact_dir "$root")"
+  [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+  [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
+  local pf rf src; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
+  [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
+  src="${rf:-$pf}"
+  local title tier ch status commit verif nextseam stat
+  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
+  ch="$(fm_get "$src" '.checklist_ids | join(",")')"; status="$(fm_get "$src" '.status')"
+  commit=""; verif=""; nextseam=""
+  if [[ -n "$rf" ]]; then
+    commit="$(fm_get "$rf" '.commit')"; verif="$(fm_get "$rf" '.verification_summary')"; nextseam="$(fm_get "$rf" '.next_seam')"
+  fi
+  if [[ -n "$commit" && "$commit" != "null" ]]; then stat="committed ${commit:0:9}"; else stat="${status:-in progress}"; fi
+  printf 'Seam %s · %s · T%s · %s — %s\n' "$seam" "${ch:-?}" "${tier:-?}" "$stat" "${title:-?}"
+  [[ -n "$verif"    && "$verif"    != "null" ]] && printf 'Verify: %s\n' "$verif"
+  [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf 'Next: %s\n' "$nextseam"
+  return 0
+}
+
 run_status() {
   local root seams_dir
   root="$(project_root)"
@@ -1195,7 +1258,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|ask|render|-V|--version|version) ;;
+  state|progress|info|diff|matter|summary|set|get|ask|render|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -1209,6 +1272,9 @@ case "$cmd" in
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;
+  summary) shift; cmd_summary "$@" ;;
+  set) shift; cmd_set "$@" ;;
+  get) shift; cmd_get "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
