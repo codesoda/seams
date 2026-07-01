@@ -463,7 +463,7 @@ created_at: "YYYY-MM-DD"
   - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
 - `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
 - Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
-- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (authoritative session stop is the `seams.done` marker in `.seams/seams.toml`, not this field).
+- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (the authoritative session-done marker is set separately by the coordinator via `seams set done`, not this field).
 
 # Writing Style
 
