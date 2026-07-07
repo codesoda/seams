@@ -4,7 +4,7 @@ tools: read, grep, find, bash
 extensions: false
 skills: true
 model: openai-codex/gpt-5.5
-thinking: high
+thinking: medium
 prompt_mode: replace
 persist_session: true
 ---
