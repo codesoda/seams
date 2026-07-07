@@ -49,7 +49,9 @@ Every session starts fresh. Catch up by reading in order:
 1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
 3. Plan document (checklist, locked decisions, status).
-4. Existing seam plans and reports in `.seams/{issue}/`, in order.
+4. `seams progress` for the seam rollup; front matter via `seams matter` for
+   specific seams. Open a plan/report **body** only when a decision needs it —
+   never crawl `.seams/{issue}/` reading bodies in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.
 

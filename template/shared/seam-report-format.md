@@ -21,10 +21,6 @@ Example:
 
 **No seam reports for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, fix and push — no new report. Reports are for new logical seams, not iterating on feedback.
 
-## Identifying Fields Live in Front Matter
-
-No separate header section in the body. Seam plan path (`plan_path`), issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, `plan_doc`, and `commit` SHA all live in the YAML front matter (**Seam Front Matter**), not restated below. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
-
 ## Required Sections
 
 ### Tier 3 Callout (Tier 3 only)

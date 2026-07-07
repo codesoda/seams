@@ -45,21 +45,7 @@ Concretely:
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds (e.g. revision findings
-or clarifying answers); when it does, it gives you the new instructions and you
-continue from where you left off. You are **bounded** to the task the coordinator
-assigns — do not start unrelated work, and finish when the task is done.
-
-**Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+{{@../../shared/how-you-run.md}}
 
 Follow the **Master Plan Template** (the structure you must
 produce), the **SEAMS Process** (so you understand the seam workflow your plan must
@@ -69,9 +55,8 @@ parts of this prompt (tiering, PR strategy, and verification policy your plan
 should set direction for). Also read `AGENTS.md` and the
 relevant `docs/agents/**` for the area the issue touches.
 
-You are **bounded** to this master-plan lifecycle: the coordinator may re-invoke
-you for revision rounds on this same plan until it is approved. Do not pick up
-seams or other work.
+Your scope is this master plan's lifecycle until it is approved — do not pick
+up seams or other work.
 
 ## Workflow
 

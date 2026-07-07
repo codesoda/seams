@@ -2,8 +2,10 @@
 
 Written **before implementation**, reviewed by the seam plan reviewer (and the human for Tier 3) before any code is touched.
 
-**Write per Writing Style:** terse, depth proportional to tier.
-Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered when one approach is obvious, risk matrix may be "None material." Tier 2 — short Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus the Tier 3 Callout. All tiers: leave **zero architecture decisions for the implementer** — keep every exact file, symbol, signature, data shape, error mapping, and verification command.
+**Write per Writing Style:** terse, depth proportional to tier — its tier ladder
+(Tier 1/2/3 depth rules) is authoritative; don't restate it here. All tiers: leave
+**zero architecture decisions for the implementer** — keep every exact file,
+symbol, signature, data shape, error mapping, and verification command.
 
 State each thing once. Scope lives in **Seam Boundary** (slice + non-scope); tier evidence and gates live in **Tier Rationale and Gates**. Don't re-state scope in the tier section or front-matter fields in the body.
 
@@ -22,11 +24,11 @@ Example:
 
 `NNNN` is shared with the corresponding seam report. Never overwrite past plan files — increment the sequence number for new seams.
 
-## Identifying Fields Live in Front Matter
+## Merge Strategy
 
-No separate header section in the body. Issue, branch, checklist IDs, tier, `pr_strategy`, `seam_pr_shape`, `merge_strategy`, and `plan_doc` all live in the YAML front matter (**Seam Front Matter**), not restated below. The body opens with the title line, a one-line note that the front matter is the skim index, then the reviewable sections.
-
-**`merge_strategy`** (front matter) determines how the PR is created after commit:
+**`merge_strategy`** (front matter — see **Seam Front Matter** for the rule that
+identifying fields are never restated in the body) determines how the PR is
+created after commit:
 - **Independent to main** — branch from `origin/main`, PR targets `main`.
 - **Stack on PR #NNN** — branch from the named PR's branch, PR targets that branch (or `main` if the base merged). Reference the stack in the body where relevant.
 

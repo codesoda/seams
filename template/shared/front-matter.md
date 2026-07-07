@@ -23,75 +23,34 @@ seams matter --all --fields seam_id,title,status,tier,commit   # raw per-artifac
 
 ## Plan fields
 
-```yaml
----
-artifact: seam_plan
-issue: GH-000
-seam_id: "0001"
-title: "Short human title"
-status: planned          # draft | planned | approved | superseded
-tier: 1                  # 1 | 2 | 3
-tier_rationale: "Brief reason this is Tier 1/2/3, anchored to **Approval Tiers**."
-checklist_ids: ["CH-001"]
-branch: "branch-name"
-pr_strategy: "single_pr" # per **Branching Strategy**
-seam_pr_shape: null      # independent_pr | stacked_pr | null
-merge_strategy: "continue current branch / existing PR sequence"
-plan_doc: docs/plans/example.md
-description: "One paragraph: what this plan contains and why this seam exists."
-summary: "One sentence summary for skim context."
-key_points:
-  - "The most important planned change."
-  - "The main risk or boundary."
-  - "The verification focus."
-depends_on: []
-expected_files: []
-risk_flags: []
-requires_human_approval: false
-created_by: seam_planner
-created_at: "YYYY-MM-DD"
----
-```
+The full YAML skeleton lives in **Seam Plan Template** (the planner copies it).
+Field semantics:
 
-`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item.
+- `status`: draft | planned | approved | superseded
+- `tier`: 1 | 2 | 3, with a one-sentence `tier_rationale` anchored to **Approval Tiers**
+- `pr_strategy` / `seam_pr_shape` (independent_pr | stacked_pr | null) / `merge_strategy`: per **Branching Strategy**
+- `checklist_ids`: traceability tags back to the master plan document — they do **not** mean the seam implements the whole checklist item
+- `depends_on`, `expected_files`, `risk_flags`: lists; empty is fine
+- `requires_human_approval`: true only when a Tier 3 gate applies
 
 ## Report fields
 
-```yaml
----
-artifact: seam_report
-issue: GH-000
-seam_id: "0001"
-title: "Short human title"
-status: reported         # reported | reviewed | approved | committed | superseded
-tier: 1
-tier_rationale: "Brief reason the implemented diff remains Tier 1/2/3, anchored to **Approval Tiers**."
-checklist_ids: ["CH-001"]
-branch: "branch-name"
-pr_strategy: "single_pr"
-seam_pr_shape: null
-merge_strategy: "continue current branch / existing PR sequence"
-plan_doc: docs/plans/example.md
-plan_path: .seams/GH-000/0001-CH-001-example-plan.md
-description: "One paragraph: what this report contains and what actually changed."
-summary: "One sentence completion summary for skim context."
-key_points:
-  - "The most important completed change."
-  - "The main verification result."
-  - "The remaining risk or follow-up."
-changed_files: []
-verification_summary: "Not run yet."
-review_verdict: pending  # pending | request_changes | approve | approve_with_notes
-commit: null             # short SHA once committed, else null
-followups: []
-next_seam: null
-created_by: seam_reporter
-created_at: "YYYY-MM-DD"
----
-```
+The full YAML skeleton lives in **Seam Report Template** (the reporter copies it).
+Same identity fields as the plan (`issue`, `seam_id`, `title`, `tier`, `branch`,
+branching fields, `plan_doc`), plus:
+
+- `status`: reported | reviewed | approved | committed | superseded
+- `plan_path`: the seam plan file this report answers
+- `review_verdict`: pending | request_changes | approve | approve_with_notes
+- `commit`: short SHA once committed, else null
+- `changed_files`, `followups`: lists; `verification_summary`: one line
+- `next_seam`: proposed next seam id, or null
 
 ## Rules
 
+- **Identifying fields live in front matter only** — never restated in a body
+  header section. The body opens with the title line, a one-line note that the
+  front matter is the skim index, then the reviewable sections.
 - **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, front-matter extraction (`seams matter`, `seams progress`) reads the whole body as front matter.
 - These three fields must **not** echo each other or the body. Each says its thing once:
   - `summary` — one sentence, the skim line.

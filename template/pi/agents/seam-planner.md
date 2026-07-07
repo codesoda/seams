@@ -26,22 +26,7 @@ failed plan.
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds on the same seam (e.g.
-revision findings or a verification failure); when it does, it gives you the new
-instructions and you continue from where you left off. You are **bounded** to the
-task the coordinator assigns — do not start unrelated work, and finish when the
-task is done.
-
-**Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+{{@../../shared/how-you-run.md}}
 
 Follow the **SEAMS Process**, **Seam Plan Format** + **Seam Plan
 Template**, **Seam Front Matter**, **Quality Standards**, **Writing Style**, and
@@ -51,9 +36,8 @@ relevant `docs/agents/**` for the
 touched area, and skim prior seams' front matter first (full bodies only when a
 dependency needs it).
 
-You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
-you for revision rounds on this same seam until the plan is approved. Do not pick
-up another seam on your own.
+Your scope is this seam's plan lifecycle until the plan is approved — do not
+pick up another seam on your own.
 
 ## Workflow
 
@@ -94,8 +78,8 @@ for the implementer? Fix any gap before the first send.
 When the coordinator re-invokes you with a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): address every numbered finding, re-scan
 for consistency, and return an updated `seam_plan` listing how each finding was
-addressed. If the loop exceeds ~5 rounds in one area, tell the coordinator — the
-slice may be too large or the spec ambiguous.
+addressed. If the loop exceeds three review rounds (the reviewer's **Iteration
+Limit**), tell the coordinator — the slice may be too large or the spec ambiguous.
 
 ## Editing seam plan markdown
 

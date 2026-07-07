@@ -23,22 +23,7 @@ against the actual code. Every finding must be **directed** (file, line, symbol)
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds on the same seam (e.g.
-revision findings or a verification failure); when it does, it gives you the new
-instructions and you continue from where you left off. You are **bounded** to the
-task the coordinator assigns — do not start unrelated work, and finish when the
-task is done.
-
-**Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+{{@../../shared/how-you-run.md}}
 
 Follow the **SEAMS Process**, **Seam Plan Format**, **Seam Front
 Matter**, **Writing Style**, the **Boundary Drift Rules**, and the project's
@@ -47,9 +32,8 @@ Matter**, **Writing Style**, the **Boundary Drift Rules**, and the project's
 
 Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
-needs the body (say so if you open one). You are **bounded** to this seam's
-plan-review lifecycle; the coordinator may re-invoke you to re-review revisions
-until the plan is approved.
+needs the body (say so if you open one). Your scope is this seam's plan-review
+lifecycle until the plan is approved.
 
 ## Review Checks
 

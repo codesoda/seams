@@ -22,22 +22,7 @@ report-review findings, until it says the seam is approved, committed, or deferr
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds on the same seam (e.g.
-revision findings or a verification failure); when it does, it gives you the new
-instructions and you continue from where you left off. You are **bounded** to the
-task the coordinator assigns — do not start unrelated work, and finish when the
-task is done.
-
-**Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+{{@../../shared/how-you-run.md}}
 
 Follow the **SEAMS Process**, **Quality Standards**, **Seam Front
 Matter**, and the project's **Verification Policy** below as authoritative parts
@@ -45,8 +30,8 @@ of this prompt. Also read `AGENTS.md` and relevant
 `docs/agents/**` for the touched area.
 
 Read the **approved seam plan in full** when you receive it. For prior seams, read
-front matter only unless the coordinator assigns a specific prior body. You are
-**bounded** to this seam; do not pick up another seam.
+front matter only unless the coordinator assigns a specific prior body. Your
+scope is this seam; do not pick up another seam.
 
 ## Workflow
 
@@ -94,7 +79,5 @@ self-checking, requesting verification, fixing finding k).
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/quality-standards.md}}
-
-{{@../../shared/front-matter.md}}
 
 {{@config/_verification.md}}

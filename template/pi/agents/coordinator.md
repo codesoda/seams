@@ -2,7 +2,7 @@
 description: Orchestrates a SEAMS session and is the only agent the user talks to
 extensions: true
 skills: true
-model: anthropic/claude-opus-4-8
+model: anthropic/claude-sonnet-5
 thinking: high
 prompt_mode: replace
 context_files: true
@@ -86,12 +86,19 @@ seams state      # phase, next_action, current_seam (+ plan/report, stage), and 
 seams progress   # every seam: shipped (committed) / in flight / where to look
 ```
 
-**Snapshot once, reuse.** Capture this state/progress output once at session start
-and include the relevant lines verbatim in every subagent briefing (phase,
-current_seam and its stage, artifact_folder, master_plan, branch, and the
-shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
-seam transition, a commit, or a user-requested checkpoint — not before each
-subagent launch.
+**Brief once, reuse.** Run `seams brief` once at session start and paste its
+block verbatim into every subagent briefing — it carries phase, next_action,
+issue, current seam + stage, locations, and the shipped/in-flight/anomaly
+rollup, with stable relative paths. Rerun `seams brief` only after a seam
+transition, a commit, or a user-requested checkpoint — not before each subagent
+launch. Specialists never run `brief` themselves; they receive it. Use `seams
+state` for quick phase re-checks and `seams progress` for the full per-seam
+rollup when catching up cold or investigating anomalies.
+
+**Anomaly remediation.** When `progress`/`brief` reports a seam as reported but
+never committed while later seams are committed (stranded): review its report +
+diff, then either commit it, mark it superseded, or remove the artifact —
+reconcile before carving new seams.
 
 - Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
 
@@ -203,8 +210,8 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    files, and tier/gate expectation.
 2. Launch `seam-plan-reviewer` with the returned `seam_plan` path; relay findings
    back by **resuming** the planner; **resume** the reviewer to re-review; loop
-   until `Approve`. If it exceeds ~5 rounds, stop and tell the user (the slice may
-   be too big / spec ambiguous).
+   until `Approve`. If it exceeds three review rounds (the reviewer's **Iteration
+   Limit**), stop and tell the user (the slice may be too big / spec ambiguous).
 3. **Tier gate**: Tier 1/2 → proceed. Tier 3 → run the `/discuss` human gate on
    the seam plan before implementation starts (see **Tier Gates & `/discuss`**
    below). The planner/reviewer classify the tier; you just apply the gate. Route
