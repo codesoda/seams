@@ -197,23 +197,73 @@ git_local_ignore_global() {
   grep -qxF "$pattern" "$exclude" 2>/dev/null || printf '%s\n' "$pattern" >> "$exclude"
 }
 
+# json_escape <var> <value> — set <var> to <value> escaped for use inside a
+# JSON double-quoted string (backslash, quote, and common control chars).
+json_escape() {
+  local s="$2"
+  s="${s//\\/\\\\}"; s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"; s="${s//$'\r'/\\r}"; s="${s//$'\t'/\\t}"
+  printf -v "$1" '%s' "$s"
+}
+
+# UTC ISO-8601 timestamp into $UTC_NOW with minimal forking: bash >= 4.2
+# formats in-process via printf %()T; older bash (macOS ships 3.2) forks date.
+UTC_NOW=""
+utc_now() {
+  if (( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 2) )); then
+    TZ=UTC printf -v UTC_NOW '%(%Y-%m-%dT%H:%M:%SZ)T' -1
+  else
+    UTC_NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  fi
+}
+
 # Log a top-level `seams` invocation to ./.seams/commands.jsonl (beside ask.jsonl),
 # so we can reflect on how the commands are actually driven. Nested/internal calls
-# pass a leading --no-log and are skipped. Never fatal.
+# pass a leading --no-log and are skipped. Never fatal. JSON is built with bash
+# printf (no yq/date forks): every seams call pays this line.
 log_invocation() {
   local cmd="${1:-run}"
   case "$cmd" in -h|--help|help|--version|version) return 0 ;; esac
   shift 2>/dev/null || true
   local root; root="$(project_root 2>/dev/null)" || return 0
   [[ -d "$root/.seams" ]] || return 0
-  local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" ts branch
-  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
-  TS="$ts" CMD="$cmd" AGENT="${AGENT:-}" ARGS="$*" CWD="$root" BRANCH="$branch" \
-    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
+  local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" branch
+  local e_agent e_cmd e_args e_cwd e_branch
+  utc_now
+  branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  json_escape e_agent "${AGENT:-}"; json_escape e_cmd "$cmd"; json_escape e_args "$*"
+  json_escape e_cwd "$root"; json_escape e_branch "$branch"
+  printf '{"ts":"%s","agent":"%s","cmd":"%s","args":"%s","cwd":"%s","branch":"%s"}\n' \
+    "$UTC_NOW" "$e_agent" "$e_cmd" "$e_args" "$e_cwd" "$e_branch" \
     >> "$logfile" 2>/dev/null || true
 }
 
+# Lean command index (default help). Full prose: `seams help --full`.
 usage() {
+  cat <<'USAGE'
+seams <command> — SEAMS CLI (no command = run)
+  run       start/resume the SEAMS session
+  setup     one-time repo setup [--config <dir>] [--no-worktree]
+  build     bake .pi/agents from prompts + config [--force]
+  render    expand a template's {{@includes}} to stdout
+  matter    print artifact front matter [--fields a,b] [--all] [--json]
+  progress  rollup: shipped / in flight / anomalies / next
+  brief     compact orientation block for subagent briefings
+  info      one seam: meta, files, diffstat
+  diff      full diff for a seam id or git ref
+  summary   one-line seam summary for handoffs
+  set       write a seams.toml key (plan|done|issue|branch_prefix)
+  get       read a seams.toml key
+  ask       log a context request; prints where to look
+  state     state packet: phase + current seam + locations
+  status    basic setup/session status
+  cleanup   remove session scaffolding [--force] [--dry-run]
+Flags: --agent <type>  --no-log  --version
+Full: seams help --full   Per-command: seams <cmd> --help
+USAGE
+}
+
+usage_full() {
   cat <<'USAGE'
 Usage:
   seams                 Same as `seams run`
@@ -223,6 +273,7 @@ Usage:
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
+  seams brief           Compact orientation block for subagent briefings
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams summary <id>    One-line factual summary of a seam (for handoffs)
@@ -232,7 +283,7 @@ Usage:
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
-  seams --help          Show this help
+  seams --help          Show the lean command index (this text: seams help --full)
   seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
@@ -731,6 +782,148 @@ latest_seam_id() {
   printf '%s' "$last"
 }
 
+# ── Batched front-matter parser (hot path) ─────────────────────────────────
+# fm_load parses a file's front matter ONCE in pure bash (zero forks, vs one yq
+# per field via fm_get) and fills the fixed FM_* globals below. It handles the
+# flat `key: value` scalars SEAMS artifacts use (one layer of surrounding
+# quotes stripped) plus the simple arrays — inline `key: [a, b]` and indented
+# `- item` blocks — joined with newlines. Anything fancier: use fm_get.
+FM_title="" FM_tier="" FM_status="" FM_commit="" FM_next_seam=""
+FM_review_verdict="" FM_verification_summary=""
+FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+
+# _fm_unquote: trim whitespace and strip one layer of matching quotes from $_fmv.
+_fmv=""
+_fm_unquote() {
+  _fmv="${_fmv#"${_fmv%%[![:space:]]*}"}"
+  _fmv="${_fmv%"${_fmv##*[![:space:]]}"}"
+  case "$_fmv" in
+    \"*\") _fmv="${_fmv#\"}"; _fmv="${_fmv%\"}"; _fmv="${_fmv//\\\"/\"}" ;;
+    \'*\') _fmv="${_fmv#\'}"; _fmv="${_fmv%\'}" ;;
+  esac
+}
+
+# _fm_append_list <key>: append $_fmv to the newline-joined list FM_<key>.
+_fm_append_list() {
+  local var="FM_$1" cur
+  cur="${!var}"
+  printf -v "$var" '%s' "${cur:+$cur$'\n'}$_fmv"
+}
+
+fm_load() {
+  local file="$1" line key val rest first=1 lastkey=""
+  FM_title="" FM_tier="" FM_status="" FM_commit="" FM_next_seam=""
+  FM_review_verdict="" FM_verification_summary=""
+  FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+  [[ -n "$file" && -f "$file" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$first" == 1 ]]; then
+      first=0
+      [[ "$line" =~ ^---[[:space:]]*$ ]] || return 0   # no front matter
+      continue
+    fi
+    [[ "$line" =~ ^---[[:space:]]*$ ]] && break
+    if [[ "$line" =~ ^[[:space:]]+-[[:space:]]+(.*)$ ]]; then
+      # block-style array item under the last seen (whitelisted) array key
+      [[ -n "$lastkey" ]] || continue
+      _fmv="${BASH_REMATCH[1]}"; _fm_unquote
+      [[ -n "$_fmv" ]] && _fm_append_list "$lastkey"
+      continue
+    fi
+    if ! [[ "$line" =~ ^([A-Za-z0-9_]+):(.*)$ ]]; then lastkey=""; continue; fi
+    key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
+    lastkey=""
+    case "$key" in
+      checklist_ids|depends_on|changed_files)
+        _fmv="$val"; _fm_unquote; val="$_fmv"
+        if [[ "$val" == \[*\] ]]; then
+          # inline array: split on commas, unquote each element
+          rest="${val#\[}"; rest="${rest%\]}"
+          while [[ -n "$rest" ]]; do
+            _fmv="${rest%%,*}"
+            if [[ "$_fmv" == "$rest" ]]; then rest=""; else rest="${rest#*,}"; fi
+            _fm_unquote
+            [[ -n "$_fmv" ]] && _fm_append_list "$key"
+          done
+        elif [[ -z "$val" ]]; then
+          lastkey="$key"   # block-style array follows
+        fi
+        ;;
+      title|tier|status|commit|next_seam|review_verdict|verification_summary)
+        _fmv="$val"; _fm_unquote
+        printf -v "FM_$key" '%s' "$_fmv"
+        ;;
+    esac
+  done < "$file"
+  return 0
+}
+
+# ── Single-read seams.toml loader ───────────────────────────────────────────
+# One yq -p toml call fills all TOML_* fields (vs one yq per field).
+TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+load_toml() {
+  local cf="$1/.seams/seams.toml"
+  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+  [[ -f "$cf" ]] || return 1
+  {
+    read -r TOML_ISSUE || true
+    read -r TOML_PLAN || true
+    read -r TOML_PREFIX || true
+    read -r TOML_DONE || true
+  } < <(yq -p toml -oy -r \
+    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // "")' \
+    "$cf" 2>/dev/null) || true
+  return 0
+}
+
+# Phase decision shared by `seams state` and `seams brief`. Reads TOML_*
+# (call load_toml first) and sets PHASE / NEXT_ACTION.
+PHASE="" NEXT_ACTION=""
+compute_phase() {
+  local root="$1" done_truthy=0
+  case "$(printf '%s' "$TOML_DONE" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
+  PHASE="seams_in_progress"; NEXT_ACTION="Carve the next narrow seam from the plan."
+  if [[ ! -f "$root/.seams/seams.toml" || -z "$TOML_ISSUE" ]]; then
+    PHASE="bootstrap_incomplete"; NEXT_ACTION="Run 'seams setup' to create .seams/seams.toml."
+  elif [[ "$done_truthy" -eq 1 ]]; then
+    PHASE="finished"; NEXT_ACTION="done=true; all checklist items committed. Nothing to do."
+  elif [[ -z "$TOML_PLAN" || ! -f "$root/$TOML_PLAN" ]]; then
+    PHASE="needs_master_plan"; NEXT_ACTION="Run the master-plan phase, then record the plan in seams.toml."
+  fi
+}
+
+# One pass over the artifact dir: a single front-matter parse per seam fills
+# the parallel SCAN_* arrays (ascending seam id). Shared by progress + brief.
+SCAN_MAX_COMMITTED=""
+scan_seams() {
+  local dir="$1" f base id pf rf ch c ns
+  SCAN_IDS=(); SCAN_TITLES=(); SCAN_TIERS=(); SCAN_STATUSES=(); SCAN_CHS=()
+  SCAN_COMMITS=(); SCAN_NEXTS=(); SCAN_PFS=(); SCAN_RFS=(); SCAN_MAX_COMMITTED=""
+  local -a ids=()
+  for f in "$dir"/[0-9]*-*-plan.md "$dir"/[0-9]*-*-report.md; do
+    [[ -e "$f" ]] || continue
+    base="$(basename "$f")"; ids+=("${base%%-*}")
+  done
+  [[ "${#ids[@]}" -gt 0 ]] || return 0
+  IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
+  for id in ${ids[@]+"${ids[@]}"}; do
+    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"
+    fm_load "${rf:-$pf}"
+    ch="${FM_checklist_ids%%$'\n'*}"
+    c=""; ns=""
+    if [[ -n "$rf" ]]; then
+      c="$FM_commit"; ns="$FM_next_seam"
+      if [[ -n "$c" && "$c" != "null" ]]; then
+        [[ -z "$SCAN_MAX_COMMITTED" || "$id" > "$SCAN_MAX_COMMITTED" ]] && SCAN_MAX_COMMITTED="$id"
+      fi
+    fi
+    SCAN_IDS+=("$id"); SCAN_PFS+=("$pf"); SCAN_RFS+=("$rf")
+    SCAN_TITLES+=("$FM_title"); SCAN_TIERS+=("$FM_tier"); SCAN_STATUSES+=("$FM_status"); SCAN_CHS+=("$ch")
+    SCAN_COMMITS+=("$c"); SCAN_NEXTS+=("$ns")
+  done
+  return 0
+}
+
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
 cmd_matter() {
   local fields="" all=0 json=0; local -a files=()
@@ -819,33 +1012,21 @@ EOF
 }
 
 run_state() {
-  local root cf="" issue="" plan="" branch_prefix="" done_value="" done_truthy=0 phase next_action dir
+  local root issue="" plan="" branch_prefix="" phase next_action dir=""
   root="$(project_root)"; cd "$root"
-  cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
-  if [[ -n "$cf" ]]; then
-    issue="$(yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true)"
-    plan="$(yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true)"
-    branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$cf" 2>/dev/null || true)"
-    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$cf" 2>/dev/null || true)"
-  fi
-  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
-  phase="seams_in_progress"; next_action="Carve the next narrow seam from the plan."
-  if [[ -z "$cf" || -z "$issue" ]]; then
-    phase="bootstrap_incomplete"; next_action="Run 'seams setup' to create .seams/seams.toml."
-  elif [[ "$done_truthy" -eq 1 ]]; then
-    phase="finished"; next_action="done=true; all checklist items committed. Nothing to do."
-  elif [[ -z "$plan" || ! -f "$root/$plan" ]]; then
-    phase="needs_master_plan"; next_action="Run the master-plan phase, then record the plan in seams.toml."
-  fi
-  dir="$(artifact_dir "$root")"
-  local cur="" cur_plan="" cur_report="" tier="" title="" status="" src="" statusline="" inprog=0 nocur="n/a (no seams yet)"
+  load_toml "$root" || true
+  issue="$TOML_ISSUE"; plan="$TOML_PLAN"; branch_prefix="$TOML_PREFIX"
+  compute_phase "$root"
+  phase="$PHASE"; next_action="$NEXT_ACTION"
+  [[ -n "$issue" ]] && dir="$root/.seams/$issue"
+  local cur="" cur_plan="" cur_report="" tier="" title="" status="" statusline="" inprog=0 nocur="n/a (no seams yet)"
   if [[ -n "$dir" && -d "$dir" ]]; then
     cur="$(latest_seam_id "$dir")"
     if [[ -n "$cur" ]]; then
       cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
-      src="${cur_report:-$cur_plan}"
-      title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
-      if [[ -n "$cur_report" ]] && is_committed "$cur_report"; then
+      fm_load "${cur_report:-$cur_plan}"
+      title="$FM_title"; tier="$FM_tier"; status="$FM_status"
+      if [[ -n "$cur_report" && -n "$FM_commit" && "$FM_commit" != "null" ]]; then
         nocur="none in progress — last committed $cur; next is a fresh seam (no plan yet)"
       else
         inprog=1
@@ -888,32 +1069,24 @@ EOF
 
 # seams progress — cross-seam rollup (shipped / in flight / where to look)
 cmd_progress() {
-  local root dir issue plan; root="$(project_root)"; cd "$root"
-  dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"; plan="$(seams_plan_path "$root")"
+  local root dir="" issue plan; root="$(project_root)"; cd "$root"
+  load_toml "$root" || true
+  issue="$TOML_ISSUE"; plan="$TOML_PLAN"
+  [[ -n "$issue" ]] && dir="$root/.seams/$issue"
   [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
-  local -a ids=(); local f base id
-  for f in "$dir"/[0-9]*-*-plan.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
-  [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
-  # pass 1: highest committed id (to detect stranded earlier seams)
-  local id rf commit max_committed=""
-  for id in ${ids[@]+"${ids[@]}"}; do
-    rf="$(seam_report_file "$dir" "$id")"; commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
-    if [[ -n "$commit" && "$commit" != "null" ]]; then [[ -z "$max_committed" || "$id" > "$max_committed" ]] && max_committed="$id"; fi
-  done
-  # pass 2: classify
-  local shipped="" inflight="" anomalies="" next_seam="" n_ship=0 n_fly=0 n_anom=0 pf src tier title ch status stg ns plrel rprel
-  for id in ${ids[@]+"${ids[@]}"}; do
-    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="${rf:-$pf}"
-    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
-    commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
-    ns=""; [[ -n "$rf" ]] && ns="$(fm_get "$rf" '.next_seam')"
-    [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"   # keep the highest seam's next_seam (loop ascends)
+  scan_seams "$dir"
+  local i id rf pf commit shipped="" inflight="" anomalies="" next_seam="" n_ship=0 n_fly=0 n_anom=0 tier title ch status stg plrel rprel
+  for (( i=0; i<${#SCAN_IDS[@]}; i++ )); do
+    id="${SCAN_IDS[$i]}"; pf="${SCAN_PFS[$i]}"; rf="${SCAN_RFS[$i]}"
+    title="${SCAN_TITLES[$i]}"; tier="${SCAN_TIERS[$i]}"; status="${SCAN_STATUSES[$i]}"
+    ch="${SCAN_CHS[$i]}"; commit="${SCAN_COMMITS[$i]}"
+    [[ -n "${SCAN_NEXTS[$i]}" && "${SCAN_NEXTS[$i]}" != "null" ]] && next_seam="${SCAN_NEXTS[$i]}"   # keep the highest seam's next_seam (loop ascends)
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
     if [[ -n "$commit" && "$commit" != "null" ]]; then
       shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
-    elif [[ -n "$max_committed" && "$id" < "$max_committed" ]]; then
-      anomalies+="$(printf '%s  %s  \"%s\"\n      reported but never committed while later seams are committed — likely stranded.\n      plan:    %s\n      report:  %s\n      recommended: review its report + diff, then commit it, mark it superseded, or remove the artifact; reconcile before carving new seams.' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
+    elif [[ -n "$SCAN_MAX_COMMITTED" && "$id" < "$SCAN_MAX_COMMITTED" ]]; then
+      anomalies+="$(printf '%s  %s  \"%s\"\n      reported but never committed while later seams are committed (stranded)\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
       if [[ -z "$rf" ]]; then stg="${status:-planned} (no report yet)"; else stg="${status:-reported} (not committed)"; fi
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
@@ -932,9 +1105,63 @@ cmd_progress() {
 ## Where to look
 master_plan:      ${plan:-none}
 artifact_folder:  ${dir#$root/}/
-skim_artifact:    seams matter <file>   (add --fields a,b,c / --all)
-staged_diff:      git diff --cached
 EOF
+}
+
+# seams brief — compact, byte-stable orientation block the coordinator pastes
+# into subagent briefings. Flat key: value lines, relative paths only (output
+# is identical across checkouts of the same repo state), no hints, no markdown.
+cmd_brief() {
+  [[ "$#" -eq 0 ]] || die "usage: seams brief"
+  local root dir="" branch
+  root="$(project_root)"; cd "$root"
+  load_toml "$root" || true
+  compute_phase "$root"
+  [[ -n "$TOML_ISSUE" ]] && dir="$root/.seams/$TOML_ISSUE"
+  local n_ship=0 n_fly=0 n_anom=0 anomaly_lines="" i id ch commit
+  local seam="(none)" title="(none)" tier="(none)" status="(none)"
+  if [[ -n "$dir" && -d "$dir" ]]; then
+    scan_seams "$dir"
+    for (( i=0; i<${#SCAN_IDS[@]}; i++ )); do
+      id="${SCAN_IDS[$i]}"; ch="${SCAN_CHS[$i]}"; commit="${SCAN_COMMITS[$i]}"
+      if [[ -n "$commit" && "$commit" != "null" ]]; then
+        n_ship=$((n_ship+1))
+      elif [[ -n "$SCAN_MAX_COMMITTED" && "$id" < "$SCAN_MAX_COMMITTED" ]]; then
+        n_anom=$((n_anom+1))
+        anomaly_lines+="anomaly: $id ${ch:--} \"${SCAN_TITLES[$i]}\" reported-but-not-committed (stranded)"$'\n'
+      else
+        n_fly=$((n_fly+1))
+      fi
+    done
+    local cur cur_plan cur_report
+    cur="$(latest_seam_id "$dir")"
+    if [[ -n "$cur" ]]; then
+      cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
+      fm_load "${cur_report:-$cur_plan}"
+      if ! [[ -n "$cur_report" && -n "$FM_commit" && "$FM_commit" != "null" ]]; then
+        seam="$cur"; title="${FM_title:-(untitled)}"; tier="${FM_tier:-?}"
+        if [[ -n "$cur_report" ]]; then status="${FM_status:-reported} (not committed)"; else status="${FM_status:-planned}"; fi
+      fi
+    fi
+  fi
+  local af="(none)"; [[ -n "$dir" ]] && af="${dir#$root/}/"
+  branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  printf 'phase: %s\n' "$PHASE"
+  printf 'next_action: %s\n' "$NEXT_ACTION"
+  printf 'issue: %s\n' "${TOML_ISSUE:-(none)}"
+  printf 'seam: %s\n' "$seam"
+  printf 'title: %s\n' "$title"
+  printf 'tier: %s\n' "$tier"
+  printf 'status: %s\n' "$status"
+  printf 'artifact_folder: %s\n' "$af"
+  printf 'master_plan: %s\n' "${TOML_PLAN:-(none)}"
+  printf 'branch: %s\n' "${branch:-(none)}"
+  printf 'branch_prefix: %s\n' "${TOML_PREFIX:-(none)}"
+  printf 'shipped: %s\n' "$n_ship"
+  printf 'in_flight: %s\n' "$n_fly"
+  printf 'anomalies: %s\n' "$n_anom"
+  [[ -n "$anomaly_lines" ]] && printf '%s' "$anomaly_lines"
+  return 0
 }
 
 # seams info <seam_id> — one seam: plan+report meta, file links, diffstat.
@@ -947,13 +1174,19 @@ cmd_info() {
   [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
   local pf rf; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
-  local src="${rf:-$pf}" title tier status ch depends commit review verif nextseam plrel rprel cflist
-  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
-  ch="$(fm_get "$src" '.checklist_ids | join(", ")')"
-  depends="$(fm_get "${pf:-$src}" '.depends_on | join(", ")')"
+  local src="${rf:-$pf}" title tier status ch depends commit="" review="" verif="" nextseam="" plrel rprel cflist
+  if [[ -n "$pf" && -n "$rf" ]]; then
+    fm_load "$pf"; depends="${FM_depends_on//$'\n'/, }"
+    fm_load "$rf"
+  else
+    fm_load "$src"; depends="${FM_depends_on//$'\n'/, }"
+  fi
+  title="$FM_title"; tier="$FM_tier"; status="$FM_status"
+  ch="${FM_checklist_ids//$'\n'/, }"
+  cflist="$FM_changed_files"
   if [[ -n "$rf" ]]; then
-    commit="$(fm_get "$rf" '.commit')"; review="$(fm_get "$rf" '.review_verdict')"
-    verif="$(fm_get "$rf" '.verification_summary')"; nextseam="$(fm_get "$rf" '.next_seam')"
+    commit="$FM_commit"; review="$FM_review_verdict"
+    verif="$FM_verification_summary"; nextseam="$FM_next_seam"
   fi
   printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
   printf '%-13s %s\n' 'title:'     "${title:-(none)}"
@@ -975,7 +1208,6 @@ cmd_info() {
       2>/dev/null || echo "(commit $commit not found locally)"
     printf '\nfull diff: seams diff %s\n' "$seam"
   else
-    cflist="$(fm_get "$src" '.changed_files | join("\n")')"
     [[ -n "$cflist" && "$cflist" != "null" ]] && { printf 'expected files (front matter):\n'; printf '%s\n' "$cflist" | sed 's/^/  /'; }
     printf '\nuncommitted — live staged diff:\n'
     git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
@@ -1258,11 +1490,12 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|summary|set|get|ask|render|-V|--version|version) ;;
+  state|progress|brief|info|diff|matter|summary|set|get|ask|render|-V|--version|version|-h|--help|help) ;;
   *) banner ;;
 esac
 case "$cmd" in
-  -h|--help|help) usage ;;
+  -h|--help) usage ;;
+  help) shift; if [[ "${1:-}" == "--full" ]]; then usage_full; else usage; fi ;;
   -V|--version|version) version ;;
   setup) shift; setup "$@" ;;
   run) shift; run "$@" ;;
@@ -1270,6 +1503,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   progress) shift; cmd_progress "$@" ;;
+  brief) shift; cmd_brief "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;
   summary) shift; cmd_summary "$@" ;;

@@ -79,6 +79,20 @@ state_field() {
   state_of "$repo" | awk -v f="$field" '$0 ~ "^" f ":[[:space:]]" { sub("^" f ":[[:space:]]*", ""); print; exit }'
 }
 
+brief_of() {
+  (cd "$1" && "$SEAMS" brief 2>/dev/null)
+}
+
+brief_field() {
+  local repo="$1" field="$2"
+  brief_of "$repo" | awk -v f="$field" '$0 ~ "^" f ":[[:space:]]" { sub("^" f ":[[:space:]]*", ""); print; exit }'
+}
+
+assert_brief_field() {
+  local repo="$1" field="$2" expected="$3"
+  assert_eq "$(brief_field "$repo" "$field")" "$expected" "brief $field"
+}
+
 assert_state_field() {
   local repo="$1" field="$2" expected="$3"
   assert_eq "$(state_field "$repo" "$field")" "$expected" "state $field"
@@ -188,10 +202,121 @@ test_setup_hook_failure_fails_setup() {
   grep -qi "hook failed" /tmp/seams-scenario-hookfail.out || fail "expected 'hook failed' message" "$(cat /tmp/seams-scenario-hookfail.out)"
 }
 
+# `seams brief` — compact orientation block: flat key:value lines, relative
+# paths only, byte-stable across checkouts, anomaly rollup lines when stranded.
+test_brief() {
+  local repo="$TMP_DIR/brief" plan="docs/plans/2026-06-21-existing-plan.md" d
+  make_repo already-setup-one-seam "$repo" feat/brief
+  d="$repo/.seams/already-setup-one-seam"
+
+  assert_brief_field "$repo" phase seams_in_progress
+  assert_brief_field "$repo" issue already-setup-one-seam
+  assert_brief_field "$repo" seam "(none)"
+  assert_brief_field "$repo" artifact_folder .seams/already-setup-one-seam/
+  assert_brief_field "$repo" master_plan "$plan"
+  assert_brief_field "$repo" branch feat/brief
+  assert_brief_field "$repo" branch_prefix feat/already-setup-one-seam-
+  assert_brief_field "$repo" shipped 1
+  assert_brief_field "$repo" in_flight 0
+  assert_brief_field "$repo" anomalies 0
+  # Byte-stable: no absolute paths (checkout location) may appear.
+  if grep -qF "$repo" <<<"$(brief_of "$repo")"; then
+    fail "brief output leaks the checkout path" "$(brief_of "$repo")"
+  fi
+
+  # Add an in-flight seam: it becomes the current seam and counts as in_flight.
+  cat >"$d/0002-CH-002-second-plan.md" <<'MD'
+---
+artifact: seam_plan
+seam_id: "0002"
+title: "CH-002 second thing"
+tier: T1
+status: planned
+checklist_ids: ["CH-002"]
+---
+# Plan
+MD
+  assert_brief_field "$repo" seam "0002"
+  assert_brief_field "$repo" title "CH-002 second thing"
+  assert_brief_field "$repo" tier T1
+  assert_brief_field "$repo" status planned
+  assert_brief_field "$repo" in_flight 1
+
+  # Strand it: report without commit, then a later committed seam.
+  cat >"$d/0002-CH-002-second-report.md" <<'MD'
+---
+artifact: seam_report
+seam_id: "0002"
+title: "CH-002 second thing"
+status: reported
+checklist_ids: ["CH-002"]
+---
+# Report
+MD
+  cat >"$d/0003-CH-003-third-report.md" <<'MD'
+---
+artifact: seam_report
+seam_id: "0003"
+title: "CH-003 third thing"
+status: committed
+checklist_ids: ["CH-003"]
+commit: def5678
+---
+# Report
+MD
+  assert_brief_field "$repo" seam "(none)"
+  assert_brief_field "$repo" shipped 2
+  assert_brief_field "$repo" in_flight 0
+  assert_brief_field "$repo" anomalies 1
+  local anom
+  anom="$(brief_of "$repo" | grep '^anomaly:' || true)"
+  assert_eq "$anom" 'anomaly: 0002 CH-002 "CH-002 second thing" reported-but-not-committed (stranded)' "brief anomaly line"
+}
+
+# The invocation log must stay valid JSONL even when args/agent carry double
+# quotes and backslashes (JSON is now hand-built with printf, not yq).
+test_command_log_json_escaping() {
+  local repo="$TMP_DIR/log-json" query='quote " and back\slash here'
+  make_repo plain-no-plan "$repo" feat/log-json
+  seed_toml "$repo" log-json feat/log-json-
+  (cd "$repo" && "$SEAMS" --agent 'coord"inator' ask "$query" >/dev/null 2>&1) || true
+  assert_file "$repo/.seams/commands.jsonl"
+  local line got
+  line="$(tail -1 "$repo/.seams/commands.jsonl")"
+  if command -v python3 >/dev/null 2>&1; then
+    got="$(printf '%s' "$line" | python3 -c 'import json,sys; o=json.load(sys.stdin); print(o["args"])')" \
+      || fail "commands.jsonl line is not valid JSON" "$line"
+    assert_eq "$got" "$query" "logged args round-trip"
+    got="$(printf '%s' "$line" | python3 -c 'import json,sys; print(json.load(sys.stdin)["agent"])')"
+    assert_eq "$got" 'coord"inator' "logged agent round-trip"
+  else
+    got="$(printf '%s' "$line" | yq -p json -oy -r '.args')" \
+      || fail "commands.jsonl line is not valid JSON" "$line"
+    assert_eq "$got" "$query" "logged args round-trip"
+  fi
+}
+
+# Default help is a lean command index: under 1KB, no banner on stderr;
+# the full prose moved to `seams help --full`.
+test_lean_help() {
+  local out_bytes err_bytes full_bytes
+  out_bytes="$("$SEAMS" --help | wc -c | tr -d ' ')"
+  err_bytes="$("$SEAMS" --help 2>&1 >/dev/null | wc -c | tr -d ' ')"
+  [[ "$out_bytes" -lt 1024 ]] || fail "lean help should be under 1KB, got $out_bytes bytes"
+  assert_eq "$err_bytes" "0" "lean help stderr bytes (no banner)"
+  "$SEAMS" --help | grep -q '^  brief ' || fail "lean help should list brief"
+  full_bytes="$("$SEAMS" help --full | wc -c | tr -d ' ')"
+  [[ "$full_bytes" -gt "$out_bytes" ]] || fail "help --full should carry the full prose"
+  "$SEAMS" help --full | grep -q 'seams matter <f>' || fail "help --full missing full usage text"
+}
+
 test_plain_no_plan
 test_existing_plan
 test_already_setup_one_seam
 test_setup_hook_runs
 test_setup_hook_failure_fails_setup
+test_brief
+test_command_log_json_escaping
+test_lean_help
 
 echo "seams skill scenario tests passed"
