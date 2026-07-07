@@ -100,6 +100,11 @@ matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
 To orient, run these — don't crawl plan files or grep front matter:
 
+If your briefing already includes a state snapshot (and no commit or seam
+transition has happened since), reuse it — do not rerun `seams state` /
+`seams progress`. Rerun only if the briefing lacks what you need or you have
+just changed state yourself (committed, transitioned a stage).
+
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.

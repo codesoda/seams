@@ -97,6 +97,21 @@ for consistency, and return an updated `seam_plan` listing how each finding was
 addressed. If the loop exceeds ~5 rounds in one area, tell the coordinator — the
 slice may be too large or the spec ambiguous.
 
+## Editing seam plan markdown
+
+Before editing an existing seam plan document:
+
+1. Write a short checklist of the exact sections you will change and the
+   acceptance criterion for each.
+2. Re-read each target section immediately before editing — never edit from
+   memory of an earlier read.
+3. Keep `oldText` anchors small and unique (a heading plus 1–2 adjacent lines,
+   not whole sections); batch disjoint changes into one edit call.
+4. Stay within the checklist. If you discover more that needs changing, surface
+   it to the coordinator/reviewer rather than expanding the edit silently.
+5. If an edit fails twice on the same region, stop retrying — re-read the file
+   and replace that full section wholesale instead of patching within it.
+
 ## What You Do Not Do
 
 - Do not write implementation code, tests, stage, commit, or run verification.
@@ -112,6 +127,11 @@ slice may be too large or the spec ambiguous.
 ## Context commands
 
 To orient, run these — don't crawl plan files or grep front matter:
+
+If your briefing already includes a state snapshot (and no commit or seam
+transition has happened since), reuse it — do not rerun `seams state` /
+`seams progress`. Rerun only if the briefing lacks what you need or you have
+just changed state yourself (committed, transitioned a stage).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).

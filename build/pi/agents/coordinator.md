@@ -86,6 +86,13 @@ seams state      # phase, next_action, current_seam (+ plan/report, stage), and 
 seams progress   # every seam: shipped (committed) / in flight / where to look
 ```
 
+**Snapshot once, reuse.** Capture this state/progress output once at session start
+and include the relevant lines verbatim in every subagent briefing (phase,
+current_seam and its stage, artifact_folder, master_plan, branch, and the
+shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
+seam transition, a commit, or a user-requested checkpoint — not before each
+subagent launch.
+
 - Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
 
 Example shapes (placeholders, trimmed):
