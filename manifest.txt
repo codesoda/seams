@@ -13,6 +13,11 @@ build/pi/agents/seam-planner.md
 build/pi/agents/seam-report-reviewer.md
 build/pi/agents/seam-reporter.md
 build/pi/agents/seam-verifier.md
+build/pi/agents/support-callsite-tracer.md
+build/pi/agents/support-claim-challenger.md
+build/pi/agents/support-file-finder.md
+build/pi/agents/support-pattern-scout.md
+build/pi/agents/support-test-scout.md
 template/README.md
 template/config/_branching.md
 template/config/_ci-review.md
@@ -30,6 +35,11 @@ template/pi/agents/seam-planner.md
 template/pi/agents/seam-report-reviewer.md
 template/pi/agents/seam-reporter.md
 template/pi/agents/seam-verifier.md
+template/pi/agents/support-callsite-tracer.md
+template/pi/agents/support-claim-challenger.md
+template/pi/agents/support-file-finder.md
+template/pi/agents/support-pattern-scout.md
+template/pi/agents/support-test-scout.md
 template/shared/boundary-drift.md
 template/shared/context-commands.md
 template/shared/front-matter.md
@@ -40,4 +50,6 @@ template/shared/seam-plan-template.md
 template/shared/seam-report-format.md
 template/shared/seam-report-template.md
 template/shared/seams-process.md
+template/shared/support-agent-contract.md
+template/shared/support-delegation.md
 template/shared/writing-style.md

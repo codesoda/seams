@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Five granular Haiku support agents for bounded file discovery, call-site
+  tracing, pattern search, test inventory, and adversarial claim challenges.
+  Eligible planners and plan reviewers launch a runtime-allowlisted nested batch;
+  decisive evidence remains subject to first-hand specialist review.
+- Support-agent transcript persistence through Pi's normal session store via
+  `persist_session: true` with no `session_dir` override.
+
 ## [0.1.0] - 2026-06-28
 
 First tagged cut of the SEAMS harness: a GitHub issue/plan shipped as a sequence

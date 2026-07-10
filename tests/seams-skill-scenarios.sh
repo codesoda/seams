@@ -97,6 +97,44 @@ verify_common_setup() {
   assert_file "$repo/.pi/agents/seam-planner.md"
   grep -q '{{@' "$repo/.pi/agents/seam-planner.md" && fail "unbaked include marker in seam-planner.md"
   grep -q '^# Approval Tiers' "$repo/.pi/agents/seam-planner.md" || fail "project config not baked into seam-planner.md"
+
+  # Granular support agents stay read-only and persist full transcripts through
+  # Pi's normal session-dir precedence (no project-specific session_dir).
+  local support name expected_tools expected_thinking expected_turns
+  for name in support-file-finder support-callsite-tracer support-pattern-scout support-test-scout support-claim-challenger; do
+    support="$repo/.pi/agents/$name.md"
+    case "$name" in
+      support-file-finder) expected_tools='grep, find'; expected_thinking=low; expected_turns=12 ;;
+      support-callsite-tracer) expected_tools='read, grep, find'; expected_thinking=medium; expected_turns=20 ;;
+      support-claim-challenger) expected_tools='read, grep, find'; expected_thinking=medium; expected_turns=16 ;;
+      *) expected_tools='read, grep, find'; expected_thinking=low; expected_turns=16 ;;
+    esac
+    assert_file "$support"
+    grep -q '{{@' "$support" && fail "unbaked include marker in $name.md"
+    grep -q '^model: anthropic/claude-haiku-4-5$' "$support" || fail "unexpected model in $name.md"
+    grep -q "^tools: $expected_tools$" "$support" || fail "unexpected tools in $name.md"
+    grep -q "^thinking: $expected_thinking$" "$support" || fail "unexpected thinking in $name.md"
+    grep -q "^max_turns: $expected_turns$" "$support" || fail "unexpected turn cap in $name.md"
+    grep -q '^extensions: false$' "$support" || fail "extensions enabled in $name.md"
+    grep -q '^skills: false$' "$support" || fail "skills enabled in $name.md"
+    grep -q '^persist_session: true$' "$support" || fail "missing transcript persistence in $name.md"
+    grep -q '^session_dir:' "$support" && fail "support agent overrides Pi session location: $name.md"
+  done
+
+  # Only the four discovery/review owners opt into nested delegation. Their
+  # allowlists are explicit; leaf support agents inherit allow_subagents=false.
+  for name in master-planner seam-planner; do
+    grep -q '^allow_subagents: true$' "$repo/.pi/agents/$name.md" || fail "nested support disabled in $name.md"
+    grep -q '^allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout$' "$repo/.pi/agents/$name.md" || fail "unexpected nested allowlist in $name.md"
+  done
+  for name in master-plan-reviewer seam-plan-reviewer; do
+    grep -q '^allow_subagents: true$' "$repo/.pi/agents/$name.md" || fail "nested support disabled in $name.md"
+    grep -q '^allowed_subagents: support-claim-challenger$' "$repo/.pi/agents/$name.md" || fail "unexpected nested allowlist in $name.md"
+  done
+  for name in support-file-finder support-callsite-tracer support-pattern-scout support-test-scout support-claim-challenger; do
+    grep -q '^allow_subagents:' "$repo/.pi/agents/$name.md" && fail "leaf support agent enables nesting: $name.md"
+  done
+
   [[ -d "$repo/.seams/$issue" ]] || fail "expected issue artifact dir .seams/$issue"
 }
 

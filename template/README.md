@@ -53,9 +53,13 @@ workflow:
 The coordinator spawns each specialist on demand with the **`Agent` tool** from the
 [`pi-subagents`](https://github.com/codesoda/pi-subagents) extension (installed by
 `seams setup`), briefs it with exactly what it needs, reads its returned result,
-and re-invokes it across revision/fix rounds. Subagents never talk to each other or
-to you — every message flows through the coordinator. Each runs with
-`persist_session: true`, so its full transcript lands in pi's session store.
+and re-invokes it across revision/fix rounds. Top-level specialists never talk to
+each other or to you — their results flow through the coordinator. For bounded
+discovery, planner and plan-reviewer definitions opt into child-safe nested
+support agents with runtime-enforced allowlists; the coordinator does not route
+or interpret that retrieval. Each specialist and support agent runs with
+`persist_session: true` and no `session_dir` override, so its full transcript
+lands in Pi's normal session store.
 
 **Tier gates:** Tier 1/2 proceed on reviewer approval; **Tier 3** requires explicit
 human approval (via `/discuss`) before implementation and before commit.
@@ -68,8 +72,10 @@ live under `.pi/agents/`.
 - **`.pi/agents/*.md`** — the pi-subagents specialist agents the coordinator
   spawns (`coordinator`, `master-planner`, `master-plan-reviewer`, `seam-planner`,
   `seam-plan-reviewer`, `seam-implementer`, `seam-verifier`, `seam-e2e-verifier`,
-  `seam-reporter`, `seam-report-reviewer`, `seam-github`). Each carries its own
-  front matter (model, thinking, tools, `persist_session`) and role contract.
+  `seam-reporter`, `seam-report-reviewer`, `seam-github`, plus the granular
+  `support-file-finder`, `support-callsite-tracer`, `support-pattern-scout`,
+  `support-test-scout`, and `support-claim-challenger`). Each carries its own front
+  matter (model, thinking, tools, `persist_session`) and role contract.
 - **`.seams/seams.toml`** — `[seams] issue`, `branch_prefix`, optional `plan`, and
   the `done = true` stop marker. The single source of truth for `seams state`.
 - **`.seams/config/_*.md`** — project gating rules: `_tiers.md`, `_review.md`,

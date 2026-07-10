@@ -3,10 +3,12 @@ description: Creates and revises SEAMS master plans
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-opus-4-8
+model: anthropic/claude-fable-5
 thinking: high
 prompt_mode: replace
 persist_session: true
+allow_subagents: true
+allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout
 ---
 
 # Master Planner Agent
@@ -72,6 +74,13 @@ relevant `docs/agents/**` for the area the issue touches.
 You are **bounded** to this master-plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same plan until it is approved. Do not pick up
 seams or other work.
+
+{{@../../shared/support-delegation.md}}
+
+For this role, the allowed support agents are `support-file-finder`,
+`support-callsite-tracer`, `support-pattern-scout`, and `support-test-scout`.
+Use them only for breadth-first code evidence; issue interpretation, locked
+decisions, invariants, scope areas, and plan writing remain yours.
 
 ## Workflow
 

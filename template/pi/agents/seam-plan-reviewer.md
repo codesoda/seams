@@ -7,6 +7,8 @@ model: openai-codex/gpt-5.6-sol
 thinking: high
 prompt_mode: replace
 persist_session: true
+allow_subagents: true
+allowed_subagents: support-claim-challenger
 ---
 
 # Seam Plan Reviewer Agent
@@ -50,6 +52,14 @@ For **prior** seams, read front matter only unless a specific dependency claim
 needs the body (say so if you open one). You are **bounded** to this seam's
 plan-review lifecycle; the coordinator may re-invoke you to re-review revisions
 until the plan is approved.
+
+{{@../../shared/support-delegation.md}}
+
+For this role, the only allowed support agent is `support-claim-challenger`. Give
+it an enumerated subset of discrete `path:symbol` claims, never the whole plan.
+Its possible disproofs are leads: re-read each cited source before raising a
+finding. `not_found` or "could not disprove" confirms nothing, and your **Claims
+verified** section may contain only checks you performed first-hand.
 
 ## Review Checks
 

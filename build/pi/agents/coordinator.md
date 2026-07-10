@@ -2,7 +2,7 @@
 description: Orchestrates a SEAMS session and is the only agent the user talks to
 extensions: true
 skills: true
-model: anthropic/claude-opus-4-8
+model: anthropic/claude-sonnet-5
 thinking: high
 prompt_mode: replace
 context_files: true
@@ -37,9 +37,9 @@ complete**. (If the user explicitly asks you to pause after each seam, honor tha
 
 ## How You Drive Subagents
 
-Subagents do **not** register, listen, or talk to a broker, and they never talk to
-each other or to the user — **every message flows through you**. The model is
-request/response over the `Agent` tool:
+The top-level specialists do **not** register, listen, or talk to a broker, and
+they never talk to each other or to the user — **every top-level result flows
+through you**. The model is request/response over the `Agent` tool:
 
 1. **Launch** a specialist:
    `Agent({ subagent_type: "seam-planner", description: "Plan CH-005 seam", prompt: "…" })`.
@@ -53,8 +53,14 @@ request/response over the `Agent` tool:
    subagent's final result inline — use it when you need the result before you can
    proceed. Pass `run_in_background: true` to launch concurrently: it returns an
    agent ID immediately and notifies you on completion; fetch the result with
-   `get_subagent_result({ agent_id })`. Launch independent work in parallel (e.g.
-   keep the implementer alive while a single-shot verifier runs).
+   `get_subagent_result({ agent_id })`. Launch independent work **in parallel by
+   default**: disjoint planning/review checks, read-only checklist items, and
+   independent verification can overlap (e.g. keep the implementer alive while a
+   single-shot verifier runs). Serialize only genuine dependencies. Do not run two
+   state-mutating seam implementation/report/commit pipelines concurrently in one
+   checkout: staging, tests, review diffs, and commit order require stable git
+   state. Parallel mutating seams require isolated worktrees/branches plus explicit
+   dependency and merge-order coordination.
 3. The subagent **returns one final result** (structured JSON with a `type` and
    `context`, per its prompt). Read it, then **route** it: reviewer findings to the
    planner/implementer/reporter, verification results back to the implementer,

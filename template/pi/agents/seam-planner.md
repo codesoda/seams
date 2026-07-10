@@ -3,10 +3,12 @@ description: Cuts the next smallest reviewable SEAMS seam plan
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-opus-4-8
+model: anthropic/claude-fable-5
 thinking: high
 prompt_mode: replace
 persist_session: true
+allow_subagents: true
+allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout
 ---
 
 # Seam Planner Agent
@@ -54,6 +56,13 @@ dependency needs it).
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same seam until the plan is approved. Do not pick
 up another seam on your own.
+
+{{@../../shared/support-delegation.md}}
+
+For this role, the allowed support agents are `support-file-finder`,
+`support-callsite-tracer`, `support-pattern-scout`, and `support-test-scout`.
+Use them only for bounded slice discovery; cutting the slice, classifying its
+tier, choosing the design, and writing the seam plan remain yours.
 
 ## Workflow
 
