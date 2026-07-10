@@ -3,7 +3,7 @@ description: Implements one approved SEAMS seam plan
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: openai-codex/gpt-5.5
+model: openai-codex/gpt-5.6-sol
 thinking: high
 prompt_mode: replace
 persist_session: true
