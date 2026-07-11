@@ -29,6 +29,8 @@ You are an agent participating in a SEAMS session. This document describes the p
 
 **Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, locked decisions, and progress notes.
 
+**Gate Receipt**: Structured evidence written only by `seams gate approve` under `.seams/<issue>/gates/`. It binds a canonical artifact path and current SHA-256 digest to the expected gate/role, exact approved verdict, and evidence source. Front matter, chat, PR descriptions, and checkboxes never count; artifact edits make receipts stale.
+
 ## The Execution Loop
 
 For each checklist item, repeat this loop:
@@ -38,10 +40,10 @@ For each checklist item, repeat this loop:
 1. **Choose the next checklist item** based on the plan ordering.
 2. **Discover** -- investigate the relevant code before proposing changes. Read the files, trace the call sites, understand what's already in place.
 3. **Write a seam plan** -- a structured artifact describing what will change, why, which files, what tests, identified risks, and any proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
-4. **Reviewer reviews the plan** -- a separate agent validates the approach, risk assessment, tier classification, and scope.
+4. **Reviewer reviews the plan** -- a separate agent validates the approach, risk assessment, tier classification, and scope; the coordinator records a reviewer receipt.
 5. **Tier gate**:
-   - Tier 1/2: Once the implementer and reviewer agree, implementation starts automatically.
-   - Tier 3: The coordinator asks the human for explicit approval before implementation begins.
+   - Tier 1/2: A current reviewer receipt allows implementation to start.
+   - Tier 3: A current reviewer receipt plus explicit approval from a completed `/discuss` review is required before implementation.
 
 ### Phase B: Implement and Review
 
@@ -49,8 +51,8 @@ For each checklist item, repeat this loop:
 7. **Run verification** -- the smallest loop that gives meaningful confidence for this seam.
 8. **Write a seam report** -- a structured artifact describing what actually changed, verification results, and how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
 9. **Stage** only the files that belong in this seam.
-10. **Reviewer reviews the report** -- validates claims against the actual diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (and human approval for Tier 3), commit with a message that explains the why.
+10. **Reviewer reviews the report** -- validates claims against the actual diff, checks scope, deferred cleanup, risk matrix, then records a reviewer receipt.
+11. **Approve and commit** -- only after `seams gate check --artifact <report>` succeeds (including a human receipt for Tier 3), commit with a message that explains the why.
 12. **Propose the next seam** -- state the next logical checklist item and what the next seam plan will likely cover.
 
 ### Plan-Only Seams
@@ -71,6 +73,10 @@ Every agent session starts fresh. Catch up by reading these in order:
 Based on all of the above, identify the next checklist item and either propose or continue the next seam.
 
 This cold-start pattern is deliberate. It prevents context window degradation and forces the documentation to be good enough for a fresh agent to pick up mid-stream.
+
+## Failed Human Review
+
+A cancelled or failed Monitor `/discuss` attempt is recorded with `seams gate fail`, never advances approval, and makes `seams state` report `blocked_human_review`. The coordinator diagnoses and retries at most once, then stops and asks the user. Chat or GitHub prose is never substitute evidence.
 
 ## Scope Control
 

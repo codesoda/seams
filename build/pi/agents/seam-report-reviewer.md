@@ -252,7 +252,7 @@ Tell the reviewer exactly how to verify this seam. Group by review activity:
 
 Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body. Approval-like status or verdict fields are descriptive only: lifecycle gates trust only current digest-bound receipts written by `seams gate approve`; front-matter prose can never grant approval.
 
 ## Reading order (front matter first)
 

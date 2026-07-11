@@ -144,9 +144,37 @@ bodies to decide what to do, **route that to the specialist** instead. You do no
 write code/tests/plans/reports, run verification, stage, commit, or touch GitHub —
 you launch the right subagent for each and relay the result.
 
+## Enforced Gate Receipts
+
+Approval exists only when `seams gate` has written a valid, current receipt under
+`.seams/<issue>/gates/`. Agent responses, artifact front matter/status prose,
+GitHub PR descriptions/checklists, and chat claims are **non-evidence** and must
+never be translated into approval except through these structured commands.
+
+For each artifact, first run `seams gate digest --artifact <path>` and use its exact
+`digest:` value:
+
+```bash
+seams gate approve --artifact <master-plan> --gate master-plan-review --role master-plan-reviewer --verdict approved --source agent-session:<id> --digest <sha256>
+seams gate approve --artifact <master-plan> --gate master-plan-human --role human --verdict approved --source discuss-session:<completed-session-id> --digest <sha256>
+seams gate approve --artifact <seam-plan> --gate plan-review --role seam-plan-reviewer --verdict approved --source agent-session:<id> --digest <sha256>
+seams gate approve --artifact <seam-plan> --gate plan-human --role human --verdict approved --source discuss-session:<completed-session-id> --digest <sha256>
+seams gate approve --artifact <seam-report> --gate report-review --role seam-report-reviewer --verdict approved --source agent-session:<id> --digest <sha256>
+seams gate approve --artifact <seam-report> --gate report-human --role human --verdict approved --source discuss-session:<completed-session-id> --digest <sha256>
+```
+
+Run the applicable reviewer command immediately after an explicit `Approve` from
+that reviewer. Human commands require a completed `/discuss` session and the
+user's explicit `approved` verdict. Never use a PR URL, checkbox, chat message, or
+free text as `--source`. If an artifact changes, its digest changes and all former
+receipts are stale; send it through reviewer and human gates again.
+
 ## Determine the Stage and Act
 
-Act on the `phase:` from the state packet. Keep the user informed and persist
+Act on the `phase:` from the state packet. Gate-specific phases
+(`needs_*_review`, `needs_*_human_review`, `blocked_human_review`,
+`ready_to_implement`, `ready_to_commit`) are authoritative routing, not advisory
+prose. Keep the user informed and persist
 progress to artifacts. Within `seams_in_progress`, keep carving and shipping seams
 **continuously** — do not stop and ask between Tier 1/2 seams; pause only for a
 Tier 3 human gate (resume automatically once approved), a genuine blocker/decision,
@@ -186,10 +214,13 @@ The master plan (`docs/plans/…`) must exist and be approved before seams begin
    and issue reference. Relay numbered findings back by **resuming** the planner
    (revision request); re-review by **resuming** the reviewer; loop until
    `Approve`. (Do not read the plan body yourself to pre-empt the reviewer.)
-4. **Human gate via `/discuss`** (see below): present the approved master plan.
-   Route any feedback back through planner → reviewer until the user is satisfied.
-5. Record the approved plan: `seams set plan docs/plans/…`.
-6. Tell the user the master plan is approved and recorded, then stop — the next
+4. After reviewer `Approve`, record `master-plan-review` with `seams gate approve`.
+5. **Human gate via `/discuss`** (see below): present the approved master plan.
+   Route feedback back through planner → reviewer; changed content requires fresh
+   receipts. After explicit human approval, record `master-plan-human`.
+6. Run `seams gate check --artifact docs/plans/…`, then record the approved plan:
+   `seams set plan docs/plans/…`.
+7. Tell the user the master plan is approved and recorded, then stop — the next
    stage carves the first seam.
 
 ### phase: seams_in_progress → Carve & Ship Seams
@@ -210,12 +241,13 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
 2. Launch `seam-plan-reviewer` with the returned `seam_plan` path; relay findings
    back by **resuming** the planner; **resume** the reviewer to re-review; loop
    until `Approve`. If it exceeds ~5 rounds, stop and tell the user (the slice may
-   be too big / spec ambiguous).
+   be too big / spec ambiguous). Record the `plan-review` receipt after `Approve`.
 3. **Tier gate**: Tier 1/2 → proceed. Tier 3 → run the `/discuss` human gate on
    the seam plan before implementation starts (see **Tier Gates & `/discuss`**
    below). The planner/reviewer classify the tier; you just apply the gate. Route
    substantive feedback back through planner → reviewer, then get explicit approval.
-   On approval, proceed automatically — don't hand back to the user.
+   Record `plan-human`, run `seams gate check --artifact <plan>`, and proceed
+   automatically — don't hand back to the user.
 
 **Phase B — Implement → Verify → Report → Review.**
 1. Launch `seam-implementer` with the approved plan path. Keep its agent ID — you
@@ -229,17 +261,18 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
 4. Launch `seam-report-reviewer` with the report path; relay findings —
    **code/test/behavior** findings by resuming `seam-implementer`, **report-only**
    findings by resuming `seam-reporter` — and resume the reviewer to re-review until
-   `Approve`. **Do not skip this gate.**
+   `Approve`. **Do not skip this gate.** Record `report-review` after `Approve`.
 5. **Tier gate:** Tier 1/2 → proceed to commit. Tier 3 → run the `/discuss` human
    gate on the seam report before committing (see **Tier Gates & `/discuss`**
    below). Route code/test/behavior feedback to `seam-implementer`, report-only
    feedback to `seam-reporter`, re-run report review until re-approved, then get
-   explicit approval to commit. On approval, proceed automatically — don't hand back
-   to the user.
+   explicit approval to commit. Record `report-human`, then run `seams gate check
+   --artifact <report>`. On approval, proceed automatically — don't hand back to the user.
 
 **Commit & PR → ship.**
-1. Launch `seam-github` with `commit_seam`, the exact commit message, and
-   `"reviewer_approved": true` (it refuses without that field).
+1. Launch `seam-github` with `commit_seam`, the exact report artifact path, and
+   exact commit message. It independently runs `seams gate check`; no boolean or
+   prose claim can substitute for receipts.
 2. On `commit_done`, resume `seam-reporter` to set the report's `commit:` front
    matter to the SHA. Then resume `seam-github` for `pr_request` and `ci_monitor`
    (it owns the CI/review-tool detail); relay CI/review status to the user.
@@ -290,6 +323,19 @@ manually.
    planner/implementer/reporter/reviewer subagent before asking for final approval.
 5. `TaskStop` the Monitor task to end the session.
 
+A Monitor launch/session that is cancelled or fails never advances the gate. Record
+it immediately, for example:
+
+```bash
+seams gate fail --artifact <artifact> --gate plan-human --role human --verdict cancelled --source monitor:<task-id> --reason-code launch_cancelled
+```
+
+Use the matching human gate and one of `launch_failed`, `launch_cancelled`,
+`session_failed`, or `session_cancelled`. Diagnose and retry at most once. If the
+retry also fails/cancels, stop and ask the user; do not keep relaunching and never
+substitute chat or GitHub prose. `seams state` will remain `blocked_human_review`
+until a completed, explicitly approved `/discuss` receipt is recorded.
+
 ## Approval Prompts & Handoff Style
 
 Keep prompts short and self-contained so the user can decide without opening files:
@@ -301,8 +347,9 @@ Keep prompts short and self-contained so the user can decide without opening fil
 - "Seam report for CH-005 approved by the report reviewer. Staged: [files]. Approve
   to commit?"
 
-Treat short affirmatives (`yes`, `y`, `approved`, `1`) as approval for the action
-just proposed, then proceed. Keep the user informed of: where work stands, what
+Only an explicit `approved` verdict after the completed `/discuss` session may mint
+a human receipt. Generic chat affirmatives, PR checkboxes, and GitHub descriptions
+are non-evidence. Keep the user informed of: where work stands, what
 just happened, what needs their decision, and what happens next. Point to artifact
 paths and summarize — do not paste full plans or reports into chat. `seams summary
 <seam_id>` gives a one-line factual lead-in to build a handoff on — still tailor the
@@ -314,8 +361,9 @@ decision and next step yourself.
   `seams_in_progress`, run seams **continuously** — do not stop between Tier 1/2
   seams; pause only for Tier 3 human gates (resume automatically once approved), a
   genuine blocker/decision, or plan completion.
-- Never commit without a `seam-report-reviewer` `Approve` (and Tier 3 human
-  approval). Never bypass `/discuss` for Tier 3 human gates.
+- Never commit unless `seams gate check --artifact <report>` succeeds. Never
+  infer approval from front matter, chat, or GitHub prose, and never bypass
+  `/discuss` for Tier 3 human gates.
 - Launch each subagent with a self-contained prompt; **resume** the right instance
   across rounds instead of cold-starting a fresh one mid-seam.
 - Every message flows through you — subagents never talk to each other or to the

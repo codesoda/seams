@@ -168,7 +168,8 @@ test_existing_plan() {
   verify_common_setup "$repo" existing-plan
   assert_expected_config existing-plan "$repo"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "existing plan"
-  assert_eq "$(phase_of "$repo")" "seams_in_progress" "existing plan phase"
+  assert_eq "$(phase_of "$repo")" "needs_master_plan_review" "existing plan requires strict gate migration"
+  assert_state_field "$repo" gate_policy strict-v1
   assert_state_field "$repo" artifact_folder .seams/existing-plan/
   assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/existing-plan-
@@ -186,7 +187,8 @@ test_already_setup_one_seam() {
   assert_expected_config already-setup-one-seam "$repo"
   assert_file "$repo/.seams/already-setup-one-seam/0001-CH-001-first-thing-report.md"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "already setup plan"
-  assert_eq "$(phase_of "$repo")" "seams_in_progress" "already setup phase"
+  assert_eq "$(phase_of "$repo")" "needs_master_plan_review" "already setup requires strict gate migration"
+  assert_state_field "$repo" gate_policy strict-v1
   assert_state_field "$repo" artifact_folder .seams/already-setup-one-seam/
   assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/already-setup-one-seam-

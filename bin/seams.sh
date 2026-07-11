@@ -229,6 +229,10 @@ Usage:
   seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix)
   seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
+  seams gate approve    Record a structured, digest-bound approval receipt
+  seams gate fail       Record a failed/cancelled human review attempt (never approves)
+  seams gate digest     Print an artifact's canonical path and SHA-256 digest
+  seams gate check      Validate current receipts required for an artifact
   seams state           Print the SEAMS state packet (phase + identifying config)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
@@ -680,6 +684,9 @@ setup_pi_extension
 upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
 upsert_toml_string branch_prefix "$PREFIX" "$CONFIG_FILE"
 [[ -n "$PLAN" ]] && upsert_toml_string plan "$PLAN" "$CONFIG_FILE"
+# Receipts are mandatory for every project created or refreshed by this release.
+# Upgraded projects that have not rerun setup remain visibly legacy in `state`.
+yq -p toml -o toml -i '.seams.gate_policy = "strict-v1"' "$CONFIG_FILE"
 log "issue=$ISSUE  branch_prefix=$PREFIX${PLAN:+  plan=$PLAN}"
 
 mkdir -p "$SEAMS_DIR/$ISSUE"
@@ -729,6 +736,194 @@ latest_seam_id() {
     [[ -z "$last" || "$id" > "$last" ]] && last="$id"
   done
   printf '%s' "$last"
+}
+
+# ── Durable approval gates ───────────────────────────────────────────────────
+sha256_file() { shasum -a 256 "$1" | awk '{print $1}'; }
+sha256_text() { printf '%s' "$1" | shasum -a 256 | awk '{print $1}'; }
+
+# Print the canonical project-relative path. Symlink escapes and paths outside
+# the checkout are rejected before any receipt is written.
+canonical_artifact() {
+  local root="$1" input="$2" abs dir canon rel
+  [[ -n "$input" ]] || die "--artifact is required"
+  case "$input" in /*) abs="$input" ;; *) abs="$root/$input" ;; esac
+  [[ -f "$abs" ]] || die "artifact file not found: $input"
+  dir="$(cd "$(dirname "$abs")" && pwd -P)"; canon="$dir/$(basename "$abs")"
+  case "$canon" in "$root"/*) rel="${canon#$root/}" ;; *) die "artifact must be inside project checkout: $input" ;; esac
+  printf '%s' "$rel"
+}
+
+gate_expected_role() {
+  case "$1" in
+    master-plan-review) printf 'master-plan-reviewer' ;;
+    master-plan-human|plan-human|report-human) printf 'human' ;;
+    plan-review) printf 'seam-plan-reviewer' ;;
+    report-review) printf 'seam-report-reviewer' ;;
+    *) return 1 ;;
+  esac
+}
+
+gate_validate_artifact() {
+  local root="$1" gate="$2" rel="$3" issue
+  issue="$(seams_issue "$root")"
+  case "$gate" in
+    master-plan-*) [[ "$rel" == docs/plans/*.md ]] || die "$gate requires an artifact under docs/plans/" ;;
+    plan-*) [[ "$rel" == ".seams/$issue/"*-plan.md ]] || die "$gate requires the current issue's seam plan artifact" ;;
+    report-*) [[ "$rel" == ".seams/$issue/"*-report.md ]] || die "$gate requires the current issue's seam report artifact" ;;
+    *) die "invalid gate: $gate" ;;
+  esac
+}
+
+gate_validate_source() {
+  local role="$1" source="$2"
+  case "$role" in
+    human) [[ "$source" =~ ^discuss-session:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || die "human approval source must be discuss-session:<completed-session-id>" ;;
+    *) [[ "$source" =~ ^agent-session:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || die "reviewer approval source must be agent-session:<id>" ;;
+  esac
+}
+
+gate_receipt_path() {
+  local root="$1" gate="$2" rel="$3" key
+  key="$(sha256_text "$rel")"
+  printf '%s/.seams/%s/gates/%s-%s.json' "$root" "$(seams_issue "$root")" "$gate" "$key"
+}
+
+gate_failure_path() {
+  local root="$1" gate="$2" rel="$3" key
+  key="$(sha256_text "$rel")"
+  printf '%s/.seams/%s/gates/%s-%s-failure.json' "$root" "$(seams_issue "$root")" "$gate" "$key"
+}
+
+# Validate a receipt against both its schema and the artifact's current bytes.
+# No artifact front matter or PR/chat prose participates in this decision.
+gate_receipt_valid() {
+  local root="$1" gate="$2" rel="$3" role receipt digest
+  role="$(gate_expected_role "$gate")" || return 1
+  receipt="$(gate_receipt_path "$root" "$gate" "$rel")"; [[ -f "$receipt" ]] || return 1
+  digest="$(sha256_file "$root/$rel")"
+  [[ "$(yq -p json -r '.schema_version // 0' "$receipt" 2>/dev/null)" == 1 ]] || return 1
+  [[ "$(yq -p json -r '.kind // ""' "$receipt" 2>/dev/null)" == gate_receipt ]] || return 1
+  [[ "$(yq -p json -r '.issue // ""' "$receipt" 2>/dev/null)" == "$(seams_issue "$root")" ]] || return 1
+  [[ "$(yq -p json -r '.artifact // ""' "$receipt" 2>/dev/null)" == "$rel" ]] || return 1
+  [[ "$(yq -p json -r '.digest // ""' "$receipt" 2>/dev/null)" == "$digest" ]] || return 1
+  [[ "$(yq -p json -r '.gate // ""' "$receipt" 2>/dev/null)" == "$gate" ]] || return 1
+  [[ "$(yq -p json -r '.role // ""' "$receipt" 2>/dev/null)" == "$role" ]] || return 1
+  [[ "$(yq -p json -r '.verdict // ""' "$receipt" 2>/dev/null)" == approved ]] || return 1
+  local receipt_source; receipt_source="$(yq -p json -r '.source // ""' "$receipt" 2>/dev/null)"
+  case "$role" in
+    human) [[ "$receipt_source" =~ ^discuss-session:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || return 1 ;;
+    *) [[ "$receipt_source" =~ ^agent-session:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || return 1 ;;
+  esac
+}
+
+gate_failure_current() {
+  local root="$1" gate="$2" rel="$3" file digest verdict role
+  file="$(gate_failure_path "$root" "$gate" "$rel")"; [[ -f "$file" ]] || return 1
+  digest="$(sha256_file "$root/$rel")"; role="$(gate_expected_role "$gate")" || return 1
+  [[ "$role" == human ]] || return 1
+  [[ "$(yq -p json -r '.schema_version // 0' "$file" 2>/dev/null)" == 1 ]] || return 1
+  [[ "$(yq -p json -r '.kind // ""' "$file" 2>/dev/null)" == gate_attempt ]] || return 1
+  [[ "$(yq -p json -r '.issue // ""' "$file" 2>/dev/null)" == "$(seams_issue "$root")" ]] || return 1
+  [[ "$(yq -p json -r '.artifact // ""' "$file" 2>/dev/null)" == "$rel" ]] || return 1
+  [[ "$(yq -p json -r '.digest // ""' "$file" 2>/dev/null)" == "$digest" ]] || return 1
+  [[ "$(yq -p json -r '.gate // ""' "$file" 2>/dev/null)" == "$gate" ]] || return 1
+  [[ "$(yq -p json -r '.role // ""' "$file" 2>/dev/null)" == human ]] || return 1
+  [[ "$(yq -p json -r '.source // ""' "$file" 2>/dev/null)" =~ ^monitor:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || return 1
+  [[ "$(yq -p json -r '.reason_code // ""' "$file" 2>/dev/null)" =~ ^(launch_failed|launch_cancelled|session_failed|session_cancelled)$ ]] || return 1
+  verdict="$(yq -p json -r '.verdict // ""' "$file" 2>/dev/null)"
+  [[ "$verdict" == failed || "$verdict" == cancelled ]]
+}
+
+parse_gate_args() {
+  GATE_ARTIFACT="" GATE_NAME="" GATE_ROLE="" GATE_VERDICT="" GATE_SOURCE="" GATE_DIGEST="" GATE_REASON=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --artifact) GATE_ARTIFACT="${2:-}"; shift 2 ;;
+      --gate) GATE_NAME="${2:-}"; shift 2 ;;
+      --role) GATE_ROLE="${2:-}"; shift 2 ;;
+      --verdict) GATE_VERDICT="${2:-}"; shift 2 ;;
+      --source) GATE_SOURCE="${2:-}"; shift 2 ;;
+      --digest) GATE_DIGEST="${2:-}"; shift 2 ;;
+      --reason-code) GATE_REASON="${2:-}"; shift 2 ;;
+      *) die "unknown/free-text gate input rejected: $1" ;;
+    esac
+  done
+}
+
+cmd_gate_approve() {
+  parse_gate_args "$@"
+  local root rel expected digest receipt ts
+  root="$(project_root)"; rel="$(canonical_artifact "$root" "$GATE_ARTIFACT")"
+  expected="$(gate_expected_role "$GATE_NAME")" || die "invalid gate: $GATE_NAME"
+  [[ -z "$GATE_REASON" ]] || die "--reason-code is not valid for approval receipts"
+  gate_validate_artifact "$root" "$GATE_NAME" "$rel"
+  [[ "$GATE_ROLE" == "$expected" ]] || die "invalid role '$GATE_ROLE' for $GATE_NAME (expected $expected)"
+  [[ "$GATE_VERDICT" == approved ]] || die "approval verdict must be exactly 'approved'"
+  gate_validate_source "$GATE_ROLE" "$GATE_SOURCE"
+  digest="$(sha256_file "$root/$rel")"
+  [[ "$GATE_DIGEST" =~ ^[0-9a-f]{64}$ ]] || die "--digest must be a lowercase SHA-256 digest"
+  [[ "$GATE_DIGEST" == "$digest" ]] || die "digest does not match current artifact content"
+  case "$GATE_NAME" in
+    master-plan-human) gate_receipt_valid "$root" master-plan-review "$rel" || die "current master-plan reviewer receipt required first" ;;
+    plan-human) gate_receipt_valid "$root" plan-review "$rel" || die "current seam-plan reviewer receipt required first" ;;
+    report-human) gate_receipt_valid "$root" report-review "$rel" || die "current seam-report reviewer receipt required first" ;;
+  esac
+  receipt="$(gate_receipt_path "$root" "$GATE_NAME" "$rel")"; mkdir -p "$(dirname "$receipt")"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  ISSUE="$(seams_issue "$root")" ARTIFACT="$rel" DIGEST="$digest" GATE="$GATE_NAME" ROLE="$GATE_ROLE" VERDICT="$GATE_VERDICT" SOURCE="$GATE_SOURCE" RECORDED_AT="$ts" \
+    yq -n -o json -I2 '{"schema_version":1,"kind":"gate_receipt","issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"gate":strenv(GATE),"role":strenv(ROLE),"verdict":strenv(VERDICT),"source":strenv(SOURCE),"recorded_at":strenv(RECORDED_AT)}' > "$receipt.tmp"
+  mv "$receipt.tmp" "$receipt"
+  printf 'recorded %s approval for %s (%s)\n' "$GATE_NAME" "$rel" "$digest"
+}
+
+cmd_gate_fail() {
+  parse_gate_args "$@"
+  local root rel expected digest file ts
+  root="$(project_root)"; rel="$(canonical_artifact "$root" "$GATE_ARTIFACT")"
+  expected="$(gate_expected_role "$GATE_NAME")" || die "invalid gate: $GATE_NAME"
+  gate_validate_artifact "$root" "$GATE_NAME" "$rel"
+  [[ "$expected" == human && "$GATE_ROLE" == human ]] || die "gate fail records only human review attempts"
+  [[ "$GATE_VERDICT" == failed || "$GATE_VERDICT" == cancelled ]] || die "failure verdict must be 'failed' or 'cancelled'"
+  [[ "$GATE_SOURCE" =~ ^monitor:[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$ ]] || die "failure source must be monitor:<task-or-attempt-id>"
+  [[ "$GATE_REASON" =~ ^(launch_failed|launch_cancelled|session_failed|session_cancelled)$ ]] || die "invalid --reason-code"
+  digest="$(sha256_file "$root/$rel")"
+  [[ -z "$GATE_DIGEST" || "$GATE_DIGEST" == "$digest" ]] || die "digest does not match current artifact content"
+  file="$(gate_failure_path "$root" "$GATE_NAME" "$rel")"; mkdir -p "$(dirname "$file")"; ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  ISSUE="$(seams_issue "$root")" ARTIFACT="$rel" DIGEST="$digest" GATE="$GATE_NAME" ROLE=human VERDICT="$GATE_VERDICT" SOURCE="$GATE_SOURCE" REASON="$GATE_REASON" RECORDED_AT="$ts" \
+    yq -n -o json -I2 '{"schema_version":1,"kind":"gate_attempt","issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"gate":strenv(GATE),"role":strenv(ROLE),"verdict":strenv(VERDICT),"source":strenv(SOURCE),"reason_code":strenv(REASON),"recorded_at":strenv(RECORDED_AT)}' > "$file.tmp"
+  mv "$file.tmp" "$file"
+  printf 'recorded blocked %s attempt for %s; gate did not advance\n' "$GATE_VERDICT" "$rel"
+}
+
+cmd_gate_digest() {
+  parse_gate_args "$@"
+  [[ -z "$GATE_NAME$GATE_ROLE$GATE_VERDICT$GATE_SOURCE$GATE_DIGEST$GATE_REASON" ]] || die "gate digest accepts only --artifact"
+  local root rel; root="$(project_root)"; rel="$(canonical_artifact "$root" "$GATE_ARTIFACT")"
+  printf 'artifact: %s\ndigest: %s\n' "$rel" "$(sha256_file "$root/$rel")"
+}
+
+cmd_gate_check() {
+  parse_gate_args "$@"
+  [[ -z "$GATE_ROLE$GATE_VERDICT$GATE_SOURCE$GATE_DIGEST$GATE_REASON" ]] || die "gate check accepts only --artifact and optional --gate"
+  local root rel tier
+  root="$(project_root)"; rel="$(canonical_artifact "$root" "$GATE_ARTIFACT")"
+  if [[ -n "$GATE_NAME" ]]; then
+    gate_validate_artifact "$root" "$GATE_NAME" "$rel"; gate_receipt_valid "$root" "$GATE_NAME" "$rel" || die "missing, invalid, or stale $GATE_NAME receipt for $rel"
+    printf 'valid current receipt: %s %s\n' "$GATE_NAME" "$rel"; return
+  fi
+  case "$rel" in
+    docs/plans/*.md) gate_receipt_valid "$root" master-plan-review "$rel" && gate_receipt_valid "$root" master-plan-human "$rel" || die "master plan requires current reviewer and human receipts" ;;
+    *-plan.md) gate_receipt_valid "$root" plan-review "$rel" || die "seam plan requires a current reviewer receipt"; tier="$(fm_get "$root/$rel" '.tier')"; [[ "$tier" != 3 ]] || gate_receipt_valid "$root" plan-human "$rel" || die "Tier 3 seam plan requires a current human receipt" ;;
+    *-report.md) gate_receipt_valid "$root" report-review "$rel" || die "seam report requires a current reviewer receipt"; tier="$(fm_get "$root/$rel" '.tier')"; [[ "$tier" != 3 ]] || gate_receipt_valid "$root" report-human "$rel" || die "Tier 3 seam report requires a current human receipt" ;;
+    *) die "unsupported artifact path" ;;
+  esac
+  printf 'all required receipts are valid and current for %s\n' "$rel"
+}
+
+cmd_gate() {
+  local action="${1:-}"; shift || true
+  case "$action" in approve) cmd_gate_approve "$@" ;; fail) cmd_gate_fail "$@" ;; digest) cmd_gate_digest "$@" ;; check) cmd_gate_check "$@" ;; *) die "usage: seams gate approve|fail|digest|check [structured options]" ;; esac
 }
 
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
@@ -819,13 +1014,14 @@ EOF
 }
 
 run_state() {
-  local root cf="" issue="" plan="" branch_prefix="" done_value="" done_truthy=0 phase next_action dir
+  local root cf="" issue="" plan="" branch_prefix="" gate_policy="" done_value="" done_truthy=0 phase next_action dir
   root="$(project_root)"; cd "$root"
   cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
   if [[ -n "$cf" ]]; then
     issue="$(yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true)"
     plan="$(yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true)"
     branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$cf" 2>/dev/null || true)"
+    gate_policy="$(yq -p toml -oy -r '.seams.gate_policy // ""' "$cf" 2>/dev/null || true)"
     done_value="$(yq -p toml -oy -r '.seams.done // ""' "$cf" 2>/dev/null || true)"
   fi
   case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
@@ -850,6 +1046,58 @@ run_state() {
       else
         inprog=1
         if [[ -n "$cur_report" ]]; then statusline="${status:-reported} (not committed)"; else statusline="${status:-planned}"; fi
+      fi
+    fi
+  fi
+
+  # Strict routing is the secure default. Older configs with no policy migrate
+  # implicitly (state makes that visible); setup persists strict-v1 explicitly.
+  if [[ -n "$gate_policy" && "$gate_policy" != strict-v1 ]]; then
+    phase="gate_policy_error"; next_action="Unsupported gate policy '$gate_policy'; run 'seams setup' to persist strict-v1."
+  elif [[ "$done_truthy" -ne 1 && -n "$cf" && -n "$issue" ]]; then
+    local master_rel="" gr
+    if [[ -n "$plan" && -f "$root/$plan" ]]; then
+      master_rel="$(canonical_artifact "$root" "$plan")"
+    elif [[ -n "$dir" && -d "$dir/gates" ]]; then
+      for gr in "$dir"/gates/master-plan-review-*.json; do
+        [[ -f "$gr" && "$gr" != *-failure.json ]] || continue
+        master_rel="$(yq -p json -r '.artifact // ""' "$gr" 2>/dev/null || true)"
+      done
+    fi
+    if [[ -z "$master_rel" ]]; then
+      phase="needs_master_plan"; next_action="Create the master plan, then record reviewer approval with 'seams gate approve'."
+    elif ! gate_receipt_valid "$root" master-plan-review "$master_rel"; then
+      phase="needs_master_plan_review"; next_action="Re-review $master_rel and record a current master-plan-review receipt; prose/status fields do not count."
+    elif ! gate_receipt_valid "$root" master-plan-human "$master_rel"; then
+      if gate_failure_current "$root" master-plan-human "$master_rel"; then
+        phase="blocked_human_review"; next_action="Human /discuss launch/session failed or was cancelled. Diagnose once, make at most one retry, then stop and ask the user; record success only with 'seams gate approve'."
+      else
+        phase="needs_master_plan_human_review"; next_action="Complete /discuss review, then record its approved verdict with 'seams gate approve'."
+      fi
+    elif [[ -z "$plan" ]]; then
+      phase="needs_master_plan_record"; next_action="Run 'seams set plan $master_rel'; current reviewer and human receipts are valid."
+    elif [[ "$inprog" == 1 && -n "$cur_plan" ]]; then
+      local plan_rel="${cur_plan#$root/}" report_rel="${cur_report#$root/}"
+      if ! gate_receipt_valid "$root" plan-review "$plan_rel"; then
+        phase="needs_seam_plan_review"; next_action="Re-review $plan_rel and record a current plan-review receipt."
+      elif [[ "$tier" == 3 ]] && ! gate_receipt_valid "$root" plan-human "$plan_rel"; then
+        if gate_failure_current "$root" plan-human "$plan_rel"; then
+          phase="blocked_human_review"; next_action="Tier 3 plan /discuss failed or was cancelled. Bounded diagnostic retry only, then stop and ask the user."
+        else
+          phase="needs_seam_plan_human_review"; next_action="Complete Tier 3 plan /discuss and record the approved receipt."
+        fi
+      elif [[ -n "$cur_report" ]] && ! gate_receipt_valid "$root" report-review "$report_rel"; then
+        phase="needs_seam_report_review"; next_action="Re-review $report_rel and record a current report-review receipt."
+      elif [[ -n "$cur_report" && "$tier" == 3 ]] && ! gate_receipt_valid "$root" report-human "$report_rel"; then
+        if gate_failure_current "$root" report-human "$report_rel"; then
+          phase="blocked_human_review"; next_action="Tier 3 report /discuss failed or was cancelled. Bounded diagnostic retry only, then stop and ask the user."
+        else
+          phase="needs_seam_report_human_review"; next_action="Complete Tier 3 report /discuss and record the approved receipt before commit."
+        fi
+      elif [[ -n "$cur_report" ]]; then
+        phase="ready_to_commit"; next_action="All required current receipts are valid; verify with 'seams gate check --artifact $report_rel' before commit."
+      else
+        phase="ready_to_implement"; next_action="All required current plan receipts are valid; implement the approved seam."
       fi
     fi
   fi
@@ -883,6 +1131,7 @@ master_plan:      ${plan:-none}
 checkout:         $root
 branch:           $(git branch --show-current 2>/dev/null || true)
 branch_prefix:    ${branch_prefix:-none}
+gate_policy:      ${gate_policy:-strict-v1 (implicit legacy-config migration; run seams setup to persist)}
 EOF
 }
 
@@ -1017,9 +1266,14 @@ cmd_set() {
   case "$key" in
     plan)
       [[ -n "$val" ]] || die "usage: seams set plan <path>"
-      local abs; case "$val" in /*) abs="$val" ;; *) abs="$root/$val" ;; esac
+      local abs policy rel; case "$val" in /*) abs="$val" ;; *) abs="$root/$val" ;; esac
       [[ -f "$abs" ]] || die "plan file not found: $val"
-      val="$val" yq -p toml -o toml -i '.seams.plan = strenv(val)' "$cf"; log "plan = $val" ;;
+      rel="$(canonical_artifact "$root" "$val")"; gate_validate_artifact "$root" master-plan-review "$rel"
+      policy="$(yq -p toml -oy -r '.seams.gate_policy // ""' "$cf" 2>/dev/null || true)"
+      [[ -z "$policy" || "$policy" == strict-v1 ]] || die "unsupported gate policy '$policy'"
+      gate_receipt_valid "$root" master-plan-review "$rel" || die "cannot set plan: current master-plan reviewer receipt required"
+      gate_receipt_valid "$root" master-plan-human "$rel" || die "cannot set plan: current master-plan human receipt required"
+      val="$rel" yq -p toml -o toml -i '.seams.plan = strenv(val)' "$cf"; log "plan = $rel" ;;
     done)
       local b
       case "$(printf '%s' "${val:-true}" | tr '[:upper:]' '[:lower:]')" in
@@ -1258,7 +1512,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|summary|set|get|ask|render|-V|--version|version) ;;
+  state|progress|info|diff|matter|summary|set|get|ask|gate|render|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -1276,6 +1530,7 @@ case "$cmd" in
   set) shift; cmd_set "$@" ;;
   get) shift; cmd_get "$@" ;;
   ask) shift; cmd_ask "$@" ;;
+  gate) shift; cmd_gate "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;

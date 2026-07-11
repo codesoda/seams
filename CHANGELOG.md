@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- CLI-enforced, SHA-256-bound approval receipts via `seams gate`, strict state
+  routing for master plans and Tier 3 seam plans/reports, and durable blocked
+  state for failed or cancelled `/discuss` attempts. GitHub/chat/front-matter
+  prose is explicitly non-evidence.
 - Five granular Haiku support agents for bounded file discovery, call-site
   tracing, pattern search, test inventory, and adversarial claim challenges.
   Eligible planners and plan reviewers launch a runtime-allowlisted nested batch;

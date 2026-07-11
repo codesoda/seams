@@ -46,8 +46,10 @@ workflow:
 
 | phase | what the coordinator does |
 |-------|---------------------------|
-| `needs_master_plan` | runs the master-plan phase (`master-planner` + `master-plan-reviewer`), opens it in `/discuss`, records `seams.plan` |
-| `seams_in_progress` | carves and ships **one** seam: plan → review → implement → verify → report → review → commit → PR |
+| `needs_master_plan` / `needs_master_plan_*` | writes/reviews the master plan, records reviewer + `/discuss` receipts, then records `seams.plan` |
+| `needs_seam_*_review` / `ready_to_*` | routes one seam through receipt-backed plan/report gates, implementation, verification, commit, and PR |
+| `blocked_human_review` | stops after a failed/cancelled `/discuss`; one diagnostic retry maximum, then asks the user |
+| `seams_in_progress` | no artifact is currently gated; carve the next smallest seam |
 | `finished` | `seams.done = true` is set; nothing left to do |
 
 The coordinator spawns each specialist on demand with the **`Agent` tool** from the
@@ -61,8 +63,13 @@ or interpret that retrieval. Each specialist and support agent runs with
 `persist_session: true` and no `session_dir` override, so its full transcript
 lands in Pi's normal session store.
 
-**Tier gates:** Tier 1/2 proceed on reviewer approval; **Tier 3** requires explicit
-human approval (via `/discuss`) before implementation and before commit.
+**Enforced gates:** approvals are digest-bound receipts in
+`.seams/<issue>/gates/`, created only by `seams gate approve`. Reviewer receipts
+are required for plans/reports; **Tier 3** also requires explicit completed
+`/discuss` human receipts before implementation and commit. PR descriptions,
+checkboxes, chat claims, and front-matter prose are never approval evidence. If
+an artifact changes, its receipts become stale. Failed/cancelled `/discuss`
+attempts are recorded with `seams gate fail` and remain blocked in `seams state`.
 
 ## Where things live
 
@@ -86,6 +93,8 @@ live under `.pi/agents/`.
   `writing-style.md`, `boundary-drift.md`) are **inlined into the agents** by the
   dist build, so there is no `.seams/prompts` link — each `.pi/agents/*.md` is
   self-contained.
+- **`.seams/<issue>/gates/*.json`** — structured, canonical-path and SHA-256-bound
+  approval receipts plus non-advancing human-review failure records.
 - **`.seams/<issue>/`** — per-issue seam plans and reports (front matter first,
   body below).
 

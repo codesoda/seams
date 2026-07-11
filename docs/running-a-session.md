@@ -11,7 +11,7 @@ seams setup          # or: bash ~/projects/seams/bin/seams.sh setup
 
 Setup wires this checkout to the SEAMS template:
 
-- `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`.
+- `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`, and `gate_policy = "strict-v1"`.
 - `.seams/config/<file>` — per-file config links (override with `--config <dir>`); the shared methodology is baked into the agents, not linked.
 - `.pi/agents/<agent>.md` — the SEAMS specialist subagents (planner, reviewer, implementer, verifier, reporter, github, …).
 - `.pi/settings.json` — project-local install of the pi-subagents extension; this is what gives the coordinator the `Agent` tool.
@@ -44,6 +44,28 @@ Plan: docs/plans/my-feature-plan.md
 
 What would you like to work on?
 ```
+
+## Artifact-backed approval gates
+
+The CLI, not coordinator prose, decides whether a gate passed. `seams gate
+approve` writes a structured receipt under `.seams/<issue>/gates/` binding the
+canonical artifact path, current SHA-256 digest, expected gate/role, exact
+`approved` verdict, and an agent-session or completed `/discuss` source. Run
+`seams gate digest --artifact <path>` to obtain the required digest and `seams
+gate check --artifact <path>` before implementation/commit. Modifying the
+artifact makes prior receipts stale.
+
+GitHub descriptions/checklists, front-matter statuses, free-form text, and chat
+claims are non-evidence. A failed or cancelled Monitor `/discuss` attempt is
+recorded with `seams gate fail`; it cannot advance approval and `seams state`
+reports `blocked_human_review`. The coordinator may make one diagnostic retry,
+then must stop and ask the user—never retry indefinitely or substitute another
+evidence channel.
+
+Projects created/refreshed by setup persist `strict-v1`. An upgraded project
+lacking `gate_policy` uses strict enforcement implicitly and reports that migration
+visibly; rerun setup to persist the field. There is no ungated mode and approval
+is never inferred from PR prose.
 
 ## The Working Session
 
@@ -115,8 +137,9 @@ Coordinator:  Sending to implementer for discovery...
 
               Approve to start implementation?
 
-You:  yes
+You:  approved (in the completed /discuss review)
 
+              [coordinator records the digest-bound human receipt]
               [implementer works, sends verification to the verifier subagent...]
               [implementer continues while tests run...]
               [verifier subagent reports results...]
