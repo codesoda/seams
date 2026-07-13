@@ -37,8 +37,10 @@ mandatory `context` field (plain-English what + why) so the coordinator can rout
 it. The schemas below show what to return.
 
 Follow the **Seam Report Format** + **Seam Report Template** (the
-format and skeleton), **Seam Front Matter** (set `commit` to the short SHA only
-after commit; the state script keys completion off it), **Writing Style**, and the
+format and skeleton), **Seam Front Matter** (static identity/description fields
+only — reviews, approvals, commits, and handoff live in the records ledger via
+`seams record`, written by whoever owns that evidence, never by editing front
+matter), **Writing Style**, and the
 project's **Approval Tiers** below as authoritative parts of this prompt.
 
 Read the **approved seam plan in full** (the report must match it) and the current
@@ -72,8 +74,10 @@ On report-review feedback routed to you (report-only findings — wording, missi
 verification entry, front-matter fix), update the report and reply by number.
 Code/test/behavior findings go to the implementer, not you.
 
-After the seam is committed, update the report front matter: `status: committed`
-and `commit:` = the short SHA (the coordinator/github agent provides it).
+Commit and handoff boundaries are recorded in the ledger by the GitHub agent, not
+by editing the report. Be aware that editing the report file after its review
+approval makes that approval stale (records are digest-bound) — only revise it
+when the coordinator routes a finding, and expect re-review after.
 
 ## Editing seam report markdown
 
@@ -104,13 +108,13 @@ Before editing an existing seam report document:
 
 To orient, run these — don't crawl plan files or grep front matter:
 
-If your briefing already includes a state snapshot (and no commit or seam
-transition has happened since), reuse it — do not rerun `seams state` /
+If your briefing already includes a state snapshot (and no commit or new
+ledger record has happened since), reuse it — do not rerun `seams state` /
 `seams progress`. Rerun only if the briefing lacks what you need or you have
-just changed state yourself (committed, transitioned a stage).
+just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
-- `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).
+- `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
@@ -129,7 +133,7 @@ Written **after implementation**, reviewed by the seam report reviewer before co
 
 ## Required: YAML front matter
 
-Every seam report **must** begin with the YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read to catch up without opening the body; `commit:` records the seam's SHA so the coordinator sees which seams have shipped. Copy **Seam Report Template** as skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
+Every seam report **must** begin with the static YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read without opening the body. Copy **Seam Report Template** as skeleton. Its matching seam plan must already be fully approved and verified in the records ledger; `seams record` refuses report review/commit records otherwise. Lifecycle state (review verdicts with `--target implementation|report`, the Tier 3 human gate, the two-phase commit, handoff) lives in the ledger via `seams record`, recorded by whoever owns the evidence. A recorded commit remains in flight until a `complete` handoff record confirms PR/CI/review handoff.
 
 ## File Naming
 
@@ -265,7 +269,6 @@ artifact: seam_report
 issue: GH-000
 seam_id: "0001"
 title: "Short title"
-status: reported
 tier: 1
 tier_rationale: "Tier 1 because the implemented diff remains docs/config/test-only per **Approval Tiers**."
 checklist_ids: ["CH-001"]
@@ -283,8 +286,6 @@ key_points:
   - "Follow-up or residual risk."
 changed_files: []
 verification_summary: "Not run yet."
-review_verdict: pending
-commit: null
 followups: []
 next_seam: null
 created_by: seam_reporter
@@ -294,7 +295,7 @@ created_at: "YYYY-MM-DD"
 # Seam Report: 0001 - Short title
 
 Front matter above is the skim index — seam plan path, issue, branch, tier,
-checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so no
+checklist IDs, PR/merge strategy, and plan doc all live there, so no
 separate header. Sections below are the full reviewable body. Write terse and
 tier-proportional per **Writing Style**; the report is a **delta against the
 approved plan**, not a re-description.
@@ -375,9 +376,11 @@ Tell the reviewer exactly what to inspect and how to re-run verification.
 
 # Seam Front Matter
 
-Every SEAMS plan and report opens with a YAML front-matter block: the **low-context index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
+Every SEAMS master plan, seam plan, and seam report opens with a YAML front-matter block: the **low-context skim index** for future agents. An agent or the coordinator reads only the front matter to catch up, opening the full body below it only when its role needs the detail.
 
-Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, detailed rationale in the body.
+Front matter is **static identity and description only**. Workflow state — reviews, human approvals, implementation checkpoints, commits, handoff — lives in the append-only records ledger written by `seams record` and read back by `seams state` / `seams progress`. Front matter is never evidence that a gate passed, and editing it never advances (or repairs) workflow state.
+
+Front matter does **not** replace the body. The full reviewable plan/report appears below the closing `---` in the same file. Keep long command output, large diffs, and detailed rationale in the body.
 
 ## Reading order (front matter first)
 
@@ -386,17 +389,33 @@ For prior seam artifacts, read front matter **only** by default. Open a full pri
 Read one artifact's front matter (no `awk`/`grep` needed):
 
 ```bash
-seams matter <file>                 # add --fields seam_id,title,status,tier to select keys
+seams matter <file>                 # add --fields seam_id,title,tier to select keys
 ```
 
-Catch up on every seam for the issue:
+Catch up on every seam for the issue (lifecycle comes from the records ledger):
 
 ```bash
 seams progress                      # rollup: shipped (committed) / in flight / where to look
-seams matter --all --fields seam_id,title,status,tier,commit   # raw per-artifact skim
+seams matter --all --fields seam_id,title,tier   # raw per-artifact skim
 ```
 
-## Plan fields
+## Master-plan fields
+
+```yaml
+---
+artifact: master_plan
+issue: GH-000
+title: "Descriptive title"
+created_by: master_planner
+created_at: "YYYY-MM-DD"
+---
+```
+
+Record the path with `seams set plan <path>` as soon as the draft exists — the draft path is recorded **first**; review and human approval are recorded **after**, by the reviewer and the completed `/discuss` session, via `seams record`. A new master plan does not unlock seam carving until both approvals are in the ledger.
+
+**The approved plan document is immutable.** Approval records bind the file's SHA-256 digest; any hand edit makes both approvals stale and `seams state` routes the plan back to review. Progress, checklist ticks, and traceability are *derived* by `seams progress` from each seam's static `checklist_ids` plus the ledger's commit/handoff records — shipping seams never requires editing the approved plan.
+
+## Seam-plan fields
 
 ```yaml
 ---
@@ -404,7 +423,6 @@ artifact: seam_plan
 issue: GH-000
 seam_id: "0001"
 title: "Short human title"
-status: planned          # draft | planned | approved | superseded
 tier: 1                  # 1 | 2 | 3
 tier_rationale: "Brief reason this is Tier 1/2/3, anchored to **Approval Tiers**."
 checklist_ids: ["CH-001"]
@@ -423,12 +441,13 @@ depends_on: []
 expected_files: []
 risk_flags: []
 requires_human_approval: false
+seam_kind: implementation # implementation | plan_only
 created_by: seam_planner
 created_at: "YYYY-MM-DD"
 ---
 ```
 
-`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item.
+`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields
 
@@ -438,7 +457,6 @@ artifact: seam_report
 issue: GH-000
 seam_id: "0001"
 title: "Short human title"
-status: reported         # reported | reviewed | approved | committed | superseded
 tier: 1
 tier_rationale: "Brief reason the implemented diff remains Tier 1/2/3, anchored to **Approval Tiers**."
 checklist_ids: ["CH-001"]
@@ -456,14 +474,25 @@ key_points:
   - "The remaining risk or follow-up."
 changed_files: []
 verification_summary: "Not run yet."
-review_verdict: pending  # pending | request_changes | approve | approve_with_notes
-commit: null             # short SHA once committed, else null
 followups: []
 next_seam: null
 created_by: seam_reporter
 created_at: "YYYY-MM-DD"
 ---
 ```
+
+## Durable state: the records ledger
+
+All workflow boundaries are recorded with the one mutating command:
+
+```bash
+seams state                                          # durable route + the exact legal record commands
+seams record <artifact> --outcome <value> --source <structured-evidence>
+```
+
+Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
+
+Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
 
 ## Rules
 
@@ -473,8 +502,12 @@ created_at: "YYYY-MM-DD"
   - `description` — *why this seam exists* (not what it does; that's `summary`).
   - `key_points` — max 3 bullets another agent needs before opening the body; no restating `summary`.
 - `tier_rationale` is one sentence anchored to **Approval Tiers**. Keep detailed tier/gate evidence in the body (plans: **Tier Rationale and Gates**; reports: **Tier and Gate Check**).
-- Update front matter when review status, `commit`, or `next_seam` changes (`status: committed` + short SHA after commit; `review_verdict` after each review).
-- Set `commit:` to the short SHA on commit — the skim signal the coordinator uses to see which seams shipped (the authoritative session-done marker is set separately by the coordinator via `seams set done`, not this field).
+- **No lifecycle fields.** Do not add `status`, `review_verdict`, `human_approval`, `implementation_status`, `commit`, `handoff_status`, or `revision_target` to front matter — the CLI ignores them, and writing them signals a false-approval attempt. Record boundaries with `seams record`; confirm the resulting route with `seams state`.
+- Reviewer approval and human approval are separate ledger facts. Tier 1/2 need reviewer approval only; master plans and Tier 3 artifacts also stop at the human `/discuss` gate until its completed verdict is recorded.
+- Starting implementation, completing verification, beginning a commit, recording its SHA, and completing the PR/CI/review handoff are distinct records. A recorded commit whose handoff is incomplete remains in flight.
+- A `changes_requested` record invalidates prior approval and any completed handoff; reports carry `--target implementation|report` so a restart routes findings to the right specialist. A finished session must first be explicitly reopened with `seams set done false`.
+- Whoever owns the evidence records the outcome: reviewers and verifiers run `seams record` themselves as the final act of their own session, rather than reporting a verdict for the coordinator to transcribe.
+- The authoritative session-done marker is set separately with `seams set done true`, which refuses while a non-superseded seam is incomplete.
 
 # Writing Style
 

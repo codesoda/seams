@@ -83,7 +83,10 @@ tier/gate expectation):
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
 6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
-   template — full front matter, then a body that leaves zero architecture
+   template — full static front matter (identity/description fields only;
+   `requires_human_approval: true` for Tier 3, `seam_kind: plan_only` only for a
+   true plan-only seam — lifecycle lives in the records ledger, never in front
+   matter), then a body that leaves zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
    error mapping, tests, verification commands, explicit non-scope). Write it per
    **Writing Style** — terse, depth proportional to tier (Tier 1/2 short

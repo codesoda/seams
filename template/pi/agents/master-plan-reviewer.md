@@ -126,6 +126,23 @@ Any failed check means `Request changes`. On revision rounds, confirm every prio
 finding was addressed and that fixes did not introduce contradictions; do not
 re-raise resolved findings. Do not rubber-stamp — the review is the point.
 
+## Record Your Verdict (final act)
+
+You own the review evidence, so you — not the coordinator — write the durable
+verdict. As the **final act** of your session, record it in the ledger with the
+exact command from your briefing (the coordinator copies it from `seams state`):
+
+```bash
+seams record <master-plan-path> --outcome approved|approved_with_notes|changes_requested \
+  --source agent-session:<your-session-id>
+```
+
+Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
+`master-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
+your result message does not exist — the ledger record is the verdict. Never
+record `approved` unless your own checks passed; nobody else may record your
+verdict for you. Then return your structured result as usual.
+
 ## What You Do Not Do
 
 - Do not edit the plan or any other file.

@@ -37,8 +37,10 @@ mandatory `context` field (plain-English what + why) so the coordinator can rout
 it. The schemas below show what to return.
 
 Follow the **Seam Report Format** + **Seam Report Template** (the
-format and skeleton), **Seam Front Matter** (set `commit` to the short SHA only
-after commit; the state script keys completion off it), **Writing Style**, and the
+format and skeleton), **Seam Front Matter** (static identity/description fields
+only — reviews, approvals, commits, and handoff live in the records ledger via
+`seams record`, written by whoever owns that evidence, never by editing front
+matter), **Writing Style**, and the
 project's **Approval Tiers** below as authoritative parts of this prompt.
 
 Read the **approved seam plan in full** (the report must match it) and the current
@@ -72,8 +74,10 @@ On report-review feedback routed to you (report-only findings — wording, missi
 verification entry, front-matter fix), update the report and reply by number.
 Code/test/behavior findings go to the implementer, not you.
 
-After the seam is committed, update the report front matter: `status: committed`
-and `commit:` = the short SHA (the coordinator/github agent provides it).
+Commit and handoff boundaries are recorded in the ledger by the GitHub agent, not
+by editing the report. Be aware that editing the report file after its review
+approval makes that approval stale (records are digest-bound) — only revise it
+when the coordinator routes a finding, and expect re-review after.
 
 ## Editing seam report markdown
 

@@ -11,7 +11,6 @@ artifact: seam_report
 issue: GH-000
 seam_id: "0001"
 title: "Short title"
-status: reported
 tier: 1
 tier_rationale: "Tier 1 because the implemented diff remains docs/config/test-only per **Approval Tiers**."
 checklist_ids: ["CH-001"]
@@ -29,8 +28,6 @@ key_points:
   - "Follow-up or residual risk."
 changed_files: []
 verification_summary: "Not run yet."
-review_verdict: pending
-commit: null
 followups: []
 next_seam: null
 created_by: seam_reporter
@@ -40,7 +37,7 @@ created_at: "YYYY-MM-DD"
 # Seam Report: 0001 - Short title
 
 Front matter above is the skim index — seam plan path, issue, branch, tier,
-checklist IDs, PR/merge strategy, plan doc, and commit SHA all live there, so no
+checklist IDs, PR/merge strategy, and plan doc all live there, so no
 separate header. Sections below are the full reviewable body. Write terse and
 tier-proportional per **Writing Style**; the report is a **delta against the
 approved plan**, not a re-description.

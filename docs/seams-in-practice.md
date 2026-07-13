@@ -206,9 +206,11 @@ Each seam produces up to two artifacts in `.seams/{issue}/` (gitignored, sequent
 - **Seam Plan** (`NNNN-{ids}-{slug}-plan.md`) -- reviewed before implementation.
 - **Seam Report** (`NNNN-{ids}-{slug}-report.md`) -- reviewed before commit.
 
-Both share the same sequence number. See the template's `prompts/shared/seam-plan-format.md` and `prompts/shared/seam-report-format.md` for the full section-by-section format.
+Both share the same sequence number. See `template/shared/front-matter.md`, `seam-plan-format.md`, and `seam-report-format.md` for the schemas and body formats.
 
-**Reports are not written for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, the agent fixes and pushes. No new report.
+Lifecycle truth lives in an append-only records ledger, not in front matter. Each reviewer verdict, required human `/discuss` verdict (including failed or cancelled attempts), implementation/verification boundary, commit SHA, and completed PR/CI/review handoff is recorded with `seams record <artifact> --outcome <value> --source <structured-evidence>` — by whoever owns the evidence (reviewers and verifiers record their own outcomes inside their sessions). Records bind the artifact's content digest, so editing an approved artifact routes it back to review. `seams state` exposes the derived `stage:`, the next action, and the exact legal record commands. A reviewer-approved Tier 3 artifact remains pending human review; a commit remains in flight until handoff is complete. This prevents a restarted CLI from repeating reviewer work, skipping a human/CI gate, or accepting prose as approval.
+
+**Reports are not written for PR fixups.** If CI fails or a reviewer requests changes on an existing PR, the coordinator records `changes_requested` with the right target on the existing report, routes fixes, and re-runs the required report/human gates. No new report is created.
 
 ## Process Enforcement
 

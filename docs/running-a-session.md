@@ -28,14 +28,15 @@ If the consumer repo provides `<config dir>/setup-hook.sh`, setup runs it **last
 cd ~/projects/my-project
 seams            # set up if needed, then start the coordinator session
 seams run        # start (or resume) the coordinator session
-seams state      # print the lean state packet
+seams state      # print phase + durable restart stage + next action
+seams progress   # show shipped, in-flight, and pending-handoff seams
 seams status     # print current status
 seams cleanup    # tear down local scaffolding when finished
 ```
 
 `seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), runs `seams state` to catch up, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. You only talk to the coordinator.
 
-The coordinator starts up, reads its prompt and state, and presents the current status:
+The coordinator starts up, reads its prompt and state, and presents the current status. `seams state` includes a durable `stage:` derived from the records ledger, so a new Pi process routes to the next unfinished action rather than replaying an approved review:
 
 ```
 SEAMS session for GH-42.
@@ -44,6 +45,21 @@ Plan: docs/plans/my-feature-plan.md
 
 What would you like to work on?
 ```
+
+## Restart-Safe, Evidence-Backed Records
+
+Workflow decisions live in an append-only records ledger (`.seams/<issue>/records/ledger.jsonl`), not in Pi/subagent transcripts, artifact front matter, or PR prose. Reviewer verdicts, Tier 3 human `/discuss` verdicts (including failed or cancelled attempts), implementation/verification boundaries, the two-phase commit, and post-commit handoff are all recorded with the one mutating command:
+
+```bash
+seams state    # durable route + the exact legal record commands right now
+seams record <artifact> --outcome <value> --source <structured-evidence>
+```
+
+`seams record` infers the record type from the artifact and its current stage, and rejects any outcome/source combination that is not legal right now — printing the commands that are. Whoever owns the evidence records the outcome: reviewers, verifiers, the implementer, and the GitHub agent run `seams record` inside their own sessions; the coordinator records only completed `/discuss` verdicts (`discuss-session:<id>`), failed/cancelled attempts (`monitor:<id>`), and superseding.
+
+Every record binds the artifact's path and SHA-256 content digest. An approved artifact is therefore immutable: any hand edit makes its approvals stale and `seams state` routes it back to review. Structured evidence is mandatory — a PR checkbox, chat sentence, or front-matter field never satisfies a gate. A recorded commit with an incomplete handoff means resume PR/CI/review handling, not carve the next seam. `seams set done true` refuses while a non-superseded seam is incomplete.
+
+The ledger persists routing facts, not bulky evidence: full numbered reviewer findings and exact verifier output remain in persisted specialist sessions, while detailed live CI output remains in GitHub. The recorded `--target implementation|report` preserves whether a rejected report returns to implementation or report editing. If Pi stops after `changes_requested` was recorded but before findings were delivered, the new coordinator must recover the reviewer session (or, if unavailable, re-run that review); free-text findings are intentionally not copied into the ledger. At `report_write`, unavailable verifier evidence is rerun rather than reconstructed from prose. Approved verdicts and accepted human gates never depend on those transcripts and are not repeated.
 
 ## The Working Session
 

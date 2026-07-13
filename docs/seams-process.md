@@ -13,7 +13,7 @@
 > scope areas as outcomes with verifiable "done when…" criteria — never as
 > prescriptive step-by-step seams — and leave room for that slicing.
 
-SEAMS (Supervised Engineering via Adversarial Model Steps) is a workflow for making changes in production codebases using AI coding agents. Work is broken into small, reviewable commit seams -- each one a logical slice of work that gets planned, reviewed, implemented, reviewed again, and committed independently.
+SEAMS (Supervised Engineering via Adversarial Model Steps) is a workflow for making changes in production codebases using AI coding agents. Work is broken into small, reviewable commit seams -- each one a logical slice of work that gets planned, reviewed, implemented, reviewed again, and committed independently. Reviewer, human-gate, implementation, commit, and handoff boundaries are persisted as digest-bound records in an append-only ledger through `seams record`, written by whoever owns the evidence; `seams state` uses them to resume at the next unfinished step after restart, and editing an approved artifact automatically routes it back to review.
 
 You are an agent participating in a SEAMS session. This document describes the process you must follow.
 
@@ -27,7 +27,7 @@ You are an agent participating in a SEAMS session. This document describes the p
 
 **Checklist**: The ordered list of seam-sized work items with stable IDs (e.g., `CH-001`, `CH-002`). Lives in the plan document.
 
-**Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, locked decisions, and progress notes.
+**Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, and locked decisions. Immutable once approved; progress and traceability are derived from the records ledger by `seams progress`, never written into the document.
 
 ## The Execution Loop
 
@@ -117,4 +117,5 @@ A checklist item is only complete when:
 - The seam report was written and reviewed (if code was changed).
 - Verification has been run.
 - The seam has been staged and committed.
+- Required PR, CI, and automated-review handoff is complete.
 - The plan document has been updated with progress and traceability notes.

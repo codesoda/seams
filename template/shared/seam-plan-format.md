@@ -9,7 +9,7 @@ State each thing once. Scope lives in **Seam Boundary** (slice + non-scope); tie
 
 ## Required: YAML front matter
 
-Every seam plan **must** begin with the YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read to catch up without opening the body. Copy **Seam Plan Template** as skeleton, fill front matter, complete the body sections below. The body does not restate identifying fields in a header.
+Every seam plan **must** begin with the static YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read without opening the body. Copy **Seam Plan Template** as skeleton, fill the identity fields, and set `requires_human_approval: true` for Tier 3. Use `seam_kind: plan_only` only when no implementation/report is required. Lifecycle state (review verdicts, human gates, implementation, commit, handoff) lives in the records ledger via `seams record`, recorded by whoever owns the evidence — never in front matter. The body does not restate identifying fields in a header.
 
 ## File Naming
 

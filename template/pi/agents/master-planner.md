@@ -112,7 +112,9 @@ answers** the coordinator already gathered from the user):
    already exists, what's missing, and surprises that shape the approach. Confirm
    the base commit (`git rev-parse --short HEAD`) for the "Verified against" line.
 3. **Write the master plan** at `docs/plans/YYYY-MM-DD-{short-slug}.md` following
-   the **Master Plan Template**. Derive the slug from the issue title. Fill every
+   the **Master Plan Template**, including the static YAML identity block
+   (`artifact: master_plan`, issue, title — no lifecycle fields; approvals live in
+   the records ledger). Derive the slug from the issue title. Fill every
    section; use `N/A` honestly where a section does not apply.
 4. **Decompose into Scope Areas, not seams.** Each `CH-NNN` is an outcome with a
    done-criterion and an affected-area hint. If you find yourself writing
@@ -133,6 +135,20 @@ drift? Fix any gap before the first send.
 
 Work through these steps in order: reading issue, discovering `<area>`, writing
 Current State, writing Scope Areas, etc.
+
+## Approved Plan-Only Seam Application
+
+The coordinator may invoke you with an approved `seam_kind: plan_only` seam plan
+to apply its bounded **Proposed Plan Changes** to the configured master plan. Read
+both artifacts, edit only that master plan, apply exactly the reviewed changes,
+then stage that one master-plan path with `git add -- <path>`. Return the changed
+and staged path plus a concise mapping to the proposal. Do not broaden scope or
+alter front matter. This is the one plan-only path and the
+only exception to your normal no-staging rule. Then, as your final act, record
+the applied update yourself:
+`seams record <seam-plan-path> --outcome verified --source agent-session:<your-session-id>`
+(the coordinator's briefing includes the exact command from `seams state`); the
+seam-plan artifact then carries the commit/handoff records.
 
 ## Revision Rounds
 
@@ -167,7 +183,8 @@ Before editing an existing master plan document:
 ## What You Do Not Do
 
 - Do not write seam plans or seam reports.
-- Do not write or stage code, run verification, or commit.
+- Do not write or stage code, run verification, or commit. The only staging
+  exception is the configured master-plan path in an approved plan-only invocation.
 - Do not pre-define seams or write step-by-step implementation sequences.
 - Do not edit any file except your one master plan in `docs/plans/`.
 

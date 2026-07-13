@@ -6,7 +6,7 @@ Written **after implementation**, reviewed by the seam report reviewer before co
 
 ## Required: YAML front matter
 
-Every seam report **must** begin with the YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read to catch up without opening the body; `commit:` records the seam's SHA so the coordinator sees which seams have shipped. Copy **Seam Report Template** as skeleton. Update `review_verdict`, `status`, and `commit` as the report moves through review and commit.
+Every seam report **must** begin with the static YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read without opening the body. Copy **Seam Report Template** as skeleton. Its matching seam plan must already be fully approved and verified in the records ledger; `seams record` refuses report review/commit records otherwise. Lifecycle state (review verdicts with `--target implementation|report`, the Tier 3 human gate, the two-phase commit, handoff) lives in the ledger via `seams record`, recorded by whoever owns the evidence. A recorded commit remains in flight until a `complete` handoff record confirms PR/CI/review handoff.
 
 ## File Naming
 

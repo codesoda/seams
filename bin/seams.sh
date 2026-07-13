@@ -222,6 +222,9 @@ Usage:
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
+  seams record <artifact> --outcome <value> --source <evidence>
+                        Record a durable workflow outcome (the one mutating
+                        command; digest-bound, append-only records ledger)
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
@@ -229,7 +232,8 @@ Usage:
   seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix)
   seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
-  seams state           Print the SEAMS state packet (phase + identifying config)
+  seams state           Print phase + durable restart stage + legal records
+                        (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
   seams --help          Show this help
@@ -717,7 +721,100 @@ fm_get() { fm_block "$1" | yq -p yaml -oy -r "$2 // \"\"" 2>/dev/null || true; }
 seams_issue() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true; }
 seams_plan_path() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true; }
 artifact_dir() { local i; i="$(seams_issue "$1")"; [[ -n "$i" ]] && printf '%s/.seams/%s' "$1" "$i"; return 0; }
-is_committed() { local v; v="$(fm_get "$1" '.commit')"; [[ -n "$v" && "$v" != "null" ]]; }
+
+# ── Durable records ledger ────────────────────────────────────────────────────
+# Lifecycle truth lives in an append-only JSONL ledger, never in artifact front
+# matter or prose. Every record binds the artifact's canonical project-relative
+# path and its SHA-256 digest at recording time, so hand-editing an approved
+# artifact makes the approval stale and routes the artifact back to review.
+sha256_file() { shasum -a 256 "$1" | awk '{print $1}'; }
+records_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/ledger.jsonl' "$d"; return 0; }
+
+# Rows for one artifact, in ledger order: record outcome target digest sha source
+# ('-' marks an empty field; TSV).
+artifact_record_rows() {
+  local root="$1" rel="$2" lf; lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || return 0
+  REL="$rel" yq -p json -o tsv \
+    'select(.artifact == strenv(REL)) | [.record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-"]' \
+    "$lf" 2>/dev/null || true
+}
+
+artifact_superseded_rel() {
+  local root="$1" rel="$2" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 1
+  REL="$rel" yq -p json -oy -r 'select(.artifact == strenv(REL) and .outcome == "superseded") | .outcome' "$lf" 2>/dev/null | grep -q superseded
+}
+
+artifact_commit_sha() {
+  local root="$1" rel="$2" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  REL="$rel" yq -p json -oy -r 'select(.artifact == strenv(REL) and .outcome == "committed") | .sha // ""' "$lf" 2>/dev/null | head -1
+  return 0
+}
+
+# Reduce one artifact's ledger records, in order, into current lifecycle facts.
+# Sets the LC_* globals. A digest-bound fact is *current* only while the
+# artifact's bytes still match the digest recorded with it.
+artifact_lifecycle() {
+  local root="$1" rel="$2" record outcome target digest sha source
+  LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
+  LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
+  LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST=""
+  [[ -f "$root/$rel" ]] && LC_CUR_DIGEST="$(sha256_file "$root/$rel")"
+  while IFS=$'\t' read -r record outcome target digest sha source; do
+    [[ -n "$record" ]] || continue
+    [[ "$target" == "-" ]] && target=""
+    [[ "$digest" == "-" ]] && digest=""
+    [[ "$sha" == "-" ]] && sha=""
+    case "$outcome" in
+      approved|approved_with_notes)
+        case "$record" in
+          *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
+          *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="" ;;
+        esac ;;
+      changes_requested)
+        case "$record" in
+          *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target" ;;
+          *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target" ;;
+        esac
+        LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
+      failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
+      started|verified) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
+      committing) LC_COMMITTING_DIGEST="$digest" ;;
+      committed) [[ -z "$LC_COMMIT_SHA" ]] && LC_COMMIT_SHA="$sha" ;;
+      complete) LC_HANDOFF="complete" ;;
+      superseded) LC_SUPERSEDED=1 ;;
+    esac
+  done < <(artifact_record_rows "$root" "$rel")
+  return 0
+}
+
+lc_current() { [[ -n "$2" && "$2" == "$LC_CUR_DIGEST" && -n "$LC_CUR_DIGEST" ]] && [[ -n "$1" ]]; }
+lc_review_approved_current() { [[ "$LC_REVIEW" == approved || "$LC_REVIEW" == approved_with_notes ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST"; }
+lc_review_changes_current()  { [[ "$LC_REVIEW" == changes_requested ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST"; }
+lc_human_approved_current()  { [[ "$LC_HUMAN" == approved || "$LC_HUMAN" == approved_with_notes ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
+lc_human_changes_current()   { [[ "$LC_HUMAN" == changes_requested ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
+lc_human_blocked_current()   { [[ "$LC_HUMAN" == failed || "$LC_HUMAN" == cancelled ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
+lc_impl_started_current()    { [[ "$LC_IMPL" == started ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
+lc_impl_verified_current()   { [[ "$LC_IMPL" == verified ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
+lc_committing_current()      { lc_current "x" "$LC_COMMITTING_DIGEST"; }
+
+# A report may advance only against a live, fully approved, verified
+# implementation seam plan (all facts digest-current).
+plan_supports_report() {
+  local root="$1" plan_rel="$2" tier rha kind req=0
+  [[ -n "$plan_rel" && -f "$root/$plan_rel" ]] || return 1
+  artifact_lifecycle "$root" "$plan_rel"
+  [[ "$LC_SUPERSEDED" == 0 ]] || return 1
+  lc_review_approved_current || return 1
+  tier="$(fm_get "$root/$plan_rel" '.tier')"; rha="$(fm_get "$root/$plan_rel" '.requires_human_approval')"
+  [[ "$tier" == "3" || "$rha" == "true" ]] && req=1
+  if [[ "$req" == 1 ]]; then lc_human_approved_current || return 1; fi
+  kind="$(fm_get "$root/$plan_rel" '.seam_kind')"; kind="${kind:-implementation}"
+  [[ "$kind" == "implementation" ]] || return 1
+  lc_impl_verified_current
+}
 # First matching file or nothing; always returns 0 (glob, not ls, to stay pipefail-safe).
 seam_plan_file()   { local m; for m in "$1/$2"-*-plan.md;   do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
 seam_report_file() { local m; for m in "$1/$2"-*-report.md; do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
@@ -729,6 +826,348 @@ latest_seam_id() {
     [[ -z "$last" || "$id" > "$last" ]] && last="$id"
   done
   printf '%s' "$last"
+}
+
+front_matter_is_closed() {
+  awk '
+    NR == 1 { first = ($0 ~ /^---[[:space:]]*$/); if (!first) exit 1; next }
+    /^---[[:space:]]*$/ { closed = 1; exit }
+    END { if (!first || !closed) exit 1 }
+  ' "$1" >/dev/null 2>&1
+}
+
+canonical_regular_file() {
+  local f="$1" d b
+  [[ -f "$f" && ! -L "$f" ]] || return 1
+  d="$(cd "$(dirname "$f")" 2>/dev/null && pwd -P)" || return 1
+  b="$(basename "$f")"
+  printf '%s/%s' "$d" "$b"
+}
+
+# Static identity validation only. Lifecycle facts live in the records ledger,
+# never in front matter, so no lifecycle fields are read (or accepted) here.
+validate_record_artifact() {
+  local f="$1" artifact tier kind required
+  front_matter_is_closed "$f" || die "artifact must have valid closed YAML front matter: $f"
+  fm_block "$f" | yq -p yaml -e 'tag == "!!map"' >/dev/null 2>&1 || die "invalid YAML front matter: $f"
+  artifact="$(fm_get "$f" '.artifact')"
+  case "$artifact" in master_plan|seam_plan|seam_report) ;; *) die "unsupported artifact type '$artifact'" ;; esac
+  required="$(fm_get "$f" '.requires_human_approval')"
+  case "$required" in ""|true|false) ;; *) die "requires_human_approval must be boolean" ;; esac
+  if [[ "$artifact" == "seam_plan" || "$artifact" == "seam_report" ]]; then
+    tier="$(fm_get "$f" '.tier')"; case "$tier" in 1|2|3) ;; *) die "invalid or missing tier '$tier'" ;; esac
+    [[ -n "$(fm_get "$f" '.seam_id')" ]] || die "seam artifacts must declare seam_id"
+  fi
+  if [[ "$artifact" == "seam_plan" ]]; then
+    kind="$(fm_get "$f" '.seam_kind')"
+    case "$kind" in ""|implementation|plan_only) ;; *) die "invalid seam_kind '$kind'" ;; esac
+  fi
+}
+
+# artifact_stage <root> <rel>: compute one artifact's durable stage from the
+# ledger. Leaves lifecycle facts in LC_* and sets ART_KIND, ART_TIER,
+# ART_REQ_HUMAN, PLAN_KIND, RELATED_PLAN_REL, RELATED_REPORT_REL, STAGE.
+artifact_stage() {
+  local root="$1" rel="$2" file dir seam_id report_ok=0 rfile pfile
+  file="$root/$rel"; dir="$(artifact_dir "$root")"
+  ART_KIND="$(fm_get "$file" '.artifact')"
+  ART_TIER="$(fm_get "$file" '.tier')"
+  PLAN_KIND="$(fm_get "$file" '.seam_kind')"; PLAN_KIND="${PLAN_KIND:-implementation}"
+  ART_REQ_HUMAN=0
+  if [[ "$ART_KIND" == "master_plan" ]]; then ART_REQ_HUMAN=1
+  elif [[ "$ART_TIER" == "3" || "$(fm_get "$file" '.requires_human_approval')" == "true" ]]; then ART_REQ_HUMAN=1; fi
+  RELATED_PLAN_REL=""; RELATED_REPORT_REL=""
+  seam_id="$(fm_get "$file" '.seam_id')"
+  if [[ "$ART_KIND" == "seam_plan" && -n "$seam_id" && -n "$dir" ]]; then
+    rfile="$(seam_report_file "$dir" "$seam_id")"
+    if [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}"; then RELATED_REPORT_REL="${rfile#"$root"/}"; fi
+  fi
+  if [[ "$ART_KIND" == "seam_report" && -n "$seam_id" && -n "$dir" ]]; then
+    pfile="$(seam_plan_file "$dir" "$seam_id")"
+    [[ -n "$pfile" ]] && RELATED_PLAN_REL="${pfile#"$root"/}"
+    plan_supports_report "$root" "$RELATED_PLAN_REL" && report_ok=1
+  fi
+  artifact_lifecycle "$root" "$rel"
+  STAGE=""
+  case "$ART_KIND" in
+    master_plan)
+      if ! lc_review_approved_current; then
+        if lc_review_changes_current; then STAGE=master_plan_revision; else STAGE=master_plan_review; fi
+      elif ! lc_human_approved_current; then
+        if lc_human_blocked_current; then STAGE=master_plan_human_blocked
+        elif lc_human_changes_current; then STAGE=master_plan_revision
+        else STAGE=master_plan_human_review; fi
+      else STAGE=master_plan_approved; fi ;;
+    seam_plan)
+      if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
+      elif [[ -n "$RELATED_REPORT_REL" ]]; then STAGE=plan_locked
+      elif ! lc_review_approved_current; then
+        if lc_review_changes_current; then STAGE=plan_revision; else STAGE=plan_review; fi
+      elif [[ "$ART_REQ_HUMAN" == 1 ]] && ! lc_human_approved_current; then
+        if lc_human_blocked_current; then STAGE=plan_human_blocked
+        elif lc_human_changes_current; then STAGE=plan_revision
+        else STAGE=plan_human_review; fi
+      elif [[ "$PLAN_KIND" == "plan_only" ]]; then
+        if ! lc_impl_verified_current; then STAGE=apply_plan_update
+        elif [[ -z "$LC_COMMIT_SHA" ]]; then
+          if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
+        elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
+        else STAGE=complete; fi
+      else
+        if lc_impl_verified_current; then STAGE=report_write
+        elif lc_impl_started_current; then STAGE=implementation_resume
+        else STAGE=implementation; fi
+      fi ;;
+    seam_report)
+      if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
+      elif [[ "$report_ok" != 1 ]]; then STAGE=report_blocked
+      elif ! lc_review_approved_current; then
+        if lc_review_changes_current; then
+          if [[ "$LC_REVIEW_TARGET" == "implementation" ]]; then STAGE=implementation_revision; else STAGE=report_revision; fi
+        else STAGE=report_review; fi
+      elif [[ "$ART_REQ_HUMAN" == 1 ]] && ! lc_human_approved_current; then
+        if lc_human_blocked_current; then STAGE=report_human_blocked
+        elif lc_human_changes_current; then
+          if [[ "$LC_HUMAN_TARGET" == "implementation" ]]; then STAGE=implementation_revision; else STAGE=report_revision; fi
+        else STAGE=report_human_review; fi
+      elif [[ -z "$LC_COMMIT_SHA" ]]; then
+        if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
+      elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
+      else STAGE=complete; fi ;;
+    *) die "unsupported artifact type '$ART_KIND'" ;;
+  esac
+}
+
+# The single routing function: every legal `seams record` invocation for a
+# stage. All read surfaces (`seams state`, rejection messages) and the write
+# surface (`seams record` legality) consume this one function, so the agent
+# never composes a record command from memory and the surfaces cannot diverge.
+# Output lines: record_type|outcome|target|source-hint|use when
+legal_records() {
+  local stage="$1" kind="$2" rev_rec="" hum_rec=""
+  case "$kind" in
+    master_plan) rev_rec=master_plan_review hum_rec=master_plan_human ;;
+    seam_plan)   rev_rec=plan_review        hum_rec=plan_human ;;
+    seam_report) rev_rec=report_review      hum_rec=report_human ;;
+  esac
+  case "$stage" in
+    master_plan_review|master_plan_revision|plan_review|plan_revision)
+      printf '%s|approved||agent-session:<reviewer-session-id>|the reviewer approves the artifact as-is\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|changes_requested||agent-session:<reviewer-session-id>|the reviewer requires another revision\n' "$rev_rec"
+      ;;
+    report_review|report_revision|implementation_revision)
+      printf '%s|approved||agent-session:<reviewer-session-id>|the report reviewer approves the report as-is\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the report reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a code/test/behavior fix is required; reopens implementation\n' "$rev_rec"
+      printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|only the report document needs revision\n' "$rev_rec"
+      ;;
+    master_plan_human_review|master_plan_human_blocked|plan_human_review|plan_human_blocked)
+      printf '%s|approved||discuss-session:<completed-session-id>|the completed /discuss session verdict is approved\n' "$hum_rec"
+      printf '%s|changes_requested||discuss-session:<completed-session-id>|the completed /discuss session verdict requests changes\n' "$hum_rec"
+      printf '%s|failed||monitor:<monitor-id>|the /discuss launch or session failed; never advances the artifact\n' "$hum_rec"
+      printf '%s|cancelled||monitor:<monitor-id>|the /discuss launch or session was cancelled; never advances the artifact\n' "$hum_rec"
+      ;;
+    report_human_review|report_human_blocked)
+      printf '%s|approved||discuss-session:<completed-session-id>|the completed /discuss session verdict is approved\n' "$hum_rec"
+      printf '%s|changes_requested|implementation|discuss-session:<completed-session-id>|the human requires a code/test/behavior fix; reopens implementation\n' "$hum_rec"
+      printf '%s|changes_requested|report|discuss-session:<completed-session-id>|the human requires only report revisions\n' "$hum_rec"
+      printf '%s|failed||monitor:<monitor-id>|the /discuss launch or session failed; never advances the artifact\n' "$hum_rec"
+      printf '%s|cancelled||monitor:<monitor-id>|the /discuss launch or session was cancelled; never advances the artifact\n' "$hum_rec"
+      ;;
+    implementation)
+      printf 'implementation|started||agent-session:<implementer-session-id>|implementation work on the approved plan is beginning\n'
+      ;;
+    implementation_resume)
+      printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
+      ;;
+    apply_plan_update)
+      printf 'implementation|verified||agent-session:<planner-session-id>|the reviewed plan-only update has been applied and checked\n'
+      ;;
+    commit)
+      printf 'commit|committing||agent-session:<github-session-id>|a seam commit is about to be created (restart-safe intent)\n'
+      printf 'commit|committed||commit:<sha>|the seam commit exists; record its SHA\n'
+      ;;
+    commit_reconcile)
+      printf 'commit|committed||commit:<sha>|reconcile the in-progress commit by recording its SHA\n'
+      ;;
+    handoff)
+      printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear\n'
+      if [[ "$kind" == "seam_report" ]]; then
+        printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|CI/review feedback requires a code fix; reopens implementation\n' "$rev_rec"
+        printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|CI/review feedback requires only report revisions\n' "$rev_rec"
+      else
+        printf '%s|changes_requested||agent-session:<reviewer-session-id>|CI/review feedback reopens this plan-only seam\n' "$rev_rec"
+      fi
+      ;;
+    complete)
+      if [[ "$kind" == "seam_report" ]]; then
+        printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a post-handoff finding requires a code fix; reopens the shipped seam\n' "$rev_rec"
+        printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|a post-handoff finding requires only report revisions\n' "$rev_rec"
+      fi
+      ;;
+    report_blocked|plan_locked|superseded|master_plan_approved|report_write) ;;
+  esac
+  # Superseding stays legal for seam artifacts until handoff completes.
+  case "$kind" in
+    seam_plan|seam_report)
+      case "$stage" in
+        complete|superseded|plan_locked) ;;
+        *) printf 'supersede|superseded||agent-session:<coordinator-session-id>|abandon this artifact (terminal)\n' ;;
+      esac ;;
+  esac
+}
+
+print_legal_records() {
+  local rel="$1" stage="$2" kind="$3" any=0 rtype outcome target src use
+  while IFS='|' read -r rtype outcome target src use; do
+    [[ -n "$rtype" ]] || continue
+    any=1
+    printf '  seams record %s --outcome %s%s --source %s\n      use when: %s\n' \
+      "$rel" "$outcome" "${target:+ --target $target}" "$src" "$use"
+  done < <(legal_records "$stage" "$kind")
+  [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
+}
+
+record_role_for() {
+  local rtype="$1" outcome="$2" kind="$3"
+  case "$rtype" in
+    master_plan_review) printf 'master-plan-reviewer' ;;
+    plan_review) printf 'seam-plan-reviewer' ;;
+    report_review) printf 'seam-report-reviewer' ;;
+    *_human) printf 'human' ;;
+    implementation)
+      if [[ "$outcome" == "started" ]]; then printf 'seam-implementer'
+      elif [[ "$kind" == "seam_plan" && "$(printf '%s' "$PLAN_KIND")" == "plan_only" ]]; then printf 'master-planner'
+      else printf 'seam-verifier'; fi ;;
+    commit|handoff) printf 'seam-github' ;;
+    supersede) printf 'coordinator' ;;
+    *) printf 'unknown' ;;
+  esac
+}
+
+record_append() {
+  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9"
+  local lf ts issue
+  lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+  mkdir -p "$(dirname "$lf")"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
+  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" TS="$ts" \
+  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+    || die "failed to append record to ledger"
+}
+
+# seams record <artifact> --outcome <value> --source <structured-evidence>
+# The one mutating durable-state command. The CLI infers the record type from
+# the artifact and its current ledger stage; it rejects any outcome/source
+# combination that is not legal right now and prints the commands that are.
+cmd_record() {
+  local requested="" outcome="" target="" source=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --outcome) outcome="${2:-}"; shift 2 ;;
+      --target)  target="${2:-}"; shift 2 ;;
+      --source)  source="${2:-}"; shift 2 ;;
+      --agent)   shift 2 ;;   # usage-log tag; accepted everywhere
+      -*) die "unknown record option: $1" ;;
+      *) [[ -z "$requested" ]] || die "record takes exactly one artifact"; requested="$1"; shift ;;
+    esac
+  done
+  [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] --source <structured-evidence>"
+  case "$target" in ""|implementation|report) ;; *) die "--target must be implementation|report" ;; esac
+
+  local root dir plan configured_abs file file_dir rel
+  root="$(project_root)"; dir="$(artifact_dir "$root")"; plan="$(seams_plan_path "$root")"
+  local done_value; done_value="$([[ -f "$root/.seams/seams.toml" ]] && yq -p toml -oy -r '.seams.done // ""' "$root/.seams/seams.toml" 2>/dev/null || true)"
+  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) die "session is done; run 'seams set done false' before recording on an artifact" ;; esac
+  file="$(canonical_regular_file "$requested")" || die "artifact must be a regular non-symlink file: $requested"
+  file_dir="$(dirname "$file")"
+  configured_abs=""
+  if [[ -n "$plan" ]]; then
+    case "$plan" in /*) configured_abs="$plan" ;; *) configured_abs="$root/$plan" ;; esac
+    configured_abs="$(canonical_regular_file "$configured_abs" 2>/dev/null || true)"
+  fi
+  local allowed=0 canonical_dir="" canonical_root
+  canonical_root="$(cd "$root" && pwd -P)"
+  [[ -n "$configured_abs" && "$configured_abs" == "$canonical_root"/docs/plans/* && "$file" == "$configured_abs" ]] && allowed=1
+  if [[ -n "$dir" && -d "$dir" ]]; then
+    canonical_dir="$(cd "$dir" && pwd -P)"
+    if [[ "$canonical_dir" == "$canonical_root"/.seams/* && "$file_dir" == "$canonical_dir" ]]; then allowed=1; fi
+  fi
+  [[ "$allowed" == 1 ]] || die "artifact is outside the configured master plan and current artifact folder"
+  validate_record_artifact "$file"
+  local artifact_kind; artifact_kind="$(fm_get "$file" '.artifact')"
+  if [[ "$artifact_kind" == "master_plan" ]]; then
+    [[ -n "$configured_abs" && "$file" == "$configured_abs" ]] || die "master_plan must be the configured master plan (run 'seams set plan <path>' first)"
+  else
+    [[ -n "$canonical_dir" && "$file_dir" == "$canonical_dir" ]] || die "seam artifacts must be in the current artifact folder"
+  fi
+  rel="${file#"$canonical_root"/}"
+
+  artifact_stage "$root" "$rel"
+
+  # Commit re-records: when a commit is already recorded, resolve the SHA and
+  # handle idempotent/conflicting repeats deterministically across restarts.
+  local sha="" src_val=""
+  resolve_commit_source() {
+    [[ "$source" == commit:* ]] || die "committed requires --source commit:<sha>"
+    src_val="${source#commit:}"
+    [[ "$src_val" =~ ^[0-9a-fA-F]{7,40}$ ]] || die "committed requires --source commit:<7-40 hex sha>"
+    sha="$(git -C "$root" rev-parse --verify "$src_val^{commit}" 2>/dev/null || true)"
+    [[ -n "$sha" && "$sha" == "$src_val"* ]] || die "commit SHA is not a commit in this repository"
+    git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || die "commit SHA is not reachable from HEAD"
+  }
+  if [[ "$outcome" == "committed" && -n "$LC_COMMIT_SHA" ]]; then
+    resolve_commit_source
+    [[ "$LC_COMMIT_SHA" == "$sha" ]] && { printf 'already recorded: committed %s for %s\n' "${sha:0:9}" "$rel"; return 0; }
+    die "conflicting commit already recorded: ${LC_COMMIT_SHA:0:9}"
+  fi
+
+  # Idempotency: re-recording an already-current fact is a restart-safe no-op.
+  local noop=0
+  case "$outcome" in
+    approved|approved_with_notes|changes_requested)
+      case "$source" in
+        discuss-session:*)
+          [[ "$LC_HUMAN" == "$outcome" && "$LC_HUMAN_TARGET" == "$target" ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST" && noop=1 ;;
+        agent-session:*)
+          [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST" && noop=1 ;;
+      esac ;;
+    started|verified) [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1 ;;
+    committing) lc_committing_current && noop=1 ;;
+    complete) [[ "$LC_HANDOFF" == "complete" ]] && noop=1 ;;
+    superseded) [[ "$LC_SUPERSEDED" == 1 ]] && noop=1 ;;
+  esac
+  if [[ "$noop" == 1 ]]; then printf 'already recorded: %s for %s\n' "$outcome" "$rel"; return 0; fi
+
+  # Legality: the outcome/target pair must be in the routing function's legal
+  # set for this artifact at this stage.
+  local rtype="" src_hint="" l_rtype l_outcome l_target l_src _l_use
+  while IFS='|' read -r l_rtype l_outcome l_target l_src _l_use; do
+    [[ -n "$l_rtype" ]] || continue
+    [[ "$l_outcome" == "$outcome" && "$l_target" == "$target" ]] || continue
+    rtype="$l_rtype"; src_hint="$l_src"; break
+  done < <(legal_records "$STAGE" "$ART_KIND")
+  if [[ -z "$rtype" ]]; then
+    {
+      printf '[seams] ERROR: '\''%s'\'' is not a legal record for %s at stage '\''%s'\''.\n' "${outcome}${target:+ --target $target}" "$rel" "$STAGE"
+      printf 'The only legal records right now are:\n'
+      print_legal_records "$rel" "$STAGE" "$ART_KIND"
+    } >&2
+    exit 1
+  fi
+
+  # Source: structured evidence with the exact prefix this record requires.
+  # PR prose, checkboxes, chat sentences, and front-matter fields all fail here.
+  local prefix="${src_hint%%:*}" value="${source#*:}"
+  [[ "$source" == "$prefix":* ]] || die "outcome '$outcome' at stage '$STAGE' requires --source $src_hint (got '$source')"
+  [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
+  [[ "$outcome" == "committed" ]] && resolve_commit_source
+
+  local role; role="$(record_role_for "$rtype" "$outcome" "$ART_KIND")"
+  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST"
+  artifact_stage "$root" "$rel"
+  printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
 }
 
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
@@ -811,15 +1250,61 @@ No indexed context for that query.
 
 Try, in order:
 - seams progress              shipped / in flight / anomalies / next
-- seams state                 phase + current seam + locations
+- seams state                 phase + durable stage + current seam + locations
 - master plan: ${master_plan:-(none yet)}   — find the relevant section
 - a seam's meta: seams matter ${afp}<NNNN>-*-plan.md   (or -report.md; read the body only if needed)
 - git log --oneline -15  /  git diff --cached
 EOF
 }
 
+seam_effective_source() {
+  local root="$1" dir="$2" id="$3" pf rf
+  pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"
+  # The later artifact wins while active. Superseding only a report falls back
+  # to its still-active plan; abandoning the whole seam requires superseding both.
+  if [[ -n "$rf" ]] && ! artifact_superseded_rel "$root" "${rf#"$root"/}"; then printf '%s' "$rf"; return; fi
+  if [[ -n "$pf" ]] && ! artifact_superseded_rel "$root" "${pf#"$root"/}"; then printf '%s' "$pf"; return; fi
+}
+
+seam_is_complete() {
+  local root="$1" dir="$2" id="$3" src rel artifact
+  src="$(seam_effective_source "$root" "$dir" "$id")"; [[ -z "$src" ]] && return 0
+  rel="${src#"$root"/}"
+  artifact="$(fm_get "$src" '.artifact')"
+  case "$artifact" in
+    seam_report) ;;
+    seam_plan) [[ "$(fm_get "$src" '.seam_kind')" == "plan_only" ]] || return 1 ;;
+    *) return 1 ;;
+  esac
+  artifact_lifecycle "$root" "$rel"
+  [[ -n "$LC_COMMIT_SHA" && "$LC_HANDOFF" == "complete" ]]
+}
+
+latest_incomplete_seam_id() {
+  local root="$1" dir="$2" f base id last="" seen=" "
+  for f in "$dir"/[0-9]*-*.md; do
+    [[ -e "$f" ]] || continue
+    base="$(basename "$f")"; id="${base%%-*}"
+    [[ "$seen" == *" $id "* ]] && continue
+    seen+="$id "
+    seam_is_complete "$root" "$dir" "$id" && continue
+    [[ -z "$last" || "$id" > "$last" ]] && last="$id"
+  done
+  printf '%s' "$last"
+}
+
 run_state() {
-  local root cf="" issue="" plan="" branch_prefix="" done_value="" done_truthy=0 phase next_action dir
+  local expect=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --expect) expect="${2:-}"; [[ -n "$expect" ]] || die "--expect requires a stage name"; shift 2 ;;
+      --agent) shift 2 ;;
+      *) die "unknown state option: $1" ;;
+    esac
+  done
+  local root cf="" issue="" plan="" plan_abs="" branch_prefix="" done_value="" done_truthy=0
+  local phase="seams_in_progress" stage="fresh_seam" next_action="Carve the next narrow seam from the approved master plan." dir
+  local focus_rel="" focus_kind=""
   root="$(project_root)"; cd "$root"
   cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
   if [[ -n "$cf" ]]; then
@@ -829,29 +1314,99 @@ run_state() {
     done_value="$(yq -p toml -oy -r '.seams.done // ""' "$cf" 2>/dev/null || true)"
   fi
   case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
-  phase="seams_in_progress"; next_action="Carve the next narrow seam from the plan."
-  if [[ -z "$cf" || -z "$issue" ]]; then
-    phase="bootstrap_incomplete"; next_action="Run 'seams setup' to create .seams/seams.toml."
-  elif [[ "$done_truthy" -eq 1 ]]; then
-    phase="finished"; next_action="done=true; all checklist items committed. Nothing to do."
-  elif [[ -z "$plan" || ! -f "$root/$plan" ]]; then
-    phase="needs_master_plan"; next_action="Run the master-plan phase, then record the plan in seams.toml."
-  fi
   dir="$(artifact_dir "$root")"
-  local cur="" cur_plan="" cur_report="" tier="" title="" status="" src="" statusline="" inprog=0 nocur="n/a (no seams yet)"
-  if [[ -n "$dir" && -d "$dir" ]]; then
-    cur="$(latest_seam_id "$dir")"
+
+  if [[ -z "$cf" || -z "$issue" ]]; then
+    phase="bootstrap_incomplete"; stage="setup"; next_action="Run 'seams setup' to create .seams/seams.toml."
+  elif [[ "$done_truthy" -eq 1 ]]; then
+    phase="finished"; stage="finished"; next_action="done=true; the session is complete."
+  elif [[ -z "$plan" ]]; then
+    local candidate="" candidate_count=0 candidate_issue candidate_artifact f
+    for f in "$root"/docs/plans/*.md; do
+      [[ -f "$f" && ! -L "$f" ]] || continue
+      front_matter_is_closed "$f" || continue
+      candidate_artifact="$(fm_get "$f" '.artifact')"; [[ "$candidate_artifact" == "master_plan" ]] || continue
+      candidate_issue="$(fm_get "$f" '.issue')"; [[ "$candidate_issue" == "$issue" ]] || continue
+      candidate="$f"; candidate_count=$((candidate_count + 1))
+    done
+    phase="needs_master_plan"
+    if [[ "$candidate_count" -eq 1 ]]; then
+      plan="${candidate#"$root"/}"; stage="master_plan_unrecorded"
+      next_action="Record the existing master-plan draft with 'seams set plan $plan'; do not recreate or re-review it yet."
+    elif [[ "$candidate_count" -gt 1 ]]; then
+      stage="master_plan_selection"; next_action="Choose the intended existing master-plan draft and record it with 'seams set plan <path>'; do not create another."
+    else
+      stage="master_plan"; next_action="Write the master plan, then record it with 'seams set plan <path>'."
+    fi
+  else
+    case "$plan" in /*) plan_abs="$plan" ;; *) plan_abs="$root/$plan" ;; esac
+    if [[ ! -f "$plan_abs" ]]; then
+      phase="needs_master_plan"; stage="master_plan"; next_action="Create the configured master plan at $plan."
+    elif ! front_matter_is_closed "$plan_abs" || [[ "$(fm_get "$plan_abs" '.artifact')" != "master_plan" ]]; then
+      phase="needs_master_plan"; stage="master_plan_invalid"; next_action="Repair the configured master plan's closed YAML front matter and artifact type (artifact: master_plan)."
+    else
+      artifact_stage "$root" "${plan_abs#"$root"/}"
+      case "$STAGE" in
+        master_plan_review)
+          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          next_action="Launch the master-plan reviewer for $plan; the reviewer records its own verdict as its final act." ;;
+        master_plan_revision)
+          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          next_action="Revise the master plan per the recorded findings; editing the file automatically reopens review." ;;
+        master_plan_human_review)
+          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          next_action="Open /discuss for $plan, then record the completed session verdict." ;;
+        master_plan_human_blocked)
+          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
+        master_plan_approved) ;;
+      esac
+    fi
+  fi
+
+  local cur="" cur_plan="" cur_report="" active_plan="" active_report="" tier="" title="" status="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
+  if [[ "$phase" == "seams_in_progress" && -n "$dir" && -d "$dir" ]]; then
+    cur="$(latest_incomplete_seam_id "$root" "$dir")"
     if [[ -n "$cur" ]]; then
       cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
-      src="${cur_report:-$cur_plan}"
-      title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
-      if [[ -n "$cur_report" ]] && is_committed "$cur_report"; then
-        nocur="none in progress — last committed $cur; next is a fresh seam (no plan yet)"
-      else
-        inprog=1
-        if [[ -n "$cur_report" ]]; then statusline="${status:-reported} (not committed)"; else statusline="${status:-planned}"; fi
-      fi
+      [[ -n "$cur_plan" ]] && ! artifact_superseded_rel "$root" "${cur_plan#"$root"/}" && active_plan="$cur_plan"
+      [[ -n "$cur_report" ]] && ! artifact_superseded_rel "$root" "${cur_report#"$root"/}" && active_report="$cur_report"
+      src="${active_report:-$active_plan}"; inprog=1
+      title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
+      focus_rel="${src#"$root"/}"
+      artifact_stage "$root" "$focus_rel"
+      stage="$STAGE"; status="$STAGE"; focus_kind="$ART_KIND"
+      [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
+      case "$STAGE" in
+        plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
+        plan_revision) next_action="Resume the seam planner with the recorded findings; editing the plan file automatically reopens review." ;;
+        plan_human_review) next_action="Open /discuss for the Tier 3 seam plan, then record the completed session verdict." ;;
+        plan_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
+        implementation) next_action="Launch the seam implementer for the approved plan; it records started as its first act." ;;
+        implementation_resume) next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass." ;;
+        apply_plan_update) next_action="Apply the reviewed plan-only update to the master plan, then record verified." ;;
+        report_write) next_action="Write the seam report for the verified implementation." ;;
+        report_blocked) next_action="Repair or complete the matching approved, verified seam plan before this report can advance." ;;
+        report_review) next_action="Launch the seam-report reviewer for $focus_rel; the reviewer records its own verdict (changes always carry --target)." ;;
+        report_revision) next_action="Revise the seam report per the recorded findings; editing the report automatically reopens review." ;;
+        implementation_revision) next_action="Route the recorded findings to the implementer; re-verify, update the report, and re-run report review." ;;
+        report_human_review) next_action="Open /discuss for the Tier 3 seam report, then record the completed session verdict." ;;
+        report_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
+        commit) next_action="Record commit intent, create the seam commit, then record its SHA." ;;
+        commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress commit, then record its SHA." ;;
+        handoff) next_action="Complete the PR/CI/automated-review handoff, then record complete." ;;
+        *) next_action="Follow the legal records below for $focus_rel." ;;
+      esac
+    else
+      local last; last="$(latest_seam_id "$dir")"
+      [[ -n "$last" ]] && nocur="none in progress — last seam $last is shipped or superseded; next is a fresh seam"
     fi
+  fi
+
+  if [[ -n "$expect" ]]; then
+    [[ "$stage" == "$expect" ]] || die "expected stage '$expect' but the durable stage is '$stage'"
+    printf 'stage: %s\n' "$stage"
+    return 0
   fi
 
   cat <<EOF
@@ -859,20 +1414,26 @@ run_state() {
 
 ## State
 phase:        $phase
+stage:        $stage
 next_action:  $next_action
 EOF
   if [[ "$inprog" == 1 ]]; then
     local pl="(none yet)" rp="(none yet)"
-    [[ -n "$cur_plan" ]]   && pl="${cur_plan#$root/}"
-    [[ -n "$cur_report" ]] && rp="${cur_report#$root/}"
+    [[ -n "$active_plan" ]] && pl="${active_plan#$root/}"
+    [[ -n "$active_report" ]] && rp="${active_report#$root/}"
     printf 'current_seam: %s\n' "$cur"
-    printf '  %-8s %s\n' 'title:'  "${title:-(untitled)}"
-    printf '  %-8s %s\n' 'tier:'   "${tier:-?}"
-    printf '  %-8s %s\n' 'status:' "$statusline"
-    printf '  %-8s %s\n' 'plan:'   "$pl"
+    printf '  %-8s %s\n' 'title:' "${title:-(untitled)}"
+    printf '  %-8s %s\n' 'tier:' "${tier:-?}"
+    printf '  %-8s %s\n' 'status:' "${status:-?}"
+    [[ -n "$commit_disp" ]] && printf '  %-8s %s\n' 'commit:' "$commit_disp"
+    printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"
   else
     printf 'current_seam: %s\n' "$nocur"
+  fi
+  if [[ -n "$focus_rel" && -n "$focus_kind" ]]; then
+    printf '\n## Legal Records (the only mutations allowed right now)\n'
+    print_legal_records "$focus_rel" "$stage" "$focus_kind"
   fi
   local af="(none)"; [[ -n "$dir" ]] && af="${dir#$root/}/"
   cat <<EOF
@@ -892,41 +1453,42 @@ cmd_progress() {
   dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"; plan="$(seams_plan_path "$root")"
   [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
   local -a ids=(); local f base id
-  for f in "$dir"/[0-9]*-*-plan.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
+  for f in "$dir"/[0-9]*-*.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
   [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
-  # pass 1: highest committed id (to detect stranded earlier seams)
-  local id rf commit max_committed=""
+  local max_shipped="" src
   for id in ${ids[@]+"${ids[@]}"}; do
-    rf="$(seam_report_file "$dir" "$id")"; commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
-    if [[ -n "$commit" && "$commit" != "null" ]]; then [[ -z "$max_committed" || "$id" > "$max_committed" ]] && max_committed="$id"; fi
+    src="$(seam_effective_source "$root" "$dir" "$id")"; [[ -n "$src" ]] || continue
+    if seam_is_complete "$root" "$dir" "$id"; then [[ -z "$max_shipped" || "$id" > "$max_shipped" ]] && max_shipped="$id"; fi
   done
-  # pass 2: classify
-  local shipped="" inflight="" anomalies="" next_seam="" n_ship=0 n_fly=0 n_anom=0 pf src tier title ch status stg ns plrel rprel
+  local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
+  local pf rf commit tier title ch stg ns plrel rprel
   for id in ${ids[@]+"${ids[@]}"}; do
-    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="${rf:-$pf}"
-    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
-    commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
-    ns=""; [[ -n "$rf" ]] && ns="$(fm_get "$rf" '.next_seam')"
-    [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"   # keep the highest seam's next_seam (loop ascends)
+    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
+    if [[ -z "$src" ]]; then superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1)); continue; fi
+    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
+    ns="$(fm_get "$src" '.next_seam')"
+    [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"
+    # Lifecycle facts come from the records ledger, never from front matter.
+    artifact_stage "$root" "${src#"$root"/}"
+    commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
-    if [[ -n "$commit" && "$commit" != "null" ]]; then
+    if seam_is_complete "$root" "$dir" "$id"; then
       shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
-    elif [[ -n "$max_committed" && "$id" < "$max_committed" ]]; then
-      anomalies+="$(printf '%s  %s  \"%s\"\n      reported but never committed while later seams are committed — likely stranded.\n      plan:    %s\n      report:  %s\n      recommended: review its report + diff, then commit it, mark it superseded, or remove the artifact; reconcile before carving new seams.' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
+    elif [[ -n "$max_shipped" && "$id" < "$max_shipped" ]]; then
+      anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
-      if [[ -z "$rf" ]]; then stg="${status:-planned} (no report yet)"; else stg="${status:-reported} (not committed)"; fi
+      stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
     fi
   done
-  [[ -n "$shipped" ]] || shipped=$'(none yet)\n'
-  [[ -n "$inflight" ]] || inflight=$'(none)\n'
+  [[ -n "$shipped" ]] || shipped=$'(none yet)\n'; [[ -n "$inflight" ]] || inflight=$'(none)\n'
   printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
   printf '## Shipped (%s committed)\n' "$n_ship"
-  printf '%-6s %-9s %-5s %-11s %s\n' 'seam' 'item' 'tier' 'commit' 'title'
-  printf '%s\n' "$shipped"
+  printf '%-6s %-9s %-5s %-11s %s\n' 'seam' 'item' 'tier' 'commit' 'title'; printf '%s\n' "$shipped"
   printf '## In flight (%s)\n%s\n' "$n_fly" "$inflight"
   [[ "$n_anom" -gt 0 ]] && printf '## ⚠ Anomalies (%s)\n%s\n' "$n_anom" "$anomalies"
+  [[ "$n_super" -gt 0 ]] && printf '## Superseded (%s)\n%s\n' "$n_super" "$superseded"
   printf '## Next\n%s\n\n' "${next_seam:-(no next_seam recorded — carve from the master plan)}"
   cat <<EOF
 ## Where to look
@@ -947,22 +1509,27 @@ cmd_info() {
   [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
   local pf rf; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
-  local src="${rf:-$pf}" title tier status ch depends commit review verif nextseam plrel rprel cflist
-  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; status="$(fm_get "$src" '.status')"
+  local src; src="$(seam_effective_source "$root" "$dir" "$seam")"; src="${src:-${rf:-$pf}}"
+  local title tier status ch depends commit review verif nextseam handoff disposition plrel rprel cflist
+  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
   ch="$(fm_get "$src" '.checklist_ids | join(", ")')"
   depends="$(fm_get "${pf:-$src}" '.depends_on | join(", ")')"
-  if [[ -n "$rf" ]]; then
-    commit="$(fm_get "$rf" '.commit')"; review="$(fm_get "$rf" '.review_verdict')"
-    verif="$(fm_get "$rf" '.verification_summary')"; nextseam="$(fm_get "$rf" '.next_seam')"
-  fi
+  # Lifecycle facts come from the records ledger, never from front matter.
+  artifact_stage "$root" "${src#"$root"/}"
+  status="$STAGE"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
+  commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
+  verif="$(fm_get "$src" '.verification_summary')"; nextseam="$(fm_get "$src" '.next_seam')"
+  if artifact_superseded_rel "$root" "${src#"$root"/}"; then disposition="superseded"; elif seam_is_complete "$root" "$dir" "$seam"; then disposition="shipped"; else disposition="in_flight"; fi
   printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
   printf '%-13s %s\n' 'title:'     "${title:-(none)}"
   printf '%-13s %s\n' 'checklist:' "${ch:-(none)}"
   printf '%-13s %s\n' 'tier:'      "${tier:-?}"
   printf '%-13s %s\n' 'status:'    "${status:-?}"
+  printf '%-13s %s\n' 'disposition:' "$disposition"
   [[ -n "$depends"  && "$depends"  != "null" ]] && printf '%-13s %s\n' 'depends_on:'   "$depends"
   [[ -n "$review"   && "$review"   != "null" ]] && printf '%-13s %s\n' 'review:'       "$review"
   [[ -n "$commit"   && "$commit"   != "null" ]] && printf '%-13s %s\n' 'commit:'       "$commit"
+  [[ -n "$handoff"  && "$handoff"  != "null" ]] && printf '%-13s %s\n' 'handoff:'      "$handoff"
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
   [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf '%-13s %s\n' 'next_seam:'    "$nextseam"
   plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
@@ -995,7 +1562,8 @@ cmd_diff() {
     printf -v seam '%04d' "$((10#$ref))"
     rf="$(seam_report_file "$dir" "$seam")"; pf="$(seam_plan_file "$dir" "$seam")"
     [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
-    commit=""; [[ -n "$rf" ]] && commit="$(fm_get "$rf" '.commit')"
+    local diff_src; diff_src="${rf:-$pf}"
+    commit="$(artifact_commit_sha "$root" "${diff_src#"$root"/}")"
     if [[ -n "$commit" && "$commit" != "null" ]]; then
       git -C "$root" show "$commit"
     else
@@ -1007,7 +1575,20 @@ cmd_diff() {
   fi
 }
 
-# seams set <key> <value> — mutate seams.toml via a validated fçade so agents never
+all_non_superseded_seams_complete() {
+  local root="$1" dir f base id seen=" "
+  dir="$(artifact_dir "$root")"; [[ -z "$dir" || ! -d "$dir" ]] && return 0
+  for f in "$dir"/[0-9]*-*.md; do
+    [[ -e "$f" ]] || continue
+    base="$(basename "$f")"; id="${base%%-*}"
+    [[ "$seen" == *" $id "* ]] && continue
+    seen+="$id "
+    seam_is_complete "$root" "$dir" "$id" || return 1
+  done
+  return 0
+}
+
+# seams set <key> <value> — mutate seams.toml via a validated facade so agents never
 # touch toml structure. Keys: plan|done|issue|branch_prefix.
 cmd_set() {
   local key="${1:-}" val="${2:-}"
@@ -1017,8 +1598,12 @@ cmd_set() {
   case "$key" in
     plan)
       [[ -n "$val" ]] || die "usage: seams set plan <path>"
-      local abs; case "$val" in /*) abs="$val" ;; *) abs="$root/$val" ;; esac
-      [[ -f "$abs" ]] || die "plan file not found: $val"
+      local abs canonical_root canonical_plan
+      case "$val" in /*) abs="$val" ;; *) abs="$root/$val" ;; esac
+      canonical_root="$(cd "$root" && pwd -P)"
+      canonical_plan="$(canonical_regular_file "$abs")" || die "plan must be a regular non-symlink file: $val"
+      [[ "$canonical_plan" == "$canonical_root"/docs/plans/* ]] || die "plan must be inside docs/plans/"
+      val="${canonical_plan#"$canonical_root"/}"
       val="$val" yq -p toml -o toml -i '.seams.plan = strenv(val)' "$cf"; log "plan = $val" ;;
     done)
       local b
@@ -1027,10 +1612,17 @@ cmd_set() {
         false|0|no) b=false ;;
         *) die "done must be true/false (got: $val)" ;;
       esac
+      if [[ "$b" == "true" ]] && ! all_non_superseded_seams_complete "$root"; then
+        die "cannot set done=true while a non-superseded seam is incomplete"
+      fi
       yq -p toml -o toml -i ".seams.done = $b" "$cf"; log "done = $b" ;;
-    issue|branch_prefix)
-      [[ -n "$val" ]] || die "usage: seams set $key <value>"
-      val="$val" yq -p toml -o toml -i ".seams.$key = strenv(val)" "$cf"; log "$key = $val" ;;
+    issue)
+      [[ -n "$val" ]] || die "usage: seams set issue <value>"
+      [[ "$val" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$val" != "." && "$val" != ".." ]] || die "issue must be one safe path component"
+      val="$val" yq -p toml -o toml -i '.seams.issue = strenv(val)' "$cf"; log "issue = $val" ;;
+    branch_prefix)
+      [[ -n "$val" ]] || die "usage: seams set branch_prefix <value>"
+      val="$val" yq -p toml -o toml -i '.seams.branch_prefix = strenv(val)' "$cf"; log "branch_prefix = $val" ;;
     *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix)" ;;
   esac
 }
@@ -1052,14 +1644,14 @@ cmd_summary() {
   [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
   local pf rf src; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
-  src="${rf:-$pf}"
+  src="$(seam_effective_source "$root" "$dir" "$seam")"; src="${src:-${rf:-$pf}}"
   local title tier ch status commit verif nextseam stat
   title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
-  ch="$(fm_get "$src" '.checklist_ids | join(",")')"; status="$(fm_get "$src" '.status')"
-  commit=""; verif=""; nextseam=""
-  if [[ -n "$rf" ]]; then
-    commit="$(fm_get "$rf" '.commit')"; verif="$(fm_get "$rf" '.verification_summary')"; nextseam="$(fm_get "$rf" '.next_seam')"
-  fi
+  ch="$(fm_get "$src" '.checklist_ids | join(",")')"
+  # Lifecycle facts come from the records ledger, never from front matter.
+  artifact_stage "$root" "${src#"$root"/}"
+  status="$STAGE"; commit="$LC_COMMIT_SHA"
+  verif="$(fm_get "$src" '.verification_summary')"; nextseam="$(fm_get "$src" '.next_seam')"
   if [[ -n "$commit" && "$commit" != "null" ]]; then stat="committed ${commit:0:9}"; else stat="${status:-in progress}"; fi
   printf 'Seam %s · %s · T%s · %s — %s\n' "$seam" "${ch:-?}" "${tier:-?}" "$stat" "${title:-?}"
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf 'Verify: %s\n' "$verif"
@@ -1258,7 +1850,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|summary|set|get|ask|render|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|summary|set|get|ask|render|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -1269,6 +1861,7 @@ case "$cmd" in
   build) shift; cmd_build "$@" ;;
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
+  record) shift; cmd_record "$@" ;;
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;

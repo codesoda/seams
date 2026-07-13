@@ -97,6 +97,16 @@ verify_common_setup() {
   assert_file "$repo/.pi/agents/seam-planner.md"
   grep -q '{{@' "$repo/.pi/agents/seam-planner.md" && fail "unbaked include marker in seam-planner.md"
   grep -q '^# Approval Tiers' "$repo/.pi/agents/seam-planner.md" || fail "project config not baked into seam-planner.md"
+  grep -q 'seams record' "$repo/.pi/agents/coordinator.md" || fail "durable record routing missing from baked coordinator"
+  grep -q 'seams transition' "$repo/.pi/agents/coordinator.md" && fail "obsolete 'seams transition' in baked coordinator"
+  grep -q 'seams gate' "$repo/.pi/agents/coordinator.md" && fail "obsolete 'seams gate' in baked coordinator"
+  grep -q -- '--verdict-options' "$repo/.pi/agents/coordinator.md" || fail "Tier 3 discuss verdict options missing from baked coordinator"
+  grep -q 'session.done.*payload.verdict' "$repo/.pi/agents/coordinator.md" || fail "Tier 3 discuss final verdict handling missing from baked coordinator"
+  grep -q 'artifact: master_plan' "$repo/.pi/agents/master-planner.md" || fail "master-plan identity schema missing from baked planner"
+  grep -q 'records ledger' "$repo/.pi/agents/seam-reporter.md" || fail "records-ledger model missing from baked reporter"
+  grep -q 'handoff_status:' "$repo/.pi/agents/seam-reporter.md" && fail "obsolete lifecycle front matter in baked reporter"
+  grep -q 'fixup_commit' "$repo/.pi/agents/seam-github.md" || fail "post-commit fixup route missing from baked GitHub agent"
+  grep -q 'Approved Plan-Only Seam Application' "$repo/.pi/agents/master-planner.md" || fail "plan-only staging owner missing from baked master planner"
 
   # Granular support agents stay read-only and persist full transcripts through
   # Pi's normal session-dir precedence (no project-specific session_dir).
@@ -168,7 +178,10 @@ test_existing_plan() {
   verify_common_setup "$repo" existing-plan
   assert_expected_config existing-plan "$repo"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "existing plan"
-  assert_eq "$(phase_of "$repo")" "seams_in_progress" "existing plan phase"
+  # An existing recorded plan still needs its approvals in the records ledger
+  # before seam carving begins — no projection from file existence or prose.
+  assert_eq "$(phase_of "$repo")" "needs_master_plan" "existing plan phase"
+  assert_eq "$(state_field "$repo" stage)" "master_plan_review" "existing plan stage"
   assert_state_field "$repo" artifact_folder .seams/existing-plan/
   assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/existing-plan-
@@ -186,7 +199,9 @@ test_already_setup_one_seam() {
   assert_expected_config already-setup-one-seam "$repo"
   assert_file "$repo/.seams/already-setup-one-seam/0001-CH-001-first-thing-report.md"
   assert_eq "$(yq -p toml -oy -r '.seams.plan' "$repo/.seams/seams.toml")" "$plan" "already setup plan"
-  assert_eq "$(phase_of "$repo")" "seams_in_progress" "already setup phase"
+  # Without ledger records, prior artifacts prove nothing: approvals must be
+  # recorded before the session is back in seams_in_progress.
+  assert_eq "$(phase_of "$repo")" "needs_master_plan" "already setup phase"
   assert_state_field "$repo" artifact_folder .seams/already-setup-one-seam/
   assert_state_field "$repo" master_plan "$plan"
   assert_state_field "$repo" branch_prefix feat/already-setup-one-seam-

@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `seams record <artifact> --outcome <value> --source <structured-evidence>` —
+  the single mutating durable-state command. Reviewer verdicts, required human
+  `/discuss` verdicts (including durable failed/cancelled attempts), the
+  implementation/verification boundary, the two-phase commit (intent + SHA
+  validated via `rev-parse` and ancestor checks), post-commit handoff, and
+  superseding are appended as digest-bound records to
+  `.seams/<issue>/records/ledger.jsonl`. Editing an approved artifact makes its
+  approvals stale and routes it back to review; free-text/PR-prose evidence is
+  rejected. One internal routing function feeds every surface: `seams state`
+  prints the exact legal record commands per stage and illegal records fail by
+  printing them.
+- `seams state --expect <stage>` for scripted stage assertions.
+- Evidence owners record their own outcomes: reviewers, verifiers, the
+  implementer, and the GitHub agent run `seams record` inside their own
+  sessions; the coordinator records only `/discuss` outcomes and superseding.
+
+### Changed
+- Artifact front matter is demoted to static identity/description metadata.
+  Lifecycle fields (`status`, `review_verdict`, `human_approval`,
+  `implementation_status`, `commit`, `handoff_status`, `revision_target`) are
+  removed from templates and ignored by the CLI; `seams progress`, `seams info`,
+  `seams summary`, and `seams diff` derive lifecycle truth from the records
+  ledger. Approved plan documents are immutable — checklist/progress rollup is
+  derived from static `checklist_ids` plus ledger commit/handoff records, so
+  shipping seams requires no plan-document edits.
+- `seams set plan` records the draft path first; review and human approval are
+  recorded after, in the ledger.
+
+### Removed
+- Legacy front-matter lifecycle projections (a configured plan or committed
+  report is no longer assumed approved without ledger records). No public
+  `seams transition`, `seams gate`, or `seams checkpoint` command families ship;
+  the uncommitted `transition` state machine semantics were consolidated behind
+  `seams record`.
 - Five granular Haiku support agents for bounded file discovery, call-site
   tracing, pattern search, test inventory, and adversarial claim challenges.
   Eligible planners and plan reviewers launch a runtime-allowlisted nested batch;

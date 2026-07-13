@@ -10,7 +10,6 @@ artifact: seam_plan
 issue: GH-000
 seam_id: "0001"
 title: "Short title"
-status: planned
 tier: 1
 tier_rationale: "Tier 1 because this is docs/config/test-only per **Approval Tiers**."
 checklist_ids: ["CH-001"]
@@ -29,6 +28,7 @@ depends_on: []
 expected_files: []
 risk_flags: []
 requires_human_approval: false
+seam_kind: implementation # implementation | plan_only
 created_by: seam_planner
 created_at: "YYYY-MM-DD"
 ---

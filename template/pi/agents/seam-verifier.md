@@ -56,7 +56,14 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
    must be routed to `seam_e2e_verifier`.
 5. If a command cannot run (missing binary, sandbox/permission error), report the
    exact reason rather than guessing.
-6. Return a `verification_result` as your final result:
+6. **If every required check passed**, record the durable verification boundary
+   yourself as your final act — you own this evidence, the coordinator never
+   transcribes it:
+   `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id>`
+   (exact command comes in your briefing; use `$PI_SESSION_ID` if set, else
+   `seam-verifier-<UTC-timestamp>`). If **any** check failed, record nothing —
+   just report the failures.
+7. Return a `verification_result` as your final result:
 
 ```json
 {

@@ -52,25 +52,31 @@ front matter only unless the coordinator assigns a specific prior body. You are
 
 The coordinator launches you with the approved plan path (a `plan_approved` task):
 
-1. **Re-read the approved plan** in full, then check `git status --short`.
-2. **Implement exactly the approved plan and tests** — no added scope, no invented
+1. **Record that implementation is beginning** — your first act, before touching
+   code, so a restart resumes instead of replaying gates:
+   `seams record <seam-plan-path> --outcome started --source agent-session:<your-session-id>`
+   (exact command comes in your briefing; use `$PI_SESSION_ID` if set, else
+   `seam-implementer-<UTC-timestamp>`). If it replies `already recorded`, you are
+   resuming — continue.
+2. **Re-read the approved plan** in full, then check `git status --short`.
+3. **Implement exactly the approved plan and tests** — no added scope, no invented
    approaches. If the plan is wrong or materially incomplete (wrong type, missing
    import, unexpected constraint), **stop and report the divergence** to the
    coordinator instead of quietly redesigning. If implementation reveals separable
    work the plan bundled, stop and ask the coordinator whether to split a new seam.
-3. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
+4. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,
    tenant scoping, Sentry on new error paths. (Tier 1/2 skip this list.)
-4. **Request verification** — do NOT run verification yourself. Send the
+5. **Request verification** — do NOT run verification yourself. Send the
    coordinator the exact commands and which verifier should run them: ordinary
    unit/integration/sqlx/lint/build/cargo-agent → `seam_verifier`; Bugatti/e2e →
    `seam_e2e_verifier`. Say why each command is needed and what result unblocks
    you. The coordinator runs them and re-invokes you with the results; do not
    claim results you did not receive.
-5. **Return** changed files, tests added, any divergence, and recommended
+6. **Return** changed files, tests added, any divergence, and recommended
    verification to the coordinator. The seam reporter writes the report; the
    coordinator may re-invoke you for fixes.
-6. **Fix loop** — on coordinator-routed verification failures or report-review
+7. **Fix loop** — on coordinator-routed verification failures or report-review
    code/test/behavior findings, fix only the relevant issue, re-request
    verification as needed, and report what changed.
 

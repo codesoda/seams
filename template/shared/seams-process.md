@@ -1,6 +1,6 @@
 # SEAMS Process
 
-SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently.
+SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently. Reviewer, required-human, implementation, commit, and post-commit handoff boundaries are durable records in an append-only ledger, written with `seams record` by whoever owns the evidence and read back with `seams state`, so a fresh coordinator resumes at the next unfinished action. Records bind each artifact's content digest: editing an approved artifact automatically routes it back to review, and no prose, checkbox, or front-matter field ever counts as approval.
 
 You are an agent in a SEAMS session. Follow this process.
 
@@ -70,12 +70,12 @@ New items get stable IDs, tracked like everything else. Proposed scope changes g
 
 ## Plan Maintenance
 
-Plan document is the committed source of truth, modified only through the seam process:
+Plan document is the committed source of truth, and once approved it is **immutable outside the seam process**:
 
-- Plan changes proposed in seam plans, applied after review.
+- Plan changes are proposed in seam plans and applied only via an approved `plan_only` seam; any other edit makes the plan's approval stale and forces full re-review (`seams state` routes it back).
 - No agent edits the plan document directly outside a reviewed seam.
-- Plan includes checkboxes, traceability notes, progress log, status summary at top.
-- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit to the checklist ID.
+- Progress, checklist rollup, and traceability are **derived, not written**: each seam plan's static `checklist_ids` plus the ledger's commit/handoff records let `seams progress` report exactly which checklist items shipped, in which seam, at which commit. Ticking a checklist item never requires editing the approved plan.
+- Each checklist item in the plan: goal, why it matters, expected code areas, risks/open questions, and a stable `CH-NNN` ID that seam artifacts reference.
 
 ## Mid-Implementation Divergence
 
@@ -96,4 +96,5 @@ A checklist item is complete only when:
 - Seam report written and reviewed (if code changed).
 - Verification run.
 - Seam staged and committed.
-- Plan document updated with progress and traceability notes.
+- Required PR, CI, and automated-review handoff is complete.
+- Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.

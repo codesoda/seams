@@ -96,7 +96,7 @@ seams progress   # every seam: shipped (committed) / in flight / where to look
 and include the relevant lines verbatim in every subagent briefing (phase,
 current_seam and its stage, artifact_folder, master_plan, branch, and the
 shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
-seam transition, a commit, or a user-requested checkpoint — not before each
+new ledger record, a commit, or a user-requested checkpoint — not before each
 subagent launch.
 
 - Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
@@ -146,8 +146,18 @@ you launch the right subagent for each and relay the result.
 
 ## Determine the Stage and Act
 
-Act on the `phase:` from the state packet. Keep the user informed and persist
-progress to artifacts. Within `seams_in_progress`, keep carving and shipping seams
+Act on both `phase:` and `stage:` from the state packet. `stage` is the durable
+restart route: perform its `next_action` and never replay an earlier approved
+review or accepted human gate. `seams state` prints the exact legal
+`seams record` commands for the current stage — copy them, never compose one
+from memory. Specialists record the outcomes they own (reviewers/verifiers/
+implementer/GitHub agent run `seams record` inside their own session); you record
+only what you own the evidence for: completed `/discuss` verdicts
+(`discuss-session:<id>`), failed or cancelled `/discuss` attempts
+(`monitor:<id>`), and superseding an abandoned artifact. After every
+state-changing result, rerun `seams state` and confirm it advanced to the
+expected stage before launching the next specialist. Keep the user informed
+and persist progress to artifacts. Within `seams_in_progress`, keep carving and shipping seams
 **continuously** — do not stop and ask between Tier 1/2 seams; pause only for a
 Tier 3 human gate (resume automatically once approved), a genuine blocker/decision,
 or when the plan is complete.
@@ -156,20 +166,39 @@ or when the plan is complete.
 
 ```text
 needs_master_plan
-  master-planner → master-plan-reviewer        ↺ revise/re-review until Approve
-  → ⛔ /discuss human gate → record seams.plan
+  master-planner → record seams.plan → master-plan-reviewer ↺ until Approve
+  (reviewer records approval) → ⛔ /discuss → you record the human verdict
 
 seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete)
   plan   seam-planner → seam-plan-reviewer       ↺ until Approve
-         └ Tier 3 → ⛔ /discuss gate before implement
-  build  seam-implementer → seam-verifier (+ seam-e2e-verifier)
-         → seam-reporter → seam-report-reviewer  ↺ findings → resume implementer
-         └ Tier 3 → ⛔ /discuss gate before commit
-  ship   seam-github: commit → PR → watch CI
+         └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before implement
+  build  seam-implementer (records started) → seam-verifier (+ seam-e2e-verifier)
+         (verifier records verified) → seam-reporter → seam-report-reviewer ↺ findings
+         └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before commit
+  ship   seam-github: records committing → commit → records committed SHA → PR → watch CI
+         → records complete when all-clear
          └ CI fail → resume seam-implementer with the failure   ↺
 
 finished   seams.done = true
 ```
+
+**Cold-start stage routing:** `master_plan` creates/records a draft;
+`master_plan_unrecorded` records the discovered draft path without recreating it;
+`master_plan_selection` asks the user only if multiple matching drafts are
+ambiguous; `master_plan_review` launches the reviewer; `master_plan_revision` resumes the
+planner; `*_human_review` opens `/discuss`; `plan_review`/`plan_revision` route to
+the seam planner-reviewer loop; `implementation` launches the implementer (it
+records `started` as its first act); `implementation_resume` resumes/reconstructs
+implementation; `apply_plan_update` launches the master planner for the approved
+plan-only edit; `report_write` recovers the verifier result or reruns the declared
+verification before launching the reporter; `report_review`/`report_revision`/
+`implementation_revision` route the recorded target; `commit`/`commit_reconcile`
+route seam-github (which records `committing`, then `committed` with the SHA);
+`handoff` resumes PR/CI/review monitoring; `*_human_blocked` means a `/discuss`
+attempt failed or was cancelled — diagnose once, retry at most once, then stop and
+ask the user; `fresh_seam` carves next. Follow `next_action` if a new stage is
+added. Never send an artifact back to a reviewer when state already shows that
+reviewer approved it.
 
 ### phase: needs_master_plan → Master-Plan Phase
 
@@ -182,15 +211,22 @@ The master plan (`docs/plans/…`) must exist and be approved before seams begin
 2. Launch `master-planner` with the issue key/URL and branch prefix (from
    `seams state`), the steering from your clarify step, and any clarifying answers. If it returns `clarifying_questions`, relay them to the user
    and **resume** the planner with the answers.
-3. When it returns `master_plan`, launch `master-plan-reviewer` with the plan path
-   and issue reference. Relay numbered findings back by **resuming** the planner
-   (revision request); re-review by **resuming** the reviewer; loop until
-   `Approve`. (Do not read the plan body yourself to pre-empt the reviewer.)
-4. **Human gate via `/discuss`** (see below): present the approved master plan.
-   Route any feedback back through planner → reviewer until the user is satisfied.
-5. Record the approved plan: `seams set plan docs/plans/…`.
-6. Tell the user the master plan is approved and recorded, then stop — the next
-   stage carves the first seam.
+3. When it returns `master_plan`, immediately record the draft path with
+   `seams set plan docs/plans/…`; this preserves the candidate across restarts but
+   does **not** approve it. Launch `master-plan-reviewer` with that path and issue.
+4. The reviewer records its own verdict in the ledger as its final act (brief it
+   with the exact `seams record` command from `seams state`). On
+   `changes_requested`, resume the planner with the findings — its edits
+   automatically reopen review (records are digest-bound) — then resume the
+   reviewer. Loop until the ledger shows approval. (Do not read the body to
+   pre-empt the reviewer, and never record a reviewer verdict yourself.)
+5. **Human gate via `/discuss`** (see below). If feedback requires edits, route
+   planner → reviewer again; edits reopen review automatically. On the completed
+   session's explicit approval verdict, immediately run the
+   `seams record <master-plan> --outcome approved --source discuss-session:<session-id>`
+   command shown by `seams state`.
+6. Rerun `seams state`; it must show `phase: seams_in_progress` before carving the
+   first seam. Tell the user the plan is approved and recorded, then continue.
 
 ### phase: seams_in_progress → Carve & Ship Seams
 
@@ -206,53 +242,78 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
 
 **Phase A — Plan.**
 1. Launch `seam-planner` with the seam ID, master-plan scope area(s), critical
-   files, and tier/gate expectation.
-2. Launch `seam-plan-reviewer` with the returned `seam_plan` path; relay findings
-   back by **resuming** the planner; **resume** the reviewer to re-review; loop
-   until `Approve`. If it exceeds ~5 rounds, stop and tell the user (the slice may
-   be too big / spec ambiguous).
-3. **Tier gate**: Tier 1/2 → proceed. Tier 3 → run the `/discuss` human gate on
-   the seam plan before implementation starts (see **Tier Gates & `/discuss`**
-   below). The planner/reviewer classify the tier; you just apply the gate. Route
-   substantive feedback back through planner → reviewer, then get explicit approval.
-   On approval, proceed automatically — don't hand back to the user.
+   files, and tier/gate expectation. New plans carry static **Seam Front Matter**
+   identity fields only; never infer approval merely because a plan file exists —
+   approval exists only as a current ledger record.
+2. Launch `seam-plan-reviewer` with the exact `seams record` verdict commands from
+   `seams state`; it records its own verdict as its final act. On
+   `changes_requested`, resume the planner — its edits automatically reopen review —
+   then resume the reviewer. Loop until the ledger shows approval. If it exceeds
+   ~5 rounds, stop and tell the user.
+3. **Tier gate**: Tier 1/2 now route directly to implementation. Tier 3 stops at
+   `stage: plan_human_review`; run `/discuss`. Substantive edits reopen review
+   automatically and repeat planner → reviewer. On the completed session's explicit
+   approval verdict, immediately record it
+   (`seams record <plan> --outcome approved --source discuss-session:<session-id>`)
+   and proceed automatically.
 
 **Phase B — Implement → Verify → Report → Review.**
-1. Launch `seam-implementer` with the approved plan path. Keep its agent ID — you
-   will **resume** it across fix rounds.
-2. When the implementer requests verification, launch `seam-verifier` (ordinary) or
-   `seam-e2e-verifier` (Bugatti/e2e) with the exact commands. These are
-   **single-shot**: they return results and are not resumed. Relay results back by
-   **resuming** the implementer.
-3. When implementation + verification are done, launch `seam-reporter` to write the
-   report and stage only seam-owned files.
-4. Launch `seam-report-reviewer` with the report path; relay findings —
-   **code/test/behavior** findings by resuming `seam-implementer`, **report-only**
-   findings by resuming `seam-reporter` — and resume the reviewer to re-review until
-   `Approve`. **Do not skip this gate.**
-5. **Tier gate:** Tier 1/2 → proceed to commit. Tier 3 → run the `/discuss` human
-   gate on the seam report before committing (see **Tier Gates & `/discuss`**
-   below). Route code/test/behavior feedback to `seam-implementer`, report-only
-   feedback to `seam-reporter`, re-run report review until re-approved, then get
-   explicit approval to commit. On approval, proceed automatically — don't hand back
-   to the user.
+1. Launch `seam-implementer`; it records `started` in the ledger as its first act
+   (include the exact command from `seams state` in its briefing). Keep its agent
+   ID and **resume** it across fix rounds. On restart at `implementation_resume`,
+   recover/resume the existing work rather than replaying plan review.
+2. Launch verification agents as single-shot checks and relay results by resuming
+   the implementer. When all required checks pass, the **verifier** records
+   `verified` in the ledger as its final act; a failing verifier records nothing.
+3. Launch `seam-reporter` to write the report and stage only seam-owned files. On
+   a cold start at `report_write`, recover the persisted verifier session/result;
+   if the exact command evidence is unavailable, rerun the required single-shot
+   verification before reporting rather than inventing or omitting evidence.
+4. Launch `seam-report-reviewer`; it records its own verdict as its final act,
+   always with a routing target: `--target implementation` for any
+   code/test/behavior finding, otherwise `--target report`. Resume the appropriate
+   specialist per the recorded target; updating the report reopens review
+   automatically, then resume the reviewer. Loop until the ledger shows approval.
+   **Do not skip this gate.**
+5. Tier 3 stops at `stage: report_human_review`; run `/discuss`. Feedback that
+   changes code or the report reopens review with the appropriate target
+   and repeats verification/report/review. On the completed session's explicit
+   commit approval, immediately record it
+   (`seams record <report> --outcome approved --source discuss-session:<session-id>`).
+
+**Plan-only seam.** If front matter says `seam_kind: plan_only`, launch
+`master-planner` with the approved seam-plan path and configured master-plan path
+to apply exactly the reviewed **Proposed Plan Changes**. It confirms only the
+intended plan document is staged and records `verified` in the ledger as its
+final act; the seam-plan artifact then carries the commit/handoff records below.
+Pass `plan_only: true` to
+`seam-github`; no seam report is created.
 
 **Commit & PR → ship.**
-1. Launch `seam-github` with `commit_seam`, the exact commit message, and
-   `"reviewer_approved": true` (it refuses without that field).
-2. On `commit_done`, resume `seam-reporter` to set the report's `commit:` front
-   matter to the SHA. Then resume `seam-github` for `pr_request` and `ci_monitor`
-   (it owns the CI/review-tool detail); relay CI/review status to the user.
-3. **If CI or review fails:** route code/test fixes by resuming `seam-implementer`,
-   re-verify with a fresh single-shot `seam-verifier` / `seam-e2e-verifier`, resume
-   `seam-reporter` to update the report and `seam-report-reviewer` to re-approve if
-   the diff changed, then resume `seam-github` to re-push. Repeat until the PR is
-   all-clear.
+1. On `stage: commit`, launch `seam-github`; it records `committing` (intent)
+   before creating the commit and `committed --source commit:<sha>` right after —
+   both inside its own session. On `commit_reconcile` after a restart, make
+   the GitHub agent inspect HEAD/index and recover an already-created commit rather
+   than blindly creating a duplicate, then record the recovered SHA.
+2. After `commit_done`, resume `seam-github` for PR creation and CI/review
+   monitoring. On a cold start at `stage: handoff`, recover the PR
+   deterministically from the artifact branch (`gh pr list --head <branch>`) and
+   current GitHub checks if the prior GitHub-agent session cannot be resumed; do
+   not create a duplicate PR.
+3. If CI or review requires code/report changes, record `changes_requested` with
+   the right report target before routing fixes (this is your evidence to record:
+   copy the command from `seams state`); re-verify, update, and re-run report
+   review (plus Tier 3 human approval). Then resume `seam-github` with
+   `fixup_commit` to commit/push the staged fix without recording `committed`
+   again. The seam's committed SHA remains its first SHA; follow-up SHAs live in
+   Git/GitHub while the artifact remains at `stage: handoff`.
+4. Only after required CI and automated reviews are all-clear does `seam-github`
+   record `complete --source pr:<pr-url>`. Until then, a recorded commit is
+   still in flight and a restart must resume `stage: handoff`.
 
 **After each seam.** Tell the user what shipped, then **immediately carve the next
-seam** (back to *Choose the next seam*) — do not stop to ask permission for Tier 1/2
-work. If this was the last scope area and every `CH-NNN` now has a committed report,
-run `seams set done true`, tell the user what shipped, and stop.
+seam**. If every scope item is complete and every non-superseded artifact has a
+complete handoff, run `seams set done true`, tell the user what shipped, and stop.
 
 ### phase: finished
 
@@ -275,20 +336,49 @@ explicit human approval — before implementation (plan) and before commit (repo
 via `/discuss`. You open and drive the session; the user should not run it
 manually.
 
+For a Tier 3 gate, first check whether `discuss` is available with `command -v
+discuss`. If it is unavailable, follow the `/discuss` skill preflight: offer to
+install it and do not silently bypass the required human gate. If it is available,
+open the session with verdict options so `session.done.payload.verdict` is the final
+human decision — do **not** ask for a redundant approval in chat afterward. Use the
+option set that matches the gate:
+
+| Gate | `--verdict-options` | `--verdict-prompt` |
+| --- | --- | --- |
+| Tier 3 seam plan | `'approved:Approve implementation:positive|changes_requested:Request changes:negative!'` | `'Approve this Tier 3 seam plan for implementation?'` |
+| Tier 3 seam report | `'approved:Approve commit:positive|changes_requested:Request changes:negative!'` | `'Approve this Tier 3 seam report for commit?'` |
+
 1. Launch via the **Monitor tool** (persistent) — never Bash background or `nohup`;
    it must stream events so you can post takes live. Monitor (and `TaskStop`) may be
-   deferred tools — load their schemas via `ToolSearch` first if so. Command:
-   `discuss "/absolute/path/to/seam-or-master-plan-or-report.md"`.
+   deferred tools — load their schemas via `ToolSearch` first if so. For a Tier 3
+   gate, use the selected options and prompt:
+   `discuss --verdict-options '<options>' --verdict-prompt '<prompt>' "/absolute/path/to/seam-plan-or-report.md"`.
+   For the master-plan review, retain the ordinary `/discuss` launch unless a final
+   verdict is explicitly requested.
 2. First event is `session.started` with a `url`. Post to chat: "Review session
    open at `<url>` — thread any section and I'll respond."
 3. On `thread.created`: read the anchored `snippet` + the user's comment and post a
    take via `POST $URL/api/threads/<id>/takes` (reference the anchored text). On
    `reply.added`: fetch `$URL/api/state`, respond if substantive; stay silent on
    "thanks/got it". Acknowledge `thread.resolved`/`deleted` in chat only.
-4. When the user is done, compile a structured feedback summary (anchored section +
-   what was discussed + what was decided) and route it back through the relevant
-   planner/implementer/reporter/reviewer subagent before asking for final approval.
-5. `TaskStop` the Monitor task to end the session.
+4. On `session.done`, read `payload.verdict`. `approved` is the required explicit
+   human approval: immediately record it —
+   `seams record <artifact> --outcome approved --source discuss-session:<session-id>`
+   (copy the exact command from `seams state`) — and proceed. If the launch or
+   session fails or is cancelled instead, record that durably too
+   (`--outcome failed|cancelled --source monitor:<monitor-id>`): a cancelled
+   attempt never advances the artifact, and `seams state` will show the blocked
+   gate on restart. `changes_requested` always includes required feedback; record
+   it with the discuss evidence, then compile it
+   with the threaded feedback, route it through the relevant
+   planner/implementer/reporter/reviewer, and repeat the reviewer gate before a new
+   Tier 3 `/discuss` session. If the session ends without a verdict, it did not
+   satisfy the Tier 3 gate; reopen it or report the blocked gate to the user.
+5. When the user ends an ordinary (non-verdict) review, compile a structured
+   feedback summary (anchored section + what was discussed + what was decided) and
+   route it back through the relevant planner/implementer/reporter/reviewer before
+   asking for final approval. `TaskStop` the Monitor task only when it is still
+   running; `session.done` already ends the verdict session.
 
 ## Approval Prompts & Handoff Style
 

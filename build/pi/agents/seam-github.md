@@ -55,13 +55,34 @@ re-invoke you with `reviewer_approved: true`.
 
 ### Commit (`commit_seam`, reviewer_approved: true)
 
+You own the commit evidence, so you record the commit boundaries in the ledger
+yourself (the exact commands come in your briefing, copied from `seams state`;
+for `<your-session-id>` use `$PI_SESSION_ID` if set, else
+`seam-github-<UTC-timestamp>`):
+
 1. `cd` to the worktree path the coordinator gave you (or current cwd).
-2. Verify `git diff --cached --name-only` matches the report's staged-files list;
-   report any mismatch before committing.
-3. Commit with the exact message from the body (explain the *why*).
-4. Capture the short SHA (`git rev-parse --short HEAD`).
-5. Return `commit_done` with the SHA and branch. (The reporter then sets the
-   report's `commit:` front matter to this SHA.)
+2. For an implementation seam, verify `git diff --cached --name-only` matches the
+   report's staged-files list. For `plan_only: true`, require no report and verify
+   the staged set contains only the configured master-plan document named by the
+   approved plan-only seam. Report any mismatch before committing.
+3. Record commit intent (restart-safe, before creating the commit):
+   `seams record <report-or-plan> --outcome committing --source agent-session:<your-session-id>`.
+4. Commit with the exact message from the body (explain the *why*).
+5. Capture the short SHA (`git rev-parse --short HEAD`) and record it immediately:
+   `seams record <report-or-plan> --outcome committed --source commit:<sha>`
+   (the CLI validates the SHA against the repository and HEAD). On a
+   reconcile after restart (`stage: commit_reconcile`), inspect HEAD/index first
+   and record the already-created commit instead of creating a duplicate.
+6. Return `commit_done` with the SHA and branch.
+
+### Fixup commit (`fixup_commit`, `reviewer_approved: true`)
+
+Use only after an already-recorded seam commit receives CI/review feedback and the
+implementation/report gates have been re-approved. Verify the staged files against
+the updated report, create a normal follow-up commit, push it to the existing
+branch/PR, and return `fixup_done` with its SHA. Do **not** record `committed`
+again — the seam keeps its first recorded SHA; the pending handoff plus
+Git/GitHub history carries fixups.
 
 ### PR (`pr_request`)
 
@@ -83,7 +104,9 @@ re-invoke you with `reviewer_approved: true`.
    Tools**.
 2. Return `ci_status`: `green` (all checks pass + all required
    reviews complete), `failing` (with failure details), or `pending_review` (which
-   tools haven't reported).
+   tools haven't reported). On `green`, record the handoff yourself as your final
+   act — `seams record <report-or-plan> --outcome complete --source pr:<pr-url>` —
+   then report it; a commit alone intentionally remains in flight.
 
 ### Review feedback
 
@@ -106,13 +129,13 @@ PR fixups.
 
 To orient, run these — don't crawl plan files or grep front matter:
 
-If your briefing already includes a state snapshot (and no commit or seam
-transition has happened since), reuse it — do not rerun `seams state` /
+If your briefing already includes a state snapshot (and no commit or new
+ledger record has happened since), reuse it — do not rerun `seams state` /
 `seams progress`. Rerun only if the briefing lacks what you need or you have
-just changed state yourself (committed, transitioned a stage).
+just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
-- `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).
+- `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.

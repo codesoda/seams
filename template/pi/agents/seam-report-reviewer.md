@@ -87,6 +87,28 @@ usually to split/revert separable work, not broaden the report). On revision
 rounds, confirm every prior finding was addressed and the staged diff still
 matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
+## Record Your Verdict (final act)
+
+You own the review evidence, so you — not the coordinator — write the durable
+verdict. As the **final act** of your session, record it in the ledger with the
+exact command from your briefing (the coordinator copies it from `seams state`).
+Report changes always carry a routing target:
+
+```bash
+seams record <seam-report-path> --outcome approved|approved_with_notes \
+  --source agent-session:<your-session-id>
+seams record <seam-report-path> --outcome changes_requested --target implementation \
+  --source agent-session:<your-session-id>   # any code/test/behavior finding
+seams record <seam-report-path> --outcome changes_requested --target report \
+  --source agent-session:<your-session-id>   # report-only revisions
+```
+
+Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
+`seam-report-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
+your result message does not exist — the ledger record is the verdict. Never
+record `approved` unless your own checks passed; nobody else may record your
+verdict for you. Then return your structured result as usual.
+
 ## What You Do Not Do
 
 - Do not edit files, stage, commit, or run formatters.

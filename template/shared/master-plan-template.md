@@ -1,10 +1,12 @@
 # Master Plan Template
 
-The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, human-approved via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
+The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, and approved by a human via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
 
 **Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
 
 Clarify before drafting: if the issue is ambiguous on problem, scope, or success criteria, reflect clarifying answers here (coordinator gathers from user, PRD interview style). Capture anything unresolved under **Open Questions**.
+
+Every new master plan starts with the static YAML identity block below. The coordinator records its path with `seams set plan <path>` as soon as the draft exists; review and human approval are then recorded in the append-only records ledger via `seams record` (by the reviewer and the completed `/discuss` session), never in front matter or prose. Once approved, the document is immutable: approval records bind its content digest, any hand edit routes it back to review, and per-seam progress is derived by `seams progress` from the ledger — not from edits to this file.
 
 ## File Naming
 
@@ -15,11 +17,18 @@ docs/plans/YYYY-MM-DD-{short-slug}.md
 ## Skeleton
 
 ```markdown
+---
+artifact: master_plan
+issue: GH-000
+title: "Descriptive title"
+created_by: master_planner
+created_at: "YYYY-MM-DD"
+---
+
 # {Descriptive title}
 
 - **Issue:** [#NNN](https://github.com/{owner}/{repo}/issues/NNN) — *issue title*
 - **Date:** YYYY-MM-DD
-- **Status:** draft | approved | in progress | done
 - **Verified against:** `main` @ `<short-sha>` — line numbers may drift; **prefer
   symbol/function names** over line numbers throughout.
 

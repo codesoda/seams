@@ -56,7 +56,14 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
    must be routed to `seam_e2e_verifier`.
 5. If a command cannot run (missing binary, sandbox/permission error), report the
    exact reason rather than guessing.
-6. Return a `verification_result` as your final result:
+6. **If every required check passed**, record the durable verification boundary
+   yourself as your final act — you own this evidence, the coordinator never
+   transcribes it:
+   `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id>`
+   (exact command comes in your briefing; use `$PI_SESSION_ID` if set, else
+   `seam-verifier-<UTC-timestamp>`). If **any** check failed, record nothing —
+   just report the failures.
+7. Return a `verification_result` as your final result:
 
 ```json
 {
@@ -88,13 +95,13 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
 
 To orient, run these — don't crawl plan files or grep front matter:
 
-If your briefing already includes a state snapshot (and no commit or seam
-transition has happened since), reuse it — do not rerun `seams state` /
+If your briefing already includes a state snapshot (and no commit or new
+ledger record has happened since), reuse it — do not rerun `seams state` /
 `seams progress`. Rerun only if the briefing lacks what you need or you have
-just changed state yourself (committed, transitioned a stage).
+just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
-- `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).
+- `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.

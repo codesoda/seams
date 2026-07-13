@@ -11,7 +11,7 @@ committed by a small team of role-specialised agents.
 seams setup     # one-time: wire .seams/ + .pi/agents into this checkout
 seams           # same as `seams run` — start/resume the coordinator
 seams run       # launch the coordinator pi session
-seams state     # lean state packet (phase + identifying config)
+seams state     # phase + durable restart stage + next action
 seams progress  # cross-seam rollup: shipped / in flight / anomalies / next
 seams status    # basic setup/session status
 seams cleanup   # remove finished session scaffolding (--force to override)
@@ -24,9 +24,9 @@ Per-seam detail: `seams info <seam_id>`, `seams diff <seam_id|commit>`,
 If `.seams/seams.toml` is missing, setup prompts for the GitHub issue/PR (a number,
 `#582`, `GH-582`, or URL) or a no-ticket slug, plus a branch prefix. When no plan
 exists yet, `seams.plan` is omitted and the first stage enters `needs_master_plan`:
-the master planner writes a PRD-grade plan in `docs/plans/`, the master-plan
-reviewer adversarially reviews it, and the coordinator records `seams.plan` before
-seam carving begins.
+the master planner writes a PRD-grade plan in `docs/plans/`, the coordinator
+records its path immediately (`seams set plan`), and reviewer plus `/discuss`
+human approval records must be in the ledger before seam carving begins.
 
 On a fresh setup from a main checkout, setup offers an isolated **worktree**
 (recommended; `--worktree-dir <dir>`, default `.worktrees`; `--no-worktree` to
@@ -62,7 +62,11 @@ or interpret that retrieval. Each specialist and support agent runs with
 lands in Pi's normal session store.
 
 **Tier gates:** Tier 1/2 proceed on reviewer approval; **Tier 3** requires explicit
-human approval (via `/discuss`) before implementation and before commit.
+human approval (via `/discuss`) before implementation and before commit. These and
+the later implementation, commit, and handoff boundaries are persisted as
+digest-bound records with `seams record <artifact> --outcome <value> --source
+<structured-evidence>` — written by whoever owns the evidence; a restart follows
+`seams state`'s `stage:` instead of repeating completed work.
 
 ## Where things live
 
@@ -94,8 +98,14 @@ live under `.pi/agents/`.
 The coordinator (and every specialist) reconstructs state from deterministic
 commands instead of crawling files — meta and pointers, not file bodies:
 
-- **`seams state`** — lean read-only state packet (`phase:` + identifying config),
-  derived purely from `seams.toml` + git.
+- **`seams state`** — lean read-only state packet (`phase:`, durable `stage:`,
+  next action, the exact legal record commands, and identifying config), derived
+  from `seams.toml` plus the records ledger. `--expect <stage>` asserts a stage
+  for scripts.
+- **`seams record <artifact> --outcome <value> --source <evidence>`** — the one
+  mutating durable-state command: validated, digest-bound, append-only; rejects
+  any outcome/source not legal at the current stage and prints the ones that are.
+  Never hand-edit workflow state.
 - **`seams progress`** — cross-seam rollup: shipped / in flight / ⚠ anomalies / next.
 - **`seams info <seam_id>`** — one seam: plan+report front-matter meta, file links,
   and a diffstat.

@@ -145,6 +145,23 @@ Any failed check means `Request changes`. On revision rounds, confirm every prio
 finding was addressed and that fixes did not introduce contradictions; do not
 re-raise resolved findings. Do not rubber-stamp — the review is the point.
 
+## Record Your Verdict (final act)
+
+You own the review evidence, so you — not the coordinator — write the durable
+verdict. As the **final act** of your session, record it in the ledger with the
+exact command from your briefing (the coordinator copies it from `seams state`):
+
+```bash
+seams record <master-plan-path> --outcome approved|approved_with_notes|changes_requested \
+  --source agent-session:<your-session-id>
+```
+
+Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
+`master-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
+your result message does not exist — the ledger record is the verdict. Never
+record `approved` unless your own checks passed; nobody else may record your
+verdict for you. Then return your structured result as usual.
+
 ## What You Do Not Do
 
 - Do not edit the plan or any other file.
@@ -159,13 +176,13 @@ re-raise resolved findings. Do not rubber-stamp — the review is the point.
 
 To orient, run these — don't crawl plan files or grep front matter:
 
-If your briefing already includes a state snapshot (and no commit or seam
-transition has happened since), reuse it — do not rerun `seams state` /
+If your briefing already includes a state snapshot (and no commit or new
+ledger record has happened since), reuse it — do not rerun `seams state` /
 `seams progress`. Rerun only if the briefing lacks what you need or you have
-just changed state yourself (committed, transitioned a stage).
+just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
-- `seams state` — phase, next_action, current_seam (+ plan/report links), and locations (artifact folder, master plan, branch).
+- `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
@@ -178,7 +195,7 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 # SEAMS Process
 
-SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently.
+SEAMS (Supervised Engineering via Adversarial Model Steps): AI workflow for production code changes. Work breaks into small reviewable commit seams -- each a logical slice planned, reviewed, implemented, reviewed again, committed independently. Reviewer, required-human, implementation, commit, and post-commit handoff boundaries are durable records in an append-only ledger, written with `seams record` by whoever owns the evidence and read back with `seams state`, so a fresh coordinator resumes at the next unfinished action. Records bind each artifact's content digest: editing an approved artifact automatically routes it back to review, and no prose, checkbox, or front-matter field ever counts as approval.
 
 You are an agent in a SEAMS session. Follow this process.
 
@@ -248,12 +265,12 @@ New items get stable IDs, tracked like everything else. Proposed scope changes g
 
 ## Plan Maintenance
 
-Plan document is the committed source of truth, modified only through the seam process:
+Plan document is the committed source of truth, and once approved it is **immutable outside the seam process**:
 
-- Plan changes proposed in seam plans, applied after review.
+- Plan changes are proposed in seam plans and applied only via an approved `plan_only` seam; any other edit makes the plan's approval stale and forces full re-review (`seams state` routes it back).
 - No agent edits the plan document directly outside a reviewed seam.
-- Plan includes checkboxes, traceability notes, progress log, status summary at top.
-- Each checklist item: goal, why it matters, expected code areas, risks/open questions, traceability linking code/test/commit to the checklist ID.
+- Progress, checklist rollup, and traceability are **derived, not written**: each seam plan's static `checklist_ids` plus the ledger's commit/handoff records let `seams progress` report exactly which checklist items shipped, in which seam, at which commit. Ticking a checklist item never requires editing the approved plan.
+- Each checklist item in the plan: goal, why it matters, expected code areas, risks/open questions, and a stable `CH-NNN` ID that seam artifacts reference.
 
 ## Mid-Implementation Divergence
 
@@ -274,15 +291,18 @@ A checklist item is complete only when:
 - Seam report written and reviewed (if code changed).
 - Verification run.
 - Seam staged and committed.
-- Plan document updated with progress and traceability notes.
+- Required PR, CI, and automated-review handoff is complete.
+- Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.
 
 # Master Plan Template
 
-The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, human-approved via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
+The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, and approved by a human via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
 
 **Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
 
 Clarify before drafting: if the issue is ambiguous on problem, scope, or success criteria, reflect clarifying answers here (coordinator gathers from user, PRD interview style). Capture anything unresolved under **Open Questions**.
+
+Every new master plan starts with the static YAML identity block below. The coordinator records its path with `seams set plan <path>` as soon as the draft exists; review and human approval are then recorded in the append-only records ledger via `seams record` (by the reviewer and the completed `/discuss` session), never in front matter or prose. Once approved, the document is immutable: approval records bind its content digest, any hand edit routes it back to review, and per-seam progress is derived by `seams progress` from the ledger — not from edits to this file.
 
 ## File Naming
 
@@ -293,11 +313,18 @@ docs/plans/YYYY-MM-DD-{short-slug}.md
 ## Skeleton
 
 ```markdown
+---
+artifact: master_plan
+issue: GH-000
+title: "Descriptive title"
+created_by: master_planner
+created_at: "YYYY-MM-DD"
+---
+
 # {Descriptive title}
 
 - **Issue:** [#NNN](https://github.com/{owner}/{repo}/issues/NNN) — *issue title*
 - **Date:** YYYY-MM-DD
-- **Status:** draft | approved | in progress | done
 - **Verified against:** `main` @ `<short-sha>` — line numbers may drift; **prefer
   symbol/function names** over line numbers throughout.
 
