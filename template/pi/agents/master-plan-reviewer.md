@@ -59,21 +59,7 @@ pre-define seams. Your top-level questions:
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds (e.g. revision
-findings); when it does, it gives you the new instructions and you continue from
-where you left off. You are **bounded** to the task the coordinator assigns — do
-not start unrelated work, and finish when the task is done.
-
-**Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+{{@../../shared/how-you-run.md}}
 
 Follow the **Master Plan Template** (the structure being
 reviewed), the **SEAMS Process** (the seam workflow the plan must feed), the
