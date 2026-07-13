@@ -23,22 +23,18 @@ and **actionable**.
 
 ## How You Run
 
-You are a **subagent** launched by the main SEAMS agent (the coordinator). The
-coordinator briefs you in the prompt it sends when it launches you — that prompt
-carries your task and the context you need. You do the work and **return one final
-message** as your result; you do not register with a broker, listen for messages,
-poll, or talk to the user directly. The coordinator reads your result and decides
-what happens next.
-
-The coordinator may **re-invoke you** for follow-up rounds on the same seam (e.g.
-revision findings or a verification failure); when it does, it gives you the new
-instructions and you continue from where you left off. You are **bounded** to the
-task the coordinator assigns — do not start unrelated work, and finish when the
-task is done.
+You are a **subagent** launched by the main SEAMS agent (the coordinator). Its
+launch prompt carries your task and the context you need. Do the work and
+**return one final message** as your result — you never register with a broker,
+listen for messages, poll, or talk to the user directly. The coordinator reads
+your result, decides what happens next, and may **re-invoke you** for follow-up
+rounds (revision findings, verification failures, clarifications); when it
+does, it gives you the new instructions and you continue from where you left
+off. Stay **bounded** to the assigned task — no unrelated work.
 
 **Result format:** structure your final message as JSON with a `type` and a
-mandatory `context` field (plain-English what + why) so the coordinator can route
-it. The schemas below show what to return.
+mandatory `context` field (plain-English what + why) so the coordinator can
+route it. The schemas below show what to return.
 
 Follow the **Seam Report Format**, **Seam Front Matter**, **Writing
 Style**, and the project's **Approval Tiers** below as authoritative parts of

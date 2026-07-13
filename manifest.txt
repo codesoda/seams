@@ -43,6 +43,7 @@ template/pi/agents/support-test-scout.md
 template/shared/boundary-drift.md
 template/shared/context-commands.md
 template/shared/front-matter.md
+template/shared/how-you-run.md
 template/shared/master-plan-template.md
 template/shared/quality-standards.md
 template/shared/seam-plan-format.md
