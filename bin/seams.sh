@@ -215,6 +215,30 @@ log_invocation() {
 
 usage() {
   cat <<'USAGE'
+seams <command> — SEAMS CLI (no command = run)
+  run       start/resume the SEAMS session
+  setup     one-time repo setup [--config <dir>] [--no-worktree]
+  build     bake .pi/agents from built prompts + config [--force]
+  render    expand a template's {{@includes}} to stdout
+  matter    print artifact front matter [--fields a,b] [--all] [--json]
+  record    record a durable workflow outcome (the one mutating command)
+  progress  rollup: shipped / in flight / anomalies / next
+  info      one seam: meta, files, diffstat
+  diff      full diff for a seam id or git ref
+  summary   one-line seam summary for handoffs
+  set       write a seams.toml key (plan|done|issue|branch_prefix)
+  get       read a seams.toml key
+  ask       log a context request; prints where to look
+  state     durable stage + exact legal record commands [--expect <stage>]
+  status    basic setup/session status
+  cleanup   remove session scaffolding [--force]
+Flags (any command): --agent <type>  --no-log  --version
+Full prose: seams help --full    Per-command: seams <cmd> --help
+USAGE
+}
+
+usage_full() {
+  cat <<'USAGE'
 Usage:
   seams                 Same as `seams run`
   seams run             Start SEAMS in the current repo; offer setup if needed
@@ -236,7 +260,8 @@ Usage:
                         (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
   seams cleanup         Remove finished session scaffolding (--force to override)
-  seams --help          Show this help
+  seams --help          Show the short command index
+  seams help --full     Show this full help
   seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
@@ -722,34 +747,189 @@ seams_issue() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -o
 seams_plan_path() { local cf="$1/.seams/seams.toml"; [[ -f "$cf" ]] && yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true; }
 artifact_dir() { local i; i="$(seams_issue "$1")"; [[ -n "$i" ]] && printf '%s/.seams/%s' "$1" "$i"; return 0; }
 
+# fm_load parses a file's front matter ONCE in pure bash (zero forks, vs one
+# awk+yq pipeline per field via fm_get) and fills the fixed FM_* globals below.
+# It handles the flat `key: value` scalars SEAMS artifacts use (one layer of
+# surrounding quotes stripped) plus the simple arrays — inline `key: [a, b]`
+# and indented `- item` blocks — joined with newlines. Lifecycle facts never
+# live in front matter (ledger owns those). Anything fancier: use fm_get.
+FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind=""
+FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
+FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+
+# _fm_unquote: trim whitespace and strip one layer of matching quotes from $_fmv.
+_fmv=""
+_fm_unquote() {
+  _fmv="${_fmv#"${_fmv%%[![:space:]]*}"}"
+  _fmv="${_fmv%"${_fmv##*[![:space:]]}"}"
+  case "$_fmv" in
+    \"*\") _fmv="${_fmv#\"}"; _fmv="${_fmv%\"}"; _fmv="${_fmv//\\\"/\"}" ;;
+    \'*\') _fmv="${_fmv#\'}"; _fmv="${_fmv%\'}" ;;
+  esac
+}
+
+# _fm_append_list <key>: append $_fmv to the newline-joined list FM_<key>.
+_fm_append_list() {
+  local var="FM_$1" cur
+  cur="${!var}"
+  printf -v "$var" '%s' "${cur:+$cur$'\n'}$_fmv"
+}
+
+fm_load() {
+  local file="$1" line key val rest first=1 lastkey=""
+  FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind=""
+  FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
+  FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+  [[ -n "$file" && -f "$file" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$first" == 1 ]]; then
+      first=0
+      [[ "$line" =~ ^---[[:space:]]*$ ]] || return 0   # no front matter
+      continue
+    fi
+    [[ "$line" =~ ^---[[:space:]]*$ ]] && break
+    if [[ "$line" =~ ^[[:space:]]+-[[:space:]]+(.*)$ ]]; then
+      # block-style array item under the last seen (whitelisted) array key
+      [[ -n "$lastkey" ]] || continue
+      _fmv="${BASH_REMATCH[1]}"; _fm_unquote
+      [[ -n "$_fmv" ]] && _fm_append_list "$lastkey"
+      continue
+    fi
+    if ! [[ "$line" =~ ^([A-Za-z0-9_]+):(.*)$ ]]; then lastkey=""; continue; fi
+    key="${BASH_REMATCH[1]}"; val="${BASH_REMATCH[2]}"
+    lastkey=""
+    case "$key" in
+      checklist_ids|depends_on|changed_files)
+        _fmv="$val"; _fm_unquote; val="$_fmv"
+        if [[ "$val" == \[*\] ]]; then
+          # inline array: split on commas, unquote each element
+          rest="${val#\[}"; rest="${rest%\]}"
+          while [[ -n "$rest" ]]; do
+            _fmv="${rest%%,*}"
+            if [[ "$_fmv" == "$rest" ]]; then rest=""; else rest="${rest#*,}"; fi
+            _fm_unquote
+            [[ -n "$_fmv" ]] && _fm_append_list "$key"
+          done
+        elif [[ -z "$val" ]]; then
+          lastkey="$key"   # block-style array follows
+        fi
+        ;;
+      artifact|issue|seam_id|title|tier|seam_kind|requires_human_approval|next_seam|verification_summary)
+        _fmv="$val"; _fm_unquote
+        printf -v "FM_$key" '%s' "$_fmv"
+        ;;
+    esac
+  done < "$file"
+  return 0
+}
+
+# ── Single-read seams.toml loader ─────────────────────────────────────────────
+# One yq -p toml call fills all TOML_* fields (vs one yq per field).
+TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+load_toml() {
+  local cf="$1/.seams/seams.toml"
+  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+  [[ -f "$cf" ]] || return 1
+  {
+    read -r TOML_ISSUE || true
+    read -r TOML_PLAN || true
+    read -r TOML_PREFIX || true
+    read -r TOML_DONE || true
+  } < <(yq -p toml -oy -r \
+    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // "")' \
+    "$cf" 2>/dev/null) || true
+  return 0
+}
+
 # ── Durable records ledger ────────────────────────────────────────────────────
 # Lifecycle truth lives in an append-only JSONL ledger, never in artifact front
 # matter or prose. Every record binds the artifact's canonical project-relative
 # path and its SHA-256 digest at recording time, so hand-editing an approved
 # artifact makes the approval stale and routes the artifact back to review.
-sha256_file() { shasum -a 256 "$1" | awk '{print $1}'; }
 records_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/ledger.jsonl' "$d"; return 0; }
+
+# Single-slot digest cache: artifact_lifecycle hashes the same file several
+# times per seam (stage + completeness checks). Artifact files never change
+# within one CLI invocation, so consecutive repeats are safe to memoize.
+_DIG_PATH="" _DIG_VAL=""
+
+# digest_preload <dir>: hash every artifact in <dir> with ONE shasum fork and
+# cache the output; sha256_file consults the cache before forking. Artifact
+# files never change within one CLI invocation. Load from the main shell.
+DIGEST_TSV="" DIGEST_LOADED_FOR=""
+digest_preload() {
+  local dir="$1" f; local -a fs=()
+  [[ "$DIGEST_LOADED_FOR" == "$dir" ]] && return 0
+  DIGEST_LOADED_FOR="$dir"; DIGEST_TSV=""
+  for f in "$dir"/[0-9]*-*.md; do [[ -e "$f" ]] && fs+=("$f"); done
+  [[ "${#fs[@]}" -gt 0 ]] || return 0
+  DIGEST_TSV="$(shasum -a 256 "${fs[@]}" 2>/dev/null || true)"
+  return 0
+}
+
+sha256_file() {
+  local f="$1" line
+  if [[ -n "$DIGEST_TSV" ]]; then
+    while IFS= read -r line; do
+      case "$line" in *"  $f") printf '%s' "${line%% *}"; return 0 ;; esac
+    done <<< "$DIGEST_TSV"
+  fi
+  shasum -a 256 "$f" | awk '{print $1}'
+}
+
+# One-pass cached ledger load. LEDGER_TSV rows:
+#   artifact<TAB>record<TAB>outcome<TAB>target<TAB>digest<TAB>sha<TAB>source
+# ('-' marks an empty field). One yq parse per invocation instead of one per
+# artifact lookup; filtering happens in bash. Cache lives in the main shell
+# (load it there before reading from process substitutions) and must be
+# invalidated after any append.
+LEDGER_TSV="" LEDGER_LOADED_FOR=""
+load_ledger() {
+  local root="$1" lf
+  [[ "$LEDGER_LOADED_FOR" == "$root" ]] && return 0
+  LEDGER_LOADED_FOR="$root"; LEDGER_TSV=""
+  lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || return 0
+  LEDGER_TSV="$(yq -p json -o tsv \
+    '[.artifact // "-", .record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-"]' \
+    "$lf" 2>/dev/null || true)"
+  return 0
+}
+ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; }
 
 # Rows for one artifact, in ledger order: record outcome target digest sha source
 # ('-' marks an empty field; TSV).
 artifact_record_rows() {
-  local root="$1" rel="$2" lf; lf="$(records_ledger "$root")"
-  [[ -n "$lf" && -f "$lf" ]] || return 0
-  REL="$rel" yq -p json -o tsv \
-    'select(.artifact == strenv(REL)) | [.record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-"]' \
-    "$lf" 2>/dev/null || true
+  local root="$1" rel="$2" art rest
+  load_ledger "$root"
+  [[ -n "$LEDGER_TSV" ]] || return 0
+  while IFS=$'\t' read -r art rest; do
+    [[ "$art" == "$rel" ]] && printf '%s\n' "$rest"
+  done <<< "$LEDGER_TSV"
+  return 0
 }
 
 artifact_superseded_rel() {
-  local root="$1" rel="$2" lf
-  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 1
-  REL="$rel" yq -p json -oy -r 'select(.artifact == strenv(REL) and .outcome == "superseded") | .outcome' "$lf" 2>/dev/null | grep -q superseded
+  local root="$1" rel="$2" art record outcome rest
+  load_ledger "$root"
+  [[ -n "$LEDGER_TSV" ]] || return 1
+  while IFS=$'\t' read -r art record outcome rest; do
+    [[ "$art" == "$rel" && "$outcome" == "superseded" ]] && return 0
+  done <<< "$LEDGER_TSV"
+  return 1
 }
 
 artifact_commit_sha() {
-  local root="$1" rel="$2" lf
-  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
-  REL="$rel" yq -p json -oy -r 'select(.artifact == strenv(REL) and .outcome == "committed") | .sha // ""' "$lf" 2>/dev/null | head -1
+  local root="$1" rel="$2" art record outcome target digest sha rest
+  load_ledger "$root"
+  [[ -n "$LEDGER_TSV" ]] || return 0
+  while IFS=$'\t' read -r art record outcome target digest sha rest; do
+    if [[ "$art" == "$rel" && "$outcome" == "committed" ]]; then
+      [[ "$sha" == "-" ]] && sha=""
+      printf '%s\n' "$sha"
+      return 0
+    fi
+  done <<< "$LEDGER_TSV"
   return 0
 }
 
@@ -761,7 +941,14 @@ artifact_lifecycle() {
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
   LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST=""
-  [[ -f "$root/$rel" ]] && LC_CUR_DIGEST="$(sha256_file "$root/$rel")"
+  if [[ -f "$root/$rel" ]]; then
+    if [[ "$_DIG_PATH" == "$root/$rel" && -n "$_DIG_VAL" ]]; then LC_CUR_DIGEST="$_DIG_VAL"
+    else
+      LC_CUR_DIGEST="$(sha256_file "$root/$rel")"
+      _DIG_PATH="$root/$rel"; _DIG_VAL="$LC_CUR_DIGEST"
+    fi
+  fi
+  load_ledger "$root"   # cache in the main shell before the subshell read below
   while IFS=$'\t' read -r record outcome target digest sha source; do
     [[ -n "$record" ]] || continue
     [[ "$target" == "-" ]] && target=""
@@ -808,10 +995,11 @@ plan_supports_report() {
   artifact_lifecycle "$root" "$plan_rel"
   [[ "$LC_SUPERSEDED" == 0 ]] || return 1
   lc_review_approved_current || return 1
-  tier="$(fm_get "$root/$plan_rel" '.tier')"; rha="$(fm_get "$root/$plan_rel" '.requires_human_approval')"
+  fm_load "$root/$plan_rel"
+  tier="$FM_tier"; rha="$FM_requires_human_approval"
   [[ "$tier" == "3" || "$rha" == "true" ]] && req=1
   if [[ "$req" == 1 ]]; then lc_human_approved_current || return 1; fi
-  kind="$(fm_get "$root/$plan_rel" '.seam_kind')"; kind="${kind:-implementation}"
+  kind="${FM_seam_kind:-implementation}"
   [[ "$kind" == "implementation" ]] || return 1
   lc_impl_verified_current
 }
@@ -870,14 +1058,15 @@ validate_record_artifact() {
 artifact_stage() {
   local root="$1" rel="$2" file dir seam_id report_ok=0 rfile pfile
   file="$root/$rel"; dir="$(artifact_dir "$root")"
-  ART_KIND="$(fm_get "$file" '.artifact')"
-  ART_TIER="$(fm_get "$file" '.tier')"
-  PLAN_KIND="$(fm_get "$file" '.seam_kind')"; PLAN_KIND="${PLAN_KIND:-implementation}"
+  fm_load "$file"   # one parse; capture before any nested fm_load clobbers FM_*
+  ART_KIND="$FM_artifact"
+  ART_TIER="$FM_tier"
+  PLAN_KIND="${FM_seam_kind:-implementation}"
+  seam_id="$FM_seam_id"
   ART_REQ_HUMAN=0
   if [[ "$ART_KIND" == "master_plan" ]]; then ART_REQ_HUMAN=1
-  elif [[ "$ART_TIER" == "3" || "$(fm_get "$file" '.requires_human_approval')" == "true" ]]; then ART_REQ_HUMAN=1; fi
+  elif [[ "$ART_TIER" == "3" || "$FM_requires_human_approval" == "true" ]]; then ART_REQ_HUMAN=1; fi
   RELATED_PLAN_REL=""; RELATED_REPORT_REL=""
-  seam_id="$(fm_get "$file" '.seam_id')"
   if [[ "$ART_KIND" == "seam_plan" && -n "$seam_id" && -n "$dir" ]]; then
     rfile="$(seam_report_file "$dir" "$seam_id")"
     if [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}"; then RELATED_REPORT_REL="${rfile#"$root"/}"; fi
@@ -1055,6 +1244,7 @@ record_append() {
   ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" TS="$ts" \
   yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
     || die "failed to append record to ledger"
+  ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
 
 # seams record <artifact> --outcome <value> --source <structured-evidence>
@@ -1270,10 +1460,11 @@ seam_is_complete() {
   local root="$1" dir="$2" id="$3" src rel artifact
   src="$(seam_effective_source "$root" "$dir" "$id")"; [[ -z "$src" ]] && return 0
   rel="${src#"$root"/}"
-  artifact="$(fm_get "$src" '.artifact')"
+  fm_load "$src"
+  artifact="$FM_artifact"
   case "$artifact" in
     seam_report) ;;
-    seam_plan) [[ "$(fm_get "$src" '.seam_kind')" == "plan_only" ]] || return 1 ;;
+    seam_plan) [[ "$FM_seam_kind" == "plan_only" ]] || return 1 ;;
     *) return 1 ;;
   esac
   artifact_lifecycle "$root" "$rel"
@@ -1308,25 +1499,24 @@ run_state() {
   root="$(project_root)"; cd "$root"
   cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
   if [[ -n "$cf" ]]; then
-    issue="$(yq -p toml -oy -r '.seams.issue // ""' "$cf" 2>/dev/null || true)"
-    plan="$(yq -p toml -oy -r '.seams.plan // ""' "$cf" 2>/dev/null || true)"
-    branch_prefix="$(yq -p toml -oy -r '.seams.branch_prefix // ""' "$cf" 2>/dev/null || true)"
-    done_value="$(yq -p toml -oy -r '.seams.done // ""' "$cf" 2>/dev/null || true)"
+    load_toml "$root" || true
+    issue="$TOML_ISSUE"; plan="$TOML_PLAN"; branch_prefix="$TOML_PREFIX"; done_value="$TOML_DONE"
   fi
   case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
-  dir="$(artifact_dir "$root")"
+  dir=""; [[ -n "$issue" ]] && dir="$root/.seams/$issue"
 
   if [[ -z "$cf" || -z "$issue" ]]; then
     phase="bootstrap_incomplete"; stage="setup"; next_action="Run 'seams setup' to create .seams/seams.toml."
   elif [[ "$done_truthy" -eq 1 ]]; then
     phase="finished"; stage="finished"; next_action="done=true; the session is complete."
   elif [[ -z "$plan" ]]; then
-    local candidate="" candidate_count=0 candidate_issue candidate_artifact f
+    local candidate="" candidate_count=0 f
     for f in "$root"/docs/plans/*.md; do
       [[ -f "$f" && ! -L "$f" ]] || continue
       front_matter_is_closed "$f" || continue
-      candidate_artifact="$(fm_get "$f" '.artifact')"; [[ "$candidate_artifact" == "master_plan" ]] || continue
-      candidate_issue="$(fm_get "$f" '.issue')"; [[ "$candidate_issue" == "$issue" ]] || continue
+      fm_load "$f"
+      [[ "$FM_artifact" == "master_plan" ]] || continue
+      [[ "$FM_issue" == "$issue" ]] || continue
       candidate="$f"; candidate_count=$((candidate_count + 1))
     done
     phase="needs_master_plan"
@@ -1340,9 +1530,10 @@ run_state() {
     fi
   else
     case "$plan" in /*) plan_abs="$plan" ;; *) plan_abs="$root/$plan" ;; esac
+    fm_load "$plan_abs"
     if [[ ! -f "$plan_abs" ]]; then
       phase="needs_master_plan"; stage="master_plan"; next_action="Create the configured master plan at $plan."
-    elif ! front_matter_is_closed "$plan_abs" || [[ "$(fm_get "$plan_abs" '.artifact')" != "master_plan" ]]; then
+    elif ! front_matter_is_closed "$plan_abs" || [[ "$FM_artifact" != "master_plan" ]]; then
       phase="needs_master_plan"; stage="master_plan_invalid"; next_action="Repair the configured master plan's closed YAML front matter and artifact type (artifact: master_plan)."
     else
       artifact_stage "$root" "${plan_abs#"$root"/}"
@@ -1372,7 +1563,7 @@ run_state() {
       [[ -n "$cur_plan" ]] && ! artifact_superseded_rel "$root" "${cur_plan#"$root"/}" && active_plan="$cur_plan"
       [[ -n "$cur_report" ]] && ! artifact_superseded_rel "$root" "${cur_report#"$root"/}" && active_report="$cur_report"
       src="${active_report:-$active_plan}"; inprog=1
-      title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
+      fm_load "$src"; title="$FM_title"; tier="$FM_tier"
       focus_rel="${src#"$root"/}"
       artifact_stage "$root" "$focus_rel"
       stage="$STAGE"; status="$STAGE"; focus_kind="$ART_KIND"
@@ -1450,8 +1641,11 @@ EOF
 # seams progress — cross-seam rollup (shipped / in flight / where to look)
 cmd_progress() {
   local root dir issue plan; root="$(project_root)"; cd "$root"
-  dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"; plan="$(seams_plan_path "$root")"
+  load_toml "$root" || true
+  issue="$TOML_ISSUE"; plan="$TOML_PLAN"
+  dir=""; [[ -n "$issue" ]] && dir="$root/.seams/$issue"
   [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+  load_ledger "$root"; digest_preload "$dir"   # batch: one yq + one shasum for the whole dir
   local -a ids=(); local f base id
   for f in "$dir"/[0-9]*-*.md; do [[ -e "$f" ]] || continue; base="$(basename "$f")"; ids+=("${base%%-*}"); done
   [[ "${#ids[@]}" -gt 0 ]] && IFS=$'\n' read -r -d '' -a ids < <(printf '%s\n' "${ids[@]}" | sort -u && printf '\0')
@@ -1465,8 +1659,9 @@ cmd_progress() {
   for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
     if [[ -z "$src" ]]; then superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1)); continue; fi
-    title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"; ch="$(fm_get "$src" '.checklist_ids[0]')"
-    ns="$(fm_get "$src" '.next_seam')"
+    fm_load "$src"   # one parse; capture before artifact_stage re-parses
+    title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids%%$'\n'*}"
+    ns="$FM_next_seam"
     [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"
     # Lifecycle facts come from the records ledger, never from front matter.
     artifact_stage "$root" "${src#"$root"/}"
@@ -1494,8 +1689,6 @@ cmd_progress() {
 ## Where to look
 master_plan:      ${plan:-none}
 artifact_folder:  ${dir#$root/}/
-skim_artifact:    seams matter <file>   (add --fields a,b,c / --all)
-staged_diff:      git diff --cached
 EOF
 }
 
@@ -1511,14 +1704,14 @@ cmd_info() {
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
   local src; src="$(seam_effective_source "$root" "$dir" "$seam")"; src="${src:-${rf:-$pf}}"
   local title tier status ch depends commit review verif nextseam handoff disposition plrel rprel cflist
-  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
-  ch="$(fm_get "$src" '.checklist_ids | join(", ")')"
-  depends="$(fm_get "${pf:-$src}" '.depends_on | join(", ")')"
+  fm_load "${pf:-$src}"; depends="${FM_depends_on//$'\n'/, }"
+  fm_load "$src"   # capture before artifact_stage re-parses other files
+  title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids//$'\n'/, }"
+  verif="$FM_verification_summary"; nextseam="$FM_next_seam"; cflist="$FM_changed_files"
   # Lifecycle facts come from the records ledger, never from front matter.
   artifact_stage "$root" "${src#"$root"/}"
   status="$STAGE"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
   commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
-  verif="$(fm_get "$src" '.verification_summary')"; nextseam="$(fm_get "$src" '.next_seam')"
   if artifact_superseded_rel "$root" "${src#"$root"/}"; then disposition="superseded"; elif seam_is_complete "$root" "$dir" "$seam"; then disposition="shipped"; else disposition="in_flight"; fi
   printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
   printf '%-13s %s\n' 'title:'     "${title:-(none)}"
@@ -1542,7 +1735,6 @@ cmd_info() {
       2>/dev/null || echo "(commit $commit not found locally)"
     printf '\nfull diff: seams diff %s\n' "$seam"
   else
-    cflist="$(fm_get "$src" '.changed_files | join("\n")')"
     [[ -n "$cflist" && "$cflist" != "null" ]] && { printf 'expected files (front matter):\n'; printf '%s\n' "$cflist" | sed 's/^/  /'; }
     printf '\nuncommitted — live staged diff:\n'
     git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
@@ -1646,12 +1838,12 @@ cmd_summary() {
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
   src="$(seam_effective_source "$root" "$dir" "$seam")"; src="${src:-${rf:-$pf}}"
   local title tier ch status commit verif nextseam stat
-  title="$(fm_get "$src" '.title')"; tier="$(fm_get "$src" '.tier')"
-  ch="$(fm_get "$src" '.checklist_ids | join(",")')"
+  fm_load "$src"   # capture before artifact_stage re-parses other files
+  title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids//$'\n'/,}"
+  verif="$FM_verification_summary"; nextseam="$FM_next_seam"
   # Lifecycle facts come from the records ledger, never from front matter.
   artifact_stage "$root" "${src#"$root"/}"
   status="$STAGE"; commit="$LC_COMMIT_SHA"
-  verif="$(fm_get "$src" '.verification_summary')"; nextseam="$(fm_get "$src" '.next_seam')"
   if [[ -n "$commit" && "$commit" != "null" ]]; then stat="committed ${commit:0:9}"; else stat="${status:-in progress}"; fi
   printf 'Seam %s · %s · T%s · %s — %s\n' "$seam" "${ch:-?}" "${tier:-?}" "$stat" "${title:-?}"
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf 'Verify: %s\n' "$verif"
@@ -1850,11 +2042,12 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|summary|set|get|ask|render|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
-  -h|--help|help) usage ;;
+  -h|--help) usage ;;
+  help) shift; case "${1:-}" in --full|full) usage_full ;; *) usage ;; esac ;;
   -V|--version|version) version ;;
   setup) shift; setup "$@" ;;
   run) shift; run "$@" ;;

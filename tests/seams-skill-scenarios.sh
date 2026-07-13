@@ -241,10 +241,26 @@ test_setup_hook_failure_fails_setup() {
   grep -qi "hook failed" /tmp/seams-scenario-hookfail.out || fail "expected 'hook failed' message" "$(cat /tmp/seams-scenario-hookfail.out)"
 }
 
+# --help is a lean, agent-friendly command index with zero stderr; the full
+# prose lives behind `seams help --full`.
+test_lean_help() {
+  local out err full
+  out="$("$SEAMS" --help 2>/tmp/seams-scenario-help.err)" || fail "seams --help exited non-zero"
+  err="$(cat /tmp/seams-scenario-help.err)"
+  [[ -z "$err" ]] || fail "seams --help must not write to stderr (no banner)" "$err"
+  grep -q 'seams <command>' <<<"$out" || fail "lean help should open with the command index" "$out"
+  grep -q 'seams help --full' <<<"$out" || fail "lean help should point at help --full" "$out"
+  [[ "${#out}" -lt 1500 ]] || fail "lean help should stay compact (<1500 bytes, got ${#out})"
+  full="$("$SEAMS" help --full 2>/tmp/seams-scenario-helpfull.err)" || fail "seams help --full exited non-zero"
+  [[ -z "$(cat /tmp/seams-scenario-helpfull.err)" ]] || fail "seams help --full must not write to stderr"
+  grep -q 'Install model' <<<"$full" || fail "help --full should contain the full prose" "$full"
+}
+
 test_plain_no_plan
 test_existing_plan
 test_already_setup_one_seam
 test_setup_hook_runs
 test_setup_hook_failure_fails_setup
+test_lean_help
 
 echo "seams skill scenario tests passed"
