@@ -730,9 +730,10 @@ fi
 
 wf="master-plan-first"; [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]] && wf="existing-plan"
 if [[ "$CREATED_WORKTREE" == 1 ]]; then
-  log "done. Next — enter the worktree, then launch SEAMS:"
-  log "  cd $ROOT"
-  log "  seams        ($wf workflow)"
+  log "done. Dropping you into the worktree — run 'seams' to start:"
+  log "  $ROOT"
+  cd "$ROOT"
+  exec "${SHELL:-bash}"
 else
   log "done. Run:  seams        ($wf workflow)"
 fi

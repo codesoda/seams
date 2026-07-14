@@ -1,12 +1,13 @@
 ---
 artifact: master_plan
 issue: spike-first
-title: "Spike-first SEAMS: burn-up mode, research seams, and mid-session adoption"
+title: "Spike-first SEAMS: burn-up mode, research seams, URL-first entry, and session hints"
 created_by: design-session-distillation
 created_at: "2026-07-13"
+updated_at: "2026-07-14"
 ---
 
-# Spike-first SEAMS: burn-up mode, research seams, and mid-session adoption
+# Spike-first SEAMS: burn-up mode, research seams, URL-first entry, and session hints
 
 - **Issue:** spike-first — SEAMS currently requires a master plan before any
   seam can exist; exploratory work (bug diagnosis, research, feasibility) has
@@ -41,6 +42,17 @@ executable — after which classic SEAMS burn-down takes over unchanged. A spike
 session may also legitimately end *without ever producing a plan*: the
 findings are the deliverable.
 
+A secondary friction point, observed in practice: `seams setup` is a
+multi-step ceremony that must complete before any discovery begins. By the
+time the coordinator starts and fetches the issue, the user has already
+committed to a worktree, branch, and DB tier — without yet knowing whether
+the issue is ready for work, blocked on a product decision, or already
+tracked by an existing session. The right order is *discover then commit*,
+not *commit then discover*. This plan therefore also folds `seams setup`
+into the main `seams` entry point: `seams {url|text}` gathers context
+deterministically, surfaces blockers before provisioning, and derives all
+setup parameters from what it finds.
+
 ## Goals
 
 - Exploratory work gets SEAMS durability (ledger records, cold-start recovery,
@@ -50,11 +62,23 @@ findings are the deliverable.
   session (hypothesis ledger).
 - The plan-review that does happen is higher quality than today's: every
   checklist item cites a research report already in the ledger.
-- Three on-ramps converge on identical state: `seams spike` (structured from
-  turn one), master-plan-first (unchanged), and `/seams` mid-session adoption
-  (retroactive — ad-hoc chat distilled into a backfill report + draft plan).
+- Three on-ramps converge on identical state: `seams {url|text}` (structured
+  from turn one), master-plan-first (unchanged), and `/seams` mid-session
+  adoption (retroactive — ad-hoc chat distilled into a backfill report +
+  draft plan).
 - "We never reached plan stage" is a recorded success, not an abandoned
   session.
+- The `seams setup` ceremony is eliminated as a prerequisite: `seams
+  {url|text}` is the universal entry point; context is gathered
+  deterministically from the argument, defaults are derived from the
+  environment, and provisioning happens silently after a single confirmation
+  screen.
+- Unresolved blockers (product decisions, missing prerequisites) are surfaced
+  during intake — before any worktree or infrastructure is created — so the
+  user can decide whether to proceed with zero side effects.
+- User-authored hints are durably stored in `seams.toml` and injected into
+  every coordinator start, giving the user a persistent mechanism to narrow
+  scope, add context, or correct assumptions without editing agent templates.
 
 ## Current State (evidence)
 
@@ -93,7 +117,7 @@ findings are the deliverable.
 ## Desired End State
 
 ```
-seams spike "flusher drops writes under load"
+seams "flusher drops writes under load"
    │  scaffolds .seams/ (if needed); drafts master plan:
    │  goal = the question, CH-001 = "Spike: <question>"; phase: plan_draft
    ▼
@@ -107,9 +131,140 @@ EITHER  pivot: plan submitted → reviewed once against ledger evidence
                 → done=true from plan_draft; research reports are the deliverable
 ```
 
-A cold start at any point reconstructs the whole arc from `seams state` +
-`seams progress`, including *why* each checklist item exists — which
-plan-first SEAMS cannot currently tell you.
+For mid-session cold starts (`.seams/` exists), the whole arc reconstructs
+from `seams state` + `seams progress`, including *why* each checklist item
+exists. For pre-session cold starts (no `.seams/` yet), the bootstrap context
+is the argument payload and fetched issue or PR data instead — see
+URL-First Entry below.
+
+### URL-First Entry
+
+`seams` can be invoked in a few ways. The entry point is always the same
+binary; routing happens internally based on what was passed and what the
+environment contains.
+
+**Launch paths:**
+
+```
+seams https://github.com/.../issues/605   → GitHub issue intake
+seams https://github.com/.../pull/123     → GitHub PR continuation
+seams https://some-other-url              → catch-all intake agent
+seams "memory leak in the flusher"        → spike session
+seams              (in worktree)          → resume, zero prompts
+seams              (no config)            → first-use prompt
+```
+
+**What it checks, in order:**
+
+Before routing anywhere, `seams` reads the environment:
+
+1. Is there a `.seams/seams.toml` reachable from the current directory?
+   → resume immediately, no questions asked.
+2. What was passed?
+   - Recognised URL pattern → fetch context via `gh` CLI
+   - Plain text → spike question
+   - No argument → "What are we working on?"
+3. Does an existing local session already track this issue or PR?
+   → offer resume before creating anything new.
+4. What does the fetched context reveal? (blockers, session-type signals,
+   linked prior work)
+
+All context gathering completes before any infrastructure is created. A blocker
+found at intake — unresolved product decision, missing auth, wrong repo — lets
+the user exit with zero side effects. Worktree creation is the point of no
+return.
+
+The coordinator bootstrap context is launch-mode-appropriate:
+- **Pre-session** (no `.seams/` yet): URL/text argument + fetched issue or PR
+  payload + hints from `seams.toml` (if it was written during intake)
+- **Mid-session** (`.seams/` exists): `seams state` + `seams progress` + hints
+- **Resume**: same as mid-session
+
+**Where each path lands:**
+
+For a **GitHub issue URL**:
+
+```
+seams https://github.com/.../issues/605
+  │
+  ├─ fetch: title, labels, comments (gh CLI)
+  ├─ existing local session for GH-605?
+  │     YES → "Found existing session at <path> — resume? [Y]"
+  │     NO  → confirmation screen with derived defaults:
+  │             Branch:   feat/gh605
+  │             Worktree: .worktrees/gh-605
+  │             Config:   docs/seams_config  [auto-detected]
+  │             Type:     spike  [recommended — unresolved decision detected]
+  │             Hint:     __________________________ (optional, enter to skip)
+  ├─ provision: worktree, agent bake, setup hook
+  └─ start coordinator with hints injected
+```
+
+Blockers (e.g. "unresolved product decision" in labels or comments) are
+surfaced on the confirmation screen before the worktree is created.
+
+For a **GitHub PR URL**:
+
+```
+seams https://github.com/.../pull/123
+  │
+  ├─ fetch: PR details, branch name, status (gh CLI)
+  ├─ local worktree for PR branch?
+  │     WITH .seams/ and master_plan set → resume immediately
+  │     WITH .seams/ but no master_plan  → "no plan yet — continue setup? [Y]"
+  │     WITHOUT .seams/                  → "adopt this PR into SEAMS? [Y]"
+  │     NOT FOUND locally                → "create worktree, or read-only discovery?"
+  └─ proceed on confirmation
+```
+
+For an **unrecognised URL**:
+
+```
+seams https://some-other-url
+  │
+  ├─ unrecognised → catch-all intake agent
+  │     → explore, scaffold .seams/ with intake note or first research seam
+  │       entry (agent must leave an artifact; exiting empty is a bug)
+  └─ "Session created at <path> — run 'seams' to continue."
+```
+
+For **plain text**, the argument becomes the spike question; a draft plan stub
+is written with it as the goal and `CH-001 = "Spike: <question>"`.
+
+### Session Hints
+
+A `hints` array in `seams.toml` persists user-authored context across every
+coordinator start for the session:
+
+```toml
+hints = [
+  "Focus on TeamDetail surface first — ignore org-level for now",
+  "Schema from GH-582 (merged) is the relevant prior work"
+]
+```
+
+Hints are injected as `<user-message>` blocks in the coordinator bootstrap:
+
+```
+In addition to these instructions, the user has also said:
+<user-message>Focus on TeamDetail surface first — ignore org-level for now</user-message>
+<user-message>Schema from GH-582 (merged) is the relevant prior work</user-message>
+```
+
+At coordinator start, `[seams] injecting N user hint(s)` is logged when N > 0;
+no log line when the array is absent or empty.
+
+Commands:
+
+```
+seams hint "text"   → append to hints[] in seams.toml
+seams hint          → interactive manager: list, add, mark for removal, apply
+```
+
+The interactive `seams hint` UI: numbered list, space or number toggles a
+removal mark, `a` adds a new hint inline, enter applies (hard-deletes marked
+items from `seams.toml`), `q` cancels with zero changes. Mark-then-apply:
+no mutations until the user confirms with enter.
 
 ## Locked Decisions
 
@@ -119,8 +274,9 @@ plan-first SEAMS cannot currently tell you.
    (Discards: `issue_brief` root artifact, `converged` ledger record, explicit
    explore mode — all from earlier design iterations.)
 2. **Draft carving is opt-in per session.** `plan_draft` routing activates
-   only when the session was scaffolded spike-first (a `seams.toml` marker set
-   by `seams spike`). Plan-first sessions keep today's behavior exactly.
+   only when the session was scaffolded spike-first (a `seams.toml` marker
+   set during intake when the session type resolves to `spike`). Plan-first
+   sessions keep today's behavior exactly.
 3. **The gate that stays hard:** implementation seams require an approved
    plan; a draft plan hosts research seams only. Draft→executable approval is
    the key that unlocks writing code.
@@ -146,9 +302,10 @@ plan-first SEAMS cannot currently tell you.
    drafts have no approvals to invalidate; the existing digest-staleness
    machinery is untouched. Post-approval amendments remain what they are
    today: stale approvals → re-review.
-10. **`seams spike` is scaffolding, not mutation.** Like `setup`, it creates
-    files and phase context; `seams record` remains the single mutating
-    command.
+10. **Intake scaffolding is not mutation.** Creating files, the draft plan
+    stub, and phase context during intake (URL-first or plain-text) are setup
+    operations; `seams record` remains the single mutating command for all
+    post-start state transitions.
 11. **`/seams` mid-session adoption ends with a handoff.** It distills the
     current conversation into a backfill research report (ledger source:
     `agent-session:<current-session-id>`) plus a draft plan, confirms the
@@ -158,6 +315,41 @@ plan-first SEAMS cannot currently tell you.
 12. **No fixing while diagnosing.** The boundary-drift mirror: a research seam
     that starts editing code must stop and convert the work into an
     implementation seam (which requires the approved plan, per decision 3).
+13. **URL-first entry absorbs `seams setup`.** `seams {url|text|nothing}` is
+    the single user-facing entry point; `seams setup` is demoted to a
+    documented escape hatch for scripts and CI. The command infers intent
+    from the argument — it never presents a blank "what do you want to do?"
+    prompt when the argument provides enough signal.
+14. **Discover before commit.** Context gathering (URL fetch, `gh` CLI,
+    worktree scan) completes before any infrastructure is created. A blocker
+    found at intake — unresolved product decision, wrong repo, missing auth —
+    can be declined with zero side effects. Worktree creation is the
+    point of no return.
+15. **Resume-first.** When a URL or issue reference is provided, the first
+    action is checking whether an existing local session already tracks it.
+    If found, resume is offered before new-session creation. `seams` with no
+    args inside a worktree with `seams.toml` resumes immediately with zero
+    prompts.
+16. **One confirmation screen, not sequential prompts.** All derived setup
+    parameters are displayed simultaneously; the user confirms in one
+    keystroke or edits specific fields. The hint field appears inline at the
+    bottom of the same screen (optional). A sequential prompt-waterfall is a
+    regression.
+17. **Hints are durable session context, not one-time messages.** Stored as a
+    `hints` array in `seams.toml`, injected at every coordinator start (not
+    only the first) as `<user-message>` tags. Managed via `seams hint`:
+    `seams hint "<text>"` appends; no-arg `seams hint` opens the interactive
+    manager.
+18. **Hints are true-deletable.** Unlike ledger records, hints are steering
+    notes, not evidence; they are not append-only and not ledger-tracked.
+    The `seams hint` manager may hard-delete them from `seams.toml`.
+    `git log seams.toml` provides history for anyone who needs it.
+19. **Unknown URLs fall through to a catch-all intake agent.** Unrecognised
+    URL types are not errors; they route to a general intake agent that must
+    explore context, scaffold `.seams/` with findings (at minimum an intake
+    note or first research seam entry), and emit a specific handoff message
+    naming the created path. A catch-all that exits with no artifact is a
+    bug, not an edge case.
 
 ## Invariants & Constraints
 
@@ -172,8 +364,11 @@ plan-first SEAMS cannot currently tell you.
 - `bin/seams.sh` remains bash-3.2 compatible (no associative arrays) and
   keeps the batched hot paths (fm_load / load_ledger / digest_preload) —
   new per-seam work must not reintroduce per-field forks.
-- Every state the process can be in must cold-start cleanly from
-  `seams state` + `seams progress` alone.
+- Every state the process can be in must cold-start cleanly from context
+  appropriate to its launch mode: `seams state` + `seams progress` + hints
+  for mid-session starts; the argument payload (URL/text) and any fetched
+  issue or PR data + hints for pre-session starts. No launch mode requires
+  the user to re-explain anything already captured.
 
 ## Definition of Done (applies to every seam)
 
@@ -217,13 +412,14 @@ plan-first SEAMS cannot currently tell you.
   `plan_draft` when all research seams are complete; `finished` phase
   reachable with zero implementation seams. Acceptance: scenario for the
   answered-with-no-plan exit. Likely touches: bin/seams.sh, tests.
-- [ ] **CH-006 — `seams spike` command.** Scaffolds setup (worktree per
-  existing setup flow), writes the draft plan stub (goal = question, CH-001
-  spike item), sets the spike-first marker; `wf="spike-first"` joins the
-  workflow naming; help text carries the contract wording ("you may never
-  reach plan stage; the findings may be the deliverable"). Acceptance:
-  scenario from empty repo to `plan_draft` state. Likely touches:
-  bin/seams.sh, tests, README.
+- [ ] **CH-006 — Plain-text spike intake.** When `seams` receives a plain-text
+  argument: derive a branch slug from the text; write a draft plan stub (goal
+  = question, CH-001 = "Spike: <question>"); set the spike-first marker
+  (`wf="spike-first"` in `seams.toml`); carry contract wording in help text
+  and confirmation screen ("you may never reach plan stage; the findings may
+  be the deliverable"). This is the destination for the plain-text routing
+  branch in CH-011. Acceptance: scenario from plain-text arg to `plan_draft`
+  state. Likely touches: bin/seams.sh, tests, README.
 - [ ] **CH-007 — Coordinator research mode.** Phase-routed include covering:
   inquiry boundaries (when to open/close a report; steering produces no
   artifact), proposed-items accretion, the two exits, no-fixing-while-
@@ -246,6 +442,51 @@ plan-first SEAMS cannot currently tell you.
   fixed-preamble rule), README workflow matrix. Acceptance: docs match
   shipped behavior; no doc references review-before-carving for research
   seams. Likely touches: template/shared/, README.
+- [ ] **CH-011 — URL-first universal entry point.** `seams [url|text|nothing]`
+  detects argument type and routes: known URL → dedicated handler; no-arg in
+  worktree with `seams.toml` → resume; no-arg with no config → first-use
+  prompt; plain text → spike; unknown URL → catch-all. `seams setup` demoted
+  to escape hatch with updated help text ("for scripts/CI — prefer `seams`
+  directly"). Acceptance: scenario for each routing branch; `--help` updated.
+  Likely touches: bin/seams.sh, README, tests.
+- [ ] **CH-012 — GitHub issue intake.** On issue URL or bare issue ref: fetch
+  via `gh issue view`; extract title, labels, comments; derive branch prefix,
+  branch name, worktree path; detect project config from repo root; infer
+  session type (spike vs full SEAMS) from label and comment signals (e.g.
+  "needs-decision" label or unresolved-decision language in comments). Single
+  confirmation screen replaces sequential prompts. Acceptance: scenario from
+  issue URL to `plan_draft` state via one-screen confirm; blocker-signal test
+  (label/comment pattern triggers spike recommendation). Likely touches:
+  bin/seams.sh, tests.
+- [ ] **CH-013 — GitHub PR continuation.** On PR URL: fetch PR details and
+  branch name via `gh pr view`; scan for existing local worktree matching the
+  branch; route: found with `.seams/` and `master_plan` set → resume; found
+  with `.seams/` but no `master_plan` → prompt to complete setup; found
+  without `.seams/` → adoption prompt; not found locally → offer
+  worktree-create or read-only discovery. Acceptance: scenario for each of
+  the four branches. Likely touches: bin/seams.sh, tests.
+- [ ] **CH-014 — Unknown URL catch-all.** Unrecognised URL routed to a general
+  intake agent that must: explore context, scaffold `.seams/` with an intake
+  note or first research seam entry, and emit a specific handoff message
+  naming the created path. A catch-all that exits leaving no artifact is a
+  test failure. Acceptance: scenario with a non-GitHub URL that produces a
+  verifiable scaffold and a specific handoff message. Likely touches:
+  bin/seams.sh, agent definition or coordinator phase, tests.
+- [ ] **CH-015 — Session hints.** `hints` array in `seams.toml`; `seams hint
+  "<text>"` appends; hints injected as ordered `<user-message>` tags in
+  coordinator bootstrap at every start; `[seams] injecting N user hint(s)`
+  log line emitted when N > 0; no tag and no log line when array is absent or
+  empty; hint field (optional) collected inline at end of setup confirmation
+  screen. Acceptance: round-trip test (add hint → toml persists → coordinator
+  bootstrap includes tag); empty-hints test (no tag, no log line). Likely
+  touches: bin/seams.sh, coordinator bootstrap template, seams.toml spec,
+  tests.
+- [ ] **CH-016 — `seams hint` interactive manager.** No-arg `seams hint`
+  shows numbered hint list; space or number toggles a removal mark; `a` opens
+  inline add prompt; enter applies (hard-deletes marked items from
+  `seams.toml`); `q` cancels with zero changes to the file. Acceptance: add
+  scenario; remove scenario; cancel scenario (toml byte-identical after
+  cancel). Likely touches: bin/seams.sh, tests.
 
 ## Out of Scope (Non-Goals)
 
@@ -258,6 +499,8 @@ plan-first SEAMS cannot currently tell you.
   prompt guidance — coordinator judgment, revisited only if CH-001 shows it
   failing.
 - Multi-issue / concurrent-spike sessions.
+- `seams setup` as a primary user-facing entry point (CH-011 demotes it to a
+  documented escape hatch for scripts and CI).
 
 ## Risks & Open Questions
 
@@ -280,6 +523,25 @@ plan-first SEAMS cannot currently tell you.
   confirming spike. Claim-challenger at pivot review is the backstop.
 - **Marker naming.** Exact `seams.toml` key for the spike-first marker
   (`workflow = "spike-first"` vs `mode`) — decide at CH-006, keep additive.
+- **`gh` CLI auth dependency.** Issue and PR intake requires `gh` to be
+  authenticated. The CLI must detect missing or expired auth at intake time
+  and surface a clear error with remediation steps, not fail silently at
+  worktree-create time. Likely resolution: `gh auth status` check before any
+  `gh` call; graceful fallback to manual entry if `gh` is absent.
+- **Conflicting sessions for the same issue.** Two worktrees on the same
+  machine (or two machines) may independently track the same issue URL.
+  Resume-first mitigates the within-machine case; cross-machine conflicts are
+  out of scope, but `seams.toml` should record the canonical worktree path so
+  `seams state` can warn if the CWD does not match.
+- **Catch-all agent quality.** If the handoff message is vague or the scaffold
+  incomplete, the `seams` relaunch feels disconnected from prior work. The
+  "must leave an artifact" rule is the guard, but the artifact content matters
+  as much as its presence; a near-empty intake note is technically compliant
+  but practically useless.
+- **Hint injection ordering.** If hints accumulated over time contradict each
+  other, later hints must take precedence. The array is append-ordered; later
+  hints appear lower in the injected block. If ordering confusion arises,
+  the `seams hint` manager should display timestamps and allow reordering.
 
 ## Verification Strategy & Success Metrics
 
