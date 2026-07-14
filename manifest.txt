@@ -46,6 +46,7 @@ template/shared/front-matter.md
 template/shared/how-you-run.md
 template/shared/master-plan-template.md
 template/shared/quality-standards.md
+template/shared/research-mode.md
 template/shared/seam-plan-format.md
 template/shared/seam-plan-template.md
 template/shared/seam-report-format.md
@@ -54,3 +55,4 @@ template/shared/seams-process.md
 template/shared/support-agent-contract.md
 template/shared/support-delegation.md
 template/shared/writing-style.md
+template/skills/seams-adopt/SKILL.md

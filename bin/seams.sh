@@ -215,9 +215,11 @@ log_invocation() {
 
 usage() {
   cat <<'USAGE'
-seams <command> — SEAMS CLI (no command = run)
+seams <command|url|"question"> — SEAMS CLI (no argument = run)
+  <url>     GitHub issue/PR (or any) URL — intake: fetch, confirm, provision
+  "text"    plain-text question — spike session (burn-up, draft plan)
   run       start/resume the SEAMS session
-  setup     one-time repo setup [--config <dir>] [--no-worktree]
+  setup     scripted repo setup (for scripts/CI — prefer `seams` directly)
   build     bake .pi/agents from built prompts + config [--force]
   render    expand a template's {{@includes}} to stdout
   matter    print artifact front matter [--fields a,b] [--all] [--json]
@@ -226,8 +228,9 @@ seams <command> — SEAMS CLI (no command = run)
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or git ref
   summary   one-line seam summary for handoffs
-  set       write a seams.toml key (plan|done|issue|branch_prefix)
+  set       write a seams.toml key (plan|done|issue|branch_prefix|workflow)
   get       read a seams.toml key
+  hint      append a session hint, or manage hints interactively
   ask       log a context request; prints where to look
   state     durable stage + exact legal record commands [--expect <stage>]
   status    basic setup/session status
@@ -240,9 +243,19 @@ USAGE
 usage_full() {
   cat <<'USAGE'
 Usage:
-  seams                 Same as `seams run`
-  seams run             Start SEAMS in the current repo; offer setup if needed
-  seams setup [args]    Set up SEAMS in the current repo
+  seams                 Same as `seams run` (inside a session: resume, zero prompts)
+  seams <issue-url>     GitHub issue intake: fetch context, surface blockers,
+                        confirm one screen, provision worktree + session, start
+  seams <pr-url>        PR continuation: resume/adopt the PR's local worktree,
+                        or create one for read-only discovery
+  seams <other-url>     Catch-all intake: scaffold a session + intake note
+  seams "<question>"    Spike session: draft plan stub, burn-up research seams
+                        (phase plan_draft; the findings are the deliverable)
+  seams run             Start SEAMS in the current repo
+  seams setup [args]    Scripted setup — escape hatch for scripts/CI; prefer
+                        passing a URL or question to `seams` directly
+  seams hint ["text"]   Append a durable session hint (injected at every
+                        coordinator start); with no argument opens the manager
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
@@ -253,7 +266,7 @@ Usage:
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams summary <id>    One-line factual summary of a seam (for handoffs)
-  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix)
+  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow)
   seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print phase + durable restart stage + legal records
@@ -267,6 +280,10 @@ Usage:
 Global flags (any command):
   --agent <type>        Tag the caller in .seams/commands.jsonl (optional)
   --no-log              Mark an internal/nested call; skip usage logging
+
+Environment:
+  SEAMS_NO_RUN=1        Intake stops after provisioning instead of starting the
+                        coordinator (for scripts and tests)
 
 Install model:
   ./install.sh has two modes (auto-detected):
@@ -314,8 +331,10 @@ usage() {
 Usage:
   seams setup [--config <dir>] [--worktree-dir <dir>] [--no-worktree] [-h|--help]
 
-One-time SEAMS setup for a consumer repo (or worktree). Normally invoked via
-`seams setup` or automatically by `seams` in an uninitialized repo.
+One-time SEAMS setup for a consumer repo (or worktree). This is the escape
+hatch for scripts and CI — for interactive use, prefer `seams` directly with
+a GitHub URL or a plain-text question; it gathers context first, confirms one
+screen, and derives all of these parameters itself.
 
 It creates a local .seams/ in the current checkout and wires it to this seams
 project:
@@ -826,18 +845,19 @@ fm_load() {
 
 # ── Single-read seams.toml loader ─────────────────────────────────────────────
 # One yq -p toml call fills all TOML_* fields (vs one yq per field).
-TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW=""
 load_toml() {
   local cf="$1/.seams/seams.toml"
-  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE=""
+  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW=""
   [[ -f "$cf" ]] || return 1
   {
     read -r TOML_ISSUE || true
     read -r TOML_PLAN || true
     read -r TOML_PREFIX || true
     read -r TOML_DONE || true
+    read -r TOML_WORKFLOW || true
   } < <(yq -p toml -oy -r \
-    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // "")' \
+    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // ""), (.seams.workflow // "")' \
     "$cf" 2>/dev/null) || true
   return 0
 }
@@ -1050,6 +1070,9 @@ validate_record_artifact() {
   if [[ "$artifact" == "seam_plan" ]]; then
     kind="$(fm_get "$f" '.seam_kind')"
     case "$kind" in ""|implementation|plan_only) ;; *) die "invalid seam_kind '$kind'" ;; esac
+  elif [[ "$artifact" == "seam_report" ]]; then
+    kind="$(fm_get "$f" '.seam_kind')"
+    case "$kind" in ""|research) ;; *) die "invalid seam_kind '$kind' for seam_report (only 'research' is allowed)" ;; esac
   fi
 }
 
@@ -1063,6 +1086,7 @@ artifact_stage() {
   ART_KIND="$FM_artifact"
   ART_TIER="$FM_tier"
   PLAN_KIND="${FM_seam_kind:-implementation}"
+  [[ "$ART_KIND" == "seam_report" ]] && PLAN_KIND="${FM_seam_kind:-}"
   seam_id="$FM_seam_id"
   ART_REQ_HUMAN=0
   if [[ "$ART_KIND" == "master_plan" ]]; then ART_REQ_HUMAN=1
@@ -1072,7 +1096,7 @@ artifact_stage() {
     rfile="$(seam_report_file "$dir" "$seam_id")"
     if [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}"; then RELATED_REPORT_REL="${rfile#"$root"/}"; fi
   fi
-  if [[ "$ART_KIND" == "seam_report" && -n "$seam_id" && -n "$dir" ]]; then
+  if [[ "$ART_KIND" == "seam_report" && "$FM_seam_kind" != "research" && -n "$seam_id" && -n "$dir" ]]; then
     pfile="$(seam_plan_file "$dir" "$seam_id")"
     [[ -n "$pfile" ]] && RELATED_PLAN_REL="${pfile#"$root"/}"
     plan_supports_report "$root" "$RELATED_PLAN_REL" && report_ok=1
@@ -1109,7 +1133,15 @@ artifact_stage() {
         else STAGE=implementation; fi
       fi ;;
     seam_report)
-      if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
+      # Research seams are report-only: opened with `started` (the question),
+      # closed with `complete` (the findings). The report accretes after
+      # `started`, so digest staleness on `started` is deliberately harmless.
+      if [[ "$PLAN_KIND" == "research" ]]; then
+        if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
+        elif [[ "$LC_HANDOFF" == "complete" ]]; then STAGE=complete
+        elif [[ "$LC_IMPL" == "started" ]]; then STAGE=research_active
+        else STAGE=research_open; fi
+      elif [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
       elif [[ "$report_ok" != 1 ]]; then STAGE=report_blocked
       elif ! lc_review_approved_current; then
         if lc_review_changes_current; then
@@ -1167,6 +1199,12 @@ legal_records() {
       ;;
     implementation)
       printf 'implementation|started||agent-session:<implementer-session-id>|implementation work on the approved plan is beginning\n'
+      ;;
+    research_open)
+      printf 'research|started||agent-session:<coordinator-session-id>|the inquiry is opened; the report declares the question\n'
+      ;;
+    research_active)
+      printf 'research|complete||agent-session:<coordinator-session-id>|the inquiry is answered; the report carries the findings\n'
       ;;
     implementation_resume)
       printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
@@ -1231,6 +1269,7 @@ record_role_for() {
       elif [[ "$kind" == "seam_plan" && "$(printf '%s' "$PLAN_KIND")" == "plan_only" ]]; then printf 'master-planner'
       else printf 'seam-verifier'; fi ;;
     commit|handoff) printf 'seam-github' ;;
+    research) printf 'coordinator' ;;
     supersede) printf 'coordinator' ;;
     *) printf 'unknown' ;;
   esac
@@ -1269,8 +1308,8 @@ cmd_record() {
 
   local root dir plan configured_abs file file_dir rel
   root="$(project_root)"; dir="$(artifact_dir "$root")"; plan="$(seams_plan_path "$root")"
-  local done_value; done_value="$([[ -f "$root/.seams/seams.toml" ]] && yq -p toml -oy -r '.seams.done // ""' "$root/.seams/seams.toml" 2>/dev/null || true)"
-  case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) die "session is done; run 'seams set done false' before recording on an artifact" ;; esac
+  load_toml "$root" || true
+  case "$(printf '%s' "$TOML_DONE" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) die "session is done; run 'seams set done false' before recording on an artifact" ;; esac
   file="$(canonical_regular_file "$requested")" || die "artifact must be a regular non-symlink file: $requested"
   file_dir="$(dirname "$file")"
   configured_abs=""
@@ -1294,6 +1333,19 @@ cmd_record() {
     [[ -n "$canonical_dir" && "$file_dir" == "$canonical_dir" ]] || die "seam artifacts must be in the current artifact folder"
   fi
   rel="${file#"$canonical_root"/}"
+
+  # Spike-first carving gate: while the master plan is a draft (not approved,
+  # digest-current), only research seams may record. Implementation work still
+  # requires the approved plan; approval is the key that unlocks writing code.
+  if [[ "$TOML_WORKFLOW" == "spike-first" && "$artifact_kind" != "master_plan" \
+        && "$(fm_get "$file" '.seam_kind')" != "research" ]]; then
+    local mp_approved=0
+    if [[ -n "$configured_abs" ]]; then
+      artifact_stage "$root" "${configured_abs#"$canonical_root"/}"
+      [[ "$STAGE" == "master_plan_approved" ]] && mp_approved=1
+    fi
+    [[ "$mp_approved" == 1 ]] || die "the draft master plan hosts research seams only; implementation seams need the approved master plan (submit the draft for review first)"
+  fi
 
   artifact_stage "$root" "$rel"
 
@@ -1464,7 +1516,14 @@ seam_is_complete() {
   fm_load "$src"
   artifact="$FM_artifact"
   case "$artifact" in
-    seam_report) ;;
+    seam_report)
+      # Research seams are report-only and never commit: complete when the
+      # closing `complete` record is in the ledger.
+      if [[ "$FM_seam_kind" == "research" ]]; then
+        artifact_lifecycle "$root" "$rel"
+        [[ "$LC_HANDOFF" == "complete" ]]
+        return
+      fi ;;
     seam_plan) [[ "$FM_seam_kind" == "plan_only" ]] || return 1 ;;
     *) return 1 ;;
   esac
@@ -1494,14 +1553,15 @@ run_state() {
       *) die "unknown state option: $1" ;;
     esac
   done
-  local root cf="" issue="" plan="" plan_abs="" branch_prefix="" done_value="" done_truthy=0
+  local root cf="" issue="" plan="" plan_abs="" branch_prefix="" done_value="" done_truthy=0 spike=0
   local phase="seams_in_progress" stage="fresh_seam" next_action="Carve the next narrow seam from the approved master plan." dir
-  local focus_rel="" focus_kind=""
+  local focus_rel="" focus_kind="" legal_stage=""
   root="$(project_root)"; cd "$root"
   cf="$root/.seams/seams.toml"; [[ -f "$cf" ]] || cf=""
   if [[ -n "$cf" ]]; then
     load_toml "$root" || true
     issue="$TOML_ISSUE"; plan="$TOML_PLAN"; branch_prefix="$TOML_PREFIX"; done_value="$TOML_DONE"
+    [[ "$TOML_WORKFLOW" == "spike-first" ]] && spike=1
   fi
   case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
   dir=""; [[ -n "$issue" ]] && dir="$root/.seams/$issue"
@@ -1540,16 +1600,25 @@ run_state() {
       artifact_stage "$root" "${plan_abs#"$root"/}"
       case "$STAGE" in
         master_plan_review)
-          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
-          next_action="Launch the master-plan reviewer for $plan; the reviewer records its own verdict as its final act." ;;
+          if [[ "$spike" == 1 ]]; then
+            # Spike-first: the unapproved plan is a workable draft, not a blocker.
+            phase="plan_draft"; stage="plan_draft"; focus_rel="$plan"; focus_kind=master_plan; legal_stage="master_plan_review"
+            next_action="Carve a research seam (open a question-scoped report and record started), amend the draft plan freely, or submit it for review to unlock implementation. Ending with done=true and no plan review is a legitimate exit once inquiries are complete."
+          else
+            phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+            next_action="Launch the master-plan reviewer for $plan; the reviewer records its own verdict as its final act."
+          fi ;;
         master_plan_revision)
-          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          phase="needs_master_plan"; [[ "$spike" == 1 ]] && phase="plan_draft"
+          stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           next_action="Revise the master plan per the recorded findings; editing the file automatically reopens review." ;;
         master_plan_human_review)
-          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          phase="needs_master_plan"; [[ "$spike" == 1 ]] && phase="plan_draft"
+          stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           next_action="Open /discuss for $plan, then record the completed session verdict." ;;
         master_plan_human_blocked)
-          phase="needs_master_plan"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          phase="needs_master_plan"; [[ "$spike" == 1 ]] && phase="plan_draft"
+          stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
         master_plan_approved) ;;
       esac
@@ -1557,7 +1626,7 @@ run_state() {
   fi
 
   local cur="" cur_plan="" cur_report="" active_plan="" active_report="" tier="" title="" status="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
-  if [[ "$phase" == "seams_in_progress" && -n "$dir" && -d "$dir" ]]; then
+  if [[ ( "$phase" == "seams_in_progress" || "$phase" == "plan_draft" ) && -n "$dir" && -d "$dir" ]]; then
     cur="$(latest_incomplete_seam_id "$root" "$dir")"
     if [[ -n "$cur" ]]; then
       cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
@@ -1567,7 +1636,7 @@ run_state() {
       fm_load "$src"; title="$FM_title"; tier="$FM_tier"
       focus_rel="${src#"$root"/}"
       artifact_stage "$root" "$focus_rel"
-      stage="$STAGE"; status="$STAGE"; focus_kind="$ART_KIND"
+      stage="$STAGE"; status="$STAGE"; focus_kind="$ART_KIND"; legal_stage=""
       [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
       case "$STAGE" in
         plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
@@ -1587,6 +1656,8 @@ run_state() {
         commit) next_action="Record commit intent, create the seam commit, then record its SHA." ;;
         commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress commit, then record its SHA." ;;
         handoff) next_action="Complete the PR/CI/automated-review handoff, then record complete." ;;
+        research_open) next_action="Record started for $focus_rel to open the inquiry, then investigate the declared question." ;;
+        research_active) next_action="Continue the inquiry; when the question is answered, write the findings into the report and record complete. A refuted hypothesis is a finding." ;;
         *) next_action="Follow the legal records below for $focus_rel." ;;
       esac
     else
@@ -1625,7 +1696,7 @@ EOF
   fi
   if [[ -n "$focus_rel" && -n "$focus_kind" ]]; then
     printf '\n## Legal Records (the only mutations allowed right now)\n'
-    print_legal_records "$focus_rel" "$stage" "$focus_kind"
+    print_legal_records "$focus_rel" "${legal_stage:-$stage}" "$focus_kind"
   fi
   local af="(none)"; [[ -n "$dir" ]] && af="${dir#$root/}/"
   cat <<EOF
@@ -1653,15 +1724,22 @@ cmd_progress() {
   local max_shipped="" src
   for id in ${ids[@]+"${ids[@]}"}; do
     src="$(seam_effective_source "$root" "$dir" "$id")"; [[ -n "$src" ]] || continue
-    if seam_is_complete "$root" "$dir" "$id"; then [[ -z "$max_shipped" || "$id" > "$max_shipped" ]] && max_shipped="$id"; fi
+    if seam_is_complete "$root" "$dir" "$id"; then
+      # Research seams sit outside the burn-down ordering; they never mark
+      # earlier implementation seams anomalous. (fm_load state is from
+      # seam_is_complete's parse of this seam's effective source.)
+      [[ "$FM_seam_kind" == "research" ]] && continue
+      [[ -z "$max_shipped" || "$id" > "$max_shipped" ]] && max_shipped="$id"
+    fi
   done
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
+  local research_done="" n_res=0 kind
   local pf rf commit tier title ch stg ns plrel rprel
   for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
     if [[ -z "$src" ]]; then superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1)); continue; fi
     fm_load "$src"   # one parse; capture before artifact_stage re-parses
-    title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids%%$'\n'*}"
+    title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids%%$'\n'*}"; kind="$FM_seam_kind"
     ns="$FM_next_seam"
     [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"
     # Lifecycle facts come from the records ledger, never from front matter.
@@ -1670,8 +1748,12 @@ cmd_progress() {
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
     if seam_is_complete "$root" "$dir" "$id"; then
-      shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
-    elif [[ -n "$max_shipped" && "$id" < "$max_shipped" ]]; then
+      if [[ "$kind" == "research" ]]; then
+        research_done+="${research_done:+, }$id \"$title\""; n_res=$((n_res+1))
+      else
+        shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
+      fi
+    elif [[ "$kind" != "research" && -n "$max_shipped" && "$id" < "$max_shipped" ]]; then
       anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
       stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
@@ -1682,6 +1764,7 @@ cmd_progress() {
   printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
   printf '## Shipped (%s committed)\n' "$n_ship"
   printf '%-6s %-9s %-5s %-11s %s\n' 'seam' 'item' 'tier' 'commit' 'title'; printf '%s\n' "$shipped"
+  [[ "$n_res" -gt 0 ]] && printf 'research (%s): %s\n\n' "$n_res" "$research_done"
   printf '## In flight (%s)\n%s\n' "$n_fly" "$inflight"
   [[ "$n_anom" -gt 0 ]] && printf '## ⚠ Anomalies (%s)\n%s\n' "$n_anom" "$anomalies"
   [[ "$n_super" -gt 0 ]] && printf '## Superseded (%s)\n%s\n' "$n_super" "$superseded"
@@ -1785,7 +1868,7 @@ all_non_superseded_seams_complete() {
 # touch toml structure. Keys: plan|done|issue|branch_prefix.
 cmd_set() {
   local key="${1:-}" val="${2:-}"
-  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix)"
+  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix|workflow)"
   local root cf; root="$(project_root)"; cf="$root/.seams/seams.toml"
   [[ -f "$cf" ]] || die "no .seams/seams.toml (run 'seams setup' first)"
   case "$key" in
@@ -1816,7 +1899,11 @@ cmd_set() {
     branch_prefix)
       [[ -n "$val" ]] || die "usage: seams set branch_prefix <value>"
       val="$val" yq -p toml -o toml -i '.seams.branch_prefix = strenv(val)' "$cf"; log "branch_prefix = $val" ;;
-    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix)" ;;
+    workflow)
+      [[ -n "$val" ]] || die "usage: seams set workflow <value>"
+      case "$val" in spike-first|master-plan-first|existing-plan) ;; *) die "workflow must be spike-first|master-plan-first|existing-plan (got: $val)" ;; esac
+      val="$val" yq -p toml -o toml -i '.seams.workflow = strenv(val)' "$cf"; log "workflow = $val" ;;
+    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix, workflow)" ;;
   esac
 }
 
@@ -1826,6 +1913,110 @@ cmd_get() {
   local cf; cf="$(project_root)/.seams/seams.toml"
   [[ -f "$cf" ]] || die "no .seams/seams.toml"
   yq -p toml -oy -r ".seams.${key} // \"\"" "$cf" 2>/dev/null || true
+}
+
+# ── Session hints (CH-015 / CH-016) ──────────────────────────────────────────────────
+# hints[] in seams.toml: user-authored steering notes injected as
+# <user-message> tags into every coordinator start. Unlike ledger records,
+# hints are steering, not evidence — not append-only, not ledger-tracked;
+# the manager may hard-delete them (git log seams.toml keeps history).
+read_hints() {
+  local cf="$1/.seams/seams.toml"
+  [[ -f "$cf" ]] || return 0
+  yq -p toml -oy -r '.seams.hints[]?' "$cf" 2>/dev/null || true
+}
+
+hint_append() {
+  local root="$1" text="$2" cf="$root/.seams/seams.toml"
+  [[ -f "$cf" ]] || die "no .seams/seams.toml here; run 'seams' (or 'seams setup') first"
+  val="$text" yq -p toml -o toml -i '.seams.hints += [strenv(val)]' "$cf"
+}
+
+# Interactive manager: numbered list; a number toggles its removal mark,
+# 'a' adds a hint inline, enter applies (hard-deletes marked), 'q' cancels
+# with zero changes to the file. Mark-then-apply: nothing mutates until enter.
+hint_manager() {
+  local root="$1" cf="$root/.seams/seams.toml"
+  [[ -f "$cf" ]] || die "no .seams/seams.toml here; run 'seams' (or 'seams setup') first"
+  local -a hints=() marked=()
+  local line reply tok idx i kept=0 dirty=0
+  while IFS= read -r line; do [[ -n "$line" ]] && { hints+=("$line"); marked+=(0); }; done < <(read_hints "$root")
+  while :; do
+    {
+      printf '\nSession hints (%s):\n' "${#hints[@]}"
+      if [[ "${#hints[@]}" -eq 0 ]]; then
+        printf '  (none yet)\n'
+      else
+        for ((i = 0; i < ${#hints[@]}; i++)); do
+          if [[ "${marked[i]}" == 1 ]]; then printf '  %2d. [remove] %s\n' "$((i + 1))" "${hints[i]}"
+          else printf '  %2d. %s\n' "$((i + 1))" "${hints[i]}"; fi
+        done
+      fi
+      printf '\n[number] toggle removal · a add · enter apply · q cancel > '
+    } >&2
+    IFS= read -r reply || reply="q"
+    case "$reply" in
+      q|Q) log "cancelled; hints unchanged"; return 0 ;;
+      a|A)
+        printf 'New hint: ' >&2
+        IFS= read -r line || line=""
+        line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"
+        [[ -n "$line" ]] && { hints+=("$line"); marked+=(0); dirty=1; } ;;
+      "")
+        # Apply: rewrite the array without the marked hints, in order.
+        for ((i = 0; i < ${#hints[@]}; i++)); do [[ "${marked[i]}" == 1 ]] && dirty=1; done
+        if [[ "$dirty" == 0 ]]; then log "no changes"; return 0; fi
+        yq -p toml -o toml -i 'del(.seams.hints)' "$cf"
+        for ((i = 0; i < ${#hints[@]}; i++)); do
+          [[ "${marked[i]}" == 1 ]] && continue
+          val="${hints[i]}" yq -p toml -o toml -i '.seams.hints += [strenv(val)]' "$cf"
+          kept=$((kept + 1))
+        done
+        log "applied: $kept hint(s) kept"
+        return 0 ;;
+      *)
+        for tok in $reply; do
+          case "$tok" in
+            *[!0-9]*) log "unrecognised: $tok" ;;
+            *)
+              idx=$((10#$tok - 1))
+              if [[ "$idx" -ge 0 && "$idx" -lt "${#hints[@]}" ]]; then
+                if [[ "${marked[idx]}" == 1 ]]; then marked[idx]=0; else marked[idx]=1; fi
+              else log "no hint number $tok"; fi ;;
+          esac
+        done ;;
+    esac
+  done
+}
+
+# seams hint ["text"] — append a durable hint, or open the interactive manager.
+cmd_hint() {
+  local text="" root
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      -h|--help)
+        cat <<'USAGE'
+Usage:
+  seams hint "text"   append a hint to hints[] in .seams/seams.toml
+  seams hint          interactive manager: list, add, mark for removal, apply
+
+Hints are injected as <user-message> tags at every coordinator start — a
+durable way to narrow scope, add context, or correct assumptions. Later
+hints appear lower in the injected block and take precedence.
+USAGE
+        return 0 ;;
+      -*) die "unknown hint option: $1" ;;
+      *) [[ -z "$text" ]] || die "hint takes exactly one quoted text argument"; text="$1"; shift ;;
+    esac
+  done
+  root="$(project_root)"
+  if [[ -n "$text" ]]; then
+    hint_append "$root" "$text"
+    local n; n="$(read_hints "$root" | grep -c . || true)"
+    log "hint added ($n total); hints are injected at every coordinator start"
+    return 0
+  fi
+  hint_manager "$root"
 }
 
 # seams summary <seam_id> — one-line factual summary of a seam (prose projection of
@@ -1979,6 +2170,23 @@ ${kstate:-(unavailable)}
 \$ seams progress
 ${kprogress:-(unavailable)}"
 
+  # Session hints (seams.toml hints[]): injected at every coordinator start,
+  # in array order — later hints appear lower and take precedence.
+  local hints_block="" hline hn=0
+  while IFS= read -r hline; do
+    [[ -n "$hline" ]] || continue
+    hints_block+="<user-message>${hline}</user-message>"$'\n'
+    hn=$((hn + 1))
+  done < <(read_hints "$root")
+  if [[ "$hn" -gt 0 ]]; then
+    log "injecting $hn user hint(s)"
+    kickoff+="
+
+In addition to your instructions, the user has also said:
+
+${hints_block%$'\n'}"
+  fi
+
   local -a pi_args=(--name "$name")
   [[ -n "$model" ]]    && pi_args+=(--model "$model")
   [[ -n "$thinking" ]] && pi_args+=(--thinking "$thinking")
@@ -2009,11 +2217,22 @@ run() {
   local root
   root="$(project_root)"
   if [[ ! -d "$root/.seams" ]]; then
+    # First-use: no config anywhere. With a terminal, ask once; the answer
+    # routes exactly like a command-line argument (URL, question, or quit).
+    if [[ -t 0 ]]; then
+      local ans=""
+      printf 'What are we working on? (GitHub issue/PR URL, or a question to spike; enter to quit): ' >&2
+      IFS= read -r ans || ans=""
+      ans="${ans#"${ans%%[![:space:]]*}"}"; ans="${ans%"${ans##*[![:space:]]}"}"
+      [[ -n "$ans" ]] || { log "nothing to do"; return 0; }
+      route_entry "$ans"
+      return 0
+    fi
     log "not set up for SEAMS here: $root"
-    log "Run setup first — it offers an isolated worktree, so this checkout stays clean:"
-    log "  seams setup"
-    log "  seams setup --config <dir>   # also link project config + run its setup-hook"
-    log "                               # (e.g. --config docs/seams_config)"
+    log "Start from what you have — seams routes it:"
+    log "  seams <github issue/PR url>     # fetch context, confirm once, provision"
+    log "  seams \"a question to spike\"    # burn-up session; draft plan stub"
+    log "  seams setup                     # escape hatch for scripts/CI"
     return 0
   fi
   # Re-bake any agents whose built source or project config changed since the
@@ -2021,6 +2240,327 @@ run() {
   local build_dir="$SEAMS_HOME/build/pi/agents"
   [[ -d "$build_dir" && -d "$root/.seams/config" ]] && bake_agents "$build_dir" "$root/.pi/agents" "$root/.seams/config"
   run_coordinator
+}
+
+# ── URL-first entry (CH-006 / CH-011–CH-014) ────────────────────────────
+# `seams {url|text|nothing}` is the universal entry point. Context gathering
+# completes before any infrastructure is created; a blocker found at intake can
+# be declined with zero side effects. Worktree creation is the point of no
+# return. Set SEAMS_NO_RUN=1 to stop after provisioning (scripts/tests).
+
+intake_trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; printf '%s' "${s%"${s##*[![:space:]]}"}"; }
+
+intake_slug() {
+  local slug
+  slug="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-48)"
+  slug="${slug%-}"
+  [[ -n "$slug" ]] || die "could not derive a session slug from: $1"
+  printf '%s' "$slug"
+}
+
+# Must run inside a git checkout before any intake creates anything.
+intake_root() { git rev-parse --show-toplevel 2>/dev/null || die "run 'seams' inside the target git checkout"; }
+
+# gh CLI + auth are intake-time requirements: fail here with remediation, not
+# silently at worktree-create time. Manual fallback is 'seams setup'.
+gh_intake_guard() {
+  command -v gh >/dev/null 2>&1 || die "GitHub intake needs the gh CLI (https://cli.github.com). Install it, or fall back to manual setup: seams setup"
+  gh auth status >/dev/null 2>&1 || die "gh is not authenticated — run 'gh auth login' (or fall back to manual setup: seams setup)"
+}
+
+# Resume-first guard for the current checkout. Returns 0 when intake may
+# proceed; resumes (and exits) or dies when a session already lives here.
+intake_guard_current() {
+  local root="$1" want_key="${2:-}" cur
+  [[ -f "$root/.seams/seams.toml" ]] || return 0
+  load_toml "$root" || true; cur="$TOML_ISSUE"
+  if [[ -n "$want_key" && "$cur" == "$want_key" ]]; then
+    log "this checkout already tracks $want_key — resuming"
+    intake_start "$root"
+    exit 0
+  fi
+  die "this checkout already hosts SEAMS session '${cur:-unknown}' — run 'seams' to resume it, or start the new session from a fresh checkout"
+}
+
+# Scan local git worktrees for a SEAMS session tracking <issue-key>.
+find_session_for_issue() {
+  local want="$1" line path=""
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*)
+        path="${line#worktree }"
+        if [[ -f "$path/.seams/seams.toml" ]]; then
+          load_toml "$path" || true
+          [[ "$TOML_ISSUE" == "$want" ]] && { printf '%s' "$path"; return 0; }
+        fi ;;
+    esac
+  done < <(git worktree list --porcelain 2>/dev/null)
+  return 1
+}
+
+# Scan local git worktrees for one that has <branch> checked out.
+find_worktree_for_branch() {
+  local want="$1" line path=""
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*) path="${line#worktree }" ;;
+      "branch refs/heads/$want") printf '%s' "$path"; return 0 ;;
+    esac
+  done < <(git worktree list --porcelain 2>/dev/null)
+  return 1
+}
+
+# Optional one-line hint collected at the end of the confirmation screen.
+INTAKE_HINT=""
+intake_prompt_hint() {
+  INTAKE_HINT=""
+  printf 'Hint (optional, enter to skip): ' >&2
+  IFS= read -r INTAKE_HINT || INTAKE_HINT=""
+  INTAKE_HINT="$(intake_trim "$INTAKE_HINT")"
+}
+
+# Start (or hand off) a provisioned session at <root>.
+intake_start() {
+  local root="$1"
+  if [[ -n "${SEAMS_NO_RUN:-}" ]]; then
+    log "session ready at $root — run 'seams' there to start the coordinator"
+    return 0
+  fi
+  cd "$root"
+  run
+}
+
+# Seed a session seams.toml (issue/branch_prefix, optional workflow marker).
+intake_seed_toml() {
+  local root="$1" issue="$2" prefix="$3" workflow="${4:-}"
+  mkdir -p "$root/.seams"
+  local cf="$root/.seams/seams.toml"
+  [[ -f "$cf" ]] || printf '[seams]\n' > "$cf"
+  val="$issue" yq -p toml -o toml -i '.seams.issue = strenv(val)' "$cf"
+  val="$prefix" yq -p toml -o toml -i '.seams.branch_prefix = strenv(val)' "$cf"
+  [[ -n "$workflow" ]] && val="$workflow" yq -p toml -o toml -i '.seams.workflow = strenv(val)' "$cf"
+  return 0
+}
+
+# Plain-text intake (CH-006): the argument is a spike question. Scaffold the
+# session, write the draft master-plan stub, mark spike-first — phase plan_draft.
+intake_spike() {
+  local question root slug today plan_rel
+  question="$(intake_trim "$1")"
+  [[ -n "$question" ]] || { usage >&2; die "empty spike question"; }
+  root="$(intake_root)"
+  intake_guard_current "$root"
+  slug="$(intake_slug "$question")"
+  today="$(date +%Y-%m-%d)"
+  plan_rel="docs/plans/$today-$slug.md"
+  {
+    printf 'Spike session (plain-text intake):\n'
+    printf '  Question:  %s\n' "$question"
+    printf '  Session:   %s\n' "$slug"
+    printf '  Plan stub: %s (draft — amendments free until reviewed)\n' "$plan_rel"
+    printf '  Type:      spike (burn-up: research seams accrete evidence; a plan review is optional, not the goal)\n'
+  } >&2
+  confirm "Proceed?" y || { log "cancelled — nothing created"; exit 0; }
+  intake_prompt_hint
+  intake_seed_toml "$root" "$slug" "feat/$slug-" "spike-first"
+  [[ -n "$INTAKE_HINT" ]] && hint_append "$root" "$INTAKE_HINT"
+  mkdir -p "$root/docs/plans" "$root/.seams/$slug"
+  if [[ ! -f "$root/$plan_rel" ]]; then
+    cat > "$root/$plan_rel" <<STUB
+---
+artifact: master_plan
+issue: $slug
+title: "Spike: $question"
+created_by: spike-intake
+created_at: "$today"
+---
+# Spike: $question
+
+## Goal
+
+$question
+
+Answering the question is the deliverable. Producing an executable plan is a
+possible outcome of this spike, never its goal — closing with findings and
+no plan is a legitimate end state.
+
+## Checklist
+
+- [ ] **CH-001 — Spike: $question**
+STUB
+    log "draft plan stub written: $plan_rel"
+  fi
+  val="$plan_rel" yq -p toml -o toml -i '.seams.plan = strenv(val)' "$root/.seams/seams.toml"
+  setup --no-worktree
+  log "spike session ready (phase: plan_draft)"
+  intake_start "$root"
+}
+
+# GitHub issue intake (CH-012): fetch context, surface blockers, confirm once,
+# provision worktree + session, start the coordinator.
+intake_issue() {
+  local url="$1" num key root main
+  [[ "$url" =~ /issues/([0-9]+) ]] || die "unrecognised GitHub issue URL: $url"
+  num="${BASH_REMATCH[1]}"; key="GH-$num"
+  root="$(intake_root)"
+  intake_guard_current "$root" "$key"
+  # Resume-first: an existing local session tracking this issue wins.
+  local existing
+  if existing="$(find_session_for_issue "$key")"; then
+    if confirm "Found existing session for $key at $existing — resume?" y; then
+      intake_start "$existing"; return 0
+    fi
+    log "not resuming; exiting with no side effects"; exit 0
+  fi
+  gh_intake_guard
+  local json title labels comments blockers="" stype="plan-first"
+  json="$(gh issue view "$url" --json title,labels,comments 2>/dev/null)" || die "could not fetch issue $url (check the URL and gh auth)"
+  title="$(printf '%s' "$json" | yq -p json -oy -r '.title // ""' 2>/dev/null || true)"
+  labels="$(printf '%s' "$json" | yq -p json -oy -r '.labels[]?.name // ""' 2>/dev/null || true)"
+  comments="$(printf '%s' "$json" | yq -p json -oy -r '.comments[]?.body // ""' 2>/dev/null || true)"
+  local lbl
+  while IFS= read -r lbl; do
+    [[ -n "$lbl" ]] || continue
+    case "$(printf '%s' "$lbl" | tr '[:upper:]' '[:lower:]')" in
+      *needs-decision*|*needs-discussion*|*blocked*)
+        blockers+="    - label '$lbl' looks unresolved"$'\n' ;;
+    esac
+  done <<< "$labels"
+  if printf '%s' "$comments" | grep -Eiq 'unresolved([ -](product|design))? decision|decision needed|blocked on'; then
+    blockers+="    - comments mention an unresolved decision"$'\n'
+  fi
+  [[ -n "$blockers" ]] && stype="spike"
+  local wt_branch="feat/gh$num" wt_rel=".worktrees/gh-$num" cfg=""
+  [[ -d "$root/docs/seams_config" ]] && cfg="docs/seams_config"
+  {
+    printf 'GitHub issue intake: %s\n' "$url"
+    printf '  Issue:    %s — %s\n' "$key" "${title:-(no title)}"
+    printf '  Branch:   %s\n' "$wt_branch"
+    printf '  Worktree: %s\n' "$wt_rel"
+    printf '  Config:   %s\n' "${cfg:-none} ${cfg:+[auto-detected]}"
+    if [[ -n "$blockers" ]]; then
+      printf '  Type:     spike [recommended — unresolved decision detected]\n'
+      printf '  Blockers found at intake (decline to exit with zero side effects):\n%s' "$blockers"
+    else
+      printf '  Type:     %s\n' "$stype"
+    fi
+  } >&2
+  confirm "Proceed?" y || { log "cancelled — nothing created"; exit 0; }
+  intake_prompt_hint
+  # Point of no return: provision the worktree.
+  local wt_path="$root/$wt_rel" base
+  mkdir -p "$(dirname "$wt_path")"
+  base="$(git -C "$root" rev-parse -q --verify origin/main 2>/dev/null || true)"
+  [[ -n "$base" ]] || base="HEAD"
+  if git -C "$root" show-ref --verify --quiet "refs/heads/$wt_branch"; then
+    git -C "$root" worktree add "$wt_path" "$wt_branch" >&2 || die "could not create worktree at $wt_rel"
+  else
+    git -C "$root" worktree add -b "$wt_branch" "$wt_path" "$base" >&2 || die "could not create worktree at $wt_rel"
+  fi
+  local workflow=""
+  [[ "$stype" == "spike" ]] && workflow="spike-first"
+  intake_seed_toml "$wt_path" "$key" "feat/gh${num}-" "$workflow"
+  [[ -n "$INTAKE_HINT" ]] && hint_append "$wt_path" "$INTAKE_HINT"
+  ( cd "$wt_path" && if [[ -n "$cfg" && -d "$wt_path/$cfg" ]]; then setup --no-worktree --config "$cfg"; else setup --no-worktree; fi ) || die "provisioning failed in $wt_rel"
+  intake_start "$wt_path"
+}
+
+# GitHub PR intake (CH-013): continuation — route on what already exists locally.
+intake_pr() {
+  local url="$1" num key root
+  [[ "$url" =~ /pull/([0-9]+) ]] || die "unrecognised GitHub PR URL: $url"
+  num="${BASH_REMATCH[1]}"; key="GH-$num"
+  root="$(intake_root)"
+  intake_guard_current "$root" "$key"
+  gh_intake_guard
+  local head
+  head="$(gh pr view "$url" --json headRefName -q .headRefName 2>/dev/null)" || die "could not fetch PR $url (check the URL and gh auth)"
+  head="$(intake_trim "$head")"
+  [[ -n "$head" ]] || die "PR $url has no resolvable head branch"
+  local wt
+  if wt="$(find_worktree_for_branch "$head")"; then
+    if [[ -f "$wt/.seams/seams.toml" ]]; then
+      load_toml "$wt" || true
+      if [[ -n "$TOML_PLAN" ]]; then
+        log "PR branch '$head' has a SEAMS session with a recorded plan — resuming at $wt"
+        intake_start "$wt"; return 0
+      fi
+      if confirm "Session at $wt has no master plan yet — continue setup?" y; then
+        ( cd "$wt" && setup --no-worktree ) || die "setup failed in $wt"
+        intake_start "$wt"; return 0
+      fi
+      log "leaving $wt untouched"; exit 0
+    fi
+    if confirm "Worktree $wt has PR branch '$head' but no SEAMS session — adopt this PR into SEAMS?" y; then
+      intake_prompt_hint
+      intake_seed_toml "$wt" "$key" "feat/gh${num}-"
+      [[ -n "$INTAKE_HINT" ]] && hint_append "$wt" "$INTAKE_HINT"
+      ( cd "$wt" && setup --no-worktree ) || die "setup failed in $wt"
+      intake_start "$wt"; return 0
+    fi
+    log "not adopting; exiting with no side effects"; exit 0
+  fi
+  if confirm "PR branch '$head' not found locally — create a worktree for read-only discovery?" y; then
+    local wt_rel=".worktrees/gh-$num" wt_path="$root/.worktrees/gh-$num"
+    mkdir -p "$(dirname "$wt_path")"
+    git -C "$root" fetch origin "$head" >&2 2>/dev/null || true
+    if git -C "$root" show-ref --verify --quiet "refs/heads/$head"; then
+      git -C "$root" worktree add "$wt_path" "$head" >&2 || die "could not create worktree at $wt_rel"
+    else
+      git -C "$root" worktree add -b "$head" "$wt_path" "origin/$head" >&2 || die "could not create worktree at $wt_rel (is origin/$head fetched?)"
+    fi
+    intake_seed_toml "$wt_path" "$key" "feat/gh${num}-" "spike-first"
+    ( cd "$wt_path" && setup --no-worktree ) || die "setup failed in $wt_rel"
+    intake_start "$wt_path"; return 0
+  fi
+  log "cancelled — nothing created"; exit 0
+}
+
+# Unknown-URL catch-all (CH-014): never an error — scaffold an intake session
+# that always leaves an artifact (the intake note), then hand off specifically.
+intake_catchall() {
+  local url="$1" root slug today
+  root="$(intake_root)"
+  intake_guard_current "$root"
+  slug="$(intake_slug "${url#*://}")"
+  log "unrecognised URL type — routing to the general intake"
+  confirm "Create an intake session for $url in this checkout?" y || { log "cancelled — nothing created"; exit 0; }
+  intake_prompt_hint
+  today="$(date +%Y-%m-%d)"
+  intake_seed_toml "$root" "$slug" "feat/$slug-" "spike-first"
+  [[ -n "$INTAKE_HINT" ]] && hint_append "$root" "$INTAKE_HINT"
+  mkdir -p "$root/.seams/$slug"
+  # The artifact guarantee: exiting the catch-all with no artifact is a bug.
+  cat > "$root/.seams/$slug/intake-note.md" <<NOTE
+# Intake note — $today
+
+Source URL: $url
+
+This session was scaffolded by the catch-all intake for an unrecognised URL
+type. First move for the coordinator: explore the URL's context, then either
+open the first research seam (question-scoped report) or draft the master
+plan stub — whichever the context supports.
+NOTE
+  setup --no-worktree
+  log "intake note written: .seams/$slug/intake-note.md"
+  log "Session created at $root — run 'seams' to continue."
+}
+
+# Universal entry router (CH-011). Known URL → dedicated handler; unknown URL →
+# catch-all; plain text → spike; flags → usage error.
+route_entry() {
+  local arg="$1"
+  case "$arg" in
+    -*) usage >&2; die "unknown command: $arg" ;;
+    https://github.com/*/issues/*|http://github.com/*/issues/*|https://www.github.com/*/issues/*)
+      intake_issue "$arg" ;;
+    https://github.com/*/pull/*|http://github.com/*/pull/*|https://www.github.com/*/pull/*)
+      intake_pr "$arg" ;;
+    https://*|http://*)
+      intake_catchall "$arg" ;;
+    *)
+      intake_spike "$*" ;;
+  esac
 }
 
 # Global flags, accepted before or after the subcommand:
@@ -2062,10 +2602,11 @@ case "$cmd" in
   summary) shift; cmd_summary "$@" ;;
   set) shift; cmd_set "$@" ;;
   get) shift; cmd_get "$@" ;;
+  hint) shift; cmd_hint "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;
   "") run ;;
-  *) usage >&2; die "unknown command: $cmd" ;;
+  *) route_entry "$@" ;;
 esac

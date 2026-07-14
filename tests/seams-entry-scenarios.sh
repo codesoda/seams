@@ -1,0 +1,282 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Scenario coverage for the URL-first universal entry point (CH-006,
+# CH-011–CH-014) and session hints (CH-015/CH-016). Each scenario uses its own
+# temporary git repository; GitHub access is stubbed with a fake `gh` on PATH,
+# and coordinator starts are either suppressed (SEAMS_NO_RUN=1) or captured
+# with a fake `pi` on PATH.
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+SEAMS="$ROOT/bin/seams.sh"
+command -v yq >/dev/null 2>&1 || { echo "yq required" >&2; exit 1; }
+
+export SEAMS_SKIP_PI_EXTENSION=1
+
+TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-entry-scenarios.XXXXXX")"
+TMP_ROOT="$(cd "$TMP_ROOT" && pwd -P)"   # canonical: intake prints physical paths
+trap 'rm -rf "$TMP_ROOT"' EXIT
+
+STUB_BIN="$TMP_ROOT/bin"
+mkdir -p "$STUB_BIN"
+
+fail() { printf 'Assertion failed: %s\n' "$1" >&2; [[ -n "${2:-}" ]] && printf -- '--- context ---\n%s\n---------------\n' "$2" >&2; exit 1; }
+assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
+assert_contains() { grep -Fq -e "$2" <<<"$1" || fail "$3: missing '$2'" "$1"; }
+assert_not_contains() { grep -Fq -e "$2" <<<"$1" && fail "$3: unexpected '$2'" "$1"; return 0; }
+assert_file() { [[ -f "$1" ]] || fail "expected file: $1"; }
+
+toml_get() { yq -p toml -oy -r ".seams.${2} // \"\"" "$1/.seams/seams.toml"; }
+
+make_repo() {
+  local repo="$TMP_ROOT/$1"
+  mkdir -p "$repo/docs/plans"
+  git init -q "$repo"
+  git -C "$repo" config user.name "SEAMS entry test"
+  git -C "$repo" config user.email "seams-entry@example.test"
+  printf '# fixture\n' >"$repo/README.md"
+  git -C "$repo" add .
+  git -C "$repo" commit -qm seed
+  printf '%s' "$repo"
+}
+
+# Fake gh: auth always ok; issue/PR payloads controlled via env.
+write_gh_stub() {
+  cat >"$STUB_BIN/gh" <<'GH'
+#!/usr/bin/env bash
+case "${1:-} ${2:-}" in
+  "auth status") exit 0 ;;
+  "issue view") printf '%s' "${GH_ISSUE_JSON:-{}}" ;;
+  "pr view") printf '%s\n' "${GH_PR_HEAD:-}" ;;
+  *) exit 1 ;;
+esac
+GH
+  chmod +x "$STUB_BIN/gh"
+}
+
+# Fake pi: records its full argv (one arg per line) and exits.
+write_pi_stub() {
+  cat >"$STUB_BIN/pi" <<'PI'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "list" ]]; then exit 0; fi
+printf '%s\n---ARG---\n' "$@" > "${PI_ARGS_OUT:?}"
+exit 0
+PI
+  chmod +x "$STUB_BIN/pi"
+}
+
+seams() { PATH="$STUB_BIN:$PATH" "$SEAMS" "$@"; }
+
+# ── CH-006: plain text routes to a spike session ─────────────────────────────
+test_spike_intake() {
+  local repo out today plan_rel
+  repo="$(make_repo spike-intake)"
+  today="$(date +%Y-%m-%d)"
+  plan_rel="docs/plans/$today-memory-leak-in-flusher.md"
+
+  # Decline first: zero side effects.
+  out="$( (cd "$repo" && printf 'n\n' | SEAMS_NO_RUN=1 seams "memory leak in flusher") 2>&1 )" || fail "declined spike intake must exit 0" "$out"
+  [[ -e "$repo/.seams" ]] && fail "declined intake created .seams/" "$out"
+  [[ -e "$repo/$plan_rel" ]] && fail "declined intake created plan stub" "$out"
+
+  # Accept with a hint.
+  out="$( (cd "$repo" && printf 'y\nFocus on the WAL path first\n' | SEAMS_NO_RUN=1 seams "memory leak in flusher") 2>&1 )" \
+    || fail "spike intake failed" "$out"
+  assert_contains "$out" "Question:  memory leak in flusher" "confirmation screen shows the question"
+  assert_eq "$(toml_get "$repo" issue)" "memory-leak-in-flusher" "spike slug derived from question"
+  assert_eq "$(toml_get "$repo" workflow)" "spike-first" "spike marker set"
+  assert_eq "$(toml_get "$repo" plan)" "$plan_rel" "draft plan stub recorded"
+  assert_eq "$(yq -p toml -oy -r '.seams.hints[0]' "$repo/.seams/seams.toml")" "Focus on the WAL path first" "intake hint persisted"
+  assert_file "$repo/$plan_rel"
+  grep -q 'CH-001 — Spike: memory leak in flusher' "$repo/$plan_rel" || fail "plan stub carries CH-001 spike item"
+  grep -q 'never its goal' "$repo/$plan_rel" || fail "plan stub names the no-plan exit as legitimate"
+  assert_file "$repo/.pi/agents/coordinator.md"
+  (cd "$repo" && "$SEAMS" state --expect plan_draft >/dev/null 2>&1) || fail "spike session boots into plan_draft"
+
+  # Re-entry with text while a session exists is refused with guidance.
+  out="$( (cd "$repo" && printf 'y\n' | SEAMS_NO_RUN=1 seams "another question") 2>&1 || true )"
+  assert_contains "$out" "already hosts SEAMS session" "second intake in same checkout refused"
+}
+
+# ── CH-011: no-arg with no config prints first-use guidance (non-tty) ────────
+test_first_use_guidance() {
+  local repo out
+  repo="$(make_repo first-use)"
+  out="$( (cd "$repo" && seams </dev/null) 2>&1 )" || fail "no-arg no-config must exit 0" "$out"
+  assert_contains "$out" "seams <github issue/PR url>" "guidance names URL entry"
+  assert_contains "$out" "escape hatch for scripts/CI" "guidance demotes setup"
+  [[ -e "$repo/.seams" ]] && fail "no-arg no-config created state" "$out"
+  return 0
+}
+
+# ── CH-012: GitHub issue intake ───────────────────────────────────────────────
+test_issue_intake() {
+  local repo out wt
+  repo="$(make_repo issue-intake)"
+  write_gh_stub
+  export GH_ISSUE_JSON='{"title":"Flusher drops writes","labels":[{"name":"needs-decision"}],"comments":[{"body":"blocked on unresolved product decision from PM"}]}'
+
+  out="$( (cd "$repo" && printf 'y\n\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/issues/605) 2>&1 )" \
+    || fail "issue intake failed" "$out"
+  assert_contains "$out" "GH-605 — Flusher drops writes" "confirmation screen shows fetched title"
+  assert_contains "$out" "spike [recommended — unresolved decision detected]" "blocker recommends spike"
+  assert_contains "$out" "label 'needs-decision' looks unresolved" "blocker signal surfaced before provisioning"
+  wt="$repo/.worktrees/gh-605"
+  [[ -d "$wt" ]] || fail "worktree not created" "$out"
+  assert_eq "$(git -C "$wt" branch --show-current)" "feat/gh605" "derived branch"
+  assert_eq "$(toml_get "$wt" issue)" "GH-605" "issue key seeded"
+  assert_eq "$(toml_get "$wt" branch_prefix)" "feat/gh605-" "branch prefix seeded"
+  assert_eq "$(toml_get "$wt" workflow)" "spike-first" "blocker routes session to spike-first"
+  assert_file "$wt/.pi/agents/coordinator.md"
+  assert_contains "$out" "session ready at $wt" "handoff names the created path"
+
+  # Resume-first: same URL again offers the existing session, creates nothing.
+  out="$( (cd "$repo" && printf 'y\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/issues/605) 2>&1 )" \
+    || fail "issue re-intake failed" "$out"
+  assert_contains "$out" "Found existing session for GH-605 at $wt" "resume offered before new session"
+  assert_contains "$out" "session ready at $wt" "resume hands off to existing session"
+
+  # Declining intake before provisioning leaves zero side effects.
+  export GH_ISSUE_JSON='{"title":"Small fix","labels":[],"comments":[]}'
+  out="$( (cd "$repo" && printf 'n\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/issues/606) 2>&1 )" || fail "declined issue intake must exit 0" "$out"
+  assert_contains "$out" "cancelled — nothing created" "decline exits cleanly"
+  [[ -d "$repo/.worktrees/gh-606" ]] && fail "declined intake created a worktree" "$out"
+  assert_not_contains "$out" "spike [recommended" "no blocker signal without labels/comments"
+  unset GH_ISSUE_JSON
+}
+
+# ── CH-013: GitHub PR continuation (four branches) ────────────────────────────
+test_pr_intake() {
+  local repo out wt
+  write_gh_stub
+
+  # Branch 1: worktree WITH .seams and master_plan set → resume immediately.
+  repo="$(make_repo pr-resume)"
+  export GH_PR_HEAD="feat/gh123"
+  git -C "$repo" worktree add -q -b feat/gh123 "$repo/.worktrees/gh-123" >/dev/null 2>&1
+  wt="$repo/.worktrees/gh-123"
+  mkdir -p "$wt/.seams"
+  printf '[seams]\nissue = "GH-123"\nbranch_prefix = "feat/gh123-"\nplan = "docs/plans/x.md"\n' >"$wt/.seams/seams.toml"
+  out="$( (cd "$repo" && SEAMS_NO_RUN=1 seams https://github.com/acme/x/pull/123 </dev/null) 2>&1 )" \
+    || fail "pr resume failed" "$out"
+  assert_contains "$out" "recorded plan — resuming at $wt" "PR with plan resumes immediately"
+  assert_contains "$out" "session ready at $wt" "PR resume handoff"
+
+  # Branch 2: worktree WITH .seams but no plan → prompt to continue setup.
+  repo="$(make_repo pr-no-plan)"
+  export GH_PR_HEAD="feat/gh124"
+  git -C "$repo" worktree add -q -b feat/gh124 "$repo/.worktrees/gh-124" >/dev/null 2>&1
+  wt="$repo/.worktrees/gh-124"
+  mkdir -p "$wt/.seams"
+  printf '[seams]\nissue = "GH-124"\nbranch_prefix = "feat/gh124-"\n' >"$wt/.seams/seams.toml"
+  out="$( (cd "$repo" && printf 'y\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/pull/124) 2>&1 )" \
+    || fail "pr continue-setup failed" "$out"
+  assert_contains "$out" "no master plan yet — continue setup?" "no-plan branch prompts"
+  assert_file "$wt/.pi/agents/coordinator.md"
+
+  # Branch 3: worktree WITHOUT .seams → adoption prompt.
+  repo="$(make_repo pr-adopt)"
+  export GH_PR_HEAD="feat/gh125"
+  git -C "$repo" worktree add -q -b feat/gh125 "$repo/.worktrees/gh-125" >/dev/null 2>&1
+  wt="$repo/.worktrees/gh-125"
+  out="$( (cd "$repo" && printf 'y\n\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/pull/125) 2>&1 )" \
+    || fail "pr adoption failed" "$out"
+  assert_contains "$out" "adopt this PR into SEAMS?" "adoption branch prompts"
+  assert_eq "$(toml_get "$wt" issue)" "GH-125" "adoption seeds issue key"
+  assert_file "$wt/.pi/agents/coordinator.md"
+
+  # Branch 4: PR branch not found locally → offer worktree for discovery.
+  repo="$(make_repo pr-discover)"
+  export GH_PR_HEAD="feat/gh126"
+  git -C "$repo" branch feat/gh126 >/dev/null 2>&1   # exists as a ref, checked out nowhere
+  out="$( (cd "$repo" && printf 'y\n' | SEAMS_NO_RUN=1 seams https://github.com/acme/x/pull/126) 2>&1 )" \
+    || fail "pr discovery failed" "$out"
+  assert_contains "$out" "not found locally — create a worktree for read-only discovery?" "discovery branch prompts"
+  wt="$repo/.worktrees/gh-126"
+  [[ -d "$wt" ]] || fail "discovery worktree not created" "$out"
+  assert_eq "$(toml_get "$wt" issue)" "GH-126" "discovery seeds issue key"
+  assert_eq "$(toml_get "$wt" workflow)" "spike-first" "discovery session is spike-first"
+  unset GH_PR_HEAD
+}
+
+# ── CH-014: unknown URL falls through to the catch-all intake ─────────────────
+test_catchall_intake() {
+  local repo out slug
+  repo="$(make_repo catchall)"
+  slug="linear-app-acme-issue-abc-1"
+  out="$( (cd "$repo" && printf 'y\n\n' | SEAMS_NO_RUN=1 seams https://linear.app/acme/issue/ABC-1) 2>&1 )" \
+    || fail "catch-all intake failed" "$out"
+  assert_contains "$out" "unrecognised URL type — routing to the general intake" "catch-all routing announced"
+  assert_eq "$(toml_get "$repo" issue)" "$slug" "catch-all slug derived from URL"
+  assert_file "$repo/.seams/$slug/intake-note.md"
+  grep -q 'https://linear.app/acme/issue/ABC-1' "$repo/.seams/$slug/intake-note.md" || fail "intake note records the URL"
+  assert_contains "$out" "Session created at $repo — run 'seams' to continue." "specific handoff message names the path"
+}
+
+# ── CH-015: hints round-trip into the coordinator bootstrap ───────────────────
+test_hint_injection() {
+  local repo out args
+  repo="$(make_repo hint-injection)"
+  write_pi_stub
+  # Provision a session via spike intake (no hint at the screen).
+  (cd "$repo" && printf 'y\n\n' | SEAMS_NO_RUN=1 seams "does the cache stampede") >/dev/null 2>&1 \
+    || fail "spike intake for hint test failed"
+
+  # Empty hints: no tag, no log line.
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-empty.txt"
+  out="$( (cd "$repo" && seams run </dev/null) 2>&1 )" || fail "seams run with pi stub failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_not_contains "$args" "<user-message>" "no hint tag when hints absent"
+  assert_not_contains "$out" "injecting" "no injection log line when hints absent"
+
+  # Round-trip: add two hints, bootstrap carries both tags in order.
+  (cd "$repo" && "$SEAMS" hint "Focus on TeamDetail surface first") >/dev/null 2>&1
+  (cd "$repo" && "$SEAMS" hint "Schema from GH-582 is the relevant prior work") >/dev/null 2>&1
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-hints.txt"
+  out="$( (cd "$repo" && seams run </dev/null) 2>&1 )" || fail "seams run with hints failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$out" "[seams] injecting 2 user hint(s)" "injection log line"
+  assert_contains "$args" "In addition to your instructions, the user has also said:" "hint preamble present"
+  assert_contains "$args" "<user-message>Focus on TeamDetail surface first</user-message>" "first hint tag"
+  assert_contains "$args" "<user-message>Schema from GH-582 is the relevant prior work</user-message>" "second hint tag"
+  # Append order: later hints appear lower (take precedence).
+  local first second
+  first="$(grep -n 'TeamDetail surface first' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  second="$(grep -n 'GH-582' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  [[ "$first" -lt "$second" ]] || fail "hints must inject in append order"
+  unset PI_ARGS_OUT
+}
+
+# ── CH-016: interactive hint manager (add / remove / cancel) ──────────────────
+test_hint_manager() {
+  local repo out before
+  repo="$(make_repo hint-manager)"
+  mkdir -p "$repo/.seams"
+  printf '[seams]\nissue = "hint-manager"\n' >"$repo/.seams/seams.toml"
+
+  # Add via manager: 'a', text, enter to apply.
+  (cd "$repo" && printf 'a\nCheck the retry path\n\n' | "$SEAMS" hint) >/dev/null 2>&1 || fail "manager add failed"
+  assert_eq "$(yq -p toml -oy -r '.seams.hints[0]' "$repo/.seams/seams.toml")" "Check the retry path" "manager add persists"
+
+  (cd "$repo" && "$SEAMS" hint "Second hint") >/dev/null 2>&1
+
+  # Cancel: toggle a mark then quit — file must be byte-identical.
+  before="$(cat "$repo/.seams/seams.toml")"
+  (cd "$repo" && printf '1\nq\n' | "$SEAMS" hint) >/dev/null 2>&1 || fail "manager cancel failed"
+  assert_eq "$(cat "$repo/.seams/seams.toml")" "$before" "cancel leaves seams.toml byte-identical"
+
+  # Remove: mark #1, apply — only the second hint survives.
+  (cd "$repo" && printf '1\n\n' | "$SEAMS" hint) >/dev/null 2>&1 || fail "manager remove failed"
+  assert_eq "$(yq -p toml -oy -r '.seams.hints | length' "$repo/.seams/seams.toml")" "1" "one hint left after removal"
+  assert_eq "$(yq -p toml -oy -r '.seams.hints[0]' "$repo/.seams/seams.toml")" "Second hint" "unmarked hint survives in order"
+}
+
+test_spike_intake
+test_first_use_guidance
+test_issue_intake
+test_pr_intake
+test_catchall_intake
+test_hint_injection
+test_hint_manager
+
+echo "seams-entry-scenarios: OK"

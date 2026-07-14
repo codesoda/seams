@@ -105,6 +105,28 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
+## Research-report fields (research seams only)
+
+A **research seam** is report-only: no seam plan exists for it. Its report is
+the seam-report block above minus the plan/branch plumbing, plus:
+
+```yaml
+seam_kind: research            # marks the report-only research lifecycle
+question: "One-line inquiry this report answers."
+proposed_items: []             # checklist items the findings imply (mirrored
+                               # into the draft master plan; free while draft)
+```
+
+Lifecycle is two records: `started` when the inquiry opens (the question in
+front matter), `complete` when it closes with findings — both with
+`--source agent-session:<session-id>`. The report **accretes** between the
+two: unlike every other artifact, the stale `started` digest is deliberately
+harmless while the inquiry runs — findings are appended freely and only the
+closing `complete` record advances state. Research seams never record
+`verified`, never commit, and carry no review gate while a human is in the
+loop. A refuted hypothesis is a finding — record it so no later session
+re-explores the dead end.
+
 ## Durable state: the records ledger
 
 All workflow boundaries are recorded with the one mutating command:

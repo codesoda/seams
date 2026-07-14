@@ -122,6 +122,30 @@ REPORT
   printf '%s' "$file"
 }
 
+# Research seams are report-only: opened with the question, closed with findings.
+write_research_report() {
+  local repo="$1" id="$2" title="$3" file
+  file="$repo/.seams/$(basename "$repo")/$id-CH-001-inquiry-report.md"
+  cat >"$file" <<REPORT
+---
+artifact: seam_report
+issue: $(basename "$repo")
+seam_id: "$id"
+title: "$title"
+tier: 1
+checklist_ids: ["CH-001"]
+seam_kind: research
+question: "$title"
+proposed_items: []
+created_by: coordinator
+---
+# Inquiry $id
+
+Question under investigation.
+REPORT
+  printf '%s' "$file"
+}
+
 checkpoint_commit() {
   local repo="$1" label="$2"
   git -C "$repo" add -A
@@ -503,6 +527,87 @@ scenario_prompts_have_no_obsolete_commands() {
   return 0
 }
 
+# Spike-first burn-up: plan_draft phase, research seam lifecycle, carving
+# gate, done-from-draft (CH-002/003/004/005/008).
+scenario_spike_first_burn_up() {
+  local repo report rrel plan prel out
+  repo="$(make_repo spike-first)"
+  yq -p toml -o toml -i '.seams.workflow = "spike-first"' "$repo/.seams/seams.toml"
+
+  # CH-003: unapproved plan under the spike-first marker is a workable draft.
+  assert_eq "$(state_field "$repo" phase)" plan_draft "spike-first draft phase"
+  (cd "$repo" && "$SEAMS" state --expect plan_draft >/dev/null 2>&1) || fail "state --expect plan_draft"
+  out="$(state_out "$repo")"
+  assert_contains "$out" "Carve a research seam" "plan_draft next_action offers carving"
+  assert_contains "$out" "done=true" "plan_draft next_action names the no-plan exit"
+  assert_contains "$out" "seams record docs/plans/master.md --outcome approved --source agent-session:" "plan_draft still lists review submission records"
+
+  # CH-004: implementation seams are rejected while the plan is a draft.
+  plan="$(write_plan "$repo" 0002 1)"; prel=".seams/spike-first/0002-CH-001-scenario-plan.md"
+  out="$(record_out "$repo" "$prel" --outcome approved --source agent-session:plan-rev-1 || true)"
+  assert_contains "$out" "research seams only" "implementation seam rejected under draft plan"
+  rm "$plan"
+
+  # CH-002: research seam lifecycle started -> complete, report-only.
+  report="$(write_research_report "$repo" 0001 "Why does the flusher drop writes?")"
+  rrel=".seams/spike-first/0001-CH-001-inquiry-report.md"
+  assert_eq "$(state_field "$repo" stage)" research_open "fresh inquiry routes research_open"
+  expect_record_fail "complete before started" "$repo" "$rrel" --outcome complete --source agent-session:coord-1
+  record "$repo" "$rrel" --outcome started --source agent-session:coord-1
+  assert_eq "$(state_field "$repo" stage)" research_active "opened inquiry routes research_active"
+  # The report accretes after started; the stale started digest is harmless.
+  printf '\nFinding: WAL fsync skipped under backpressure.\n' >>"$report"
+  assert_eq "$(state_field "$repo" stage)" research_active "accreting report keeps inquiry open"
+  expect_record_fail "verified is never legal for research" "$repo" "$rrel" --outcome verified --source verifier-session:ver-1
+  record "$repo" "$rrel" --outcome complete --source agent-session:coord-1
+  assert_eq "$(state_field "$repo" stage)" plan_draft "closed inquiry returns to plan_draft"
+
+  # CH-008: completed research seams collapse into one progress rollup line.
+  out="$(progress "$repo")"
+  assert_contains "$out" 'research (1): 0001 "Why does the flusher drop writes?"' "research rollup line"
+  assert_contains "$out" '## Shipped (0 committed)' "research seams are not counted as commits"
+
+  # CH-005: done=true is a legal exit from plan_draft with zero implementation
+  # seams and no plan review ever recorded.
+  (cd "$repo" && "$SEAMS" set done true >/dev/null)
+  assert_eq "$(state_field "$repo" phase)" finished "answered spike finishes without a plan review"
+  (cd "$repo" && "$SEAMS" set done false >/dev/null)
+
+  # CH-004: after the pivot (approved plan), implementation seams are accepted.
+  approve_master "$repo"
+  plan="$(write_plan "$repo" 0002 1)"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev-1
+  assert_eq "$(state_field "$repo" stage)" implementation "approved plan unlocks implementation seams"
+
+  # Invalid research kind placement still rejected.
+  local bad="$repo/.seams/spike-first/0003-CH-001-bad-report.md"
+  cat >"$bad" <<'BAD'
+---
+artifact: seam_report
+issue: spike-first
+seam_id: "0003"
+title: "Bad kind"
+tier: 1
+checklist_ids: ["CH-001"]
+seam_kind: exploratory
+created_by: coordinator
+---
+# Bad
+BAD
+  expect_record_fail "invalid report seam_kind" "$repo" .seams/spike-first/0003-CH-001-bad-report.md --outcome started --source agent-session:coord-9
+}
+
+# Plan-first sessions must not change: no spike marker means no plan_draft
+# phase and no research records offered.
+scenario_plan_first_unchanged_by_spike_work() {
+  local repo out
+  repo="$(make_repo plan-first-guard)"
+  assert_eq "$(state_field "$repo" phase)" needs_master_plan "plan-first keeps needs_master_plan"
+  out="$(state_out "$repo")"
+  assert_not_contains "$out" "plan_draft" "no draft routing without marker"
+  assert_not_contains "$out" "research" "no research vocabulary without marker"
+}
+
 scenario_master_gates_and_digest
 scenario_false_approval_rejected
 scenario_invalid_inputs
@@ -512,6 +617,8 @@ scenario_report_flow
 scenario_plan_only
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
+scenario_spike_first_burn_up
+scenario_plan_first_unchanged_by_spike_work
 scenario_prompts_have_no_obsolete_commands
 
 echo "seams-record-scenarios: OK"

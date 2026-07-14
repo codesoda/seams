@@ -8,6 +8,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Spike-first burn-up mode.** `workflow = "spike-first"` in `seams.toml`
+  turns an unapproved master plan into a workable draft (`phase: plan_draft`):
+  report-only **research seams** (`seam_kind: research`, `started` →
+  `complete`, accreting report with deliberately harmless stale `started`
+  digest) run with zero review ceremony, proposed items accrete into the draft
+  for free, and `seams set done true` is a legal exit with the findings as the
+  deliverable — no plan review ever required. Implementation seams remain
+  hard-gated on the approved, digest-current plan (`seams record` rejects them
+  under a draft). `seams progress` collapses completed research seams into one
+  `research (n): …` line. Plan-first sessions are byte-identical.
+- **URL-first universal entry.** `seams {url|text|nothing}` absorbs setup:
+  GitHub issue intake (gh-auth guard, title/label/comment fetch, blocker
+  signals, one confirmation screen with derived branch/worktree/config/type
+  and an optional hint, resume-first scan), PR continuation (resume / continue
+  setup / adopt / read-only discovery worktree), catch-all intake for unknown
+  URLs (always leaves an intake-note artifact and names the created path), and
+  plain-text spike intake (slug derivation, draft plan stub with
+  `CH-001 — Spike: <question>`, spike marker). `seams setup` is demoted to a
+  scripts/CI escape hatch; `SEAMS_NO_RUN=1` stops intake after provisioning.
+- **Session hints.** `hints[]` in `seams.toml`; `seams hint "text"` appends;
+  hints are injected as ordered `<user-message>` tags into every coordinator
+  start (`[seams] injecting N user hint(s)`; silent when empty). No-arg
+  `seams hint` opens a mark-then-apply interactive manager (toggle, inline
+  add, hard-delete on apply, byte-identical cancel).
+- `seams set workflow <spike-first|master-plan-first|existing-plan>`.
+- `/seams` mid-session adoption skill (`template/skills/seams-adopt/SKILL.md`):
+  distill the conversation into a backfill research report + draft plan,
+  confirm before writing, hand off to a fresh coordinator.
+- Coordinator burn-up guidance shipped as `template/shared/research-mode.md`
+  (inquiry boundaries, accretion, two exits, no-fixing-while-diagnosing).
+- Entry-point scenario suite `tests/seams-entry-scenarios.sh` (stubbed `gh`
+  and `pi`; covers intake routing, hints round-trip, and the hint manager).
 - `seams record <artifact> --outcome <value> --source <structured-evidence>` —
   the single mutating durable-state command. Reviewer verdicts, required human
   `/discuss` verdicts (including durable failed/cancelled attempts), the

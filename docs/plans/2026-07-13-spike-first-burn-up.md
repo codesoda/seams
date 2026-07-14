@@ -565,3 +565,61 @@ sessions remain readable (ledger grammar is additive, never reinterpreted).
 ## Progress Log
 
 (append-only; maintained through the seam process)
+
+- **2026-07-14 — implementation pass (CH-002…CH-008, CH-010…CH-016).**
+  - CH-002: `seam_kind: research` accepted on seam reports; report-only
+    `started` → `complete` lifecycle in `legal_records`; stale `started`
+    digest explicitly harmless on the accreting-report path; documented in
+    front-matter.md (`question` / `proposed_items`).
+  - CH-003: `plan_draft` phase in `run_state`, active only under
+    `workflow = "spike-first"`; `seams state --expect plan_draft` covered;
+    plan-first routing untouched (spike marker gates every branch).
+  - CH-004: carving gate in `seams record` — under a spike-first draft plan,
+    non-research seam records are rejected with remediation; accepted after
+    approval (scenario covers both sides).
+  - CH-005: `seams set done true` legal from `plan_draft` once research seams
+    are complete; `finished` reachable with zero implementation seams and no
+    plan review.
+  - CH-006: plain-text intake (`seams "<question>"`): slug derivation, draft
+    plan stub (goal = question, `CH-001 — Spike: <question>`), spike marker
+    `workflow = "spike-first"` (marker naming resolved: `workflow`).
+  - CH-007: `template/shared/research-mode.md` partial (inquiry boundaries,
+    accretion, two exits, no-fixing-while-diagnosing, breadth-first support
+    use) included from the coordinator's `plan_draft` phase; build clean.
+  - CH-008: `seams progress` collapses completed research seams into one
+    `research (n): …` line; open inquiries stay visible in **In flight**;
+    research seams excluded from burn-down anomaly ordering.
+  - CH-009 (partial): `template/skills/seams-adopt/SKILL.md` shipped
+    (distill → confirm-before-writing → scaffold → hand off); the hand-run
+    adoption session remains outstanding.
+  - CH-010: docs pass — seams-process.md (research seams, launch-mode
+    cold-start invariant), front-matter.md, master-plan-template.md (draft
+    accretion rules, append-only CH ids, fixed-preamble rule),
+    master-plan-reviewer prompt (pivot review expectations), template README
+    workflow matrix.
+  - CH-011: universal entry router — issue/PR/catch-all/plain-text/no-arg
+    routing; `seams setup` demoted to a scripts/CI escape hatch in all help
+    text; `SEAMS_NO_RUN=1` stops intake after provisioning for scripts/tests.
+  - CH-012: GitHub issue intake — `gh auth` guard with remediation,
+    title/labels/comments fetch, blocker signals (labels + comment text)
+    surfaced on the one confirmation screen, spike recommendation, derived
+    branch/worktree/config defaults, optional inline hint, resume-first scan.
+  - CH-013: PR continuation — all four branches (resume with plan / continue
+    setup without plan / adopt without `.seams/` / create discovery worktree).
+  - CH-014: catch-all intake — unrecognised URLs scaffold a session with an
+    intake note (the artifact guarantee) and emit a specific handoff naming
+    the created path.
+  - CH-015: `hints[]` in seams.toml; `seams hint "text"` appends; ordered
+    `<user-message>` injection into every coordinator kickoff;
+    `[seams] injecting N user hint(s)` log line (none when empty); optional
+    hint collected at the intake confirmation screen.
+  - CH-016: interactive `seams hint` manager — numbered list, toggle marks,
+    inline add, mark-then-apply hard delete, cancel leaves the file
+    byte-identical.
+  - Verification: `tests/seams-record-scenarios.sh` (new spike-first burn-up +
+    plan-first guard scenarios), `tests/seams-skill-scenarios.sh` (help
+    contract updated), new `tests/seams-entry-scenarios.sh` (intake routing,
+    stubbed `gh`/`pi`, hint round-trip and manager) — all green; `./build.sh`
+    clean; `manifest.txt` updated (research-mode partial, adoption skill).
+  - Outstanding: CH-001 (manual dogfood spike) and the hand-run adoption
+    session for CH-009 — both require a human-in-the-loop session.

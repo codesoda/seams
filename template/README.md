@@ -8,14 +8,19 @@ committed by a small team of role-specialised agents.
 ## Run it
 
 ```bash
-seams setup     # one-time: wire .seams/ + .pi/agents into this checkout
-seams           # same as `seams run` — start/resume the coordinator
-seams run       # launch the coordinator pi session
-seams state     # phase + durable restart stage + next action
-seams progress  # cross-seam rollup: shipped / in flight / anomalies / next
-seams status    # basic setup/session status
-seams cleanup   # remove finished session scaffolding (--force to override)
-seams --version # version (+ clone SHA when run from a checkout)
+seams <issue-url>   # GitHub issue intake: fetch, surface blockers, confirm once, provision
+seams <pr-url>      # PR continuation: resume/adopt its local worktree, or discover
+seams "<question>"  # spike session: draft plan stub + burn-up research seams
+seams <other-url>   # catch-all intake: scaffold a session with an intake note
+seams               # in a session: resume, zero prompts — else first-use prompt
+seams run           # launch the coordinator pi session
+seams hint "text"   # durable steering hint, injected at every coordinator start
+seams state         # phase + durable restart stage + next action
+seams progress      # cross-seam rollup: shipped / in flight / anomalies / next
+seams status        # basic setup/session status
+seams cleanup       # remove finished session scaffolding (--force to override)
+seams setup         # scripted setup — escape hatch for scripts/CI
+seams --version     # version (+ clone SHA when run from a checkout)
 ```
 
 Per-seam detail: `seams info <seam_id>`, `seams diff <seam_id|commit>`,
@@ -47,6 +52,7 @@ workflow:
 | phase | what the coordinator does |
 |-------|---------------------------|
 | `needs_master_plan` | runs the master-plan phase (`master-planner` + `master-plan-reviewer`), opens it in `/discuss`, records `seams.plan` |
+| `plan_draft` | (spike-first sessions) burn-up mode: opens question-scoped research reports, accretes proposed items into the draft plan; exits by submitting the draft for review — or by `done = true` with the findings as the deliverable |
 | `seams_in_progress` | carves and ships **one** seam: plan → review → implement → verify → report → review → commit → PR |
 | `finished` | `seams.done = true` is set; nothing left to do |
 
@@ -80,8 +86,10 @@ live under `.pi/agents/`.
   `support-file-finder`, `support-callsite-tracer`, `support-pattern-scout`,
   `support-test-scout`, and `support-claim-challenger`). Each carries its own front
   matter (model, thinking, tools, `persist_session`) and role contract.
-- **`.seams/seams.toml`** — `[seams] issue`, `branch_prefix`, optional `plan`, and
-  the `done = true` stop marker. The single source of truth for `seams state`.
+- **`.seams/seams.toml`** — `[seams] issue`, `branch_prefix`, optional `plan`,
+  optional `workflow = "spike-first"` marker, user-authored `hints` (managed by
+  `seams hint`; injected as `<user-message>` tags at every coordinator start),
+  and the `done = true` stop marker. The single source of truth for `seams state`.
 - **`.seams/config/_*.md`** — project gating rules: `_tiers.md`, `_review.md`,
   `_ci-review.md`, `_branching.md`, `_verification.md`. Linked from the template
   (overridable per project) and **baked into the agents** at `seams build` time.
