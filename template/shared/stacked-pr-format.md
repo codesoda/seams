@@ -1,10 +1,14 @@
 # Stacked PR Naming & Description Standard
 
 How to title and describe seam PRs — especially **stacked** PRs (each PR merges
-into the one below it; the bottom merges into `main`). A PR maps to a **seam**
-(one commit); a checklist item (`CH-NNN`) may span several seams, so the **seam
-number** (`NNNN`, from `.seams/{issue}/NNNN-…`) is the canonical per-PR id and
-the `CH-id` is context.
+into the one below it; the bottom merges into `main`). A PR maps to **one or
+more seams** — the smallest independently *mergeable* unit. Usually that's a
+single seam (one commit); when a seam isn't mergeable on its own, group it with
+the seams it depends on into one PR and title it with the range
+(`0001–0002 (CH-001–CH-002)`). Only split into separate stacked PRs when each
+part can merge on its own. A checklist item (`CH-NNN`) may itself span several
+seams, so the **seam number** (`NNNN`, from `.seams/{issue}/NNNN-…`) is the
+canonical per-PR id and the `CH-id` is context.
 
 ## Title
 

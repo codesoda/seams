@@ -22,16 +22,20 @@ the seam's ordinal in the session and `{ids}` are the checklist IDs it covers.
 **Seam vs. checklist item — and what a PR maps to.** These are not the same
 unit. A checklist item (`CH-NNN`) is a coarse outcome; the seam planner slices
 each one into the smallest changes that still compile and review, so **one
-checklist item becomes one *or more* seams**. A PR maps to a **seam** (one
-commit), so:
+checklist item becomes one *or more* seams**. A PR maps to **one or more
+seams** — the smallest independently *mergeable* unit — so:
 
-- The thing that *uniquely* identifies a PR is its **seam number** (`NNNN`),
+- Usually a PR is a **single seam** (one commit). But if a seam isn't mergeable
+  on its own, group it with the seams it depends on into one PR; that grouping
+  *is* the signal that the piece couldn't stand alone. Only split into separate
+  stacked PRs when each part can merge independently.
+- The thing that *uniquely* identifies a PR is its **seam number(s)** (`NNNN`),
   not the checklist ID — a single `CH-002` can span several PRs.
 - The `CH-id` is useful *context* (which checklist item this advances), so we
   keep it, but as a parenthetical rather than the primary identifier.
 - A PR that happens to be a whole one-seam checklist item still reads cleanly:
-  `0003 (CH-002)`. A PR covering several seams of one item uses a range:
-  `0003–0005 (CH-002)`.
+  `0003 (CH-002)`. A PR covering several seams uses a range — `0003–0005
+  (CH-002)` within one item, or `0001–0002 (CH-001–CH-002)` across items.
 
 A **stack** is a chain of PRs where each PR merges into the one below it, and
 the bottom of the chain merges into `main` (or the integration branch). We use
