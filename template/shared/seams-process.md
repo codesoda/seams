@@ -42,6 +42,18 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 Some seams correct the plan, no code -- e.g. discovery reveals a checklist item already satisfied. Still write a seam plan, get it reviewed, apply the update. No seam report -- no code diff.
 
+### Research Seams (burn-up mode)
+
+Spike-first sessions (marker `workflow = "spike-first"` in `seams.toml`) invert the order: the master plan starts as a near-empty **draft** whose goal is a question, and evidence accretes into it. While the plan is a draft (`phase: plan_draft`):
+
+- **The report is the research seam.** No seam plan, no review gate before carving: open a report (`seam_kind: research`, one inquiry per report, the question in front matter) and record `started`; close it with findings and record `complete`. Refuted hypotheses are findings -- recorded once, never re-explored.
+- **Inquiry-boundary granularity.** A report stays open while messages continue one question; a new question closes it and opens the next. Pure steering messages produce no artifacts.
+- **Proposed items accrete for free.** Findings append checklist items to the draft plan without a review event. Checklist IDs are append-only even in a draft.
+- **The gate stays hard.** Implementation (and plan-only) seams still require the approved, digest-current master plan; the ledger rejects them under a draft. Research that starts editing code is boundary drift -- stop and pivot.
+- **Two legitimate exits.** Either the draft is submitted for review (every item citing research reports already in the ledger) and the session pivots to classic burn-down, or the question is answered, `done=true` is set, and the research reports are the deliverable. Ending without a plan review is success, not abandonment.
+
+Plan-first sessions are untouched: without the spike-first marker there is no `plan_draft` phase and no research records.
+
 ## Cold-Start Protocol
 
 Every session starts fresh. Catch up by reading in order:
@@ -54,6 +66,8 @@ Every session starts fresh. Catch up by reading in order:
 6. `git status` -- what's staged or in progress.
 
 Then identify the next checklist item and propose or continue the next seam.
+
+Cold starts are launch-mode-appropriate: mid-session starts reconstruct from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start); pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 

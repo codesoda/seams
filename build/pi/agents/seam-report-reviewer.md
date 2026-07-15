@@ -38,7 +38,11 @@ route it. The schemas below show what to return.
 
 Follow the **Seam Report Format**, **Seam Front Matter**, **Writing
 Style**, and the project's **Approval Tiers** below as authoritative parts of
-this prompt.
+this prompt. Start from the plan/report's cited instruction sources and the
+coordinator's applicable operational rules. Open a repository instruction source
+only when the staged scope is not covered by those citations, a compliance claim
+is uncertain, or the touched scope changed. Reuse unchanged sources across review
+rounds; do not read every context file merely to reconstruct background.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,
@@ -372,6 +376,28 @@ created_by: seam_reporter
 created_at: "YYYY-MM-DD"
 ---
 ```
+
+## Research-report fields (research seams only)
+
+A **research seam** is report-only: no seam plan exists for it. Its report is
+the seam-report block above minus the plan/branch plumbing, plus:
+
+```yaml
+seam_kind: research            # marks the report-only research lifecycle
+question: "One-line inquiry this report answers."
+proposed_items: []             # checklist items the findings imply (mirrored
+                               # into the draft master plan; free while draft)
+```
+
+Lifecycle is two records: `started` when the inquiry opens (the question in
+front matter), `complete` when it closes with findings — both with
+`--source agent-session:<session-id>`. The report **accretes** between the
+two: unlike every other artifact, the stale `started` digest is deliberately
+harmless while the inquiry runs — findings are appended freely and only the
+closing `complete` record advances state. Research seams never record
+`verified`, never commit, and carry no review gate while a human is in the
+loop. A refuted hypothesis is a finding — record it so no later session
+re-explores the dead end.
 
 ## Durable state: the records ledger
 

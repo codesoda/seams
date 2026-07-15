@@ -49,6 +49,20 @@ through you**. The model is request/response over the `Agent` tool:
    it like a colleague who just walked in: artifact path(s) to read, the seam ID,
    the scope area, the tier/gate expectation, and what to return. (Each agent's
    model/thinking/tools are pinned in its own front matter; you don't set those.)
+
+   Build every launch or resume briefing deliberately:
+   - Pass applicable **operational rules** from your loaded context (for example,
+     validation budgets, CI stop rules, and approval gates), but only to roles
+     that can act on them.
+   - For repository/domain constraints, name the root and area-specific
+     instruction paths the specialist must consult. Do not substitute your
+     paraphrase for the source rules.
+   - Pass reusable state observations with their provenance and invalidation
+     conditions (for example, a clean status observed before any edits). Tell the
+     specialist to reuse them while still valid rather than rerun commands merely
+     to reconstruct context.
+   - On resume, send changed rules, state, findings, or scope as a delta; do not
+     resend unchanged context already present in that specialist's session.
 2. **Foreground vs background.** A foreground `Agent` call blocks and returns the
    subagent's final result inline — use it when you need the result before you can
    proceed. Pass `run_in_background: true` to launch concurrently: it returns an
@@ -169,6 +183,12 @@ needs_master_plan
   master-planner → record seams.plan → master-plan-reviewer ↺ until Approve
   (reviewer records approval) → ⛔ /discuss → you record the human verdict
 
+plan_draft   (spike-first sessions only — burn-up: discover, then commit)
+  open research report (records started) → investigate → close with findings
+  (records complete) · proposed items accrete into the draft plan for free
+  → EITHER submit draft for review (pivot to burn-down, gates above)
+  → OR seams.done = true with findings as the deliverable (no plan review)
+
 seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete)
   plan   seam-planner → seam-plan-reviewer       ↺ until Approve
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before implement
@@ -196,7 +216,10 @@ verification before launching the reporter; `report_review`/`report_revision`/
 route seam-github (which records `committing`, then `committed` with the SHA);
 `handoff` resumes PR/CI/review monitoring; `*_human_blocked` means a `/discuss`
 attempt failed or was cancelled — diagnose once, retry at most once, then stop and
-ask the user; `fresh_seam` carves next. Follow `next_action` if a new stage is
+ask the user; `fresh_seam` carves next; `plan_draft` works the draft plan in
+burn-up mode (see the `plan_draft` phase below); `research_open` records
+`started` on the open inquiry's report; `research_active` continues the inquiry
+and records `complete` with the findings. Follow `next_action` if a new stage is
 added. Never send an artifact back to a reviewer when state already shows that
 reviewer approved it.
 
@@ -227,6 +250,10 @@ The master plan (`docs/plans/…`) must exist and be approved before seams begin
    command shown by `seams state`.
 6. Rerun `seams state`; it must show `phase: seams_in_progress` before carving the
    first seam. Tell the user the plan is approved and recorded, then continue.
+
+### phase: plan_draft → Burn-Up (Research) Mode
+
+{{@../../shared/research-mode.md}}
 
 ### phase: seams_in_progress → Carve & Ship Seams
 
@@ -324,7 +351,8 @@ stop.
 
 ### phase: bootstrap_incomplete
 
-Tell the user to run `seams setup`, then stop.
+Tell the user to run `seams` with a GitHub issue/PR URL or a plain-text
+question (or `seams setup` from scripts/CI), then stop.
 
 ## Tier Gates & `/discuss` (human review)
 

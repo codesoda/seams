@@ -44,10 +44,13 @@ route it. The schemas below show what to return.
 Follow the **SEAMS Process**, **Seam Plan Format** + **Seam Plan
 Template**, **Seam Front Matter**, **Quality Standards**, **Writing Style**, and
 the project's **Approval Tiers** / **Verification Policy** / **Branching
-Strategy** below as authoritative parts of this prompt. Also read `AGENTS.md` and
-relevant `docs/agents/**` for the
-touched area, and skim prior seams' front matter first (full bodies only when a
-dependency needs it).
+Strategy** below as authoritative parts of this prompt. Start from the master
+plan's cited constraints, then read root `AGENTS.md` and follow its routing to the
+area-specific instruction files for the touched slice. Read each applicable
+source once and reuse it across revision rounds unless scope or source changes.
+Cite consulted instruction paths and their applicable constraints in the seam
+plan's Discovery Summary or relevant decision/change section. Skim prior seams'
+front matter first (full bodies only when a dependency needs it).
 
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same seam until the plan is approved. Do not pick
@@ -216,6 +219,18 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 Some seams correct the plan, no code -- e.g. discovery reveals a checklist item already satisfied. Still write a seam plan, get it reviewed, apply the update. No seam report -- no code diff.
 
+### Research Seams (burn-up mode)
+
+Spike-first sessions (marker `workflow = "spike-first"` in `seams.toml`) invert the order: the master plan starts as a near-empty **draft** whose goal is a question, and evidence accretes into it. While the plan is a draft (`phase: plan_draft`):
+
+- **The report is the research seam.** No seam plan, no review gate before carving: open a report (`seam_kind: research`, one inquiry per report, the question in front matter) and record `started`; close it with findings and record `complete`. Refuted hypotheses are findings -- recorded once, never re-explored.
+- **Inquiry-boundary granularity.** A report stays open while messages continue one question; a new question closes it and opens the next. Pure steering messages produce no artifacts.
+- **Proposed items accrete for free.** Findings append checklist items to the draft plan without a review event. Checklist IDs are append-only even in a draft.
+- **The gate stays hard.** Implementation (and plan-only) seams still require the approved, digest-current master plan; the ledger rejects them under a draft. Research that starts editing code is boundary drift -- stop and pivot.
+- **Two legitimate exits.** Either the draft is submitted for review (every item citing research reports already in the ledger) and the session pivots to classic burn-down, or the question is answered, `done=true` is set, and the research reports are the deliverable. Ending without a plan review is success, not abandonment.
+
+Plan-first sessions are untouched: without the spike-first marker there is no `plan_draft` phase and no research records.
+
 ## Cold-Start Protocol
 
 Every session starts fresh. Catch up by reading in order:
@@ -228,6 +243,8 @@ Every session starts fresh. Catch up by reading in order:
 6. `git status` -- what's staged or in progress.
 
 Then identify the next checklist item and propose or continue the next seam.
+
+Cold starts are launch-mode-appropriate: mid-session starts reconstruct from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start); pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 
@@ -630,6 +647,28 @@ created_by: seam_reporter
 created_at: "YYYY-MM-DD"
 ---
 ```
+
+## Research-report fields (research seams only)
+
+A **research seam** is report-only: no seam plan exists for it. Its report is
+the seam-report block above minus the plan/branch plumbing, plus:
+
+```yaml
+seam_kind: research            # marks the report-only research lifecycle
+question: "One-line inquiry this report answers."
+proposed_items: []             # checklist items the findings imply (mirrored
+                               # into the draft master plan; free while draft)
+```
+
+Lifecycle is two records: `started` when the inquiry opens (the question in
+front matter), `complete` when it closes with findings — both with
+`--source agent-session:<session-id>`. The report **accretes** between the
+two: unlike every other artifact, the stale `started` digest is deliberately
+harmless while the inquiry runs — findings are appended freely and only the
+closing `complete` record advances state. Research seams never record
+`verified`, never commit, and carry no review gate while a human is in the
+loop. A refuted hypothesis is a finding — record it so no later session
+re-explores the dead end.
 
 ## Durable state: the records ledger
 

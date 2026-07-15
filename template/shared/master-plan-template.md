@@ -1,12 +1,20 @@
 # Master Plan Template
 
-The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, and approved by a human via `/discuss` before any seam begins. PRD-grade, adapted for SEAMS.
+The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, and approved by a human via `/discuss` before any **implementation** seam begins (research seams in spike-first sessions run against the draft — see **Draft accretion rules**). PRD-grade, adapted for SEAMS.
 
 **Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
 
 Clarify before drafting: if the issue is ambiguous on problem, scope, or success criteria, reflect clarifying answers here (coordinator gathers from user, PRD interview style). Capture anything unresolved under **Open Questions**.
 
 Every new master plan starts with the static YAML identity block below. The coordinator records its path with `seams set plan <path>` as soon as the draft exists; review and human approval are then recorded in the append-only records ledger via `seams record` (by the reviewer and the completed `/discuss` session), never in front matter or prose. Once approved, the document is immutable: approval records bind its content digest, any hand edit routes it back to review, and per-seam progress is derived by `seams progress` from the ledger — not from edits to this file.
+
+**Draft accretion rules.** Before approval the plan is a draft, and in spike-first sessions (`phase: plan_draft`) it is a *workable* draft: research-seam findings append checklist items freely, with no review event per amendment. Three rules hold in every state, draft or approved:
+
+- **Checklist IDs are append-only forever.** Never renumber, never repurpose; a dropped item is marked dropped-with-evidence, not deleted.
+- **The goal / success-criteria preamble is the fixed star.** Changing it after approval is a full re-review event, not a delta.
+- **Front matter stays static identity.** New lifecycle facts (research records, submission, approval) live in the ledger, never in this file.
+
+A spike-first draft may also never be submitted at all: when the driving question is answered and there is nothing to build, the session ends `done=true` with the research reports as the deliverable — that is a success state, not an unfinished plan.
 
 ## File Naming
 
