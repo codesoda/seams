@@ -31,22 +31,17 @@ Track the stack reference in the plan (e.g., `#444 -> #446 -> #447`).
 
 ## Show the Stack in Each PR Body
 
-When a seam PR is stacked (base is another PR's branch — e.g. the plan branch),
-make the parent/child relationship visible in the PR body. GitHub's native
-stacked-PR UI is still preview/waitlist, so the base branch plus an explicit stack
-section are how reviewers see the chain today. Put this near the top of the body:
+Title and describe every stacked seam PR per the **Stacked PR Naming &
+Description Standard** (shared partial `stacked-pr-format.md`) — that is the
+authoritative format for titles, the stack-position opening line, head vs
+non-head sections, and the required **Review hotspots** block. GitHub's native
+stacked-PR UI is still preview/waitlist, so the base branch plus that explicit
+stack section are how reviewers see the chain today.
 
-```markdown
-### Stack · GH-{issue}
-- #{plan_pr} — plan (base)
-  - #{seam_pr_a} — {CH-id}: {slug}
-  - **#{this_pr} — {CH-id}: {slug} ← this PR**
-```
+Project-specific mechanics that support it:
 
-- Resolve the parent (plan) PR from the base branch:
+- Resolve the parent/sibling PRs from the base branch:
   `gh pr list --head <base-branch> --json number,title`.
-- List sibling seam PRs sharing that base, in stack order; **bold** the current PR
-  and append `← this PR`.
 - Use `#NNN` refs so GitHub auto-links them (cross-references appear in each PR's
   timeline, navigable both directions).
 - Keep current: when you open a later seam PR on the same base, refresh prior

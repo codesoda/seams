@@ -74,13 +74,14 @@ Git/GitHub history carries fixups.
 1. Apply the branch/PR/merge strategy from the **Branching Strategy** (fresh-from-main
    by default; stack only when the plan/strategy says so).
 2. `git push -u origin <branch>`.
-3. `gh pr create --draft` with a concise title (<70 chars) and a body that
-   summarizes the seam(s), checklist IDs, and a test plan. Set the base branch for
-   stacked PRs, and when stacked include the **Stack · GH-{issue}** section in the
-   body per the **Branching Strategy** (resolve the parent with
-   `gh pr list --head <base-branch>`; list siblings; **bold** this PR). When you
-   open a later seam PR on the same base, refresh the prior siblings' stack
-   sections too so the chain stays navigable both ways.
+3. `gh pr create --draft`. Title and body **must** follow the **Stacked PR
+   Naming & Description Standard** below (title `Stack {issue}: {seam number/id}
+   {descriptive title}`; stack-position opening line; head vs non-head
+   sections; a **Review hotspots** block in the review section). Set the base
+   branch for stacked PRs. Resolve the parent/siblings with
+   `gh pr list --head <base-branch>`. When you open a later seam PR on the same
+   base, refresh the prior siblings' stack sections too so the chain stays
+   navigable both ways.
 4. Report the PR URL to the coordinator.
 
 ### CI monitor (`ci_monitor`)
@@ -111,6 +112,8 @@ PR fixups.
 # Reference Material
 
 {{@../../shared/context-commands.md}}
+
+{{@../../shared/stacked-pr-format.md}}
 
 {{@config/_branching.md}}
 
