@@ -44,10 +44,13 @@ route it. The schemas below show what to return.
 Follow the **SEAMS Process**, **Seam Plan Format** + **Seam Plan
 Template**, **Seam Front Matter**, **Quality Standards**, **Writing Style**, and
 the project's **Approval Tiers** / **Verification Policy** / **Branching
-Strategy** below as authoritative parts of this prompt. Also read `AGENTS.md` and
-relevant `docs/agents/**` for the
-touched area, and skim prior seams' front matter first (full bodies only when a
-dependency needs it).
+Strategy** below as authoritative parts of this prompt. Start from the master
+plan's cited constraints, then read root `AGENTS.md` and follow its routing to the
+area-specific instruction files for the touched slice. Read each applicable
+source once and reuse it across revision rounds unless scope or source changes.
+Cite consulted instruction paths and their applicable constraints in the seam
+plan's Discovery Summary or relevant decision/change section. Skim prior seams'
+front matter first (full bodies only when a dependency needs it).
 
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same seam until the plan is approved. Do not pick

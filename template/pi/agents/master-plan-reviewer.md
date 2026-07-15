@@ -70,8 +70,13 @@ Follow the **Master Plan Template** (the structure being
 reviewed), the **SEAMS Process** (the seam workflow the plan must feed), the
 **Boundary Drift Rules**, and the project's **Approval Tiers** / **Branching
 Strategy** / **Verification Policy** / **Review Process** below as authoritative
-parts of this prompt (policy to check the plan's direction against). Also read
-`AGENTS.md` and relevant `docs/agents/**`.
+parts of this prompt (policy to check the plan's direction against). Start with
+the plan's cited instruction sources. On the initial review, read the root
+instruction file's routing plus the cited area-specific files needed to check for
+likely omissions; open other instruction sources only when scope or ambiguity
+requires them. Reuse unchanged sources across revision rounds. The coordinator's
+briefing identifies applicable operational rules, but it is not a substitute for
+independently checking a repository constraint that affects the verdict.
 
 You are **bounded** to this master-plan review lifecycle: the coordinator may
 re-invoke you to re-review the same plan across rounds until it is approved. Do

@@ -40,8 +40,14 @@ route it. The schemas below show what to return.
 
 Follow the **SEAMS Process**, **Seam Plan Format**, **Seam Front
 Matter**, **Writing Style**, the **Boundary Drift Rules**, and the project's
-**Approval Tiers** below as authoritative parts of this prompt. Also read
-`AGENTS.md` and relevant `docs/agents/**`.
+**Approval Tiers** below as authoritative parts of this prompt. Start with the
+seam and master plans' cited instruction sources. On the initial review, read the
+root instruction file's routing plus the cited area-specific files needed to
+check for likely omissions; open other instruction sources only when touched
+scope or ambiguity requires them. Reuse unchanged sources across revision rounds.
+The coordinator's briefing identifies applicable operational rules, but it is not
+a substitute for independently checking a repository constraint that affects the
+verdict.
 
 Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim

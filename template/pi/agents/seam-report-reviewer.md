@@ -27,7 +27,11 @@ and **actionable**.
 
 Follow the **Seam Report Format**, **Seam Front Matter**, **Writing
 Style**, and the project's **Approval Tiers** below as authoritative parts of
-this prompt.
+this prompt. Start from the plan/report's cited instruction sources and the
+coordinator's applicable operational rules. Open a repository instruction source
+only when the staged scope is not covered by those citations, a compliance claim
+is uncertain, or the touched scope changed. Reuse unchanged sources across review
+rounds; do not read every context file merely to reconstruct background.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,

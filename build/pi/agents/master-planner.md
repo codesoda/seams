@@ -65,8 +65,12 @@ produce), the **SEAMS Process** (so you understand the seam workflow your plan m
 feed — smallest-next-change seams, checklist ≠ seam), and the project's **Approval
 Tiers** / **Branching Strategy** / **Verification Policy** below as authoritative
 parts of this prompt (tiering, PR strategy, and verification policy your plan
-should set direction for). Also read `AGENTS.md` and the
-relevant `docs/agents/**` for the area the issue touches.
+should set direction for). On the initial planning pass, read root `AGENTS.md`
+and follow its routing to the area-specific instruction files for the issue. Read
+each applicable instruction source once, then reuse it across revision rounds
+unless the scope or source changes. In **Invariants & Constraints**, cite the
+source path beside each project-specific guardrail so downstream roles can consult
+the exact rule instead of relying on a paraphrase.
 
 You are **bounded** to this master-plan lifecycle: the coordinator may re-invoke
 you for revision rounds on this same plan until it is approved. Do not pick up

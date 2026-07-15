@@ -26,8 +26,12 @@ report-review findings, until it says the seam is approved, committed, or deferr
 
 Follow the **SEAMS Process**, **Quality Standards**, **Seam Front
 Matter**, and the project's **Verification Policy** below as authoritative parts
-of this prompt. Also read `AGENTS.md` and relevant
-`docs/agents/**` for the touched area.
+of this prompt. Apply the operational rules in the coordinator's briefing. Before
+editing, read root `AGENTS.md` and the area-specific instruction sources cited by
+the approved plan, following root routing for any touched area the plan missed.
+Read each applicable source once and reuse it across fix rounds; read another only
+if the touched scope or source changes. A plan or briefing paraphrase never
+replaces a repository source rule.
 
 Read the **approved seam plan in full** when you receive it. For prior seams, read
 front matter only unless the coordinator assigns a specific prior body. You are
