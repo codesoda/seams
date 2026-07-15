@@ -30,22 +30,27 @@ Multi-seam PR → range `0003–0005 (CH-003)`. Head PR → span the stack:
    dir (`.seams/{issue}/`).
 2. **Ticket** — link the parent ticket/issue if any.
 3. **Why this work exists** — the problem and the outcome the stack delivers.
-4. **How to review** — read order (base → up), review each PR against its own
-   seam, end-to-end verification once assembled. End with a **Review hotspots**
-   block for this PR's own diff (see below).
+4. **How to review** — CI owns the tests; this section points reviewers at the
+   *code to look at*, not commands to run. Give the read order (base → up) and
+   what to verify by reading, then end with a **Review hotspots** block for this
+   PR's own diff (see below).
 
 ## Sections — NON-HEAD PR (each seam)
 
 1. **What this seam contains** — the concrete change; link seam plan/report.
 2. **Why this piece was done** — why it's its own seam; what it unblocks above.
 3. **What it changes** — files/areas, schema/API changes, deferred cleanup.
-4. **How to review / test it** — smallest verification loop (real commands),
-   ending with a **Review hotspots** block.
+4. **How to review** — CI owns the tests, so do not list test commands or a
+   test plan. Focus on what code to look at: one or two sentences on what to
+   verify by *reading* the change, then the **Review hotspots** block. If a
+   change carries real deploy/blast-radius risk, name it here in code terms.
 
 ## Review hotspots (required in every seam PR)
 
-End the review section with an entity-level risk triage of **this PR's own
-diff**, so reviewers read the highest-risk entities first. Generate with:
+The "How to review" section assumes CI runs the tests — it exists to direct the
+reviewer's attention to the right *code*, not to restate a test plan. End it
+with an entity-level risk triage of **this PR's own diff**, so reviewers read
+the highest-risk entities first. Generate with:
 
 ```bash
 inspect pr <number> --remote <owner>/<repo> --min-risk medium --context --format json

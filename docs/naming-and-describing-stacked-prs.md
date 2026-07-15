@@ -122,10 +122,10 @@ The head carries the stack-wide context. Include:
 2. **Ticket** — link the parent ticket/issue if one exists.
 3. **Why this work exists** — the problem being solved and the outcome the
    stack delivers. A few sentences, not the whole PRD.
-4. **How to review** — how to read the stack: start at the base (#NN) and walk
-   up; review each PR against its own seam report; what to verify end-to-end
-   once the whole stack is assembled. Include a **Review hotspots** block for
-   this PR's own diff (see [Review hotspots](#review-hotspots-required)).
+4. **How to review** — CI owns the tests; this section points reviewers at the
+   *code to look at*, not commands to run. Give the read order (base → up) and
+   what to verify by reading, then a **Review hotspots** block for this PR's own
+   diff (see [Review hotspots](#review-hotspots-required)).
 
 ### Sections for the NON-HEAD PRs (each seam)
 
@@ -137,16 +137,19 @@ Each seam PR describes only its own slice:
    dependency order (what it unblocks above it).
 3. **What it changes** — files/areas touched, schema or API changes, any
    deferred cleanup (`// TODO @agent: CH-XXX will remove this`).
-4. **How to review / test it** — the smallest verification loop that gives
-   confidence: commands to run, what to look at in the diff, what "correct"
-   looks like for this seam. End with a **Review hotspots** block (see below).
+4. **How to review** — CI owns the tests, so do not list test commands or a
+   test plan. Focus on what code to look at: one or two sentences on what to
+   verify by *reading* the change (and any real deploy/blast-radius risk, in
+   code terms), then the **Review hotspots** block (see below).
 
 ## Review hotspots (required)
 
-Every seam PR description ends its "How to review" section with a **Review
-hotspots** block: an entity-level risk triage of *this PR's own diff*, so the
-reviewer knows which functions/types/blocks to read first instead of scanning
-the whole diff top to bottom. We generate it with the `inspect` CLI.
+The "How to review" section assumes CI runs the tests — it exists to direct the
+reviewer's attention to the right *code*, not to restate a test plan. Every seam
+PR description ends it with a **Review hotspots** block: an entity-level risk
+triage of *this PR's own diff*, so the reviewer knows which functions/types/
+blocks to read first instead of scanning the whole diff top to bottom. We
+generate it with the `inspect` CLI.
 
 Standard command (run against the PR, from a checkout of the repo):
 
@@ -244,9 +247,9 @@ and `…-report.md`.}
 ## What it changes
 {Files/areas, schema/API changes, deferred cleanup.}
 
-## How to review / test it
-{Smallest verification loop: commands, what to look at, what "correct" looks
-like.}
+## How to review
+{CI runs the tests. What code to look at and verify by reading — plus any real
+deploy/blast-radius risk in code terms.}
 
 {Review hotspots block — see "Review hotspots (required)".}
 ```
@@ -259,7 +262,8 @@ like.}
 - [ ] Head PR lists every sub-PR in merge order with `#NN` links.
 - [ ] Non-head PRs link both the head and their direct parent.
 - [ ] Plan and ticket linked (head), seam plan/report linked (each seam).
-- [ ] "How to review/test" is concrete — real commands, not "run the tests".
+- [ ] "How to review" points at code to read (CI owns the tests) — no test
+      plan/command list.
 - [ ] **Review hotspots** block present, from `inspect pr --context`, source
       entities only, capped at ~6 (or an explicit "none" for docs/config-only
       seams).
