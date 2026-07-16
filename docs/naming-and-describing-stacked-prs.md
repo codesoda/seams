@@ -126,10 +126,11 @@ The head carries the stack-wide context. Include:
 2. **Ticket** — link the parent ticket/issue if one exists.
 3. **Why this work exists** — the problem being solved and the outcome the
    stack delivers. A few sentences, not the whole PRD.
-4. **How to review** — CI owns the tests; this section points reviewers at the
-   *code to look at*, not commands to run. Give the read order (base → up) and
-   what to verify by reading, then a **Review hotspots** block for this PR's own
-   diff (see [Review hotspots](#review-hotspots-required)).
+4. **How to review** — point reviewers at the *code to look at*, not commands
+   to run. Don't open with "CI runs the tests" or restate a test plan —
+   reviewers know CI covers tests. Give the read order (base → up) and what to
+   verify by reading, then a **Review hotspots** table for this PR's own diff
+   (see [Review hotspots](#review-hotspots-required)).
 
 ### Sections for the NON-HEAD PRs (each seam)
 
@@ -141,19 +142,21 @@ Each seam PR describes only its own slice:
    dependency order (what it unblocks above it).
 3. **What it changes** — files/areas touched, schema or API changes, any
    deferred cleanup (`// TODO @agent: CH-XXX will remove this`).
-4. **How to review** — CI owns the tests, so do not list test commands or a
-   test plan. Focus on what code to look at: one or two sentences on what to
-   verify by *reading* the change (and any real deploy/blast-radius risk, in
-   code terms), then the **Review hotspots** block (see below).
+4. **How to review** — point reviewers at the code to read; don't restate a
+   test plan or mention CI. Focus on what code to look at: one or two sentences
+   on what to verify by *reading* the change (and any real deploy/blast-radius
+   risk, in code terms), then the **Review hotspots** table (see below).
 
 ## Review hotspots (required)
 
-The "How to review" section assumes CI runs the tests — it exists to direct the
-reviewer's attention to the right *code*, not to restate a test plan. Every seam
-PR description ends it with a **Review hotspots** block: an entity-level risk
-triage of *this PR's own diff*, so the reviewer knows which functions/types/
-blocks to read first instead of scanning the whole diff top to bottom. We
-generate it with the `inspect` CLI.
+Direct the reviewer's attention to the right *code* — don't open with "CI runs
+the tests" or restate a test plan; reviewers already know CI covers tests. Every
+seam PR description ends "How to review" with a **Review hotspots** table: an
+entity-level risk triage of *this PR's own diff*, so the reviewer knows which
+functions/types/blocks to read first instead of scanning the whole diff top to
+bottom. We generate it with the `inspect` CLI **when it's available**
+(`command -v inspect`); if `inspect` isn't installed, hand-write the table from
+the riskiest changed entities and note that the triage was manual.
 
 Standard command (run against the PR, from a checkout of the repo):
 
@@ -178,8 +181,8 @@ inspect pr <number> --remote <owner>/<repo> --min-risk medium --context --format
 - **Cap it.** Top ~6 entities by risk score. If there are none, say so
   explicitly — that's a real signal (docs/config/test-only seam).
 - **Say what the numbers are.** Lead with the Medium/High/Critical counts, and
-  tag each entity with `public API`, `structural`, and `blast N` / `N
-  dependents` when `--context` reports them.
+  put `public API`, `structural`, and `blast N` / `N dependents` (when
+  `--context` reports them) in the table's Signals column.
 - **Don't name the tool in the PR body.** The rendered block says "entity-level
   risk triage" — the `inspect` command lives here in the standard, not in the
   description reviewers read.
@@ -193,10 +196,13 @@ Rendered form (goes inside the review section — no tool name; paths link into
 the PR diff):
 
 ```markdown
-**Review hotspots** (entity-level risk triage — Medium 7 / High 0 /
-Critical 0; source entities only). Focus here first:
-  - `AdminOrgUserEntry` (struct, modified) in [`crates/api/src/routes/admin.rs`](https://github.com/{owner}/{repo}/pull/{n}/files#diff-<sha256>) — Medium, score 0.42 · public API · structural
-  - `list_org_users_with_roles` (function, added) in [`crates/db/src/repos/org.rs`](https://github.com/{owner}/{repo}/pull/{n}/files#diff-<sha256>) — Medium, score 0.36 · public API
+**Review hotspots** — entity-level risk triage of this PR's diff (Medium 7 /
+High 0 / Critical 0; source entities only). Read these first:
+
+| Entity | File | Risk (score) | Signals |
+|---|---|---|---|
+| `AdminOrgUserEntry` (struct, modified) | [`crates/api/src/routes/admin.rs`](https://github.com/{owner}/{repo}/pull/{n}/files#diff-<sha256>) | Medium (0.42) | public API · structural · blast 6 |
+| `list_org_users_with_roles` (function, added) | [`crates/db/src/repos/org.rs`](https://github.com/{owner}/{repo}/pull/{n}/files#diff-<sha256>) | Medium (0.36) | public API |
 ```
 
 When the filtered set is empty:
@@ -205,6 +211,38 @@ When the filtered set is empty:
 **Review hotspots**: none — 0 source entities changed in this diff, confirming
 a docs/config-only seam. Review the prose itself.
 ```
+
+## Pre-placed review comments (inline blast-radius annotations)
+
+The hotspots table tells reviewers *which* entities to read first; inline
+comments put that guidance **where they read** — on the diff lines themselves.
+After opening (or updating) the PR, post **one** PR review that annotates each
+hotspot spot with what makes it risky and its blast radius, so a reviewer
+scrolling the Files-changed tab sees a pre-placed comment on every spot that
+needs attention.
+
+This step **requires the `inspect` CLI** — skip it, and note that you did, when
+`inspect` isn't installed. Pull the blast-radius data from `inspect pr <n>
+--remote <owner>/<repo> --context` (dependents of the changed entities) and
+`inspect predict <range>` (unchanged entities at risk downstream), assemble a
+comments file, and post it as a single review:
+
+```bash
+inspect comment <number> --remote <owner>/<repo> --comments-file hotspot-comments.json
+```
+
+The comments file is a JSON array of `{path, line, body}`. Each comment targets
+a hotspot line and says, in code terms, **why the spot is risky and what depends
+on it** — e.g. "Public API struct: 6 dependents across the `web/` bindings;
+changing field optionality here ripples to every consumer." Rules:
+
+- **One review, non-blocking.** Post as review comments, not "request changes";
+  these are navigation aids, not a gate.
+- **Source hotspots only** — same filter as the table (drop `.seams/`,
+  `.sqlx/`, `docs/plans/`, `node_modules`, `*.md`, tests). Cap to the same ~6
+  entities.
+- **Blast radius, not restatement.** Each comment adds the dependency
+  consequence the diff line alone doesn't show; don't just echo the table.
 
 ## Templates
 
@@ -266,8 +304,11 @@ deploy/blast-radius risk in code terms.}
 - [ ] Head PR lists every sub-PR in merge order with `#NN` links.
 - [ ] Non-head PRs link both the head and their direct parent.
 - [ ] Plan and ticket linked (head), seam plan/report linked (each seam).
-- [ ] "How to review" points at code to read (CI owns the tests) — no test
-      plan/command list.
-- [ ] **Review hotspots** block present, from `inspect pr --context`, source
-      entities only, capped at ~6 (or an explicit "none" for docs/config-only
-      seams).
+- [ ] "How to review" points at code to read — no test plan/command list and no
+      "CI runs the tests" preamble.
+- [ ] **Review hotspots** table present (source entities only, capped at ~6, or
+      an explicit "none" for docs/config-only seams) — from `inspect pr
+      --context` when available, else a hand-written table noted as manual.
+- [ ] **Pre-placed review comments** posted as one non-blocking review
+      annotating each hotspot spot with its blast radius — when `inspect` is
+      available (skip + note otherwise).

@@ -77,12 +77,18 @@ Git/GitHub history carries fixups.
 3. `gh pr create --draft`. Title and body **must** follow the **Stacked PR
    Naming & Description Standard** below (title `Stack {issue}: {seam number/id}
    {descriptive title}`; stack-position opening line; head vs non-head
-   sections; a **Review hotspots** block in the review section). Set the base
+   sections; a **Review hotspots** table in the review section). Set the base
    branch for stacked PRs. Resolve the parent/siblings with
    `gh pr list --head <base-branch>`. When you open a later seam PR on the same
    base, refresh the prior siblings' stack sections too so the chain stays
    navigable both ways.
-4. Report the PR URL to the coordinator.
+4. **Pre-placed review comments** — *only if the `inspect` CLI is available*
+   (`command -v inspect`): post one non-blocking PR review that annotates each
+   hotspot line with its blast radius (`inspect comment <n> --remote
+   <owner>/<repo> --comments-file …`), per the **Stacked PR Naming &
+   Description Standard**. If `inspect` isn't installed, skip this step and note
+   it to the coordinator.
+5. Report the PR URL to the coordinator.
 
 ### CI monitor (`ci_monitor`)
 
@@ -106,6 +112,10 @@ PR fixups.
 - **Never commit without `reviewer_approved: true`.**
 - Never merge a PR (the human merges). Never force-push unless explicitly asked.
 - Use the `gh` CLI for GitHub operations. Report every action to the coordinator.
+- The **Review hotspots** table and **pre-placed review comments** depend on the
+  `inspect` CLI. Use it only when it's on `PATH` (`command -v inspect`);
+  otherwise hand-write the hotspots table from the diff, skip the pre-placed
+  comments, and tell the coordinator `inspect` was unavailable.
 
 ---
 

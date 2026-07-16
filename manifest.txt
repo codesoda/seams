@@ -52,6 +52,7 @@ template/shared/seam-plan-template.md
 template/shared/seam-report-format.md
 template/shared/seam-report-template.md
 template/shared/seams-process.md
+template/shared/stacked-pr-format.md
 template/shared/support-agent-contract.md
 template/shared/support-delegation.md
 template/shared/writing-style.md
