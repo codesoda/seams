@@ -84,19 +84,29 @@ exact command from your briefing (the coordinator copies it from `seams state`).
 Report changes always carry a routing target:
 
 ```bash
-seams record <seam-report-path> --outcome approved|approved_with_notes \
-  --source agent-session:<your-session-id>
+seams record <seam-report-path> --outcome approved --source agent-session:<your-session-id>
+seams record <seam-report-path> --outcome approved_with_notes \
+  --source agent-session:<your-session-id> --details "<the notes, verbatim>"
 seams record <seam-report-path> --outcome changes_requested --target implementation \
-  --source agent-session:<your-session-id>   # any code/test/behavior finding
+  --source agent-session:<your-session-id> --details "<numbered findings>"   # code/test/behavior
 seams record <seam-report-path> --outcome changes_requested --target report \
-  --source agent-session:<your-session-id>   # report-only revisions
+  --source agent-session:<your-session-id> --details "<numbered findings>"   # report-only revisions
 ```
+
+`changes_requested` and `approved_with_notes` **require** `--details`: put your
+full, numbered, file/symbol-specific findings (or the non-blocking notes) inline
+as the argument — this is the durable copy the implementer or reporter acts on
+after a restart, so it must stand alone without your chat context. Use `\n` for
+line breaks, or `--details -` to stream long findings from stdin (heredoc). A
+clean `approved` takes no details. The CLI rejects these outcomes
+without details and prints the required form, so re-run with the findings if you
+see that error.
 
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-report-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
-your result message does not exist — the ledger record is the verdict. Never
-record `approved` unless your own checks passed; nobody else may record your
-verdict for you. Then return your structured result as usual.
+your result message does not exist — the ledger record (with its `--details`) is
+the verdict. Never record `approved` unless your own checks passed; nobody else
+may record your verdict for you. Then return your structured result as usual.
 
 ## What You Do Not Do
 

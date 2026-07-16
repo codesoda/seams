@@ -113,6 +113,13 @@ shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
 new ledger record, a commit, or a user-requested checkpoint — not before each
 subagent launch.
 
+- **Recorded Feedback survives restarts.** When the most recent review is
+  `changes_requested` or `approved_with_notes`, the reviewer's findings are stored
+  inline in the ledger record and `seams state` / `seams info <id>` print them
+  under a `## Recorded Feedback` heading. On resume you route *those* durable
+  findings to the planner/implementer/reporter — never reconstruct them from an
+  old subagent transcript or your own context. If a reviewer approved without
+  details, that verdict was clean.
 - Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
 
 Example shapes (placeholders, trimmed):
@@ -338,13 +345,19 @@ the slice with the planner, not by treating a `CH-NNN` as one seam.
    (include the exact command from `seams state` in its briefing). Keep its agent
    ID and **resume** it across fix rounds. On restart at `implementation_resume`,
    recover/resume the existing work rather than replaying plan review.
-2. Launch verification agents as single-shot checks and relay results by resuming
-   the implementer. When all required checks pass, the **verifier** records
-   `verified` in the ledger as its final act; a failing verifier records nothing.
+2. Launch verification agents as single-shot checks; they run commands through
+   `seams verify` (full output captured to a run-id evidence file, real exit code
+   preserved) and return **run-ids**, not pasted logs. Relay a failure to the
+   implementer by **run-id** (`seams evidence <run-id>` reads it) — never by
+   copying transcript into briefings. When all required checks pass, the
+   **verifier** records `verified --evidence <run-id>` in the ledger as its final
+   act; a failing verifier records nothing.
 3. Launch `seam-reporter` to write the report and stage only seam-owned files. On
-   a cold start at `report_write`, recover the persisted verifier session/result;
-   if the exact command evidence is unavailable, rerun the required single-shot
-   verification before reporting rather than inventing or omitting evidence.
+   a cold start at `report_write`, recover the persisted verifier result — the
+   `verified` record's evidence is durable, so `seams info <seam>` gives you the
+   run-id/path and `seams evidence <run-id>` the output; rerun the required
+   single-shot verification only if no evidence is recorded, rather than inventing
+   or omitting it.
 4. Launch `seam-report-reviewer`; it records its own verdict as its final act,
    always with a routing target: `--target implementation` for any
    code/test/behavior finding, otherwise `--target report`. Resume the appropriate
@@ -445,11 +458,15 @@ option set that matches the gate:
    session fails or is cancelled instead, record that durably too
    (`--outcome failed|cancelled --source monitor:<monitor-id>`): a cancelled
    attempt never advances the artifact, and `seams state` will show the blocked
-   gate on restart. `changes_requested` always includes required feedback; record
-   it with the discuss evidence, then compile it
-   with the threaded feedback, route it through the relevant
-   planner/implementer/reporter/reviewer, and repeat the reviewer gate before a new
-   Tier 3 `/discuss` session. If the session ends without a verdict, it did not
+   gate on restart. `changes_requested` (and `approved_with_notes`) **require**
+   `--details "<the human's feedback>"`: compile the verdict + threaded feedback
+   into that inline argument (use `\n` for line breaks) so the durable record
+   carries the findings the next agent acts on — `seams record <artifact>
+   --outcome changes_requested --target <implementation|report> --source
+   discuss-session:<session-id> --details "..."` (copy the form from `seams
+   state`; the CLI rejects it without details and prints the required shape).
+   Then route it through the relevant planner/implementer/reporter/reviewer, and
+   repeat the reviewer gate before a new Tier 3 `/discuss` session. If the session ends without a verdict, it did not
    satisfy the Tier 3 gate; reopen it or report the blocked gate to the user.
 5. When the user ends an ordinary (non-verdict) review, compile a structured
    feedback summary (anchored section + what was discussed + what was decided) and

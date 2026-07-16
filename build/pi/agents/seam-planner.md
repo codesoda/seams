@@ -100,11 +100,23 @@ tier/gate expectation):
    review coherence. If it starts to bundle separable work, split it.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
-6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
-   template — full static front matter (identity/description fields only;
-   `requires_human_approval: true` for Tier 3, `seam_kind: plan_only` only for a
-   true plan-only seam — lifecycle lives in the records ledger, never in front
-   matter), then a body that leaves zero architecture
+6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
+   validated flags (the CLI composes closed YAML, so you never hand-write it) and
+   the body streams from stdin as a heredoc:
+   ```bash
+   seams plan --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
+     --tier 3 --title "…" [--seam-kind plan_only] [--requires-human] \
+     [--set key=value] [--list changed_files=path] <<'BODY'
+   ## Discovery
+   …the plan body…
+   BODY
+   ```
+   It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`,
+   validates the artifact, and prints the resulting stage. Pass `--requires-human`
+   for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
+   lifecycle lives in the records ledger, never in front matter. A revision round
+   re-runs the same command with `--overwrite` (its digest change reopens review);
+   use `edit` only for a surgical in-place fix. The body must leave zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
    error mapping, tests, verification commands, explicit non-scope). Write it per
    **Writing Style** — terse, depth proportional to tier (Tier 1/2 short
@@ -168,8 +180,15 @@ just changed state yourself (committed, ran `seams record`).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
-Read a full plan/report **body** only when a decision needs it.
+Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.
+
+### Producing / recording artifacts (one pass, deterministic)
+
+- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — author a seam plan/report: front matter from validated flags, markdown body from **stdin** (heredoc). One call writes + validates the artifact.
+- `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`.
+- `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
 
 Always pass `--agent <your subagent type>` on every `seams` call (e.g. `seams state --agent seam-planner`) — use the subagent type you were launched as. The command ignores it; it just tags the call in the usage log so we can see how each agent works.
 

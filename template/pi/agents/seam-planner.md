@@ -70,11 +70,23 @@ tier/gate expectation):
    review coherence. If it starts to bundle separable work, split it.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
-6. **Write the seam plan** at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` using the
-   template — full static front matter (identity/description fields only;
-   `requires_human_approval: true` for Tier 3, `seam_kind: plan_only` only for a
-   true plan-only seam — lifecycle lives in the records ledger, never in front
-   matter), then a body that leaves zero architecture
+6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
+   validated flags (the CLI composes closed YAML, so you never hand-write it) and
+   the body streams from stdin as a heredoc:
+   ```bash
+   seams plan --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
+     --tier 3 --title "…" [--seam-kind plan_only] [--requires-human] \
+     [--set key=value] [--list changed_files=path] <<'BODY'
+   ## Discovery
+   …the plan body…
+   BODY
+   ```
+   It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`,
+   validates the artifact, and prints the resulting stage. Pass `--requires-human`
+   for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
+   lifecycle lives in the records ledger, never in front matter. A revision round
+   re-runs the same command with `--overwrite` (its digest change reopens review);
+   use `edit` only for a surgical in-place fix. The body must leave zero architecture
    decisions for the implementer (exact files, symbols, signatures, data shape,
    error mapping, tests, verification commands, explicit non-scope). Write it per
    **Writing Style** — terse, depth proportional to tier (Tier 1/2 short

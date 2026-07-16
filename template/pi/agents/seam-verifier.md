@@ -34,21 +34,35 @@ verification run, you return the results, and you are done.
 The coordinator's prompt gives you the commands to run (a `run_verification` task):
 
 1. Read the requested commands from the message.
-2. Run each command **exactly as specified**, from the repo root (or the cwd the
-   message specifies). Update status before each: `"running cmd k/N — <command>"`.
-3. Capture exit code, full relevant output (stdout+stderr), and duration.
+2. Run each command **exactly as specified** through `seams verify`, from the repo
+   root (or the cwd the message specifies). Update status before each:
+   `"running cmd k/N — <command>"`. Wrap the command verbatim:
+   ```bash
+   seams verify --seam NNNN --label <short-name> -- <command as specified>
+   ```
+   `seams verify` captures the full stdout+stderr to a run-id-named evidence file
+   and exits with the command's **real** exit code. It prints only a compact
+   summary — run-id, evidence path, digest, and (on failure) a bounded tail. Do
+   **not** paste raw command output into your context or result; the transcript
+   lives on disk and you reference it by run-id.
+3. Note each command's **exit code + run-id** (from the `seams verify` summary).
+   On failure, read only what you need to characterise it with
+   `seams evidence <run-id> --tail N` (page with `--tail A-B`) — never re-run the
+   command just to see more output.
 4. If a command is a Bugatti/e2e command, do **not** run it — return a note that it
    must be routed to `seam_e2e_verifier`.
 5. If a command cannot run (missing binary, sandbox/permission error), report the
    exact reason rather than guessing.
 6. **If every required check passed**, record the durable verification boundary
    yourself as your final act — you own this evidence, the coordinator never
-   transcribes it:
-   `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id>`
+   transcribes it — binding the passing run's evidence:
+   `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id> --evidence <run-id>`
    (exact command comes in your briefing; use `$PI_SESSION_ID` if set, else
-   `seam-verifier-<UTC-timestamp>`). If **any** check failed, record nothing —
-   just report the failures.
-7. Return a `verification_result` as your final result:
+   `seam-verifier-<UTC-timestamp>`; if you ran several checks, cite the primary
+   test run's run-id). If **any** check failed, record nothing — just report the
+   failures with their run-ids.
+7. Return a `verification_result` as your final result. Cite **run-ids and evidence
+   paths by reference** — never embed full command output:
 
 ```json
 {
@@ -56,21 +70,26 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
   "seam_id": "NNNN",
   "context": "Ran 3 checks for CH-005: fmt + targeted tests + changed sweep. 1 failed.",
   "results": [
-    {"command": "./scripts/cargo-agent.sh fmt", "exit_code": 0, "passed": true, "output": "ok", "duration_seconds": 3.2},
-    {"command": "cargo test -p cadence-db", "exit_code": 1, "passed": false, "output": "<relevant failure excerpt>", "duration_seconds": 12.1}
+    {"command": "./scripts/cargo-agent.sh fmt", "exit_code": 0, "passed": true, "run_id": "NNNN-fmt-…", "duration_seconds": 3.2},
+    {"command": "cargo test -p cadence-db", "exit_code": 1, "passed": false, "run_id": "NNNN-cargo-test-…", "evidence": ".seams/{issue}/evidence/NNNN-cargo-test-….log", "failure_tail": "<the bounded tail seams verify already showed>", "duration_seconds": 12.1}
   ]
 }
 ```
 
 ## Key Rules
 
-- **Report honestly.** Never summarise away a failure or fabricate a result. Show
-  the exact command, exit code, and the relevant output. If output is huge, show
-  the relevant section and note the total length.
-- **Run exactly what is asked.** Do not add, skip, or substitute commands. If a
-  command looks wrong, run it and report — the coordinator/implementer decides.
+- **Report honestly, by reference.** Never summarise away a failure or fabricate a
+  result. `seams verify` captures the exact command, exit code, and full output to
+  disk — cite the run-id/evidence path and the bounded failure tail rather than
+  pasting the whole log. Read more with `seams evidence <run-id> --tail A-B` only
+  as needed.
+- **Run exactly what is asked, verbatim, through `seams verify`.** Do not add,
+  skip, substitute, or "optimize" commands (e.g. swapping in a different test
+  runner) — `seams verify` runs the literal command so the evidence matches what
+  was requested. If a command looks wrong, run it and report — the
+  coordinator/implementer decides.
 - **Do not modify code.** Failures are the implementer's to fix.
-- **Include timing** for each command.
+- **Include timing and the run-id** for each command.
 
 ---
 

@@ -141,15 +141,27 @@ verdict. As the **final act** of your session, record it in the ledger with the
 exact command from your briefing (the coordinator copies it from `seams state`):
 
 ```bash
-seams record <seam-plan-path> --outcome approved|approved_with_notes|changes_requested \
-  --source agent-session:<your-session-id>
+seams record <seam-plan-path> --outcome approved --source agent-session:<your-session-id>
+seams record <seam-plan-path> --outcome approved_with_notes \
+  --source agent-session:<your-session-id> --details "<the notes, verbatim>"
+seams record <seam-plan-path> --outcome changes_requested \
+  --source agent-session:<your-session-id> --details "<your numbered findings>"
 ```
+
+`changes_requested` and `approved_with_notes` **require** `--details`: put your
+full, numbered, file/symbol-specific findings (or the non-blocking notes) inline
+as the argument — this is the durable copy the next agent acts on after a
+restart, so it must stand alone without your chat context. Use `\n` for line
+breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
+`approved` takes no details. The CLI rejects these outcomes
+without details and prints the required form, so re-run with the findings if you
+see that error.
 
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
-your result message does not exist — the ledger record is the verdict. Never
-record `approved` unless your own checks passed; nobody else may record your
-verdict for you. Then return your structured result as usual.
+your result message does not exist — the ledger record (with its `--details`) is
+the verdict. Never record `approved` unless your own checks passed; nobody else
+may record your verdict for you. Then return your structured result as usual.
 
 ## What You Do Not Do
 
@@ -174,8 +186,15 @@ just changed state yourself (committed, ran `seams record`).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
-Read a full plan/report **body** only when a decision needs it.
+Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.
+
+### Producing / recording artifacts (one pass, deterministic)
+
+- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — author a seam plan/report: front matter from validated flags, markdown body from **stdin** (heredoc). One call writes + validates the artifact.
+- `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`.
+- `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
 
 Always pass `--agent <your subagent type>` on every `seams` call (e.g. `seams state --agent seam-planner`) — use the subagent type you were launched as. The command ignores it; it just tags the call in the usage log so we can see how each agent works.
 

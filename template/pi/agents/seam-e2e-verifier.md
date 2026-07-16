@@ -69,8 +69,13 @@ The coordinator's prompt gives you the e2e run to perform (a `run_e2e` task):
 
 ## Key Rules
 
-- **Report honestly** — exact command, exit code, run ID, evidence path, and the
-  relevant output. Never fabricate a run or its evidence.
+- **Report honestly, by reference** — exact command, exit code, Bugatti run ID,
+  and evidence path (`agent-tests/.bugatti/runs/<run-id>/report.md`); cite the
+  relevant excerpt, not the whole report. Never fabricate a run or its evidence.
+  You may wrap the invocation in `seams verify -- cd agent-tests && bugatti …` to
+  also capture the console transcript + exit code under a seams run-id; either
+  way, the Bugatti report path can be bound to the eventual `verified` record via
+  `seams record … --evidence <report-path-or-run-id>`.
 - **Do not modify code** to make a test pass — failures are the implementer's.
 
 ---

@@ -219,22 +219,25 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   <url>     GitHub issue/PR (or any) URL — intake: fetch, confirm, provision
   "text"    plain-text question — spike session (burn-up, draft plan)
   run       start/resume the SEAMS session
-  setup     scripted repo setup (for scripts/CI — prefer `seams` directly)
+  setup     scripted repo setup (scripts/CI — prefer `seams` directly)
   build     bake .pi/agents from built prompts + config [--force]
   render    expand a template's {{@includes}} to stdout
   matter    print artifact front matter [--fields a,b] [--all] [--json]
   record    record a durable workflow outcome (the one mutating command)
-  progress  rollup: shipped / in flight / anomalies / next
+  plan|report  author a seam plan/report: FM from flags, body from stdin
+  verify    run a command, capture output to evidence, keep exit code
+  evidence  peek captured evidence by run-id [--tail N|A-B] [--head N|A-B]
+  progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
-  diff      full diff for a seam id or git ref
-  summary   one-line seam summary for handoffs
+  diff      full diff for a seam id or ref
+  summary   one-line seam summary
   set       write a seams.toml key (plan|done|issue|branch_prefix|workflow)
   get       read a seams.toml key
-  hint      append a session hint, or manage hints interactively
+  hint      append or manage session hints
   ask       log a context request; prints where to look
-  state     durable stage + exact legal record commands [--expect <stage>]
+  state     durable stage + legal record commands [--expect <stage>]
   status    basic setup/session status
-  cleanup   remove session scaffolding [--force]
+  cleanup   archive artifacts, then remove scaffolding [<worktree>] [--force] [-y]
 Flags (any command): --agent <type>  --no-log  --version
 Full prose: seams help --full    Per-command: seams <cmd> --help
 USAGE
@@ -259,9 +262,17 @@ Usage:
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
-  seams record <artifact> --outcome <value> --source <evidence>
+  seams record <artifact> --outcome <value> --source <evidence> [--details <text>]
                         Record a durable workflow outcome (the one mutating
-                        command; digest-bound, append-only records ledger)
+                        command; digest-bound, append-only records ledger).
+                        --details is required for changes_requested and
+                        approved_with_notes: inline feedback (\n for line
+                        breaks) the next agent acts on, stored in the record
+  seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
+                    --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]
+                        Author a seam plan/report in one pass: front matter from
+                        args (validated), markdown body from stdin (heredoc).
+                        Existing file needs --overwrite
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
@@ -272,7 +283,7 @@ Usage:
   seams state           Print phase + durable restart stage + legal records
                         (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
-  seams cleanup         Remove finished session scaffolding (--force to override)
+  seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y)
   seams --help          Show the short command index
   seams help --full     Show this full help
   seams --version       Print the seams version (+ clone SHA when available)
@@ -918,6 +929,32 @@ load_ledger() {
 }
 ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; }
 
+# The inline feedback (details) from the most recent changes_requested /
+# approved_with_notes record for one artifact. Read straight from the JSONL
+# ledger (never the TSV cache) so multiline free text survives intact. Empty
+# when no such record carries details.
+latest_record_details() {
+  local root="$1" rel="$2" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  # `reverse | .[0]` takes the most recent match while staying safe on an empty
+  # array (`.[-1]` errors on no match in some yq builds). Always return 0 — this
+  # is display-only and must never break its caller (seams state / info run
+  # under set -e).
+  ART="$rel" yq ea -p json -oy \
+    '[.] | map(select(.artifact == strenv(ART) and (.outcome == "changes_requested" or .outcome == "approved_with_notes") and (.details // "") != "")) | reverse | (.[0].details // "")' \
+    "$lf" 2>/dev/null || true
+}
+
+# The evidence path from the most recent record that carries one (a verified
+# outcome with --evidence). Display-only; always returns 0.
+latest_record_evidence() {
+  local root="$1" rel="$2" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  ART="$rel" yq ea -p json -oy \
+    '[.] | map(select(.artifact == strenv(ART) and (.evidence // "") != "")) | reverse | (.[0].evidence // "")' \
+    "$lf" 2>/dev/null || true
+}
+
 # Rows for one artifact, in ledger order: record outcome target digest sha source
 # ('-' marks an empty field; TSV).
 artifact_record_rows() {
@@ -1246,13 +1283,21 @@ legal_records() {
   esac
 }
 
+# Outcomes whose entire purpose is to hand feedback to the next agent must
+# carry that feedback inline, so a restart or context loss never strands the
+# findings. Clean approvals and lifecycle transitions do not.
+record_requires_details() {
+  case "$1" in changes_requested|approved_with_notes) return 0 ;; *) return 1 ;; esac
+}
+
 print_legal_records() {
-  local rel="$1" stage="$2" kind="$3" any=0 rtype outcome target src use
+  local rel="$1" stage="$2" kind="$3" any=0 rtype outcome target src use det
   while IFS='|' read -r rtype outcome target src use; do
     [[ -n "$rtype" ]] || continue
     any=1
-    printf '  seams record %s --outcome %s%s --source %s\n      use when: %s\n' \
-      "$rel" "$outcome" "${target:+ --target $target}" "$src" "$use"
+    det=""; record_requires_details "$outcome" && det=' --details "<findings>"'
+    printf '  seams record %s --outcome %s%s --source %s%s\n      use when: %s\n' \
+      "$rel" "$outcome" "${target:+ --target $target}" "$src" "$det" "$use"
   done < <(legal_records "$stage" "$kind")
   [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
 }
@@ -1276,13 +1321,13 @@ record_role_for() {
 }
 
 record_append() {
-  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9"
+  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}"
   local lf ts issue
   lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
   mkdir -p "$(dirname "$lf")"
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
-  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" TS="$ts" \
-  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" TS="$ts" \
+  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
     || die "failed to append record to ledger"
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
@@ -1292,12 +1337,14 @@ record_append() {
 # the artifact and its current ledger stage; it rejects any outcome/source
 # combination that is not legal right now and prints the commands that are.
 cmd_record() {
-  local requested="" outcome="" target="" source=""
+  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest=""
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --outcome) outcome="${2:-}"; shift 2 ;;
       --target)  target="${2:-}"; shift 2 ;;
       --source)  source="${2:-}"; shift 2 ;;
+      --details) details="${2:-}"; shift 2 ;;   # inline feedback for the next agent
+      --evidence) evidence="${2:-}"; shift 2 ;;  # verify run-id or path; bulk proof by reference
       --agent)   shift 2 ;;   # usage-log tag; accepted everywhere
       -*) die "unknown record option: $1" ;;
       *) [[ -z "$requested" ]] || die "record takes exactly one artifact"; requested="$1"; shift ;;
@@ -1407,10 +1454,338 @@ cmd_record() {
   [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
   [[ "$outcome" == "committed" ]] && resolve_commit_source
 
+  # Inline feedback: outcomes that exist to route findings to the next agent
+  # must carry them durably in the record (never only in ephemeral chat/context).
+  # Details is free text; escaped newlines are decoded so \n renders as line
+  # breaks. It is stored verbatim in the JSONL record, never in the TSV cache.
+  # Resolve --details before the requirement check. '-' streams the body from
+  # stdin (no arg-length limit, no shell escaping) and is read only here — after
+  # every arg/legality/source check passed — so bad args exit non-zero without
+  # consuming input (validate first, stream second). An inline value instead has
+  # its \n/\t escapes decoded so a one-line command can still carry line breaks.
+  if [[ "$details" == "-" ]]; then
+    [[ -t 0 ]] && die "--details - reads the feedback body from stdin; pipe it or use a heredoc"
+    details="$(cat)"
+  elif [[ -n "$details" ]]; then
+    details="$(printf '%b' "$details")"
+  fi
+  [[ "${#details}" -le 20000 ]] || die "--details is too long (${#details} chars; max 20000) — summarize the findings"
+  if record_requires_details "$outcome" && [[ -z "$details" ]]; then
+    {
+      printf '[seams] ERROR: '\''%s'\'' requires --details "<findings>" (or --details - to stream from stdin) — inline feedback the next agent acts on. It is stored in the ledger so a restart never loses it.\n' "${outcome}${target:+ --target $target}"
+      printf 'Re-run with the details, e.g.:\n'
+      print_legal_records "$rel" "$STAGE" "$ART_KIND"
+    } >&2
+    exit 1
+  fi
+
+  # Evidence by reference: --evidence is a `seams verify` run-id (or a path) to a
+  # captured transcript. The CLI — deterministically, with zero agent context
+  # cost — takes ownership of the file (copying it under .seams/{issue}/evidence/
+  # if it lives elsewhere) and digest-binds it in the record. The bulk output
+  # never routes through a context window.
+  if [[ -n "$evidence" ]]; then
+    local ev_abs evdir="$dir/evidence" canon_evdir ev_dir_now
+    ev_abs="$(resolve_evidence "$root" "$evidence")"
+    ev_abs="$(canonical_regular_file "$ev_abs" 2>/dev/null || true)"
+    [[ -n "$ev_abs" ]] || die "--evidence must resolve to a regular file (a 'seams verify' run-id or a path): $evidence"
+    mkdir -p "$evdir"; canon_evdir="$(cd "$evdir" && pwd -P)"
+    ev_dir_now="$(cd "$(dirname "$ev_abs")" && pwd -P)"
+    if [[ "$ev_dir_now" != "$canon_evdir" ]]; then
+      local adopted="verify-$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' "$((RANDOM % 65536))").log"
+      cp "$ev_abs" "$evdir/$adopted" || die "failed to adopt evidence file into $evdir"
+      ev_abs="$canon_evdir/$adopted"
+    fi
+    evidence="${ev_abs#"$canonical_root"/}"
+    evidence_digest="$(sha256_file "$ev_abs" 2>/dev/null || true)"
+  fi
+
   local role; role="$(record_role_for "$rtype" "$outcome" "$ART_KIND")"
-  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST"
+  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest"
   artifact_stage "$root" "$rel"
   printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
+  [[ -n "$evidence" ]] && printf 'evidence: %s\n' "$evidence"
+  if [[ -n "$details" ]]; then
+    printf 'feedback: %d chars recorded (surfaced by seams state / seams info %s)\n' "${#details}" "${rel##*/}"
+  fi
+  return 0
+}
+
+# seams plan|report — author a seam artifact in one pass: front matter is
+# composed and validated from typed args, the markdown body streams from stdin
+# (heredoc). The CLI owns front-matter correctness (closed fences, required
+# fields, valid enums) so an agent can never write a malformed artifact that
+# corrupts stage derivation. Identity/required fields are first-class flags;
+# the evolving long tail rides --set key=value (scalar) and a repeatable
+# --list key=value (appends to an array), mirroring helm/gh conventions.
+# Full-rewrite only: an existing
+# file requires --overwrite (surgical edits stay the domain of the edit tool;
+# re-authoring reopens review via the digest binding).
+cmd_author() {
+  local artifact_kind="$1"; shift
+  local suffix seam="" slug="" tier="" title="" seam_kind="" overwrite=0 req_human=0
+  local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=()
+  case "$artifact_kind" in
+    seam_plan)   suffix=plan ;;
+    seam_report) suffix=report ;;
+    *) die "cmd_author: unknown artifact kind '$artifact_kind'" ;;
+  esac
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam)       seam="${2:-}"; shift 2 ;;
+      --checklist)  checklists+=("${2:-}"); shift 2 ;;
+      --slug)       slug="${2:-}"; shift 2 ;;
+      --tier)       tier="${2:-}"; shift 2 ;;
+      --title)      title="${2:-}"; shift 2 ;;
+      --seam-kind)  seam_kind="${2:-}"; shift 2 ;;
+      --requires-human) req_human=1; shift ;;
+      --overwrite)  overwrite=1; shift ;;
+      --set)
+        local pair="${2:-}"; shift 2
+        [[ "$pair" == *=* ]] || die "--set expects key=value (got '$pair')"
+        set_keys+=("${pair%%=*}"); set_vals+=("${pair#*=}") ;;
+      --list)
+        local lpair="${2:-}"; shift 2
+        [[ "$lpair" == *=* ]] || die "--list expects key=value (got '$lpair')"
+        list_keys+=("${lpair%%=*}"); list_vals+=("${lpair#*=}") ;;
+      --agent) shift 2 ;;
+      -*) die "unknown $suffix option: $1" ;;
+      *) die "$suffix takes no positional args (body comes from stdin); unexpected: $1" ;;
+    esac
+  done
+
+  # Required identity fields — these derive the path and the core front matter.
+  [[ -n "$seam" ]] || die "--seam <id> is required"
+  [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
+  [[ "$seam" =~ ^[0-9]{4}$ ]] || die "--seam must be a numeric id (e.g. 9 or 0009)"
+  [[ "${#checklists[@]}" -gt 0 ]] || die "at least one --checklist <ID> is required"
+  local c; for c in "${checklists[@]}"; do
+    [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || die "--checklist must look like CH-001 (got '$c')"
+  done
+  [[ -n "$slug" ]] || die "--slug <short-slug> is required"
+  [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "--slug must be lowercase words joined by hyphens (got '$slug')"
+  case "$tier" in 1|2|3) ;; *) die "--tier must be 1, 2, or 3" ;; esac
+  [[ -n "$title" ]] || die "--title <text> is required"
+  if [[ "$artifact_kind" == "seam_plan" ]]; then
+    case "$seam_kind" in ""|implementation|plan_only) ;; *) die "--seam-kind must be implementation or plan_only" ;; esac
+  else
+    case "$seam_kind" in ""|research) ;; *) die "--seam-kind for a report may only be research" ;; esac
+  fi
+
+  local root dir issue canonical_root
+  root="$(project_root)"; cd "$root"
+  load_toml "$root" || true
+  case "$(printf '%s' "$TOML_DONE" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) die "session is done; run 'seams set done false' before authoring" ;; esac
+  dir="$(artifact_dir "$root")"; [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
+  issue="$(seams_issue "$root")"
+  canonical_root="$(cd "$root" && pwd -P)"
+  mkdir -p "$dir"
+
+  # Canonical filename: NNNN-{checklist ids}-{slug}-{plan|report}.md
+  local ids; ids="$(IFS=-; printf '%s' "${checklists[*]}")"
+  local fname="${seam}-${ids}-${slug}-${suffix}.md"
+  local path="$dir/$fname" rel=".seams/$issue/$fname"
+
+  # One artifact per seam per kind: refuse to fork a second differently-named file.
+  local existing; existing="$(seam_${suffix}_file "$dir" "$seam")"
+  if [[ -n "$existing" && "$existing" != "$path" ]]; then
+    die "seam $seam already has a $suffix at ${existing#"$canonical_root"/}; reuse its exact ids/slug (or remove it) rather than forking a second $suffix"
+  fi
+  if [[ -e "$path" && "$overwrite" != 1 ]]; then
+    die "$rel already exists — pass --overwrite to replace it (a revision round reopens review automatically via the digest change), or edit the file directly for a surgical change"
+  fi
+
+  # Read the markdown body from stdin (validate args first, then stream).
+  [[ -t 0 ]] && die "the markdown body comes from stdin — pipe it or use a heredoc (e.g. seams $suffix ... <<'BODY' ... BODY)"
+  local body; body="$(cat)"
+  [[ -n "${body//[[:space:]]/}" ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
+
+  # Compose validated front matter with yq (guarantees valid, closed YAML).
+  local fm
+  fm="$(ARTIFACT="$artifact_kind" ISSUE="$issue" SEAM="$seam" TITLE="$title" TIER="$tier" \
+    yq -n -oy '{"artifact": strenv(ARTIFACT), "issue": strenv(ISSUE), "seam_id": strenv(SEAM), "title": strenv(TITLE), "tier": (strenv(TIER) | tonumber), "checklist_ids": []}')" || die "failed to compose front matter"
+  for c in "${checklists[@]}"; do
+    fm="$(C="$c" yq -oy '.checklist_ids += [strenv(C)]' <<<"$fm")" || die "failed to add checklist id"
+  done
+  [[ -n "$seam_kind" ]] && fm="$(K="$seam_kind" yq -oy '.seam_kind = strenv(K)' <<<"$fm")"
+  [[ "$req_human" == 1 ]] && fm="$(yq -oy '.requires_human_approval = true' <<<"$fm")"
+  # Long tail: --set key=value sets a scalar; --list key=value appends to an
+  # array (repeatable). Both use dynamic-key assignment with env interpolation.
+  local i k v
+  for ((i=0; i<${#set_keys[@]}; i++)); do
+    k="${set_keys[$i]}"; v="${set_vals[$i]}"
+    [[ "$k" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "--set key must be a bare identifier (got '$k')"
+    fm="$(K="$k" V="$v" yq -oy '.[strenv(K)] = strenv(V)' <<<"$fm")" || die "failed to apply --set $k"
+  done
+  for ((i=0; i<${#list_keys[@]}; i++)); do
+    k="${list_keys[$i]}"; v="${list_vals[$i]}"
+    [[ "$k" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "--list key must be a bare identifier (got '$k')"
+    fm="$(K="$k" V="$v" yq -oy '.[strenv(K)] += [strenv(V)]' <<<"$fm")" || die "failed to apply --list $k"
+  done
+
+  # Assemble, validate as a real artifact, then place atomically.
+  local tmp; tmp="$(mktemp "$dir/.author.XXXXXX")" || die "failed to create temp file"
+  # shellcheck disable=SC2064
+  trap "rm -f '$tmp'" RETURN
+  { printf -- '---\n%s\n---\n\n%s\n' "$fm" "$body"; } >"$tmp"
+  validate_record_artifact "$tmp"
+  local vkind; vkind="$(fm_get "$tmp" '.artifact')"
+  [[ "$vkind" == "$artifact_kind" ]] || die "composed artifact type '$vkind' != expected '$artifact_kind'"
+  mv -f "$tmp" "$path"
+  ledger_invalidate
+
+  local digest; digest="$(sha256_file "$path" 2>/dev/null || true)"
+  artifact_stage "$root" "$rel"
+  printf 'wrote %s (%s)\n' "$rel" "$([[ "$overwrite" == 1 && -n "$existing" ]] && printf 'overwritten' || printf 'created')"
+  [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
+  printf 'stage: %s\n' "$STAGE"
+  return 0
+}
+
+# Resolve an --evidence token to an absolute path. A bare token (no slash, not a
+# .log) is a `seams verify` run-id -> .seams/{issue}/evidence/<run-id>.log;
+# anything with a slash or .log suffix is treated as a path (abs or root-rel).
+resolve_evidence() {
+  local root="$1" token="$2" dir
+  dir="$(artifact_dir "$root")"
+  if [[ "$token" == */* || "$token" == *.log ]]; then
+    case "$token" in /*) printf '%s' "$token" ;; *) printf '%s/%s' "$root" "$token" ;; esac
+  else
+    printf '%s/evidence/%s.log' "$dir" "$token"
+  fi
+}
+
+# seams verify [--seam <id>] [--label <name>] [--tail <n>] -- <command...>
+# Faithful, stack-agnostic evidence capture: run the command verbatim, redirect
+# its combined stdout+stderr to a run-id-named file under .seams/{issue}/evidence/,
+# and exit with the command's real exit code (redirect, not pipe, so $? is the
+# command's). The ONLY thing printed to stdout — the sole content that enters an
+# agent's context — is a compact summary: run-id, path, size, digest, and a
+# bounded failure tail. The full transcript stays on disk, ready to feed
+# `seams record --outcome verified --evidence <run-id>` without re-reading.
+cmd_verify() {
+  local seam="" label="" tail_n=30; local -a cmd=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam)  seam="${2:-}"; shift 2 ;;
+      --label) label="${2:-}"; shift 2 ;;
+      --tail)  tail_n="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;
+      --) shift; cmd=("$@"); break ;;
+      -*) die "unknown verify option: $1 (put the command after --)" ;;
+      *)  cmd=("$@"); break ;;
+    esac
+  done
+  [[ "${#cmd[@]}" -gt 0 ]] || die "usage: seams verify [--seam <id>] [--label <name>] [--tail N] -- <command...>"
+  [[ "$tail_n" =~ ^[0-9]+$ ]] || die "--tail must be a non-negative integer"
+  local root dir issue canonical_root; root="$(project_root)"; cd "$root"
+  dir="$(artifact_dir "$root")"; [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
+  issue="$(seams_issue "$root")"; canonical_root="$(cd "$root" && pwd -P)"
+  [[ -n "$seam" && "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
+  # Sanitize label (default: sanitized first command token).
+  local raw_label="${label:-${cmd[0]##*/}}"
+  label="$(printf '%s' "$raw_label" | tr -c 'A-Za-z0-9' '-' | sed 's/--*/-/g; s/^-//; s/-$//')"
+  [[ -n "$label" ]] || label=verify
+  local evdir="$dir/evidence"; mkdir -p "$evdir"
+  local ts run_id evfile rel
+  ts="$(date -u +%Y%m%dT%H%M%SZ)"
+  run_id="${seam:+$seam-}${label}-${ts}-$(printf '%04x' "$((RANDOM % 65536))")"
+  evfile="$evdir/$run_id.log"; rel="${evfile#"$canonical_root"/}"
+
+  # Capture the pure transcript to a temp file first so line counts are honest
+  # (the on-disk evidence file adds a provenance header). Redirect, not pipe, so
+  # $? is the command's real exit code.
+  local start end code dur tmp_out out_lines
+  tmp_out="$(mktemp "${TMPDIR:-/tmp}/seams-verify.XXXXXX")" || die "failed to create capture buffer"
+  start="$(date +%s)"
+  if "${cmd[@]}" >"$tmp_out" 2>&1; then code=0; else code=$?; fi
+  end="$(date +%s)"; dur=$((end - start))
+  out_lines="$(wc -l <"$tmp_out" | tr -d ' ')"
+
+  { printf '# seams verify\n# issue:    %s\n' "$issue"
+    [[ -n "$seam" ]] && printf '# seam:     %s\n' "$seam"
+    printf '# run_id:   %s\n# executed: ' "$run_id"
+    printf '%q ' "${cmd[@]}"
+    printf '\n# started:  %s\n# exit:     %s (%ss)\n# output:   %s lines\n# ---\n' "$ts" "$code" "$dur" "$out_lines"
+    cat "$tmp_out"
+  } >"$evfile"
+
+  local bytes digest
+  bytes="$(wc -c <"$evfile" | tr -d ' ')"
+  digest="$(sha256_file "$evfile" 2>/dev/null || true)"
+  printf 'verify: exit %s in %ss\n' "$code" "$dur"
+  printf 'run_id: %s\n' "$run_id"
+  printf 'evidence: %s (%s output lines, %s bytes)\n' "$rel" "$out_lines" "$bytes"
+  [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
+  if [[ "$code" != 0 ]]; then
+    if [[ "$tail_n" -gt 0 && "$out_lines" -gt 0 ]]; then
+      local show=$(( tail_n < out_lines ? tail_n : out_lines ))
+      printf -- '-- showing last %s of %s lines (run_id %s — full log: seams evidence %s) --\n' "$show" "$out_lines" "$run_id" "$run_id"
+      tail -n "$tail_n" "$tmp_out"
+    fi
+  else
+    printf 'record it: seams record <report> --outcome verified --source verifier-session:<id> --evidence %s\n' "$run_id"
+  fi
+  rm -f "$tmp_out"
+  return "$code"
+}
+
+# seams evidence <run-id|path> [--tail N|A-B] [--head N|A-B] — locate/peek
+# captured evidence by reference without re-ingesting the whole transcript.
+# Windows operate on OUTPUT lines (the provenance header is excluded) so the
+# coordinates match what `seams verify` reports. --tail/--head accept either N
+# (last/first N) or A-B (a window): --tail 51-100 reads the 50 lines just before
+# the last 50 — page backwards through a big log without loading it.
+cmd_evidence() {
+  local token="" mode="" spec="" a="" b=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --tail) mode=tail; spec="${2:-}"; shift 2 ;;
+      --head) mode=head; spec="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;
+      -*) die "unknown evidence option: $1" ;;
+      *) [[ -z "$token" ]] || die "evidence takes one run-id or path"; token="$1"; shift ;;
+    esac
+  done
+  [[ -n "$token" ]] || die "usage: seams evidence <run-id|path> [--tail N|A-B] [--head N|A-B]"
+  if [[ -n "$mode" ]]; then
+    if [[ "$spec" =~ ^[0-9]+$ ]]; then a=1; b="$spec"
+    elif [[ "$spec" =~ ^([0-9]+)-([0-9]+)$ ]]; then a="${BASH_REMATCH[1]}"; b="${BASH_REMATCH[2]}"
+    else die "--$mode takes N or A-B (got '$spec')"; fi
+    [[ "$a" -ge 1 && "$b" -ge "$a" ]] || die "--$mode window must be 1<=A<=B (got '$spec')"
+  fi
+  local root abs rel; root="$(project_root)"; cd "$root"
+  abs="$(resolve_evidence "$root" "$token")"
+  abs="$(canonical_regular_file "$abs" 2>/dev/null || true)"
+  [[ -n "$abs" ]] || die "no evidence for '$token' (expected a 'seams verify' run-id or a path)"
+  rel="${abs#"$(cd "$root" && pwd -P)"/}"
+
+  # Strip the provenance header (everything up to and including the first '# ---')
+  # so line coordinates count the command output only.
+  local tmp; tmp="$(mktemp "${TMPDIR:-/tmp}/seams-ev.XXXXXX")" || die "failed to create buffer"
+  # shellcheck disable=SC2064
+  trap "rm -f '$tmp'" RETURN
+  if grep -q '^# ---$' "$abs"; then awk 'seen{print} /^# ---$/{seen=1}' "$abs" >"$tmp"; else cp "$abs" "$tmp"; fi
+  local total; total="$(wc -l <"$tmp" | tr -d ' ')"
+
+  printf 'evidence: %s\ndigest:   %s\n' "$rel" "$(sha256_file "$abs" 2>/dev/null || true)"
+  grep -E '^# (seam|run_id|executed|exit|output):' "$abs" 2>/dev/null | sed 's/^# /  /' || true
+  printf 'output:   %s lines\n' "$total"
+
+  if [[ -n "$mode" ]]; then
+    local start end
+    if [[ "$mode" == tail ]]; then start=$((total - b + 1)); end=$((total - a + 1))
+    else start="$a"; end="$b"; fi
+    (( start < 1 )) && start=1
+    (( end > total )) && end="$total"
+    if (( end < 1 || start > total || start > end )); then
+      printf -- '-- no lines in that window (output has %s lines) --\n' "$total"
+    else
+      printf -- '-- lines %s-%s of %s --\n' "$start" "$end" "$total"
+      sed -n "${start},${end}p" "$tmp"
+    fi
+  fi
+  return 0
 }
 
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
@@ -1694,6 +2069,13 @@ EOF
   else
     printf 'current_seam: %s\n' "$nocur"
   fi
+  if [[ -n "$focus_rel" ]]; then
+    local feedback; feedback="$(latest_record_details "$root" "$focus_rel")"
+    if [[ -n "$feedback" ]]; then
+      printf '\n## Recorded Feedback (most recent review; act on this before advancing)\n'
+      printf '%s\n' "$feedback" | sed 's/^/  /'
+    fi
+  fi
   if [[ -n "$focus_rel" && -n "$focus_kind" ]]; then
     printf '\n## Legal Records (the only mutations allowed right now)\n'
     print_legal_records "$focus_rel" "${legal_stage:-$stage}" "$focus_kind"
@@ -1795,6 +2177,17 @@ cmd_info() {
   # Lifecycle facts come from the records ledger, never from front matter.
   artifact_stage "$root" "${src#"$root"/}"
   status="$STAGE"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
+  # Digest is the same sha256 the ledger binds records to, so it doubles as a
+  # context-cache token: an agent that read this artifact at digest X can skip a
+  # re-read while the digest is unchanged. unchanged_since_review compares the
+  # current bytes to the digest the last reviewer verdict was recorded against
+  # (the exact comparison the reopen-review logic makes) — 'no' means the
+  # artifact was edited since it was last reviewed, so cached review context is
+  # stale.
+  local cur_digest="$LC_CUR_DIGEST" since_review=""
+  if [[ -n "$LC_REVIEW" && -n "$LC_REVIEW_DIGEST" && -n "$cur_digest" ]]; then
+    [[ "$cur_digest" == "$LC_REVIEW_DIGEST" ]] && since_review=yes || since_review=no
+  fi
   commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
   if artifact_superseded_rel "$root" "${src#"$root"/}"; then disposition="superseded"; elif seam_is_complete "$root" "$dir" "$seam"; then disposition="shipped"; else disposition="in_flight"; fi
   printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
@@ -1805,6 +2198,10 @@ cmd_info() {
   printf '%-13s %s\n' 'disposition:' "$disposition"
   [[ -n "$depends"  && "$depends"  != "null" ]] && printf '%-13s %s\n' 'depends_on:'   "$depends"
   [[ -n "$review"   && "$review"   != "null" ]] && printf '%-13s %s\n' 'review:'       "$review"
+  [[ -n "$cur_digest" ]] && printf '%-13s %s\n' 'digest:'       "$cur_digest"
+  [[ -n "$since_review" ]] && printf '%-13s %s\n' 'unchanged_since_review:' "$since_review"
+  local evidence_ref; evidence_ref="$(latest_record_evidence "$root" "${src#"$root"/}")"
+  [[ -n "$evidence_ref" ]] && printf '%-13s %s\n' 'evidence:' "$evidence_ref"
   [[ -n "$commit"   && "$commit"   != "null" ]] && printf '%-13s %s\n' 'commit:'       "$commit"
   [[ -n "$handoff"  && "$handoff"  != "null" ]] && printf '%-13s %s\n' 'handoff:'      "$handoff"
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
@@ -1812,6 +2209,8 @@ cmd_info() {
   plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
   rprel="(none yet)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
   printf '\n## Files\n%-9s %s\n%-9s %s\n' 'plan:' "$plrel" 'report:' "$rprel"
+  local feedback; feedback="$(latest_record_details "$root" "${src#"$root"/}")"
+  [[ -n "$feedback" ]] && { printf '\n## Recorded Feedback (most recent review)\n'; printf '%s\n' "$feedback" | sed 's/^/  /'; }
   printf '\n## Diff\n'
   if [[ -n "$commit" && "$commit" != "null" ]]; then
     git -C "$root" show "$commit" --stat --date=iso \
@@ -2058,27 +2457,81 @@ run_status() {
 }
 
 run_cleanup() {
-  local root seams_dir force=0 dry=0 done_value="" done_truthy=0 f tgt path target
+  local root main gcd is_worktree=0 force=0 dry=0 assume_yes=0 name=""
+  local target seams_dir done_value="" done_truthy=0 f tgt path link_tgt base
+  local root_canon remove_worktree=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --force|-f) force=1; shift ;;
       --dry-run|-n) dry=1; shift ;;
+      --yes|-y) assume_yes=1; shift ;;
       -h|--help)
         cat <<'USAGE'
-Usage: seams cleanup [--force] [--dry-run]
+Usage: seams cleanup [<worktree>] [--force] [--yes] [--dry-run]
 
-Remove the local SEAMS scaffolding in the current checkout: the .pi/agents
-specialist links SEAMS created and the .seams/ directory. Refuses an unfinished
-session unless --force. Leaves databases and the pi-subagents extension entry in
-.pi/settings.json untouched.
+Archive this session's artifacts, then remove the local SEAMS scaffolding.
+
+Before anything is deleted, the session's records are copied into
+  ~/.seams/archive/<repo>/<issue>-<timestamp>/
+(the whole .seams/ state — ask.jsonl, commands.jsonl, seams.toml, and the
+<issue>/ plans + reports + records ledger — plus the master plan under
+docs/plans/) so they accumulate as a learning corpus. Originals are removed only
+after the copy succeeds (copy-then-delete).
+
+Target selection:
+  - Run inside a worktree with no name -> cleans up that worktree's scaffolding
+    (the worktree itself is left; remove it with a from-root run by name).
+  - Run from the main checkout -> name the worktree to clean, e.g.
+      seams cleanup gh-999
+    which resolves to <main>/.worktrees/gh-999, and also runs
+    'git worktree remove --force' on it (the branch is left intact).
+
+Refuses an unfinished session (seams.done not true) unless --force. Prompts for
+confirmation unless --yes/-y. Leaves databases and the pi-subagents extension
+entry in .pi/settings.json untouched.
 USAGE
         return 0 ;;
-      *) die "unknown argument: $1 (see: seams cleanup --help)" ;;
+      -*) die "unknown argument: $1 (see: seams cleanup --help)" ;;
+      *) [[ -z "$name" ]] || die "unexpected extra argument: $1 (see: seams cleanup --help)"; name="$1"; shift ;;
     esac
   done
 
+  # Locate the current checkout and its main checkout, and tell worktree apart.
   root="$(project_root)"
-  seams_dir="$root/.seams"
+  gcd="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null)" || die "not inside a git checkout"
+  case "$gcd" in /*) : ;; *) gcd="$root/$gcd" ;; esac
+  gcd="$(cd "$gcd" && pwd -P)"
+  main="$(cd "$gcd/.." && pwd -P)"
+  [[ "$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null)" != "$gcd" ]] && is_worktree=1
+
+  # Resolve which checkout to clean.
+  if [[ -n "$name" ]]; then
+    target="$main/.worktrees/$name"
+    if [[ ! -d "$target" ]]; then
+      # Fall back to a basename match across registered worktrees (in case a
+      # custom --worktree-dir was used at setup time).
+      local wl wpath=""
+      while IFS= read -r wl; do
+        case "$wl" in
+          "worktree "*) wpath="${wl#worktree }"
+            [[ "$(basename "$wpath")" == "$name" ]] && { target="$wpath"; break; } ;;
+        esac
+      done < <(git -C "$main" worktree list --porcelain 2>/dev/null)
+    fi
+    [[ -d "$target" ]] || die "no worktree named '$name' (looked for $main/.worktrees/$name)"
+    target="$(cd "$target" && pwd -P)"
+  elif [[ "$is_worktree" == 1 ]]; then
+    target="$root"
+  else
+    die "run from the main checkout: name the worktree to clean up, e.g. 'seams cleanup gh-999'"
+  fi
+
+  # Remove the git worktree too, but only when we're not standing inside it (git
+  # refuses to remove the current worktree) and it isn't the main checkout.
+  root_canon="$(cd "$root" && pwd -P)"
+  [[ "$target" != "$root_canon" && "$target" != "$main" ]] && remove_worktree=1
+
+  seams_dir="$target/.seams"
   [[ -e "$seams_dir" ]] || { log "nothing to clean up: $seams_dir does not exist"; return 0; }
 
   # Refuse to nuke an unfinished session unless forced (seams.done marks completion).
@@ -2092,16 +2545,47 @@ USAGE
     die "session appears unfinished (seams.done is not true); re-run with --force after confirmation"
   fi
 
+  # Confirm unless --yes (dry-run changes nothing, so it needs no confirmation).
+  if [[ "$assume_yes" != "1" && "$dry" != "1" ]]; then
+    confirm "Archive and remove the SEAMS session at $target?" "n" \
+      || { log "aborted"; return 0; }
+  fi
+
   do_run() {
     if [[ "$dry" == "1" ]]; then printf '[seams] dry-run: ' >&2; printf '%q ' "$@" >&2; printf '\n' >&2; else "$@"; fi
   }
 
+  # ── Archive artifacts before deleting (learning corpus) ────────────────────
+  # Copy the whole .seams/ state plus the master plan into a persistent,
+  # per-session folder under ~/.seams/archive. Copy-then-delete: originals are
+  # removed only after the copy verifiably succeeds.
+  local repo issue ts dest plan_rel
+  repo="$(basename "$main")"
+  issue="$(seams_issue "$target")"; [[ -n "$issue" ]] || issue="session"
+  ts="$(date +%Y%m%d-%H%M%S)"
+  dest="$HOME/.seams/archive/$repo/$issue-$ts"
+  plan_rel="$(seams_plan_path "$target")"
+
+  log "archiving session -> $dest"
+  if [[ "$dry" == "1" ]]; then
+    printf '[seams] dry-run: mkdir -p %q && cp -R %q %q\n' "$dest/.seams" "$seams_dir/." "$dest/.seams/" >&2
+    [[ -n "$plan_rel" && -f "$target/$plan_rel" ]] && printf '[seams] dry-run: cp %q %q\n' "$target/$plan_rel" "$dest/$plan_rel" >&2
+  else
+    mkdir -p "$dest/.seams" || die "failed to create archive dir $dest"
+    cp -R "$seams_dir/." "$dest/.seams/" || die "archive copy failed; leaving session intact at $seams_dir"
+    if [[ -n "$plan_rel" && -f "$target/$plan_rel" ]]; then
+      mkdir -p "$dest/$(dirname "$plan_rel")"
+      cp "$target/$plan_rel" "$dest/$plan_rel" || die "master plan copy failed; leaving session intact at $seams_dir"
+    fi
+    log "archived to $dest"
+  fi
+
   # Remove SEAMS-owned .pi/agents entries: baked real files matching a built
   # agent name, plus any legacy symlinks into the SEAMS template. Then prune the
   # dir if empty.
-  if [[ -d "$root/.pi/agents" ]]; then
-    local build_agents="$SEAMS_HOME/build/pi/agents" base
-    for f in "$root"/.pi/agents/*.md; do
+  if [[ -d "$target/.pi/agents" ]]; then
+    local build_agents="$SEAMS_HOME/build/pi/agents"
+    for f in "$target"/.pi/agents/*.md; do
       [[ -e "$f" || -L "$f" ]] || continue
       base="$(basename "$f")"
       if [[ -e "$build_agents/$base" ]]; then
@@ -2113,23 +2597,34 @@ USAGE
       fi
     done
     if [[ "$dry" != "1" ]]; then
-      rmdir "$root/.pi/agents" 2>/dev/null || true
-      rmdir "$root/.pi" 2>/dev/null || true
+      rmdir "$target/.pi/agents" 2>/dev/null || true
+      rmdir "$target/.pi" 2>/dev/null || true
     fi
   fi
 
   # Legacy: remove any root-level symlinks that point into .seams.
-  for path in "$root"/*; do
+  for path in "$target"/*; do
     [[ -L "$path" ]] || continue
-    target="$(readlink "$path")"
-    case "$target" in
-      .seams/*|"$seams_dir"/*) log "removing symlink ${path#$root/}"; do_run rm -f "$path" ;;
+    link_tgt="$(readlink "$path")"
+    case "$link_tgt" in
+      .seams/*|"$seams_dir"/*) log "removing symlink ${path#$target/}"; do_run rm -f "$path" ;;
     esac
   done
 
   log "removing .seams/"
   do_run rm -rf "$seams_dir"
-  log "done (databases and the pi-subagents extension install were left untouched)"
+
+  # Tear down the worktree itself (branch left intact) when cleaning by name from
+  # another checkout. --force since we just deleted tracked/untracked scaffolding.
+  if [[ "$remove_worktree" == 1 ]]; then
+    log "removing git worktree $target (branch left intact)"
+    do_run git -C "$main" worktree remove --force "$target"
+    do_run git -C "$main" worktree prune
+  elif [[ "$is_worktree" == 1 ]]; then
+    log "note: to also remove this worktree, run 'seams cleanup $(basename "$target")' from $main"
+  fi
+
+  log "done (archived to $dest; databases and the pi-subagents extension install were left untouched)"
 }
 
 run_coordinator() {
@@ -2583,7 +3078,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -2596,6 +3091,10 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   record) shift; cmd_record "$@" ;;
+  plan) shift; cmd_author seam_plan "$@" ;;
+  report) shift; cmd_author seam_report "$@" ;;
+  verify) shift; cmd_verify "$@" ;;
+  evidence) shift; cmd_evidence "$@" ;;
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;

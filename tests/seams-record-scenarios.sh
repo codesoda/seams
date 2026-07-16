@@ -26,7 +26,20 @@ progress() { (cd "$1" && "$SEAMS" progress 2>/dev/null); }
 
 record() {
   local repo="$1" file="$2"; shift 2
-  (cd "$repo" && "$SEAMS" record "$file" "$@" >/dev/null)
+  # changes_requested / approved_with_notes require inline --details; happy-path
+  # scenarios that don't assert on feedback get a default so they stay valid.
+  local a outcome="" has_details=0
+  local -a args=("$@")
+  for ((i=0; i<${#args[@]}; i++)); do
+    case "${args[$i]}" in
+      --outcome) outcome="${args[$((i+1))]:-}" ;;
+      --details) has_details=1 ;;
+    esac
+  done
+  if [[ "$has_details" == 0 ]]; then
+    case "$outcome" in changes_requested|approved_with_notes) args+=(--details "default test findings\nline two") ;; esac
+  fi
+  (cd "$repo" && "$SEAMS" record "$file" "${args[@]}" >/dev/null)
 }
 record_out() {
   local repo="$1" file="$2"; shift 2
@@ -159,6 +172,189 @@ ready_implementation_plan() {
   [[ "$tier" == "3" ]] && record "$repo" "$rel" --outcome approved --source discuss-session:plan-disc-1
   record "$repo" "$rel" --outcome started --source agent-session:impl-1
   record "$repo" "$rel" --outcome verified --source verifier-session:ver-1
+}
+
+scenario_verify_and_evidence() {
+  local repo rel rid out code
+  repo="$(make_repo verify-flow)"; approve_master "$repo"
+  (cd "$repo" && printf '## Plan\nx\n' | "$SEAMS" plan --seam 1 --checklist CH-001 --slug widget \
+     --tier 1 --title T >/dev/null)
+  rel=".seams/verify-flow/0001-CH-001-widget-plan.md"
+  record "$repo" "$rel" --outcome approved --source agent-session:pr1
+  record "$repo" "$rel" --outcome started --source agent-session:impl1
+
+  # verify captures output, always prints run-id + evidence path, keeps exit 0.
+  out="$(cd "$repo" && "$SEAMS" verify --seam 1 --label smoke -- printf 'ok\n' 2>/dev/null)"
+  assert_contains "$out" 'run_id:' "verify always prints a run-id"
+  assert_contains "$out" 'evidence: .seams/verify-flow/evidence/' "verify always prints the evidence path"
+  rid="$(awk '/^run_id:/{print $2}' <<<"$out")"
+  [[ -n "$rid" ]] || fail "no run-id captured"
+  [[ -f "$repo/.seams/verify-flow/evidence/$rid.log" ]] || fail "evidence file missing for run-id"
+
+  # A failing command: real exit code propagates, bounded tail states shown/total.
+  code=0
+  out="$( (cd "$repo" && "$SEAMS" verify --label boom --tail 3 -- \
+         sh -c 'for i in 1 2 3 4 5 6; do echo row$i; done; exit 4' 2>/dev/null) )" || code=$?
+  assert_eq "$code" 4 "verify propagates the command's real exit code"
+  assert_contains "$out" 'showing last 3 of 6 lines' "failure tail states shown-of-total"
+  assert_contains "$out" 'row6' "failure tail includes the last rows"
+
+  # Fetch rows later, by run-id, without re-running. Window over output lines.
+  local rid2
+  rid2="$(cd "$repo" && "$SEAMS" verify --label paging -- \
+         sh -c 'for i in $(seq 1 20); do echo row$i; done' 2>/dev/null | awk '/^run_id:/{print $2}')"
+  out="$(cd "$repo" && "$SEAMS" evidence "$rid2" --tail 5 2>/dev/null)"
+  assert_contains "$out" 'lines 16-20 of 20' "--tail N windows the last N output lines"
+  assert_contains "$out" 'row20' "--tail N includes the final row"
+  out="$(cd "$repo" && "$SEAMS" evidence "$rid2" --tail 6-10 2>/dev/null)"
+  assert_contains "$out" 'lines 11-15 of 20' "--tail A-B pages backward over output lines"
+  assert_contains "$out" 'row11' "--tail A-B window includes the right rows"
+  assert_not_contains "$out" 'row20' "--tail A-B excludes the last window"
+  out="$(cd "$repo" && "$SEAMS" evidence "$rid2" --head 2 2>/dev/null)"
+  assert_contains "$out" 'row1' "--head N windows the first N output lines"
+
+  # Record verified with the run-id as evidence -> ledger stores path + digest.
+  record "$repo" "$rel" --outcome verified --source verifier-session:v1 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_write "verified routes to report_write"
+  out="$(tail -1 "$repo/.seams/verify-flow/records/ledger.jsonl")"
+  assert_contains "$out" "\"evidence\":\".seams/verify-flow/evidence/$rid.log\"" "ledger stores the evidence path"
+  assert_contains "$out" '"evidence_digest":"' "ledger stores the evidence digest"
+}
+
+scenario_digest_and_staleness() {
+  local repo rel out d1 d2
+  repo="$(make_repo digest-flow)"; approve_master "$repo"
+  rel=".seams/digest-flow/0001-CH-001-widget-plan.md"
+  (cd "$repo" && printf '## Discovery\nv1\n' | "$SEAMS" plan --seam 1 --checklist CH-001 \
+     --slug widget --tier 2 --title 'Widget' >/dev/null)
+
+  # info surfaces the current digest (same sha256 the ledger binds records to).
+  out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
+  assert_contains "$out" 'digest:' "info surfaces current digest"
+  d1="$(awk '/^digest:/{print $2}' <<<"$out")"
+  [[ -n "$d1" ]] || fail "digest value missing from info"
+  # No review recorded yet -> staleness flag is absent.
+  assert_not_contains "$out" 'unchanged_since_review:' "no staleness flag before any review"
+
+  # After a review, unchanged bytes read as unchanged_since_review: yes.
+  record "$repo" "$rel" --outcome changes_requested --source agent-session:pr-1 --details 'fix it'
+  out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
+  assert_contains "$out" 'unchanged_since_review: yes' "unedited artifact matches its review digest"
+
+  # Editing the artifact flips the flag and changes the digest.
+  (cd "$repo" && printf '## Discovery\nv2 revised\n' | "$SEAMS" plan --seam 1 --checklist CH-001 \
+     --slug widget --tier 2 --title 'Widget' --overwrite >/dev/null)
+  out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
+  d2="$(awk '/^digest:/{print $2}' <<<"$out")"
+  [[ "$d2" != "$d1" ]] || fail "digest did not change after edit"
+  assert_contains "$out" 'unchanged_since_review: no' "edited artifact no longer matches its review digest"
+}
+
+scenario_author_plan_and_report() {
+  local repo out plan_rel
+  repo="$(make_repo author-flow)"; approve_master "$repo"
+  plan_rel=".seams/author-flow/0009-CH-006-decommission-plan.md"
+
+  # Author a plan in one pass: FM from args, body from stdin. Lands at review.
+  out="$( (cd "$repo" && "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission \
+      --tier 3 --title 'Decommission prod_readonly' --seam-kind implementation \
+      --set plan_path=docs/plans/master.md \
+      --list changed_files=infra/main.tf --list changed_files=infra/variables.tf <<'BODY'
+## What changes
+Remove the machinery.
+BODY
+  ) 2>&1 )"
+  assert_contains "$out" "wrote $plan_rel (created)" "plan authored to canonical path"
+  assert_contains "$out" 'stage: plan_review' "authored plan lands at plan_review"
+  [[ -f "$repo/$plan_rel" ]] || fail "authored plan file missing"
+  # Front matter is valid + composed from args (arrays for repeated --list).
+  assert_contains "$(cat "$repo/$plan_rel")" 'seam_id: "0009"' "seam_id emitted as a quoted string"
+  assert_contains "$(cat "$repo/$plan_rel")" 'tier: 3' "tier emitted as a bare int"
+  assert_contains "$(cat "$repo/$plan_rel")" 'infra/variables.tf' "repeated --list built an array"
+  assert_eq "$(state_field "$repo" stage)" plan_review "stage derives from authored artifact"
+
+  # Existing file needs --overwrite.
+  out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T 2>&1) || true)"
+  assert_contains "$out" 'already exists' "re-author without --overwrite is refused"
+  assert_contains "$out" '--overwrite' "refusal names the --overwrite fix"
+  # Overwrite succeeds and reopens review via the digest change.
+  out="$( (cd "$repo" && printf '## New\nrevised\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite 2>&1) || true)"
+  assert_contains "$out" 'overwritten' "--overwrite replaces the artifact"
+
+  # Forking a second differently-named plan for the same seam is refused.
+  out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug other --tier 3 --title T --overwrite 2>&1) || true)"
+  assert_contains "$out" 'already has a plan' "second differently-named plan refused"
+
+  # Invalid args are rejected before anything is written.
+  out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug s --tier 9 --title T 2>&1) || true)"
+  assert_contains "$out" 'tier must be' "bad tier rejected"
+  out="$( (cd "$repo" && printf '' | "$SEAMS" plan --seam 7 --checklist CH-002 --slug s --tier 1 --title T 2>&1) || true)"
+  assert_contains "$out" 'body is empty' "empty stdin body rejected"
+
+  # Report authoring reaches the report artifact once implementation verifies.
+  ready_implementation_plan "$repo" "$plan_rel" 3
+  assert_eq "$(state_field "$repo" stage)" report_write "verified plan awaits report"
+  out="$( (cd "$repo" && "$SEAMS" report --seam 9 --checklist CH-006 --slug decommission \
+      --tier 3 --title 'Decommission report' <<'BODY'
+## What changed
+Done.
+BODY
+  ) 2>&1 )"
+  assert_contains "$out" 'wrote .seams/author-flow/0009-CH-006-decommission-report.md (created)' "report authored"
+  assert_contains "$out" 'stage: report_review' "authored report lands at report_review"
+}
+
+scenario_details_required_and_surfaced() {
+  local repo master out
+  repo="$(make_repo details-req)"; master="$repo/docs/plans/master.md"
+
+  # changes_requested without --details is rejected, and the error is self-
+  # correcting (prints the required form so a calling agent can adapt).
+  out="$(record_out "$repo" docs/plans/master.md --outcome changes_requested --source agent-session:mp-rev-1 || true)"
+  assert_contains "$out" 'requires --details' "changes_requested without details is rejected"
+  assert_contains "$out" '--details "<findings>"' "rejection prints the required --details form"
+  assert_eq "$(state_field "$repo" stage)" master_plan_review "rejected record did not mutate state"
+
+  # approved_with_notes is equally gated on details.
+  out="$(record_out "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-1 || true)"
+  assert_contains "$out" 'requires --details' "approved_with_notes without details is rejected"
+
+  # state's legal-records templates advertise the --details placeholder.
+  out="$(state_out "$repo")"
+  assert_contains "$out" '--outcome changes_requested --source agent-session:<reviewer-session-id> --details "<findings>"' "state template carries --details"
+
+  # With multiline details, the record stores them and state surfaces them
+  # verbatim (real newlines) under Recorded Feedback.
+  (cd "$repo" && "$SEAMS" record docs/plans/master.md --outcome changes_requested \
+     --source agent-session:mp-rev-1 \
+     --details 'Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale' >/dev/null)
+  out="$(state_out "$repo")"
+  assert_contains "$out" '## Recorded Feedback' "state shows Recorded Feedback heading"
+  assert_contains "$out" 'Issue 1: scope too broad' "feedback line 1 surfaced"
+  assert_contains "$out" '  - fix: narrow it' "feedback indented line surfaced verbatim"
+  assert_contains "$out" 'Issue 2: add rationale' "feedback line 3 surfaced"
+  # Stored as a real multiline JSON string (escaped newline in the JSONL).
+  assert_contains "$(cat "$repo/.seams/details-req/records/ledger.jsonl")" '"details":"Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale"' "ledger stores details as JSON string"
+
+  # A clean approved takes no details and is accepted as-is.
+  printf '\nRevised.\n' >>"$master"
+  record "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-2 --details 'minor: tighten wording'
+  out="$(state_out "$repo")"
+  assert_contains "$out" 'minor: tighten wording' "latest feedback replaces prior in Recorded Feedback"
+
+  # --details - streams the feedback body from stdin (heredoc), one pass.
+  printf '\nRevised again.\n' >>"$master"
+  (cd "$repo" && "$SEAMS" record docs/plans/master.md --outcome changes_requested \
+     --source agent-session:mp-rev-3 --details - >/dev/null <<'DETAILS'
+Streamed finding A
+  nested detail: keep verbatim
+Streamed finding B
+DETAILS
+)
+  out="$(state_out "$repo")"
+  assert_contains "$out" 'Streamed finding A' "stdin details captured (line 1)"
+  assert_contains "$out" '  nested detail: keep verbatim' "stdin details preserve indentation"
+  assert_contains "$out" 'Streamed finding B' "stdin details captured (line 3)"
 }
 
 scenario_master_gates_and_digest() {
@@ -608,6 +804,10 @@ scenario_plan_first_unchanged_by_spike_work() {
   assert_not_contains "$out" "research" "no research vocabulary without marker"
 }
 
+scenario_author_plan_and_report
+scenario_verify_and_evidence
+scenario_digest_and_staleness
+scenario_details_required_and_surfaced
 scenario_master_gates_and_digest
 scenario_false_approval_rejected
 scenario_invalid_inputs

@@ -41,9 +41,27 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
 1. **Verify the diff matches the approved slice** — `git status --short` and
    `git diff`. If the diff includes separable work outside the slice, report the
    scope problem instead of papering over it.
-2. **Write the report** at `.seams/{issue}/NNNN-{ids}-{slug}-report.md` using the
-   template — full front matter, then the body. Include every verification command
-   and its exact result (Bugatti results need run IDs + evidence paths). Write per
+2. **Write the report** in one pass with `seams report` — front matter comes from
+   validated flags (the CLI composes closed YAML, so you never hand-write it) and
+   the markdown body streams from stdin as a heredoc:
+   ```bash
+   seams report --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
+     --tier 3 --title "…" [--seam-kind research] [--set key=value] [--list key=value] <<'BODY'
+   ## What changed
+   …the report body…
+   BODY
+   ```
+   It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-report.md`,
+   validates the artifact, and prints the resulting stage. A revision round
+   re-runs the same command with `--overwrite` (the digest change reopens
+   review); use the `edit` tool only for a surgical in-place fix. Use `--set` for
+   scalar fields and repeat `--list key=value` to build array fields
+   (`changed_files`, extra `checklist_ids`). Include every verification command
+   and its exact result **by reference** — cite each `seams verify` run-id and its
+   evidence path (and Bugatti run IDs + report paths), not pasted output. The
+   `verified` record already binds the primary run's evidence; `seams info <seam>`
+   surfaces it. Pull specific lines with `seams evidence <run-id> --tail A-B` if
+   the report needs to quote a result. Write per
    **Writing Style** — terse, tier-proportional; the report is a **delta against
    the approved plan**, not a re-description (say "per plan" for unchanged design).
 3. **Tier and gate check** — restate the approved tier, confirm the actual diff did

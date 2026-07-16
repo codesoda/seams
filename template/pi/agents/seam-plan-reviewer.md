@@ -111,15 +111,27 @@ verdict. As the **final act** of your session, record it in the ledger with the
 exact command from your briefing (the coordinator copies it from `seams state`):
 
 ```bash
-seams record <seam-plan-path> --outcome approved|approved_with_notes|changes_requested \
-  --source agent-session:<your-session-id>
+seams record <seam-plan-path> --outcome approved --source agent-session:<your-session-id>
+seams record <seam-plan-path> --outcome approved_with_notes \
+  --source agent-session:<your-session-id> --details "<the notes, verbatim>"
+seams record <seam-plan-path> --outcome changes_requested \
+  --source agent-session:<your-session-id> --details "<your numbered findings>"
 ```
+
+`changes_requested` and `approved_with_notes` **require** `--details`: put your
+full, numbered, file/symbol-specific findings (or the non-blocking notes) inline
+as the argument — this is the durable copy the next agent acts on after a
+restart, so it must stand alone without your chat context. Use `\n` for line
+breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
+`approved` takes no details. The CLI rejects these outcomes
+without details and prints the required form, so re-run with the findings if you
+see that error.
 
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
-your result message does not exist — the ledger record is the verdict. Never
-record `approved` unless your own checks passed; nobody else may record your
-verdict for you. Then return your structured result as usual.
+your result message does not exist — the ledger record (with its `--details`) is
+the verdict. Never record `approved` unless your own checks passed; nobody else
+may record your verdict for you. Then return your structured result as usual.
 
 ## What You Do Not Do
 

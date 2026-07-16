@@ -67,7 +67,13 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    coordinator may re-invoke you for fixes.
 7. **Fix loop** — on coordinator-routed verification failures or report-review
    code/test/behavior findings, fix only the relevant issue, re-request
-   verification as needed, and report what changed.
+   verification as needed, and report what changed. A routed failure arrives as a
+   `seams verify` **run-id** (+ a bounded tail), not a pasted log: read exactly
+   the failure detail you need with `seams evidence <run-id> --tail N` and page
+   with `seams evidence <run-id> --tail A-B` — pull in only what the fix requires
+   rather than the whole transcript. Report-review findings arrive as the
+   reviewer's recorded `--details`, surfaced under `## Recorded Feedback` in
+   `seams state`/`seams info`; act on those, not on a re-derivation.
 
 Work through these steps in order (reading plan, implementing step k/n,
 self-checking, requesting verification, fixing finding k).
