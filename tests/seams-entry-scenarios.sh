@@ -271,6 +271,32 @@ test_hint_manager() {
   assert_eq "$(yq -p toml -oy -r '.seams.hints[0]' "$repo/.seams/seams.toml")" "Second hint" "unmarked hint survives in order"
 }
 
+# Bake prunes SEAMS-owned baked agents that a newer build no longer ships,
+# without touching project-added agents.
+test_prune_orphaned_baked_agents() {
+  local home repo
+  home="$TMP_ROOT/prune-home"; repo="$(make_repo prune-repo)"
+  mkdir -p "$home/build/pi/agents" "$repo/.seams/config"
+  printf -- '---\ndescription: A\n---\n# Agent A\n' >"$home/build/pi/agents/alpha.md"
+  printf -- '---\ndescription: B\n---\n# Agent B\n' >"$home/build/pi/agents/beta.md"
+
+  # Bake #1 — both baked, manifest records ownership of both.
+  (cd "$repo" && SEAMS_HOME="$home" "$SEAMS" --no-log build) >/dev/null 2>&1 || fail "bake #1 failed"
+  assert_file "$repo/.pi/agents/alpha.md"; assert_file "$repo/.pi/agents/beta.md"
+  assert_contains "$(cat "$repo/.pi/agents/.seams-owned")" "beta.md" "manifest records baked agents"
+
+  # A newer build drops beta; the project adds its own agent.
+  rm "$home/build/pi/agents/beta.md"
+  printf -- '---\ndescription: custom\n---\n# Project Agent\n' >"$repo/.pi/agents/custom.md"
+
+  # Bake #2 — beta (orphaned SEAMS agent) is pruned; alpha + custom survive.
+  (cd "$repo" && SEAMS_HOME="$home" "$SEAMS" --no-log build) >/dev/null 2>&1 || fail "bake #2 failed"
+  [[ ! -e "$repo/.pi/agents/beta.md" ]] || fail "orphaned SEAMS agent beta.md was not pruned"
+  assert_file "$repo/.pi/agents/alpha.md"
+  assert_file "$repo/.pi/agents/custom.md"   # project-added agent must survive
+  assert_not_contains "$(cat "$repo/.pi/agents/.seams-owned")" "beta.md" "manifest drops the pruned agent"
+}
+
 test_spike_intake
 test_first_use_guidance
 test_issue_intake
@@ -278,5 +304,6 @@ test_pr_intake
 test_catchall_intake
 test_hint_injection
 test_hint_manager
+test_prune_orphaned_baked_agents
 
 echo "seams-entry-scenarios: OK"

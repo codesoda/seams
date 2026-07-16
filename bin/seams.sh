@@ -172,6 +172,24 @@ bake_agents() {
     log "baked $(basename "$dst_dir")/$base"; n=$((n+1))
   done
   RENDER_CONFIG_DIR=""
+
+  # Prune orphaned SEAMS-owned baked agents. bake only adds/updates, so a baked
+  # copy of an agent that a newer seams version renamed or removed would linger
+  # forever (no source to compare mtimes against). We track what we baked in a
+  # sidecar manifest; an orphan is a name we owned on a prior bake that the
+  # current build no longer ships. Project-added agents are never in the
+  # manifest, so are never touched. Runs every bake, independent of staleness.
+  local manifest="$dst_dir/.seams-owned" prev
+  if [[ -f "$manifest" ]]; then
+    while IFS= read -r prev; do
+      [[ -n "$prev" ]] || continue
+      [[ -e "$build_dir/$prev" ]] && continue        # still shipped — keep
+      if [[ -e "$dst_dir/$prev" ]]; then
+        rm -f "$dst_dir/$prev" && log "pruned orphaned agent $(basename "$dst_dir")/$prev"
+      fi
+    done < "$manifest"
+  fi
+  { for src in "$build_dir"/*.md; do [[ -e "$src" ]] && basename "$src"; done; } > "$manifest" 2>/dev/null || true
   return 0
 }
 
@@ -2597,6 +2615,7 @@ USAGE
       fi
     done
     if [[ "$dry" != "1" ]]; then
+      rm -f "$target/.pi/agents/.seams-owned"   # SEAMS-owned baked-agent manifest
       rmdir "$target/.pi/agents" 2>/dev/null || true
       rmdir "$target/.pi" 2>/dev/null || true
     fi
