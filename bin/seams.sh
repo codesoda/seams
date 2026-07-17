@@ -278,6 +278,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   render    expand a template's {{@includes}} to stdout
   matter    print artifact front matter [--fields a,b] [--all] [--json]
   record    record a durable workflow outcome (the one mutating command)
+  feedback  full review-round history for one artifact (all rounds + details)
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
   evidence  peek captured evidence by run-id [--tail N|A-B] [--head N|A-B]
@@ -316,6 +317,9 @@ Usage:
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
+  seams feedback <f>    Full review-round history for one artifact: every
+                        recorded verdict, oldest first, with verbatim details
+                        (state shows only the most recent round)
   seams record <artifact> --outcome <value> --source <evidence> [--details <text>]
                         Record a durable workflow outcome (the one mutating
                         command; digest-bound, append-only records ledger).
@@ -1015,6 +1019,66 @@ latest_record_evidence() {
   ART="$rel" yq ea -p json -oy \
     '[.] | map(select(.artifact == strenv(ART) and (.evidence // "") != "")) | reverse | (.[0].evidence // "")' \
     "$lf" 2>/dev/null || true
+}
+
+# resolve_artifact_rel <root> <path>: canonicalize a user-supplied artifact
+# path to its root-relative form (introspection commands accept any path the
+# way `record` does, without record's placement legality).
+resolve_artifact_rel() {
+  local root="$1" requested="$2" file canonical_root
+  file="$(canonical_regular_file "$requested")" || die "artifact must be a regular non-symlink file: $requested"
+  canonical_root="$(cd "$root" && pwd -P)"
+  case "$file" in
+    "$canonical_root"/*) printf '%s' "${file#"$canonical_root"/}" ;;
+    *) die "artifact is outside this checkout: $requested" ;;
+  esac
+}
+
+# seams feedback <artifact> — the FULL review-round history for one artifact,
+# oldest first, with each round's verbatim recorded details. `seams state`
+# deliberately surfaces only the most recent feedback; a reviewer doing a
+# delta re-review needs every prior round (what was found, what was already
+# fixed) without re-deriving it — the exact drip-feed gap mined from
+# ask.jsonl in issue #7.
+cmd_feedback() {
+  local requested=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --agent) shift 2 ;;
+      -*) die "unknown feedback option: $1" ;;
+      *) [[ -z "$requested" ]] || die "feedback takes exactly one artifact"; requested="$1"; shift ;;
+    esac
+  done
+  [[ -n "$requested" ]] || die "usage: seams feedback <artifact>"
+  local root rel lf cur rounds n i outcome role target ts source digest details verdicts
+  root="$(project_root)"
+  rel="$(resolve_artifact_rel "$root" "$requested")"
+  lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || { printf '# Review history — %s\n\nNo records ledger yet — no review rounds recorded.\n' "$rel"; return 0; }
+  cur="$(sha256_file "$root/$rel" 2>/dev/null || true)"
+  # Verdict records only, in ledger (chronological) order. Read from the JSONL
+  # (never the TSV cache) so multiline details survive verbatim.
+  rounds="$(ART="$rel" yq ea -p json -o json -I0 \
+    '[.] | map(select(.artifact == strenv(ART) and (.outcome == "approved" or .outcome == "approved_with_notes" or .outcome == "changes_requested" or .outcome == "failed" or .outcome == "cancelled")))' \
+    "$lf" 2>/dev/null || printf '[]')"
+  n="$(printf '%s' "$rounds" | yq -p json 'length' 2>/dev/null || printf 0)"
+  printf '# Review history — %s\n\n' "$rel"
+  if [[ "$n" -eq 0 ]]; then printf 'No review rounds recorded.\n'; return 0; fi
+  verdicts="$(printf '%s' "$rounds" | yq -p json -oy -r '[.[].outcome] | join(", ")' 2>/dev/null || true)"
+  printf 'rounds: %s (%s)\n' "$n" "$verdicts"
+  for ((i=0; i<n; i++)); do
+    outcome="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].outcome // \"\"")"
+    role="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].role // \"\"")"
+    target="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].target // \"\"")"
+    ts="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
+    source="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].source // \"\"")"
+    digest="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    details="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].details // \"\"")"
+    printf '\n## Round %d — %s%s (%s, %s)\n' "$((i + 1))" "$outcome" "${target:+ --target $target}" "${role:-?}" "${ts:-?}"
+    printf '   source: %s   artifact-at-recording: %s\n' "$source" "$([[ -n "$digest" && "$digest" == "$cur" ]] && printf 'current bytes' || printf 'earlier revision')"
+    if [[ -n "$details" ]]; then printf '%s\n' "$details" | sed 's/^/   /'; else printf '   (no recorded details)\n'; fi
+  done
+  return 0
 }
 
 # Rows for one artifact, in ledger order: record outcome target digest sha source
@@ -3212,7 +3276,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -3225,6 +3289,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   record) shift; cmd_record "$@" ;;
+  feedback) shift; cmd_feedback "$@" ;;
   plan) shift; cmd_author seam_plan "$@" ;;
   report) shift; cmd_author seam_report "$@" ;;
   verify) shift; cmd_verify "$@" ;;

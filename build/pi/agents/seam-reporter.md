@@ -132,6 +132,7 @@ just changed state yourself (committed, ran `seams record`).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
 Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.

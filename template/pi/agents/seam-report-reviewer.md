@@ -37,7 +37,10 @@ Read the **assigned report body and its seam plan in full** (the artifacts under
 review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,
 read front matter only. You are **bounded** to this seam's report-review
 lifecycle; the coordinator may re-invoke you to re-review until the report is
-approved.
+approved. On a re-review (or a fresh session mid-loop), run `seams feedback
+<report-path>` first: every prior round's verdict and verbatim findings, so you
+review the **delta** — confirm prior findings are addressed and raise only new
+ones, never re-litigating settled rounds.
 
 ## Review Checks
 

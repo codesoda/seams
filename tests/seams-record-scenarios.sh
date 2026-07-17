@@ -388,6 +388,21 @@ DETAILS
   assert_contains "$out" 'Streamed finding A' "stdin details captured (line 1)"
   assert_contains "$out" '  nested detail: keep verbatim' "stdin details preserve indentation"
   assert_contains "$out" 'Streamed finding B' "stdin details captured (line 3)"
+
+  # `seams feedback` returns the FULL round history — state shows only the
+  # latest round, feedback shows every prior round with verbatim details.
+  assert_not_contains "$out" 'Issue 1: scope too broad' "state shows only the latest round"
+  out="$( (cd "$repo" && "$SEAMS" feedback docs/plans/master.md) 2>/dev/null )" || fail "seams feedback failed"
+  assert_contains "$out" 'rounds: 3 (changes_requested, approved_with_notes, changes_requested)' "feedback counts every round"
+  assert_contains "$out" 'Issue 1: scope too broad' "round 1 details preserved"
+  assert_contains "$out" 'minor: tighten wording' "round 2 details preserved"
+  assert_contains "$out" 'Streamed finding A' "round 3 details preserved"
+  assert_contains "$out" '## Round 1 — changes_requested (master-plan-reviewer' "rounds carry role attribution"
+  assert_contains "$out" 'artifact-at-recording: earlier revision' "stale rounds marked as earlier revisions"
+  assert_contains "$out" 'artifact-at-recording: current bytes' "the current round is marked digest-current"
+
+  # Artifacts with no verdicts yet report that plainly.
+  out="$( (cd "$repo" && "$SEAMS" feedback .seams/details-req/../../docs/plans/master.md) 2>&1 )" || fail "feedback path canonicalization failed"
 }
 
 scenario_master_gates_and_digest() {

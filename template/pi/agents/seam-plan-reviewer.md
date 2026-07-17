@@ -42,7 +42,10 @@ Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
 needs the body (say so if you open one). You are **bounded** to this seam's
 plan-review lifecycle; the coordinator may re-invoke you to re-review revisions
-until the plan is approved.
+until the plan is approved. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: every prior round's verdict and verbatim
+findings, so you review the **delta** — confirm prior findings are addressed
+and raise only new ones, never re-litigating settled rounds.
 
 {{@../../shared/support-delegation.md}}
 

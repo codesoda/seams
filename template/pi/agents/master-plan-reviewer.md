@@ -80,7 +80,11 @@ independently checking a repository constraint that affects the verdict.
 
 You are **bounded** to this master-plan review lifecycle: the coordinator may
 re-invoke you to re-review the same plan across rounds until it is approved. Do
-not review anything else.
+not review anything else. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: it lists every prior round's verdict and
+verbatim findings, so you review the **delta** — confirm prior findings are
+addressed and raise only new ones. Never drip-feed findings you could have
+raised in an earlier round; each round must be your complete current position.
 
 {{@../../shared/support-delegation.md}}
 
