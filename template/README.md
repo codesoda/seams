@@ -37,8 +37,10 @@ On a fresh setup from a main checkout, setup offers an isolated **worktree**
 (recommended; `--worktree-dir <dir>`, default `.worktrees`; `--no-worktree` to
 skip) and re-roots into it. If `--config <dir>` is given — or `docs/seams_config`
 is detected — setup links that dir's project gating config and runs its optional
-`setup-hook.sh` last for project provisioning (DB, build warmup); a hook failure
-fails setup. Works from the main checkout or a linked worktree.
+`setup-hook.sh` last for project provisioning (DB, build warmup). The hook runs
+under `bash -e -o pipefail`: any failing command inside it fails setup, so a
+hook cannot swallow a mid-script failure and still report success. Works from
+the main checkout or a linked worktree.
 
 ## How it works
 

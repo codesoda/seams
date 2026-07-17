@@ -397,7 +397,9 @@ For a fresh setup on the main checkout, setup offers to create an isolated git
 worktree (recommended) and re-roots into it. When --config is omitted, setup
 offers docs/seams_config if that dir exists (checkout, then main checkout). If the
 chosen config provides setup-hook.sh, it runs last with SEAMS_* env for
-project-specific provisioning (DB, build warmup); a hook failure fails setup.
+project-specific provisioning (DB, build warmup). The hook runs under
+`bash -e -o pipefail`, so any failing command inside it fails setup — a hook
+cannot swallow a mid-script failure and still report success.
 
 Idempotent: re-running relinks the shared layer and preserves your seams.toml
 and local config overrides.
@@ -764,14 +766,18 @@ mkdir -p "$SEAMS_DIR/$ISSUE"
 # ── Project setup hook (last; fatal on failure) ──────────────────────────────
 # A consumer repo may provide <config dir>/setup-hook.sh for project-specific
 # provisioning (DB, env, build warmup). It runs with SEAMS_* env and must exit 0
-# — a failure means setup is incomplete, so it fails setup.
+# — a failure means setup is incomplete, so it fails setup. The hook is forced
+# into strict mode (bash -e -o pipefail) so an internal command failure (e.g.
+# a disk-full build step) propagates instead of the hook printing a final
+# "done" line and masking it (observed live: gh-1047 warmup logged 6× ENOSPC
+# yet exited 0).
 if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
-  log "running project setup hook: $CONFIG_DIR/setup-hook.sh"
+  log "running project setup hook (strict mode): $CONFIG_DIR/setup-hook.sh"
   SEAMS_ROOT="$ROOT" SEAMS_MAIN="$MAIN" SEAMS_DIR="$SEAMS_DIR" \
   SEAMS_ISSUE="$ISSUE" SEAMS_BRANCH_PREFIX="$PREFIX" SEAMS_PLAN="$PLAN" \
   SEAMS_IS_WORKTREE="$IS_WORKTREE" SEAMS_WORKTREE_DIR="$WORKTREE_DIR" \
   SEAMS_CONFIG_DIR="$CONFIG_DIR" \
-    bash "$CONFIG_DIR/setup-hook.sh" \
+    bash -e -o pipefail "$CONFIG_DIR/setup-hook.sh" \
       || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
   log "project setup hook complete"
 fi

@@ -297,6 +297,44 @@ test_prune_orphaned_baked_agents() {
   assert_not_contains "$(cat "$repo/.pi/agents/.seams-owned")" "beta.md" "manifest drops the pruned agent"
 }
 
+# ── Setup hook runs in strict mode: mid-script failures fail setup ──────────
+# Regression for the gh-1047 warmup false success: a hook whose internal step
+# fails but which still prints a final "done" line must fail `seams setup`.
+test_setup_hook_strict_mode() {
+  local repo out cfg
+
+  # Failing mid-script command (no set -e in the hook itself) must fail setup.
+  repo="$(make_repo hook-strict-fail)"
+  cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
+  cat >"$cfg/setup-hook.sh" <<'HOOK'
+echo "== warmup start =="
+false   # simulated failing provisioning step (e.g. disk-full build)
+echo "== warmup done =="
+HOOK
+  out="$( (cd "$repo" && printf 'GH-1\n\n' | seams setup --config docs/seams_config --no-worktree) 2>&1 || true )"
+  assert_contains "$out" "project setup hook failed" "failing hook step fails setup"
+  assert_not_contains "$out" "warmup done" "hook aborts at the failing step"
+  if (cd "$repo" && printf 'GH-1\n\n' | seams setup --config docs/seams_config --no-worktree) >/dev/null 2>&1; then
+    fail "setup with a failing hook must exit non-zero"
+  fi
+
+  # Failing tail of a pipeline must also fail setup (pipefail).
+  repo="$(make_repo hook-strict-pipefail)"
+  cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
+  printf 'true | false\necho "== warmup done =="\n' >"$cfg/setup-hook.sh"
+  if (cd "$repo" && printf 'GH-2\n\n' | seams setup --config docs/seams_config --no-worktree) >/dev/null 2>&1; then
+    fail "setup with a failing pipeline in the hook must exit non-zero"
+  fi
+
+  # Control: a healthy hook still completes setup.
+  repo="$(make_repo hook-strict-ok)"
+  cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
+  printf 'echo "== warmup done =="\n' >"$cfg/setup-hook.sh"
+  out="$( (cd "$repo" && printf 'GH-3\n\n' | seams setup --config docs/seams_config --no-worktree) 2>&1 )" \
+    || fail "healthy hook must not fail setup" "$out"
+  assert_contains "$out" "project setup hook complete" "healthy hook completes"
+}
+
 test_spike_intake
 test_first_use_guidance
 test_issue_intake
@@ -305,5 +343,6 @@ test_catchall_intake
 test_hint_injection
 test_hint_manager
 test_prune_orphaned_baked_agents
+test_setup_hook_strict_mode
 
 echo "seams-entry-scenarios: OK"
