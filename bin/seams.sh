@@ -276,14 +276,12 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   setup     scripted repo setup (scripts/CI — prefer `seams` directly)
   build     bake .pi/agents from built prompts + config [--force]
   render    expand a template's {{@includes}} to stdout
-  matter    print artifact front matter [--fields a,b] [--all] [--json]
-            or lint it without writing [--check]
-  record    record a durable workflow outcome (the one mutating command);
-            --show <artifact> audits all records + evidence (read-only)
-  feedback  full review-round history for one artifact (all rounds + details)
+  matter    print/lint artifact front matter [--fields|--all|--json|--check]
+  record    record a workflow outcome (--show: audit)
+  feedback  all review rounds for one artifact
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
-  evidence  peek captured evidence by run-id [--tail N|A-B] [--head N|A-B]
+  evidence  peek captured evidence by run-id [--tail|--head N|A-B]
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
@@ -292,9 +290,9 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   get       read a seams.toml key
   hint      append or manage session hints
   ask       log a context request; prints where to look
-  state     durable stage + legal record commands [--expect <stage>]
+  state     durable stage + legal record commands [--expect]
   status    basic setup/session status
-  cleanup   archive artifacts, then remove scaffolding [<worktree>] [--force] [-y]
+  cleanup   archive artifacts, remove scaffolding [--force] [-y]
 Flags (any command): --agent <type>  --no-log  --version
 Full prose: seams help --full    Per-command: seams <cmd> --help
 USAGE
@@ -1133,7 +1131,7 @@ artifact_lifecycle() {
   local root="$1" rel="$2" record outcome target digest sha source
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
-  LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST=""
+  LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
   if [[ -f "$root/$rel" ]]; then
     if [[ "$_DIG_PATH" == "$root/$rel" && -n "$_DIG_VAL" ]]; then LC_CUR_DIGEST="$_DIG_VAL"
     else
@@ -1158,6 +1156,10 @@ artifact_lifecycle() {
           *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target" ;;
           *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target" ;;
         esac
+        # A change requested against a completed handoff reopens a SHIPPED seam
+        # — remember that durably so progress/info can show the rework as
+        # post-handoff instead of silently re-listing the seam as in flight.
+        [[ "$LC_HANDOFF" == "complete" ]] && LC_REOPENED=1
         LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
       failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
       started|verified) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
@@ -1420,6 +1422,11 @@ legal_records() {
       if [[ "$kind" == "seam_report" ]]; then
         printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a post-handoff finding requires a code fix; reopens the shipped seam\n' "$rev_rec"
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|a post-handoff finding requires only report revisions\n' "$rev_rec"
+        # Human PR-review feedback after handoff:complete — without this record
+        # the rework is invisible to seams progress (issue #7 §11: the ledger
+        # had no record type for it).
+        printf 'post_handoff_review|changes_requested|implementation|gh:<pr-review-url>|a human PR review after handoff requires a code fix; reopens the shipped seam\n'
+        printf 'post_handoff_review|changes_requested|report|gh:<pr-review-url>|a human PR review after handoff requires only report revisions\n'
       fi
       ;;
     report_blocked|plan_locked|superseded|master_plan_approved|report_write) ;;
@@ -1459,6 +1466,7 @@ record_role_for() {
     master_plan_review) printf 'master-plan-reviewer' ;;
     plan_review) printf 'seam-plan-reviewer' ;;
     report_review) printf 'seam-report-reviewer' ;;
+    post_handoff_review) printf 'human' ;;
     *_human) printf 'human' ;;
     implementation)
       if [[ "$outcome" == "started" ]]; then printf 'seam-implementer'
@@ -1667,13 +1675,19 @@ cmd_record() {
   if [[ "$noop" == 1 ]]; then printf 'already recorded: %s for %s\n' "$outcome" "$rel"; return 0; fi
 
   # Legality: the outcome/target pair must be in the routing function's legal
-  # set for this artifact at this stage.
-  local rtype="" src_hint="" l_rtype l_outcome l_target l_src _l_use
+  # set for this artifact at this stage. Several rows may share an outcome and
+  # target while requiring different evidence (e.g. a reviewer-relayed
+  # agent-session finding vs a human gh: PR review post-handoff) — prefer the
+  # row whose evidence prefix matches the provided source, falling back to the
+  # first outcome/target match so the error message still shows a valid form.
+  local rtype="" src_hint="" l_rtype l_outcome l_target l_src _l_use first_rtype="" first_src=""
   while IFS='|' read -r l_rtype l_outcome l_target l_src _l_use; do
     [[ -n "$l_rtype" ]] || continue
     [[ "$l_outcome" == "$outcome" && "$l_target" == "$target" ]] || continue
-    rtype="$l_rtype"; src_hint="$l_src"; break
+    [[ -n "$first_rtype" ]] || { first_rtype="$l_rtype"; first_src="$l_src"; }
+    if [[ "$source" == "${l_src%%:*}":* ]]; then rtype="$l_rtype"; src_hint="$l_src"; break; fi
   done < <(legal_records "$STAGE" "$ART_KIND")
+  [[ -z "$rtype" && -n "$first_rtype" ]] && { rtype="$first_rtype"; src_hint="$first_src"; }
   if [[ -z "$rtype" ]]; then
     {
       printf '[seams] ERROR: '\''%s'\'' is not a legal record for %s at stage '\''%s'\''.\n' "${outcome}${target:+ --target $target}" "$rel" "$STAGE"
@@ -2471,6 +2485,7 @@ cmd_progress() {
       anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
       stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
+      [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
     fi
   done
@@ -2536,6 +2551,7 @@ cmd_info() {
   [[ -n "$evidence_ref" ]] && printf '%-13s %s\n' 'evidence:' "$evidence_ref"
   [[ -n "$commit"   && "$commit"   != "null" ]] && printf '%-13s %s\n' 'commit:'       "$commit"
   [[ -n "$handoff"  && "$handoff"  != "null" ]] && printf '%-13s %s\n' 'handoff:'      "$handoff"
+  [[ "$LC_REOPENED" == 1 && "$handoff" != "complete" ]] && printf '%-13s %s\n' 'reopened:' 'post-handoff rework in progress (a change was requested after handoff:complete)'
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
   [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf '%-13s %s\n' 'next_seam:'    "$nextseam"
   plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"

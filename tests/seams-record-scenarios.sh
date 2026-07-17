@@ -690,6 +690,24 @@ scenario_report_flow() {
   # A shipped seam can be reopened only by an explicit changes_requested record.
   record "$repo" "$rel" --outcome changes_requested --target implementation --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" implementation_revision "reopened shipped seam"
+  out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "progress marks post-handoff rework"
+  out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
+  assert_contains "$out" 'reopened:' "info surfaces the post-handoff reopen"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  record "$repo" "$rel" --outcome complete --source pr:99
+
+  # Post-handoff HUMAN rework: a gh:-sourced PR review reopens the shipped seam
+  # as a post_handoff_review record attributed to a human — previously this
+  # rework had no record type and was invisible to progress.
+  out="$(record_out "$repo" "$rel" --outcome verified --source agent-session:x || true)"
+  assert_contains "$out" 'gh:<pr-review-url>' "complete stage offers the human post-handoff record"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source gh:https://github.com/acme/x/pull/99#pullrequestreview-7 --details 'human: retry loop drops the last attempt'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "gh review reopens the shipped seam"
+  out="$(tail -1 "$repo/.seams/report-flow/records/ledger.jsonl")"
+  assert_contains "$out" '"record":"post_handoff_review"' "ledger stores the post-handoff record type"
+  assert_contains "$out" '"role":"human"' "post-handoff review is attributed to the human"
+  out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "human rework is visible in progress"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   record "$repo" "$rel" --outcome complete --source pr:99
   (cd "$repo" && "$SEAMS" set done true >/dev/null)

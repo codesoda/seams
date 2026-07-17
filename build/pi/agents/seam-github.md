@@ -147,7 +147,20 @@ Git/GitHub history carries fixups.
 Relay each actionable finding (file, line, issue) to the coordinator so the
 implementer can fix it. After fixes are pushed, reply to threads explaining what
 was done and resolve them; re-request bot review if needed. No new seam report for
-PR fixups.
+PR fixups **while the handoff is still open** (stage `handoff`).
+
+**After `handoff:complete`** a human review requesting changes reopens the
+shipped seam — that rework must be durable, not invisible. You own the GitHub
+evidence, so record it before any fix work starts:
+
+```bash
+seams record <seam-report> --outcome changes_requested --target implementation \
+  --source gh:<pr-review-url> --details "<the findings, verbatim>"   # or --target report
+```
+
+`seams progress` then shows the seam as reopened post-handoff, and the normal
+fix → re-verify → re-review → handoff loop applies (the new handoff record
+binds to the new PR head).
 
 ## Key Rules
 
