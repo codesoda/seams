@@ -24,6 +24,12 @@ PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subag
 # Augmented with the clone's short SHA when run from a git checkout so
 # `seams --version` pins the exact code.
 SEAMS_VERSION="$(cat "$SEAMS_HOME/VERSION" 2>/dev/null || true)"; SEAMS_VERSION="${SEAMS_VERSION:-0.0.0+unknown}"
+# version_string: machine form ("0.4.0+g1a2b3c4") — the provenance stamp used
+# in the usage log so before/after cohorts can be joined to the exact code.
+version_string() {
+  local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
+  printf '%s%s' "$SEAMS_VERSION" "${sha:++g$sha}"
+}
 version() {
   local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
   [[ -n "$sha" ]] && printf 'seams %s (%s)\n' "$SEAMS_VERSION" "$sha" || printf 'seams %s\n' "$SEAMS_VERSION"
@@ -216,19 +222,49 @@ git_local_ignore_global() {
 }
 
 # Log a top-level `seams` invocation to ./.seams/commands.jsonl (beside ask.jsonl),
-# so we can reflect on how the commands are actually driven. Nested/internal calls
-# pass a leading --no-log and are skipped. Never fatal.
+# so we can reflect on how the commands are actually driven — and measure it.
+# Each row carries the invocation (ts/agent/cmd/args/cwd/branch) plus the
+# measurement fields issue #7 requires: exit code, wall-clock duration_ms, and
+# the seams version+SHA provenance stamp. The row is appended once, at process
+# exit (EXIT trap), so outcome and duration are real, not guesses. Commands
+# that exec away (run → pi, setup → worktree shell) flush explicitly first
+# with exit=0: the CLI's own work succeeded and handed off. Nested/internal
+# calls pass a leading --no-log and are skipped. Never fatal.
+LOG_ARMED=0 LOG_TS="" LOG_CMD="" LOG_ARGS="" LOG_CWD="" LOG_BRANCH="" LOG_FILE="" LOG_START_US=""
+
+# Microsecond wall clock: EPOCHREALTIME (bash 5+; always six decimals), else
+# whole seconds. Either way the math below yields milliseconds.
+now_us() {
+  local t="${EPOCHREALTIME:-}"
+  if [[ -n "$t" ]]; then printf '%s' "${t/[.,]/}"; else printf '%s000000' "$(date +%s)"; fi
+}
+
 log_invocation() {
   local cmd="${1:-run}"
   case "$cmd" in -h|--help|help|--version|version) return 0 ;; esac
   shift 2>/dev/null || true
   local root; root="$(project_root 2>/dev/null)" || return 0
   [[ -d "$root/.seams" ]] || return 0
-  local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" ts branch
-  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
-  TS="$ts" CMD="$cmd" AGENT="${AGENT:-}" ARGS="$*" CWD="$root" BRANCH="$branch" \
-    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
-    >> "$logfile" 2>/dev/null || true
+  LOG_FILE="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}"
+  LOG_TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  LOG_BRANCH="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  LOG_CMD="$cmd" LOG_ARGS="$*" LOG_CWD="$root" LOG_START_US="$(now_us)"
+  LOG_ARMED=1
+  trap 'log_invocation_flush "$?"' EXIT
+}
+
+log_invocation_flush() {
+  local code="${1:-0}"
+  [[ "$LOG_ARMED" == 1 ]] || return 0
+  LOG_ARMED=0
+  local end_us dur_ms
+  end_us="$(now_us)"
+  dur_ms=$(( (end_us - LOG_START_US) / 1000 )); [[ "$dur_ms" -lt 0 ]] && dur_ms=0
+  TS="$LOG_TS" CMD="$LOG_CMD" AGENT="${AGENT:-}" ARGS="$LOG_ARGS" CWD="$LOG_CWD" BRANCH="$LOG_BRANCH" \
+  CODE="$code" DUR="$dur_ms" VER="$(version_string 2>/dev/null || true)" \
+    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH),"exit":env(CODE),"duration_ms":env(DUR),"version":strenv(VER)}' \
+    >> "$LOG_FILE" 2>/dev/null || true
+  return 0
 }
 
 usage() {
@@ -307,7 +343,8 @@ Usage:
   seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
-  --agent <type>        Tag the caller in .seams/commands.jsonl (optional)
+  --agent <type>        Tag the caller in .seams/commands.jsonl (optional;
+                        falls back to the SEAMS_AGENT environment variable)
   --no-log              Mark an internal/nested call; skip usage logging
 
 Environment:
@@ -397,7 +434,9 @@ For a fresh setup on the main checkout, setup offers to create an isolated git
 worktree (recommended) and re-roots into it. When --config is omitted, setup
 offers docs/seams_config if that dir exists (checkout, then main checkout). If the
 chosen config provides setup-hook.sh, it runs last with SEAMS_* env for
-project-specific provisioning (DB, build warmup); a hook failure fails setup.
+project-specific provisioning (DB, build warmup). The hook runs under
+`bash -e -o pipefail`, so any failing command inside it fails setup — a hook
+cannot swallow a mid-script failure and still report success.
 
 Idempotent: re-running relinks the shared layer and preserves your seams.toml
 and local config overrides.
@@ -764,14 +803,18 @@ mkdir -p "$SEAMS_DIR/$ISSUE"
 # ── Project setup hook (last; fatal on failure) ──────────────────────────────
 # A consumer repo may provide <config dir>/setup-hook.sh for project-specific
 # provisioning (DB, env, build warmup). It runs with SEAMS_* env and must exit 0
-# — a failure means setup is incomplete, so it fails setup.
+# — a failure means setup is incomplete, so it fails setup. The hook is forced
+# into strict mode (bash -e -o pipefail) so an internal command failure (e.g.
+# a disk-full build step) propagates instead of the hook printing a final
+# "done" line and masking it (observed live: gh-1047 warmup logged 6× ENOSPC
+# yet exited 0).
 if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
-  log "running project setup hook: $CONFIG_DIR/setup-hook.sh"
+  log "running project setup hook (strict mode): $CONFIG_DIR/setup-hook.sh"
   SEAMS_ROOT="$ROOT" SEAMS_MAIN="$MAIN" SEAMS_DIR="$SEAMS_DIR" \
   SEAMS_ISSUE="$ISSUE" SEAMS_BRANCH_PREFIX="$PREFIX" SEAMS_PLAN="$PLAN" \
   SEAMS_IS_WORKTREE="$IS_WORKTREE" SEAMS_WORKTREE_DIR="$WORKTREE_DIR" \
   SEAMS_CONFIG_DIR="$CONFIG_DIR" \
-    bash "$CONFIG_DIR/setup-hook.sh" \
+    bash -e -o pipefail "$CONFIG_DIR/setup-hook.sh" \
       || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
   log "project setup hook complete"
 fi
@@ -781,6 +824,7 @@ if [[ "$CREATED_WORKTREE" == 1 ]]; then
   log "done. Dropping you into the worktree — run 'seams' to start:"
   log "  $ROOT"
   cd "$ROOT"
+  log_invocation_flush 0   # exec never returns; the CLI's own work succeeded
   exec "${SHELL:-bash}"
 else
   log "done. Run:  seams        ($wf workflow)"
@@ -1166,6 +1210,13 @@ artifact_stage() {
         if lc_human_blocked_current; then STAGE=master_plan_human_blocked
         elif lc_human_changes_current; then STAGE=master_plan_revision
         else STAGE=master_plan_human_review; fi
+      # Publication: the approved plan is committed and opened as the
+      # issue-titled BASE PR before seams begin — every seam PR stacks on it,
+      # and the base PR carries the full stack list. Once recorded, later plan
+      # edits reopen review (digest binding) but never re-demand a base PR.
+      elif [[ -z "$LC_COMMIT_SHA" ]]; then
+        if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
+      elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
       else STAGE=master_plan_approved; fi ;;
     seam_plan)
       if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
@@ -1268,18 +1319,27 @@ legal_records() {
       printf 'implementation|verified||agent-session:<planner-session-id>|the reviewed plan-only update has been applied and checked\n'
       ;;
     commit)
-      printf 'commit|committing||agent-session:<github-session-id>|a seam commit is about to be created (restart-safe intent)\n'
-      printf 'commit|committed||commit:<sha>|the seam commit exists; record its SHA\n'
+      if [[ "$kind" == "master_plan" ]]; then
+        printf 'commit|committing||agent-session:<github-session-id>|the master-plan (base PR) commit is about to be created (restart-safe intent)\n'
+        printf 'commit|committed||commit:<sha>|the master-plan commit exists on the base branch; record its SHA\n'
+      else
+        printf 'commit|committing||agent-session:<github-session-id>|a seam commit is about to be created (restart-safe intent)\n'
+        printf 'commit|committed||commit:<sha>|the seam commit exists; record its SHA\n'
+      fi
       ;;
     commit_reconcile)
       printf 'commit|committed||commit:<sha>|reconcile the in-progress commit by recording its SHA\n'
       ;;
     handoff)
-      printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear\n'
-      if [[ "$kind" == "seam_report" ]]; then
+      if [[ "$kind" == "master_plan" ]]; then
+        printf 'handoff|complete||pr:<base-pr-url-or-number>|the issue-titled base PR from the master-plan commit is open (verified live via gh; the record binds to the PR head)\n'
+        printf '%s|changes_requested||agent-session:<reviewer-session-id>|review feedback reopens the master plan\n' "$rev_rec"
+      elif [[ "$kind" == "seam_report" ]]; then
+        printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
         printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|CI/review feedback requires a code fix; reopens implementation\n' "$rev_rec"
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|CI/review feedback requires only report revisions\n' "$rev_rec"
       else
+        printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
         printf '%s|changes_requested||agent-session:<reviewer-session-id>|CI/review feedback reopens this plan-only seam\n' "$rev_rec"
       fi
       ;;
@@ -1404,12 +1464,18 @@ cmd_record() {
   # requires the approved plan; approval is the key that unlocks writing code.
   if [[ "$TOML_WORKFLOW" == "spike-first" && "$artifact_kind" != "master_plan" \
         && "$(fm_get "$file" '.seam_kind')" != "research" ]]; then
-    local mp_approved=0
+    local mp_approved=0 mp_stage=""
     if [[ -n "$configured_abs" ]]; then
       artifact_stage "$root" "${configured_abs#"$canonical_root"/}"
+      mp_stage="$STAGE"
       [[ "$STAGE" == "master_plan_approved" ]] && mp_approved=1
     fi
-    [[ "$mp_approved" == 1 ]] || die "the draft master plan hosts research seams only; implementation seams need the approved master plan (submit the draft for review first)"
+    if [[ "$mp_approved" != 1 ]]; then
+      case "$mp_stage" in
+        commit|commit_reconcile|handoff) die "the master plan is approved but not yet published: commit it and open the issue-titled base PR (run 'seams state' for the exact records) before implementation seams" ;;
+        *) die "the draft master plan hosts research seams only; implementation seams need the approved master plan (submit the draft for review first)" ;;
+      esac
+    fi
   fi
 
   artifact_stage "$root" "$rel"
@@ -1424,6 +1490,32 @@ cmd_record() {
     sha="$(git -C "$root" rev-parse --verify "$src_val^{commit}" 2>/dev/null || true)"
     [[ -n "$sha" && "$sha" == "$src_val"* ]] || die "commit SHA is not a commit in this repository"
     git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || die "commit SHA is not reachable from HEAD"
+  }
+  # Handoff evidence is live, not syntactic: `complete --source pr:N` must
+  # resolve to a real PR whose head carries the recorded seam commit. A PR
+  # number in prose proved nothing (live cohort: seams recorded complete while
+  # their PRs sat closed or pointed elsewhere). The PR head SHA is stored in
+  # the record, so a skipped verification is visible as a null sha. Escape
+  # hatch for hermetic tests/offline: SEAMS_PR_VERIFY=off.
+  resolve_pr_source() {
+    local prval="${source#pr:}" pj state head
+    if [[ "${SEAMS_PR_VERIFY:-on}" == "off" ]]; then
+      log "SEAMS_PR_VERIFY=off — recording handoff WITHOUT verifying $source against GitHub"
+      return 0
+    fi
+    command -v gh >/dev/null 2>&1 || die "handoff complete must be verified against the live PR and 'gh' is not installed (SEAMS_PR_VERIFY=off records unverified)"
+    pj="$(gh pr view "$prval" --json state,headRefOid 2>/dev/null)" || die "cannot resolve '$source' to a live PR via gh — handoff complete is only recordable against a real PR"
+    state="$(printf '%s' "$pj" | yq -p json -oy -r '.state // ""')"
+    head="$(printf '%s' "$pj" | yq -p json -oy -r '.headRefOid // ""')"
+    case "$state" in OPEN|MERGED) ;; *) die "PR $prval is '$state' — a closed PR cannot complete a handoff" ;; esac
+    [[ -n "$head" ]] || die "could not read the PR head SHA for $prval"
+    if [[ -n "$LC_COMMIT_SHA" ]]; then
+      git -C "$root" cat-file -e "$head^{commit}" 2>/dev/null \
+        || die "PR $prval head $head is not present locally — fetch/push so the handoff can be bound to the recorded seam commit"
+      [[ "$head" == "$LC_COMMIT_SHA" ]] || git -C "$root" merge-base --is-ancestor "$LC_COMMIT_SHA" "$head" 2>/dev/null \
+        || die "PR $prval head $head does not contain the recorded seam commit ${LC_COMMIT_SHA:0:9} — wrong PR or unpushed commit"
+    fi
+    sha="$head"   # bind the record to the PR head observed at handoff time
   }
   if [[ "$outcome" == "committed" && -n "$LC_COMMIT_SHA" ]]; then
     resolve_commit_source
@@ -1471,6 +1563,7 @@ cmd_record() {
   [[ "$source" == "$prefix":* ]] || die "outcome '$outcome' at stage '$STAGE' requires --source $src_hint (got '$source')"
   [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
   [[ "$outcome" == "committed" ]] && resolve_commit_source
+  [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] && resolve_pr_source
 
   # Inline feedback: outcomes that exist to route findings to the next agent
   # must carry them durably in the record (never only in ephemeral chat/context).
@@ -2024,6 +2117,14 @@ run_state() {
           stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
         master_plan_approved) ;;
+        commit|commit_reconcile|handoff)
+          # Publication: approved plan → plan commit → issue-titled base PR.
+          phase="base_pr"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          case "$STAGE" in
+            commit) next_action="Publish the approved master plan: record commit intent, commit the plan document on the base branch, then record its SHA — that commit is the diff of the issue-titled base PR." ;;
+            commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress master-plan commit, then record its SHA." ;;
+            handoff) next_action="Open the issue-titled base PR from the master-plan commit (it carries the full nested stack list and stack-wide context; every seam PR stacks on it), then record complete with --source pr:<url>." ;;
+          esac ;;
       esac
     fi
   fi
@@ -2734,6 +2835,7 @@ ${hints_block%$'\n'}"
 
   log "starting coordinator parent pi session (model=${model:-default}, thinking=${thinking:-default}, cache=${PI_CACHE_RETENTION:-default})"
   cd "$root"
+  log_invocation_flush 0   # exec never returns; the CLI handed off to pi
   exec pi "${pi_args[@]}" "$kickoff"
 }
 
@@ -3089,9 +3191,12 @@ route_entry() {
 
 # Global flags, accepted before or after the subcommand:
 #   --no-log         internal/nested call (e.g. build.sh -> seams render); skip logging
-#   --agent <type>   caller identity, tagged into the usage log (optional; commands ignore it)
+#   --agent <type>   caller identity, tagged into the usage log (optional; commands
+#                    ignore it). Falls back to $SEAMS_AGENT so a specialist session
+#                    can export its identity once instead of remembering the flag
+#                    on every call — the usage log's agent column must not be blank.
 NOLOG=0
-AGENT=""
+AGENT="${SEAMS_AGENT:-}"
 _argv=()
 while [[ "$#" -gt 0 ]]; do
   case "$1" in

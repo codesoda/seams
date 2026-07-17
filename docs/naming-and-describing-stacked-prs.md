@@ -28,14 +28,29 @@ context.
 A **stack** is a chain of PRs where each PR merges into the one below it, and
 the bottom merges into `main`. Terminology:
 
-- **Base PR** — the *bottom* PR: the first seam, the one that merges into
-  `main`. This is where the full stack overview lives — it's the PR that
-  merges first and the natural entry point for reading the stack bottom-up.
+- **Base PR** — the *bottom* PR: the **master-plan PR**, opened right after
+  the plan is approved and before any implementation seam. Its diff is the
+  approved plan document; its title reads like the top-level issue; it merges
+  into `main`. This is where the full stack overview lives — the natural
+  entry point for reading the stack bottom-up, and the one place that shows
+  every child's title, merge state, and (on hover) approval status.
 - **Parent PR** — for any given PR, the PR directly below it that it merges
   into. The base's "parent" is `main`.
-- **Child PR** — any non-base PR in the stack.
+- **Child PR** — any non-base PR in the stack (every seam PR is a child).
+
+The SEAMS ledger enforces the order: after human approval the master plan
+routes `commit → handoff` (`seams state` shows the records), and
+implementation seams unlock only once the base PR handoff is recorded.
 
 ## Title format
+
+Base PR — it reads like the issue, not like a seam:
+
+```
+{issue}: {issue title}
+```
+
+Seam (child) PRs:
 
 ```
 Stack {issue}: {seam number/id} {descriptive title}
@@ -88,9 +103,9 @@ links so GitHub cross-links them:
 
 ```markdown
 ### Stack · {issue}
-- **#NN — 0001 (CH-001): {title} ← this PR (base)**
-  - #NN — 0002 (CH-002): {title}
-    - #NN — 0003 (CH-003): {title}
+- **#NN — {issue}: {issue title} ← this PR (base: master plan)**
+  - #NN — 0001 (CH-001): {title}
+    - #NN — 0002 (CH-002): {title}
 ```
 
 Keep it current: when a later PR joins the stack, update the **base PR's
@@ -108,14 +123,17 @@ This is part of a PR stack based at #BASE; this PR merges into #PARENT.
 
 ## Sections for the BASE PR
 
-The base is a seam PR *plus* the stack-wide context:
+The base PR carries the stack-wide context (its own diff is the plan
+document):
 
-1. **Stack list** — the full nested list above.
+1. **Stack list** — the full nested list above. Keep it current as every
+   later seam PR opens.
 2. **Plan / Ticket** — link the plan (`docs/plans/{date}-{slug}.md`), session
-   dir (`.seams/{issue}/`), and parent ticket if any.
+   dir (`.seams/{issue}/`), and parent ticket/issue.
 3. **Why this work exists** — the problem and the outcome the stack delivers,
    2–3 sentences.
-4. Then the standard seam sections below, for its own diff.
+4. **Review hotspots** — the empty case is expected and stated (`none — 0
+   source entities changed`, a plan/docs-only diff).
 
 ## Sections for every seam PR
 
@@ -207,7 +225,7 @@ aids, not a gate — never "request changes".
 
 ```markdown
 ### Stack · {issue}
-- **#NN — {id}: {title} ← this PR (base)**
+- **#NN — {issue}: {issue title} ← this PR (base: master plan)**
   - #NN — {id}: {title}
     - #NN — {id}: {title}
 
@@ -218,19 +236,12 @@ aids, not a gate — never "request changes".
 ## Why this work exists
 {The problem, and the outcome this stack delivers. 2–3 sentences.}
 
-## What this seam contains
-{This PR's own change, 1–3 sentences. Seam plan/report links.}
-
-## Why this piece was done
-{Why it's the base; what the stack builds on it.}
-
-## What it changes
-{Short bullets. Long file list → <details> block.}
-
 ## How to review
-{Read order; what to verify by reading. Novel detail → <details> block.}
+{The diff is the approved master plan — read the plan itself; the stack list
+above is the review surface for the implementation.}
 
-{Review hotspots table.}
+**Review hotspots**: none — 0 source entities changed in this diff (plan-only
+base PR).
 ```
 
 ### Child PR template
@@ -259,7 +270,8 @@ This is part of a PR stack based at #BASE; this PR merges into #PARENT.
 
 ## Checklist before opening / updating a stacked PR
 
-- [ ] Title matches `Stack {issue}: {seam number/id} {descriptive title}`.
+- [ ] Title: base PR matches `{issue}: {issue title}`; seam PRs match
+      `Stack {issue}: {seam number/id} {descriptive title}`.
 - [ ] Base PR carries the full nested stack list; it's refreshed whenever a
       new PR joins the stack.
 - [ ] Child PRs open with the one-line parent reference (`based at #BASE …

@@ -13,6 +13,32 @@ command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-record-scenarios.XXXXXX")"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
+# Handoff completion is verified against the live PR via gh by default; these
+# scenarios are hermetic (fake PR numbers, no remote), so verification is off
+# globally and exercised explicitly in scenario_handoff_pr_binding with a gh stub.
+export SEAMS_PR_VERIFY=off
+
+# gh stub for the PR-binding scenario: serves state/head from env.
+GH_STUB_BIN="$TMP_ROOT/gh-stub"
+mkdir -p "$GH_STUB_BIN"
+cat >"$GH_STUB_BIN/gh" <<'GH'
+#!/usr/bin/env bash
+if [[ "${1:-} ${2:-}" == "pr view" ]]; then
+  [[ "${GH_STUB_FAIL:-}" == 1 ]] && exit 1
+  printf '{"state":"%s","headRefOid":"%s"}' "${GH_PR_STATE:?}" "${GH_PR_HEAD:?}"
+  exit 0
+fi
+exit 1
+GH
+chmod +x "$GH_STUB_BIN/gh"
+
+# record_verified: run `seams record` with PR verification ON and the gh stub
+# on PATH (env: GH_PR_STATE, GH_PR_HEAD, GH_STUB_FAIL).
+record_verified() {
+  local repo="$1" file="$2"; shift 2
+  (cd "$repo" && PATH="$GH_STUB_BIN:$PATH" SEAMS_PR_VERIFY=on "$SEAMS" record "$file" "$@" 2>&1)
+}
+
 fail() { printf 'Assertion failed: %s\n' "$1" >&2; exit 1; }
 assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
 assert_contains() { grep -Fq -e "$2" <<<"$1" || fail "$3: missing '$2'"; }
@@ -89,9 +115,16 @@ TOML
 }
 
 approve_master() {
-  local repo="$1"
+  local repo="$1" sha
   record "$repo" docs/plans/master.md --outcome approved --source agent-session:mp-rev-1
   record "$repo" docs/plans/master.md --outcome approved --source discuss-session:mp-disc-1
+  # Publication: the approved plan is committed and opened as the issue-titled
+  # base PR before the session reaches master_plan_approved (PR verification
+  # is off in these hermetic scenarios).
+  record "$repo" docs/plans/master.md --outcome committing --source agent-session:mp-gh-1
+  sha="$(checkpoint_commit "$repo" 'docs: master plan (base PR)')"
+  record "$repo" docs/plans/master.md --outcome committed --source "commit:$sha"
+  record "$repo" docs/plans/master.md --outcome complete --source pr:1
 }
 
 # Seam artifacts carry static identity metadata only — no lifecycle fields.
@@ -388,8 +421,24 @@ scenario_master_gates_and_digest() {
   assert_eq "$(state_field "$repo" stage)" master_plan_human_blocked "failed discuss blocks durably"
 
   record "$repo" docs/plans/master.md --outcome approved --source discuss-session:disc-1
-  assert_eq "$(state_field "$repo" phase)" seams_in_progress "approved master phase"
-  assert_eq "$(state_field "$repo" stage)" fresh_seam "approved master fresh seam"
+
+  # Publication gate: the approved plan routes to the base-PR lifecycle —
+  # commit the plan document, then open the issue-titled base PR.
+  assert_eq "$(state_field "$repo" phase)" base_pr "approved master routes to base-PR publication"
+  assert_eq "$(state_field "$repo" stage)" commit "approved master awaits the plan commit"
+  out="$(state_out "$repo")"
+  assert_contains "$out" "base PR" "next action names the base PR"
+  assert_contains "$out" "master-plan (base PR) commit" "legal records use master-plan commit wording"
+  record "$repo" docs/plans/master.md --outcome committing --source agent-session:gh-0
+  assert_eq "$(state_field "$repo" stage)" commit_reconcile "master-plan commit intent is durable"
+  checksum="$(checkpoint_commit "$repo" 'docs: master plan')"
+  record "$repo" docs/plans/master.md --outcome committed --source "commit:$checksum"
+  assert_eq "$(state_field "$repo" stage)" handoff "recorded master-plan commit routes base-PR handoff"
+  out="$(state_out "$repo")"
+  assert_contains "$out" "issue-titled base PR" "handoff next action names the issue-titled base PR"
+  record "$repo" docs/plans/master.md --outcome complete --source pr:1
+  assert_eq "$(state_field "$repo" phase)" seams_in_progress "published master phase"
+  assert_eq "$(state_field "$repo" stage)" fresh_seam "published master fresh seam"
 
   # Recording never mutates the artifact.
   checksum="$(shasum "$master")"
@@ -641,6 +690,73 @@ scenario_plan_only() {
   out="$(progress "$repo")"; assert_contains "$out" '## Shipped (1 committed)' "plan-only progress shipped"
 }
 
+# Handoff completion is bound to the live PR head (issue #7: 'Handoff evidence
+# is syntactic'). With verification on, `complete --source pr:N` must resolve
+# to an OPEN/MERGED PR whose head contains the recorded seam commit; the
+# observed head SHA is stored in the record. Unverified (SEAMS_PR_VERIFY=off)
+# completions are visible as a null sha.
+scenario_handoff_pr_binding() {
+  local repo plan rel out commit_sha head ledger
+  repo="$(make_repo pr-binding)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1 plan_only)"; rel=".seams/pr-binding/0001-CH-001-scenario-plan.md"
+  record "$repo" "$rel" --outcome approved --source agent-session:plan-rev-1
+  record "$repo" "$rel" --outcome verified --source agent-session:planner-1
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  commit_sha="$(checkpoint_commit "$repo" 'seam 0001')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  assert_eq "$(state_field "$repo" stage)" handoff "binding scenario reaches handoff"
+  commit_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  # Unresolvable PR: recording must fail.
+  out="$(GH_STUB_FAIL=1 GH_PR_STATE=OPEN GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
+    && fail "handoff with unresolvable PR must fail"
+  assert_contains "$out" "cannot resolve" "unresolvable PR names the failure"
+
+  # Closed PR: recording must fail.
+  out="$(GH_PR_STATE=CLOSED GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
+    && fail "handoff against a CLOSED PR must fail"
+  assert_contains "$out" "closed PR cannot complete" "closed PR names the failure"
+
+  # PR head that does not contain the recorded seam commit: must fail.
+  out="$(GH_PR_STATE=OPEN GH_PR_HEAD=0123456789abcdef0123456789abcdef01234567 record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
+    && fail "handoff against a foreign PR head must fail"
+  assert_contains "$out" "not present locally" "foreign head names the failure"
+
+  # PR head == recorded commit: succeeds and the record stores the head SHA.
+  out="$(GH_PR_STATE=OPEN GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
+    || fail "verified handoff should succeed" 
+  assert_eq "$(state_field "$repo" stage)" fresh_seam "verified handoff ships the seam"
+  ledger="$repo/.seams/pr-binding/records/ledger.jsonl"
+  assert_eq "$(tail -1 "$ledger" | yq -p json -oy -r '.sha')" "$commit_sha" "handoff record is bound to the PR head SHA"
+
+  # PR head *descends from* the recorded commit (fixup pushed after commit).
+  repo="$(make_repo pr-binding-descend)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1 plan_only)"; rel=".seams/pr-binding-descend/0001-CH-001-scenario-plan.md"
+  record "$repo" "$rel" --outcome approved --source agent-session:plan-rev-1
+  record "$repo" "$rel" --outcome verified --source agent-session:planner-1
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  commit_sha="$(checkpoint_commit "$repo" 'seam 0001')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  git -C "$repo" commit -q --allow-empty -m 'ci fixup'
+  head="$(git -C "$repo" rev-parse HEAD)"
+  GH_PR_STATE=OPEN GH_PR_HEAD="$head" record_verified "$repo" "$rel" --outcome complete --source pr:78 >/dev/null \
+    || fail "handoff with a descendant PR head should succeed"
+  ledger="$repo/.seams/pr-binding-descend/records/ledger.jsonl"
+  assert_eq "$(tail -1 "$ledger" | yq -p json -oy -r '.sha')" "$head" "descendant handoff stores the observed head"
+
+  # Unverified completion (SEAMS_PR_VERIFY=off) is visible: sha is null.
+  repo="$(make_repo pr-binding-off)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1 plan_only)"; rel=".seams/pr-binding-off/0001-CH-001-scenario-plan.md"
+  record "$repo" "$rel" --outcome approved --source agent-session:plan-rev-1
+  record "$repo" "$rel" --outcome verified --source agent-session:planner-1
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  commit_sha="$(checkpoint_commit "$repo" 'seam 0001')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  record "$repo" "$rel" --outcome complete --source pr:79
+  ledger="$repo/.seams/pr-binding-off/records/ledger.jsonl"
+  assert_eq "$(tail -1 "$ledger" | yq -p json -oy -r '.sha')" "null" "unverified handoff is visible as a null sha"
+}
+
 scenario_superseded_and_done() {
   local repo plan report rel prel out
   repo="$(make_repo superseded)"; approve_master "$repo"
@@ -815,6 +931,7 @@ scenario_set_plan_ordering
 scenario_plan_gates_and_implementation
 scenario_report_flow
 scenario_plan_only
+scenario_handoff_pr_binding
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
 scenario_spike_first_burn_up

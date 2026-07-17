@@ -37,10 +37,13 @@ Outputs:
 
 1. Edit the relevant file(s) under `template/` (never `build/`).
 2. Run **`./install.sh`** (local mode re-renders `build/` via `build.sh` and
-   regenerates `manifest.txt`). Running `./build.sh` alone re-renders `build/`
-   but leaves `manifest.txt` stale — prefer `./install.sh`.
-3. Commit the `template/` change **and** the regenerated `build/` output **and**
-   `manifest.txt` together, so the shipped artifact stays in sync with source.
+   regenerates `manifest.txt` **and** `checksums.txt`, which remote installs
+   use to verify their downloads). Running `./build.sh` alone re-renders
+   `build/` but leaves `manifest.txt`/`checksums.txt` stale — prefer
+   `./install.sh`.
+3. Commit the `template/` change **and** the regenerated `build/` output
+   **and** `manifest.txt` **and** `checksums.txt` together, so the shipped
+   artifact stays in sync with source.
 
 Because shared partials are inlined, a one-line edit to e.g.
 `template/shared/stacked-pr-format.md` changes several files under `build/`.
