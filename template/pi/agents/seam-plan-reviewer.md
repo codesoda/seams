@@ -143,6 +143,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 without details and prints the required form, so re-run with the findings if you
 see that error.
 
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (implementation), never edits to the plan you just
+approved. Records are digest-bound: if a note requires editing the plan file
+itself, following it would invalidate the approval that carried it — record
+`changes_requested` instead, however small the edit.
+
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
 your result message does not exist — the ledger record (with its `--details`) is

@@ -378,6 +378,7 @@ scenario_details_required_and_surfaced() {
   # state's legal-records templates advertise the --details placeholder.
   out="$(state_out "$repo")"
   assert_contains "$out" '--outcome changes_requested --source agent-session:<reviewer-session-id> --details "<findings>"' "state template carries --details"
+  assert_contains "$out" 'the notes bind the NEXT stage, never edits to this artifact' "legal records carry the notes-scope semantic"
 
   # With multiline details, the record stores them and state surfaces them
   # verbatim (real newlines) under Recorded Feedback.
@@ -394,7 +395,11 @@ scenario_details_required_and_surfaced() {
 
   # A clean approved takes no details and is accepted as-is.
   printf '\nRevised.\n' >>"$master"
-  record "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-2 --details 'minor: tighten wording'
+  out="$(record_out "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-2 --details 'minor: tighten wording')" \
+    || fail "approved_with_notes with details should record" "$out"
+  # Defined semantic: the notes bind the NEXT stage, never the approved artifact.
+  assert_contains "$out" 'notes bind the NEXT stage owner' "record prints the notes-scope semantic"
+  assert_contains "$out" 'should have been changes_requested' "record names the correct verdict for artifact edits"
   out="$(state_out "$repo")"
   assert_contains "$out" 'minor: tighten wording' "latest feedback replaces prior in Recorded Feedback"
 

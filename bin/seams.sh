@@ -1354,12 +1354,12 @@ legal_records() {
   case "$stage" in
     master_plan_review|master_plan_revision|plan_review|plan_revision)
       printf '%s|approved||agent-session:<reviewer-session-id>|the reviewer approves the artifact as-is\n' "$rev_rec"
-      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested||agent-session:<reviewer-session-id>|the reviewer requires another revision\n' "$rev_rec"
       ;;
     report_review|report_revision|implementation_revision)
       printf '%s|approved||agent-session:<reviewer-session-id>|the report reviewer approves the report as-is\n' "$rev_rec"
-      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the report reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a code/test/behavior fix is required; reopens implementation\n' "$rev_rec"
       printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|only the report document needs revision\n' "$rev_rec"
       ;;
@@ -1741,6 +1741,13 @@ cmd_record() {
   record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest"
   artifact_stage "$root" "$rel"
   printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
+  # Defined semantic (issue #7): approved_with_notes is an APPROVAL whose notes
+  # bind the next stage's owner. Notes that would edit the approved artifact
+  # collide with digest binding — following them would invalidate this very
+  # approval — so that feedback must be recorded as changes_requested instead.
+  if [[ "$outcome" == "approved_with_notes" ]]; then
+    printf 'note: the notes bind the NEXT stage owner; editing %s now would make this approval stale and reopen review. If the notes require edits to the artifact itself, that verdict should have been changes_requested.\n' "${rel##*/}"
+  fi
   [[ -n "$evidence" ]] && printf 'evidence: %s\n' "$evidence"
   if [[ -n "$details" ]]; then
     printf 'feedback: %d chars recorded (surfaced by seams state / seams info %s)\n' "${#details}" "${rel##*/}"

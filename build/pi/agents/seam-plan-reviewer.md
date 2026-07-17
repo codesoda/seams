@@ -173,6 +173,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 without details and prints the required form, so re-run with the findings if you
 see that error.
 
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (implementation), never edits to the plan you just
+approved. Records are digest-bound: if a note requires editing the plan file
+itself, following it would invalidate the approval that carried it — record
+`changes_requested` instead, however small the edit.
+
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
 your result message does not exist — the ledger record (with its `--details`) is
@@ -628,6 +634,7 @@ Every record binds the artifact's canonical path and its SHA-256 content digest 
 - Reviewer approval and human approval are separate ledger facts. Tier 1/2 need reviewer approval only; master plans and Tier 3 artifacts also stop at the human `/discuss` gate until its completed verdict is recorded.
 - Starting implementation, completing verification, beginning a commit, recording its SHA, and completing the PR/CI/review handoff are distinct records. A recorded commit whose handoff is incomplete remains in flight.
 - A `changes_requested` record invalidates prior approval and any completed handoff; reports carry `--target implementation|report` so a restart routes findings to the right specialist. A finished session must first be explicitly reopened with `seams set done false`.
+- `approved_with_notes` is an **approval**: its notes bind the *next* stage's owner, never edits to the approved artifact itself (which would invalidate the approval via the digest binding). Feedback that requires editing the artifact is always `changes_requested`.
 - Whoever owns the evidence records the outcome: reviewers and verifiers run `seams record` themselves as the final act of their own session, rather than reporting a verdict for the coordinator to transcribe.
 - The authoritative session-done marker is set separately with `seams set done true`, which refuses while a non-superseded seam is incomplete.
 
