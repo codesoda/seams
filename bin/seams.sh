@@ -277,6 +277,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   build     bake .pi/agents from built prompts + config [--force]
   render    expand a template's {{@includes}} to stdout
   matter    print artifact front matter [--fields a,b] [--all] [--json]
+            or lint it without writing [--check]
   record    record a durable workflow outcome (the one mutating command)
   feedback  full review-round history for one artifact (all rounds + details)
   plan|report  author a seam plan/report: FM from flags, body from stdin
@@ -316,7 +317,10 @@ Usage:
                         coordinator start); with no argument opens the manager
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
-  seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
+  seams matter <f>      Print an artifact's front matter (--fields, --all, --json);
+                        --check lints it without writing (exit 1 on findings) —
+                        run before submitting for review so format problems
+                        cost a lint run, not a review round
   seams feedback <f>    Full review-round history for one artifact: every
                         recorded verdict, oldest first, with verbatim details
                         (state shows only the most recent round)
@@ -1974,13 +1978,70 @@ cmd_evidence() {
 }
 
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
+# matter_check_file <file>: validate-only front-matter lint — every static
+# check `seams record` would enforce, plus the mechanical-bounce causes
+# (missing identity fields, malformed checklist ids, lifecycle fields smuggled
+# into front matter). Prints one indented finding per problem; returns 0 when
+# clean, 1 when any finding fired. Never writes.
+matter_check_file() {
+  local f="$1" bad=0 artifact tier kind required id title issue cl
+  _mc() { printf '  FAIL %s\n' "$1"; bad=$((bad + 1)); }
+  if ! front_matter_is_closed "$f"; then
+    _mc "front matter must open with '---' on line 1 and close with a matching '---' line"
+    return 1
+  fi
+  if ! fm_block "$f" | yq -p yaml -e 'tag == "!!map"' >/dev/null 2>&1; then
+    _mc "front matter is not a valid YAML map"
+    return 1
+  fi
+  artifact="$(fm_get "$f" '.artifact')"
+  case "$artifact" in
+    master_plan|seam_plan|seam_report) ;;
+    "") _mc "missing 'artifact:' (master_plan | seam_plan | seam_report)" ;;
+    *) _mc "unsupported artifact type '$artifact'" ;;
+  esac
+  issue="$(fm_get "$f" '.issue')"; [[ -n "$issue" ]] || _mc "missing 'issue:'"
+  title="$(fm_get "$f" '.title')"; [[ -n "$title" ]] || _mc "missing 'title:'"
+  required="$(fm_get "$f" '.requires_human_approval')"
+  case "$required" in ""|true|false) ;; *) _mc "requires_human_approval must be boolean (got '$required')" ;; esac
+  if [[ "$artifact" == "seam_plan" || "$artifact" == "seam_report" ]]; then
+    tier="$(fm_get "$f" '.tier')"
+    case "$tier" in 1|2|3) ;; *) _mc "invalid or missing tier '$tier' (1 | 2 | 3)" ;; esac
+    id="$(fm_get "$f" '.seam_id')"
+    if [[ -z "$id" ]]; then _mc "missing 'seam_id:'"
+    elif [[ ! "$id" =~ ^[0-9]{4}$ ]]; then _mc "seam_id must be a zero-padded 4-digit id (got '$id')"; fi
+    cl="$(fm_get "$f" '.checklist_ids | length')"
+    if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"
+    else
+      while IFS= read -r c; do
+        [[ -z "$c" ]] && continue
+        [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || _mc "checklist id '$c' must look like CH-001"
+      done < <(fm_get "$f" '.checklist_ids[]')
+    fi
+  fi
+  kind="$(fm_get "$f" '.seam_kind')"
+  if [[ "$artifact" == "seam_plan" ]]; then
+    case "$kind" in ""|implementation|plan_only) ;; *) _mc "invalid seam_kind '$kind' for a seam_plan (implementation | plan_only)" ;; esac
+  elif [[ "$artifact" == "seam_report" ]]; then
+    case "$kind" in ""|research) ;; *) _mc "invalid seam_kind '$kind' for a seam_report (only 'research')" ;; esac
+  fi
+  # Lifecycle facts live in the ledger; writing them into front matter is at
+  # best ignored and at worst a false-approval attempt — flag every one.
+  local lk
+  for lk in status review_verdict human_approval implementation_status commit handoff_status revision_target; do
+    [[ -n "$(fm_get "$f" ".$lk")" ]] && _mc "lifecycle field '$lk:' does not belong in front matter (the ledger owns lifecycle; remove it)"
+  done
+  [[ "$bad" -eq 0 ]]
+}
+
 cmd_matter() {
-  local fields="" all=0 json=0; local -a files=()
+  local fields="" all=0 json=0 check=0; local -a files=()
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --fields) fields="${2:-}"; [[ -n "$fields" ]] || die "--fields needs a comma list"; shift 2 ;;
       --all) all=1; shift ;;
       --json) json=1; shift ;;
+      --check) check=1; shift ;;
       -*) die "unknown matter option: $1" ;;
       *) files+=("$1"); shift ;;
     esac
@@ -1990,7 +2051,20 @@ cmd_matter() {
     [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
     local g; for g in "$dir"/[0-9]*.md; do [[ -e "$g" ]] && files+=("$g"); done
   fi
-  [[ "${#files[@]}" -gt 0 ]] || die "usage: seams matter [--fields a,b,c] [--all] [--json] <file...>"
+  [[ "${#files[@]}" -gt 0 ]] || die "usage: seams matter [--fields a,b,c] [--all] [--json] [--check] <file...>"
+  if [[ "$check" == 1 ]]; then
+    # Validate-only lint: everything record/state derivation needs, checkable
+    # BEFORE submitting for review — so format problems cost a lint run, not a
+    # review round. Exit 1 if any file fails.
+    local cf failed=0
+    for cf in "${files[@]}"; do
+      if [[ ! -f "$cf" ]]; then printf '%s\n  FAIL file not found\n' "$cf"; failed=1; continue; fi
+      printf '%s\n' "$cf"
+      if matter_check_file "$cf"; then printf '  ok\n'; else failed=1; fi
+    done
+    [[ "$failed" == 0 ]] || exit 1
+    return 0
+  fi
   local f k fmj obj
   if [[ "$json" == 1 ]]; then
     local out="[" first=1; local -a _ks=()

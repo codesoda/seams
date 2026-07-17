@@ -705,6 +705,57 @@ scenario_plan_only() {
   out="$(progress "$repo")"; assert_contains "$out" '## Shipped (1 committed)' "plan-only progress shipped"
 }
 
+# `seams matter --check` — validate-only front-matter lint (issue #7 ask.jsonl:
+# 'How can I validate required seam-plan front matter without writing it?').
+# Mechanical/format bounces become a lint run instead of a review round.
+scenario_matter_check() {
+  local repo out plan
+  repo="$(make_repo matter-check)"
+
+  # A CLI-authored plan and the fixture master plan both lint clean.
+  plan="$(write_plan "$repo" 0001 1)"
+  out="$( (cd "$repo" && "$SEAMS" matter --check docs/plans/master.md "$plan") 2>&1 )" || fail "clean artifacts must pass --check" "$out"
+  assert_contains "$out" "ok" "clean artifact reports ok"
+  assert_not_contains "$out" "FAIL" "clean artifacts produce no findings"
+
+  # Unclosed front matter fails.
+  printf -- '---\nartifact: seam_plan\n# no closing fence\n' >"$repo/.seams/matter-check/0002-CH-001-broken-plan.md"
+  out="$( (cd "$repo" && "$SEAMS" matter --check .seams/matter-check/0002-CH-001-broken-plan.md) 2>&1 )" && fail "unclosed front matter must fail --check"
+  assert_contains "$out" "close with a matching" "unclosed fence is named"
+
+  # Missing/invalid identity fields fail with one finding each.
+  cat >"$repo/.seams/matter-check/0003-CH-001-bad-plan.md" <<'BAD'
+---
+artifact: seam_plan
+issue: matter-check
+seam_id: "12"
+title: "Bad plan"
+tier: 9
+checklist_ids: ["bogus id"]
+seam_kind: exploratory
+---
+# Bad
+BAD
+  out="$( (cd "$repo" && "$SEAMS" matter --check .seams/matter-check/0003-CH-001-bad-plan.md) 2>&1 )" && fail "invalid identity fields must fail --check"
+  assert_contains "$out" "invalid or missing tier '9'" "tier finding"
+  assert_contains "$out" "seam_id must be a zero-padded 4-digit id" "seam_id finding"
+  assert_contains "$out" "must look like CH-001" "checklist id finding"
+  assert_contains "$out" "invalid seam_kind 'exploratory'" "seam_kind finding"
+
+  # Lifecycle fields smuggled into front matter are flagged.
+  yq --front-matter=process -i '.status = "approved" | .review_verdict = "approve"' "$plan"
+  out="$( (cd "$repo" && "$SEAMS" matter --check "$plan") 2>&1 )" && fail "lifecycle fields must fail --check"
+  assert_contains "$out" "lifecycle field 'status:'" "status flagged"
+  assert_contains "$out" "lifecycle field 'review_verdict:'" "review_verdict flagged"
+
+  # The lint never writes: bytes identical before/after a failing check.
+  local sum_before sum_after
+  sum_before="$(shasum "$plan")"
+  ( (cd "$repo" && "$SEAMS" matter --check "$plan") >/dev/null 2>&1 || true )
+  sum_after="$(shasum "$plan")"
+  assert_eq "$sum_after" "$sum_before" "--check never mutates the artifact"
+}
+
 # Handoff completion is bound to the live PR head (issue #7: 'Handoff evidence
 # is syntactic'). With verification on, `complete --source pr:N` must resolve
 # to an OPEN/MERGED PR whose head contains the recorded seam commit; the
@@ -946,6 +997,7 @@ scenario_set_plan_ordering
 scenario_plan_gates_and_implementation
 scenario_report_flow
 scenario_plan_only
+scenario_matter_check
 scenario_handoff_pr_binding
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
