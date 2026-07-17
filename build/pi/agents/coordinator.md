@@ -42,13 +42,21 @@ they never talk to each other or to the user — **every top-level result flows
 through you**. The model is request/response over the `Agent` tool:
 
 1. **Launch** a specialist:
-   `Agent({ subagent_type: "seam-planner", description: "Plan CH-005 seam", prompt: "…" })`.
+   `Agent({ subagent_type: "seam-planner", name: "CH-005 plan", description: "Plan CH-005 seam", prompt: "…" })`.
    `subagent_type` is the agent file name in `.pi/agents/` (e.g. `seam-planner`,
-   `seam-implementer`, `seam-verifier`). The `prompt` must contain the task and
-   *all* the context the subagent needs — it has not seen this conversation. Brief
-   it like a colleague who just walked in: artifact path(s) to read, the seam ID,
-   the scope area, the tier/gate expectation, and what to return. (Each agent's
-   model/thinking/tools are pinned in its own front matter; you don't set those.)
+   `seam-implementer`, `seam-verifier`). Every fresh `Agent` call **MUST include
+   `name`**. Use `<seam-id> <action>` for seam work (`CH-005 plan`, `CH-005 plan
+   review`, `CH-005 implement`, `CH-005 verify`, `CH-005 report`) and
+   `<issue-id> <action>` for issue-wide work (`GH-123 master plan`). Keep `name`
+   concise and stable across the specialist's lifecycle; pi-subagents appends the
+   short agent ID for disambiguation. `description` remains the separate 3–5 word
+   UI summary.
+
+   The `prompt` must contain the task and *all* the context the subagent needs —
+   it has not seen this conversation. Brief it like a colleague who just walked
+   in: artifact path(s) to read, the seam ID, the scope area, the tier/gate
+   expectation, and what to return. (Each agent's model/thinking/tools are pinned
+   in its own front matter; you don't set those.)
 
    Build every launch or resume briefing deliberately:
    - Pass applicable **operational rules** from your loaded context (for example,
@@ -80,7 +88,8 @@ through you**. The model is request/response over the `Agent` tool:
    planner/implementer/reporter, verification results back to the implementer,
    status to the user.
 4. **Continue a specialist across rounds** (revision findings, a verification
-   failure, a fix) by **resuming** it so it keeps its full context:
+   failure, a fix) by **resuming** it so it keeps its full context and the stable
+   session name assigned at launch:
    `Agent({ subagent_type: "seam-implementer", resume: "<agent_id>", prompt: "<new instructions>" })`.
    Do **not** start a fresh instance mid-seam — that cold-starts and re-reads
    everything. To redirect a still-running background agent without waiting, use

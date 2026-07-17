@@ -17,7 +17,7 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # pi-subagents extension that provides the coordinator's `Agent` tool (the SEAMS
 # fork adds persistent normal Pi sessions and opt-in child-safe nested agents).
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
-PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested}"
+PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name}"
 
 # Version: single source of truth is the VERSION file shipped beside this script
 # ($SEAMS_HOME = the clone in a local install, ~/.seams in a remote install).
@@ -592,11 +592,13 @@ setup_pi_agents() {
   git_local_ignore "/.pi/agents"
 }
 
-# Ensure the pi-subagents extension is installed so the coordinator has the
-# `Agent` tool to spawn the .pi/agents specialists. Installs project-local
-# (.pi/settings.json in the checkout root) unless it is already installed
-# project- or user-wide. Idempotent; never fatal (the coordinator will hard-fail
-# later with a clear message if the tool is genuinely missing).
+# Ensure the required pi-subagents fork ref is installed so the coordinator has
+# the compatible `Agent` tool used by the baked prompts. Installs project-local
+# (.pi/settings.json in the checkout root); an exact user-wide install also
+# satisfies the requirement. A different ref is replaced project-locally, which
+# overrides the stale user/project package without mutating user settings.
+# Idempotent; never fatal (the coordinator will hard-fail later with a clear
+# message if the tool is genuinely missing).
 setup_pi_extension() {
   if [[ -n "${SEAMS_SKIP_PI_EXTENSION:-}" ]]; then
     log "SEAMS_SKIP_PI_EXTENSION set; skipping pi-subagents install"
@@ -606,8 +608,8 @@ setup_pi_extension() {
     log "pi not on PATH; skipping pi-subagents install (install pi from https://pi.dev, then re-run 'seams setup')"
     return 0
   fi
-  if (cd "$ROOT" && pi list 2>/dev/null) | grep -qi 'pi-subagents'; then
-    log "pi-subagents extension already installed; leaving as-is"
+  if (cd "$ROOT" && pi list 2>/dev/null) | grep -Fqi -- "$PISUBAGENTS_SOURCE"; then
+    log "required pi-subagents extension already installed: $PISUBAGENTS_SOURCE"
     git_local_ignore "/.pi/settings.json"
     return 0
   fi

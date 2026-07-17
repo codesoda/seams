@@ -99,6 +99,9 @@ verify_common_setup() {
   grep -q '^# Approval Tiers' "$repo/.pi/agents/seam-planner.md" || fail "project config not baked into seam-planner.md"
   grep -q 'seams record' "$repo/.pi/agents/coordinator.md" || fail "durable record routing missing from baked coordinator"
   grep -q 'phase: plan_draft' "$repo/.pi/agents/coordinator.md" || fail "plan_draft phase routing missing from baked coordinator"
+  grep -q 'Every fresh `Agent` call.*MUST include' "$repo/.pi/agents/coordinator.md" || fail "deliberate subagent session naming requirement missing from baked coordinator"
+  grep -q 'name: "CH-005 plan"' "$repo/.pi/agents/coordinator.md" || fail "named Agent launch example missing from baked coordinator"
+  grep -q 'Use `<seam-id> <action>`' "$repo/.pi/agents/coordinator.md" || fail "subagent session naming convention missing from baked coordinator"
   grep -q 'The report is the research seam' "$repo/.pi/agents/coordinator.md" || fail "research-mode partial not baked into coordinator"
   grep -q 'Inquiry boundaries, not message boundaries' "$repo/.pi/agents/coordinator.md" || fail "inquiry-boundary guidance missing from baked coordinator"
   grep -q '{{@' "$repo/.pi/agents/coordinator.md" && fail "unbaked include marker in coordinator.md"
@@ -245,6 +248,42 @@ test_setup_hook_failure_fails_setup() {
   grep -qi "hook failed" /tmp/seams-scenario-hookfail.out || fail "expected 'hook failed' message" "$(cat /tmp/seams-scenario-hookfail.out)"
 }
 
+# A stale pi-subagents ref cannot satisfy prompts that require newer Agent tool
+# parameters. Setup must install the required ref project-locally so it overrides
+# an older user-wide or project-local package.
+test_stale_pi_subagents_ref_is_upgraded() {
+  local repo="$TMP_DIR/stale-pi-subagents" stub="$TMP_DIR/stale-pi-subagents-bin"
+  local args="$TMP_DIR/stale-pi-subagents-install-args.txt"
+  make_repo plain-no-plan "$repo" feat/stale-pi-subagents
+  seed_toml "$repo" stale-pi-subagents feat/stale-pi-subagents-
+  mkdir -p "$stub"
+  cat >"$stub/pi" <<'STUB'
+#!/usr/bin/env bash
+case "${1:-}" in
+  list)
+    echo '  git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested'
+    ;;
+  install)
+    printf '%s\n' "$*" >"$PI_ARGS_OUT"
+    ;;
+  *)
+    echo "unexpected pi command: $*" >&2
+    exit 2
+    ;;
+esac
+STUB
+  chmod +x "$stub/pi"
+
+  (cd "$repo" && env -u SEAMS_SKIP_PI_EXTENSION PI_ARGS_OUT="$args" PATH="$stub:$PATH" \
+    "$SEAMS" setup --no-worktree >/tmp/seams-scenario-pi-upgrade.out 2>&1) \
+    || fail "setup failed while upgrading stale pi-subagents" "$(cat /tmp/seams-scenario-pi-upgrade.out)"
+
+  assert_file "$args"
+  assert_eq "$(cat "$args")" \
+    "install -l git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name" \
+    "stale pi-subagents upgrade command"
+}
+
 # --help is a lean, agent-friendly command index with zero stderr; the full
 # prose lives behind `seams help --full`.
 test_lean_help() {
@@ -266,6 +305,7 @@ test_existing_plan
 test_already_setup_one_seam
 test_setup_hook_runs
 test_setup_hook_failure_fails_setup
+test_stale_pi_subagents_ref_is_upgraded
 test_lean_help
 
 echo "seams skill scenario tests passed"
