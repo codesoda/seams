@@ -8,7 +8,35 @@ dependencies into one PR and title it with the range (`0001–0002
 (CH-001–CH-002)`). The **seam number** (`NNNN`, from `.seams/{issue}/NNNN-…`)
 is the canonical per-PR id; the `CH-id` is context.
 
+## The base PR is the master-plan PR
+
+The **base PR** is opened right after the master plan is approved, from a
+commit whose diff is the approved plan document (`docs/plans/…`) — before any
+implementation seam. It is the stack's landing page:
+
+- **Title**: it reads like the top-level issue, not like a seam —
+  `{issue}: {issue title}` (e.g. `GH-605: Deterministic flusher backpressure`).
+  A human scanning the PR list sees the issue; hovering the stack list on the
+  base PR shows every child's title, merge state, and approval status.
+- **Diff**: the master-plan commit only. Implementation never rides the base.
+- **Body**: the full nested stack list plus the stack-wide context (plan link,
+  why the work exists). Children stay one-line thin because the base is rich.
+- **Merge target**: `main`. Every seam PR stacks on the base branch (directly
+  or on a sibling above it).
+
+The SEAMS ledger enforces the order: after human approval the master plan
+routes `commit → handoff` (`seams state` shows the records), and
+implementation seams unlock only once the base PR handoff is recorded.
+
 ## Title
+
+Base PR:
+
+```
+{issue}: {issue title}
+```
+
+Seam (child) PRs:
 
 ```
 Stack {issue}: {seam number/id} {descriptive title}
@@ -42,14 +70,15 @@ can read in under a minute; push anything longer into a collapsible block.
 Every stacked PR opens with its stack position. **Only the base PR carries the
 full nested stack list**; children reference their parent with one line.
 
-**Base PR** (merges into `main`) — full nested list, each child indented under
-its parent, `#NN` links so GitHub cross-links them:
+**Base PR** (the master-plan PR; merges into `main`) — full nested list, each
+child indented under its parent, `#NN` links so GitHub cross-links them (and
+hover shows each child's state/approval):
 
 ```markdown
 ### Stack · {issue}
-- **#NN — 0001 (CH-001): {title} ← this PR (base)**
-  - #NN — 0002 (CH-002): {title}
-    - #NN — 0003 (CH-003): {title}
+- **#NN — {issue}: {issue title} ← this PR (base: master plan)**
+  - #NN — 0001 (CH-001): {title}
+    - #NN — 0002 (CH-002): {title}
 ```
 
 Keep it current: when a later PR joins the stack, update the **base PR's list**
@@ -67,14 +96,16 @@ This is part of a PR stack based at #BASE; this PR merges into #PARENT.
 
 ## Sections — BASE PR
 
-The base is a seam PR *plus* the stack-wide context:
+The base PR carries the stack-wide context (its own diff is the plan document):
 
-1. **Stack list** — the full nested list above.
+1. **Stack list** — the full nested list above. Keep it current as every later
+   seam PR opens.
 2. **Plan / Ticket** — link the plan (`docs/plans/{date}-{slug}.md`), session
-   dir (`.seams/{issue}/`), and parent ticket if any.
+   dir (`.seams/{issue}/`), and parent ticket/issue.
 3. **Why this work exists** — the problem and the outcome the stack delivers,
    2–3 sentences.
-4. Then the standard seam sections below, for its own diff.
+4. **Review hotspots** — the empty case is expected and stated (`none — 0
+   source entities changed`, a plan/docs-only diff).
 
 ## Sections — every seam PR
 

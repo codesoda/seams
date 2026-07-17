@@ -115,9 +115,16 @@ TOML
 }
 
 approve_master() {
-  local repo="$1"
+  local repo="$1" sha
   record "$repo" docs/plans/master.md --outcome approved --source agent-session:mp-rev-1
   record "$repo" docs/plans/master.md --outcome approved --source discuss-session:mp-disc-1
+  # Publication: the approved plan is committed and opened as the issue-titled
+  # base PR before the session reaches master_plan_approved (PR verification
+  # is off in these hermetic scenarios).
+  record "$repo" docs/plans/master.md --outcome committing --source agent-session:mp-gh-1
+  sha="$(checkpoint_commit "$repo" 'docs: master plan (base PR)')"
+  record "$repo" docs/plans/master.md --outcome committed --source "commit:$sha"
+  record "$repo" docs/plans/master.md --outcome complete --source pr:1
 }
 
 # Seam artifacts carry static identity metadata only — no lifecycle fields.
@@ -414,8 +421,24 @@ scenario_master_gates_and_digest() {
   assert_eq "$(state_field "$repo" stage)" master_plan_human_blocked "failed discuss blocks durably"
 
   record "$repo" docs/plans/master.md --outcome approved --source discuss-session:disc-1
-  assert_eq "$(state_field "$repo" phase)" seams_in_progress "approved master phase"
-  assert_eq "$(state_field "$repo" stage)" fresh_seam "approved master fresh seam"
+
+  # Publication gate: the approved plan routes to the base-PR lifecycle —
+  # commit the plan document, then open the issue-titled base PR.
+  assert_eq "$(state_field "$repo" phase)" base_pr "approved master routes to base-PR publication"
+  assert_eq "$(state_field "$repo" stage)" commit "approved master awaits the plan commit"
+  out="$(state_out "$repo")"
+  assert_contains "$out" "base PR" "next action names the base PR"
+  assert_contains "$out" "master-plan (base PR) commit" "legal records use master-plan commit wording"
+  record "$repo" docs/plans/master.md --outcome committing --source agent-session:gh-0
+  assert_eq "$(state_field "$repo" stage)" commit_reconcile "master-plan commit intent is durable"
+  checksum="$(checkpoint_commit "$repo" 'docs: master plan')"
+  record "$repo" docs/plans/master.md --outcome committed --source "commit:$checksum"
+  assert_eq "$(state_field "$repo" stage)" handoff "recorded master-plan commit routes base-PR handoff"
+  out="$(state_out "$repo")"
+  assert_contains "$out" "issue-titled base PR" "handoff next action names the issue-titled base PR"
+  record "$repo" docs/plans/master.md --outcome complete --source pr:1
+  assert_eq "$(state_field "$repo" phase)" seams_in_progress "published master phase"
+  assert_eq "$(state_field "$repo" stage)" fresh_seam "published master fresh seam"
 
   # Recording never mutates the artifact.
   checksum="$(shasum "$master")"

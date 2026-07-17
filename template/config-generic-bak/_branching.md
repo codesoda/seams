@@ -11,6 +11,10 @@ git checkout -b feat/{issue}-{short-slug} origin/main
 
 After a seam PR is merged, start the next seam from fresh `origin/main` again. Do not stack branches by default.
 
+The **base PR** (the issue-titled master-plan PR, opened at plan approval on
+its own base branch) exists in both modes. Non-stacked seam PRs still target
+`main`, but every seam PR is listed in the base PR's nested stack list.
+
 ## When to Stack
 
 Stacking is the exception, not the default. Use it when:
@@ -21,11 +25,13 @@ Stacking is the exception, not the default. Use it when:
 
 When stacking:
 
-1. Implement Seam A on a branch from `origin/main`.
+1. Implement Seam A on a branch cut from the **base branch** (the master-plan
+   base PR's branch); Seam A's PR targets the base branch.
 2. Push a draft PR for Seam A.
 3. Branch off Seam A's branch for Seam B.
 4. Push a draft PR for Seam B.
-5. When Seam A merges, rebase Seam B onto `origin/main`.
+5. When the base PR merges, rebase Seam A onto `origin/main`; when Seam A
+   merges, rebase Seam B onto `origin/main`.
 
 Track the stack reference in the plan (e.g., `#444 -> #446 -> #447`).
 

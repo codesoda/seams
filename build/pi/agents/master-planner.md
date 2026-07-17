@@ -258,7 +258,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes. Once approved it is committed on the base branch and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
 
 ## The Execution Loop
 

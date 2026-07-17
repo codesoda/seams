@@ -11,6 +11,11 @@ git checkout -b feat/gh364-{checklist-id}-{short-slug} origin/main
 
 After a seam PR merges, start the next seam from fresh `origin/main`. Do not stack by default.
 
+The **base PR** (the issue-titled master-plan PR, opened at plan approval on
+its own base branch) exists in both modes. Non-stacked seam PRs still target
+`main`, but every seam PR is listed in the base PR's nested stack list — the
+base PR is the landing page for the whole body of work.
+
 ## When to Stack
 
 Stack only when:
@@ -21,13 +26,15 @@ Stack only when:
 
 When stacking:
 
-1. Implement Seam A on a branch from `origin/main`.
+1. Implement Seam A on a branch cut from the **base branch** (the master-plan
+   base PR's branch); Seam A's PR targets the base branch.
 2. Push a draft PR for Seam A.
 3. Branch off Seam A's branch for Seam B.
 4. Push a draft PR for Seam B.
-5. When Seam A merges, rebase Seam B onto `origin/main`.
+5. When the base PR merges, rebase Seam A onto `origin/main`; when Seam A
+   merges, rebase Seam B onto `origin/main`.
 
-Track the stack reference in the plan (e.g., `#444 -> #446 -> #447`).
+Track the stack in the **base PR's** nested stack list (e.g., `#444 -> #446 -> #447`).
 
 ## Show the Stack in Each PR Body
 

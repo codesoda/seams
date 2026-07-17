@@ -1210,6 +1210,13 @@ artifact_stage() {
         if lc_human_blocked_current; then STAGE=master_plan_human_blocked
         elif lc_human_changes_current; then STAGE=master_plan_revision
         else STAGE=master_plan_human_review; fi
+      # Publication: the approved plan is committed and opened as the
+      # issue-titled BASE PR before seams begin — every seam PR stacks on it,
+      # and the base PR carries the full stack list. Once recorded, later plan
+      # edits reopen review (digest binding) but never re-demand a base PR.
+      elif [[ -z "$LC_COMMIT_SHA" ]]; then
+        if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
+      elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
       else STAGE=master_plan_approved; fi ;;
     seam_plan)
       if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
@@ -1312,18 +1319,27 @@ legal_records() {
       printf 'implementation|verified||agent-session:<planner-session-id>|the reviewed plan-only update has been applied and checked\n'
       ;;
     commit)
-      printf 'commit|committing||agent-session:<github-session-id>|a seam commit is about to be created (restart-safe intent)\n'
-      printf 'commit|committed||commit:<sha>|the seam commit exists; record its SHA\n'
+      if [[ "$kind" == "master_plan" ]]; then
+        printf 'commit|committing||agent-session:<github-session-id>|the master-plan (base PR) commit is about to be created (restart-safe intent)\n'
+        printf 'commit|committed||commit:<sha>|the master-plan commit exists on the base branch; record its SHA\n'
+      else
+        printf 'commit|committing||agent-session:<github-session-id>|a seam commit is about to be created (restart-safe intent)\n'
+        printf 'commit|committed||commit:<sha>|the seam commit exists; record its SHA\n'
+      fi
       ;;
     commit_reconcile)
       printf 'commit|committed||commit:<sha>|reconcile the in-progress commit by recording its SHA\n'
       ;;
     handoff)
-      printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
-      if [[ "$kind" == "seam_report" ]]; then
+      if [[ "$kind" == "master_plan" ]]; then
+        printf 'handoff|complete||pr:<base-pr-url-or-number>|the issue-titled base PR from the master-plan commit is open (verified live via gh; the record binds to the PR head)\n'
+        printf '%s|changes_requested||agent-session:<reviewer-session-id>|review feedback reopens the master plan\n' "$rev_rec"
+      elif [[ "$kind" == "seam_report" ]]; then
+        printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
         printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|CI/review feedback requires a code fix; reopens implementation\n' "$rev_rec"
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|CI/review feedback requires only report revisions\n' "$rev_rec"
       else
+        printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
         printf '%s|changes_requested||agent-session:<reviewer-session-id>|CI/review feedback reopens this plan-only seam\n' "$rev_rec"
       fi
       ;;
@@ -1448,12 +1464,18 @@ cmd_record() {
   # requires the approved plan; approval is the key that unlocks writing code.
   if [[ "$TOML_WORKFLOW" == "spike-first" && "$artifact_kind" != "master_plan" \
         && "$(fm_get "$file" '.seam_kind')" != "research" ]]; then
-    local mp_approved=0
+    local mp_approved=0 mp_stage=""
     if [[ -n "$configured_abs" ]]; then
       artifact_stage "$root" "${configured_abs#"$canonical_root"/}"
+      mp_stage="$STAGE"
       [[ "$STAGE" == "master_plan_approved" ]] && mp_approved=1
     fi
-    [[ "$mp_approved" == 1 ]] || die "the draft master plan hosts research seams only; implementation seams need the approved master plan (submit the draft for review first)"
+    if [[ "$mp_approved" != 1 ]]; then
+      case "$mp_stage" in
+        commit|commit_reconcile|handoff) die "the master plan is approved but not yet published: commit it and open the issue-titled base PR (run 'seams state' for the exact records) before implementation seams" ;;
+        *) die "the draft master plan hosts research seams only; implementation seams need the approved master plan (submit the draft for review first)" ;;
+      esac
+    fi
   fi
 
   artifact_stage "$root" "$rel"
@@ -2095,6 +2117,14 @@ run_state() {
           stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
         master_plan_approved) ;;
+        commit|commit_reconcile|handoff)
+          # Publication: approved plan → plan commit → issue-titled base PR.
+          phase="base_pr"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
+          case "$STAGE" in
+            commit) next_action="Publish the approved master plan: record commit intent, commit the plan document on the base branch, then record its SHA — that commit is the diff of the issue-titled base PR." ;;
+            commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress master-plan commit, then record its SHA." ;;
+            handoff) next_action="Open the issue-titled base PR from the master-plan commit (it carries the full nested stack list and stack-wide context; every seam PR stacks on it), then record complete with --source pr:<url>." ;;
+          esac ;;
       esac
     fi
   fi

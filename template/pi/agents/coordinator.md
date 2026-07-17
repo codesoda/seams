@@ -255,8 +255,20 @@ The master plan (`docs/plans/…`) must exist and be approved before seams begin
    session's explicit approval verdict, immediately run the
    `seams record <master-plan> --outcome approved --source discuss-session:<session-id>`
    command shown by `seams state`.
-6. Rerun `seams state`; it must show `phase: seams_in_progress` before carving the
-   first seam. Tell the user the plan is approved and recorded, then continue.
+6. Rerun `seams state`; the approved plan routes to `phase: base_pr` (below).
+   Only after the base PR is recorded does state show `phase: seams_in_progress`
+   — required before carving the first seam.
+
+### phase: base_pr → Publish the Plan as the Base PR
+
+The approved master plan is committed and opened as the **issue-titled base
+PR** before any implementation seam — it is the stack's landing page (full
+nested stack list, stack-wide context), and every seam PR stacks on it. Launch
+`seam-github` with `base_pr_request`, the master-plan path, and the exact
+record commands from `seams state` (`committing` → `committed` → `complete
+--source pr:<url>`; the CLI verifies the PR live and binds the record to its
+head). It records all three itself; when state shows `seams_in_progress`, tell
+the user the plan shipped as the base PR and continue.
 
 ### phase: plan_draft → Burn-Up (Research) Mode
 
