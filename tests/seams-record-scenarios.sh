@@ -252,6 +252,29 @@ scenario_verify_and_evidence() {
   out="$(tail -1 "$repo/.seams/verify-flow/records/ledger.jsonl")"
   assert_contains "$out" "\"evidence\":\".seams/verify-flow/evidence/$rid.log\"" "ledger stores the evidence path"
   assert_contains "$out" '"evidence_digest":"' "ledger stores the evidence digest"
+
+  # `seams record --show` — evidence audit: outcomes mapped to sources, digest
+  # currency, and evidence integrity. Read-only.
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )" || fail "record --show failed"
+  assert_contains "$out" "# Record audit — $rel" "audit header names the artifact"
+  assert_contains "$out" 'plan_review:approved' "audit lists the review record"
+  assert_contains "$out" 'implementation:verified' "audit lists the verified record"
+  assert_contains "$out" 'source: verifier-session:v1' "audit maps outcome to source"
+  assert_contains "$out" 'artifact digest: current' "audit marks digest-current records"
+  assert_contains "$out" "evidence: .seams/verify-flow/evidence/$rid.log — resolvable, digest intact" "audit verifies the evidence file"
+
+  # Tampering with the evidence file is visible in the audit.
+  printf 'tampered\n' >>"$repo/.seams/verify-flow/evidence/$rid.log"
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )"
+  assert_contains "$out" 'TAMPERED (digest mismatch)' "audit flags tampered evidence"
+
+  # A missing evidence file is visible too.
+  rm "$repo/.seams/verify-flow/evidence/$rid.log"
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )"
+  assert_contains "$out" 'MISSING (file not found)' "audit flags missing evidence"
+
+  # --show is strictly read-only: mixing it with record options is refused.
+  expect_fail "--show with --outcome" bash -c 'cd "$1" && "$2" record --show "$3" --outcome approved --source agent-session:x' _ "$repo" "$SEAMS" "$rel"
 }
 
 scenario_digest_and_staleness() {

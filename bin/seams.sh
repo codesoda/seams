@@ -278,7 +278,8 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   render    expand a template's {{@includes}} to stdout
   matter    print artifact front matter [--fields a,b] [--all] [--json]
             or lint it without writing [--check]
-  record    record a durable workflow outcome (the one mutating command)
+  record    record a durable workflow outcome (the one mutating command);
+            --show <artifact> audits all records + evidence (read-only)
   feedback  full review-round history for one artifact (all rounds + details)
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
@@ -330,6 +331,10 @@ Usage:
                         --details is required for changes_requested and
                         approved_with_notes: inline feedback (\n for line
                         breaks) the next agent acts on, stored in the record
+  seams record --show <artifact>
+                        Read-only evidence audit: every record for the
+                        artifact with its source, digest currency, bound SHA,
+                        and evidence-file integrity (resolvable / tampered)
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
                     --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]
                         Author a seam plan/report in one pass: front matter from
@@ -1478,14 +1483,63 @@ record_append() {
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
 
+# seams record --show <artifact> — the evidence-audit view: every ledger
+# record for one artifact mapped to its source, digest currency, bound SHA,
+# and evidence file (resolvable? digest still matching?). Issue #7 ask.jsonl
+# (GH-909): a reviewer verifying recorded approvals and their claimed evidence
+# had no query surface — records existed but nothing mapped outcomes to their
+# sources. Read-only.
+cmd_record_show() {
+  local requested="$1" root rel lf cur recs n i
+  [[ -n "$requested" ]] || die "usage: seams record --show <artifact>"
+  root="$(project_root)"
+  rel="$(resolve_artifact_rel "$root" "$requested")"
+  lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || { printf '# Record audit — %s\n\nNo records ledger yet.\n' "$rel"; return 0; }
+  cur="$(sha256_file "$root/$rel" 2>/dev/null || true)"
+  recs="$(ART="$rel" yq ea -p json -o json -I0 '[.] | map(select(.artifact == strenv(ART)))' "$lf" 2>/dev/null || printf '[]')"
+  n="$(printf '%s' "$recs" | yq -p json 'length' 2>/dev/null || printf 0)"
+  printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
+  [[ "$n" -eq 0 ]] && return 0
+  local ts record role outcome target source sha digest evidence evdigest details dstate estate dl
+  for ((i=0; i<n; i++)); do
+    ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
+    record="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].record // \"\"")"
+    role="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].role // \"\"")"
+    outcome="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].outcome // \"\"")"
+    target="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].target // \"\"")"
+    source="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].source // \"\"")"
+    sha="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].sha // \"\"")"
+    digest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    evidence="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence // \"\"")"
+    evdigest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence_digest // \"\"")"
+    details="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].details // \"\" | length")"
+    dstate="stale (artifact edited since)"
+    [[ -n "$digest" && "$digest" == "$cur" ]] && dstate="current"
+    printf '\n%2d. %s  %s:%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}"
+    printf '    role: %-22s source: %s\n' "$role" "$source"
+    printf '    artifact digest: %s\n' "$dstate"
+    [[ -n "$sha" && "$sha" != "null" ]] && printf '    bound sha: %s\n' "$sha"
+    if [[ -n "$evidence" && "$evidence" != "null" ]]; then
+      if [[ ! -f "$root/$evidence" ]]; then estate="MISSING (file not found)"
+      elif [[ -n "$evdigest" && "$evdigest" != "null" && "$(sha256_file "$root/$evidence" 2>/dev/null)" != "$evdigest" ]]; then estate="TAMPERED (digest mismatch)"
+      else estate="resolvable, digest intact"; fi
+      printf '    evidence: %s — %s\n' "$evidence" "$estate"
+    fi
+    [[ -n "$details" && "$details" != "0" ]] && printf '    details: %s chars (read them with: seams feedback %s)\n' "$details" "$rel"
+  done
+  return 0
+}
+
 # seams record <artifact> --outcome <value> --source <structured-evidence>
 # The one mutating durable-state command. The CLI infers the record type from
 # the artifact and its current ledger stage; it rejects any outcome/source
 # combination that is not legal right now and prints the commands that are.
 cmd_record() {
-  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest=""
+  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest="" show=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
+      --show) show=1; shift ;;
       --outcome) outcome="${2:-}"; shift 2 ;;
       --target)  target="${2:-}"; shift 2 ;;
       --source)  source="${2:-}"; shift 2 ;;
@@ -1496,6 +1550,10 @@ cmd_record() {
       *) [[ -z "$requested" ]] || die "record takes exactly one artifact"; requested="$1"; shift ;;
     esac
   done
+  if [[ "$show" == 1 ]]; then
+    [[ -z "$outcome$target$source$details$evidence" ]] || die "--show is read-only and takes no other record options"
+    cmd_record_show "$requested"; return 0
+  fi
   [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] --source <structured-evidence>"
   case "$target" in ""|implementation|report) ;; *) die "--target must be implementation|report" ;; esac
 
