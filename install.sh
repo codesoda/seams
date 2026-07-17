@@ -24,6 +24,32 @@ fetch() {
   fi
 }
 
+# fetch_ok: like fetch but returns non-zero instead of dying (optional files).
+fetch_ok() {
+  local url="$1" out="$2"
+  if command -v curl >/dev/null 2>&1; then curl -fsSL "$url" -o "$out" 2>/dev/null
+  elif command -v wget >/dev/null 2>&1; then wget -qO "$out" "$url" 2>/dev/null
+  else return 1; fi
+}
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | awk '{print $1}'
+  else return 1; fi
+}
+
+# gen_checksums <repo-root> <manifest> → stdout: "<sha256>  <path>" per manifest
+# entry. Committed as checksums.txt so remote installs can verify downloads.
+gen_checksums() {
+  local root="$1" manifest="$2" rel
+  while IFS= read -r rel; do
+    rel="${rel%$'\r'}"
+    [[ -z "$rel" || "$rel" == \#* ]] && continue
+    [[ -f "$root/$rel" ]] || die "manifest names a missing file: $rel"
+    printf '%s  %s\n' "$(sha256_of "$root/$rel")" "$rel"
+  done < "$manifest"
+}
+
 # ── Detect install mode ──────────────────────────────────────────────────────
 # local: running from a cloned repo (symlink ~/.seams back to the clone — live
 #        editing). remote: piped via `curl … | bash` (download per manifest.txt).
@@ -58,11 +84,15 @@ if [[ "$MODE" == "local" ]]; then
     chmod +x "$REPO/build.sh" 2>/dev/null || true
     if bash "$REPO/build.sh"; then log "ran build.sh (rendered shared partials -> build/)"; fi
   fi
-  # Keep manifest.txt in sync with this checkout so curl installs match.
+  # Keep manifest.txt + checksums.txt in sync with this checkout so curl
+  # installs match and can verify their downloads.
   if [[ -f "$REPO/bin/gen-manifest.sh" ]]; then
     chmod +x "$REPO/bin/gen-manifest.sh" 2>/dev/null || true
     if bash "$REPO/bin/gen-manifest.sh" > "$REPO/manifest.txt"; then
       log "regenerated manifest.txt ($(grep -c . "$REPO/manifest.txt") files)"
+    fi
+    if gen_checksums "$REPO" "$REPO/manifest.txt" > "$REPO/checksums.txt"; then
+      log "regenerated checksums.txt ($(grep -c . "$REPO/checksums.txt") entries)"
     fi
   fi
   chmod +x "$REPO/bin/seams.sh" "$REPO/install.sh" 2>/dev/null || true
@@ -73,22 +103,95 @@ if [[ "$MODE" == "local" ]]; then
   ln -sfn "$REPO/install.sh"   "$SEAMS_HOME/install.sh"
   [[ -f "$REPO/VERSION" ]] && ln -sfn "$REPO/VERSION" "$SEAMS_HOME/VERSION"
   [[ -f "$REPO/manifest.txt" ]] && ln -sfn "$REPO/manifest.txt" "$SEAMS_HOME/manifest.txt"
+  [[ -f "$REPO/checksums.txt" ]] && ln -sfn "$REPO/checksums.txt" "$SEAMS_HOME/checksums.txt"
   log "symlinked ~/.seams/{bin/seams.sh,template,build,VERSION,install.sh,manifest.txt} -> clone"
 else
+  # Remote install: integrity by construction (issue #7) —
+  #   1. pin the mutable ref to a commit SHA so every file comes from ONE
+  #      immutable snapshot (no file-by-file skew while the ref moves);
+  #   2. download everything into a STAGING dir, never the live ~/.seams;
+  #   3. verify each file against the snapshot's committed checksums.txt;
+  #   4. swap the verified payload into place, with rollback on failure.
+  if [[ -z "${SEAMS_RAW_BASE:-}" && ! "$SEAMS_REF" =~ ^[0-9a-f]{40}$ ]]; then
+    api="https://api.github.com/repos/$SEAMS_REPO/commits/$SEAMS_REF"
+    pin_tmp="$(mktemp)"
+    if fetch_ok "$api" "$pin_tmp"; then
+      sha="$(sed -n 's/^[[:space:]]*"sha"[[:space:]]*:[[:space:]]*"\([0-9a-f]\{40\}\)".*/\1/p' "$pin_tmp" | head -1)"
+      if [[ -n "$sha" ]]; then
+        RAW_BASE="https://raw.githubusercontent.com/$SEAMS_REPO/$sha"
+        log "pinned ref '$SEAMS_REF' -> $sha"
+      else
+        log "WARNING: could not parse a commit SHA for '$SEAMS_REF'; installing from the mutable ref (file-level skew possible)"
+      fi
+    else
+      log "WARNING: could not resolve '$SEAMS_REF' via the GitHub API; installing from the mutable ref (file-level skew possible)"
+    fi
+    rm -f "$pin_tmp"
+  fi
   log "remote install from: $RAW_BASE"
-  fetch "$RAW_BASE/manifest.txt" "$SEAMS_HOME/manifest.txt"
+
+  STAGING="$(mktemp -d "${TMPDIR:-/tmp}/seams-install.XXXXXX")"
+  trap 'rm -rf "$STAGING"' EXIT
+  fetch "$RAW_BASE/manifest.txt" "$STAGING/manifest.txt"
+  have_checksums=0
+  if fetch_ok "$RAW_BASE/checksums.txt" "$STAGING/checksums.txt"; then have_checksums=1
+  else log "WARNING: no checksums.txt at this ref; skipping download verification"; fi
+
   count=0
   while IFS= read -r rel; do
     rel="${rel%$'\r'}"
     [[ -z "$rel" || "$rel" == \#* ]] && continue
-    dest="$SEAMS_HOME/$rel"
+    case "$rel" in /*|*..*) die "unsafe path in manifest: $rel" ;; esac
+    dest="$STAGING/payload/$rel"
     mkdir -p "$(dirname "$dest")"
     fetch "$RAW_BASE/$rel" "$dest"
     count=$((count + 1))
-  done < "$SEAMS_HOME/manifest.txt"
-  chmod +x "$SEAMS_HOME/bin/seams.sh" 2>/dev/null || true
-  [[ -f "$SEAMS_HOME/install.sh" ]] && chmod +x "$SEAMS_HOME/install.sh" 2>/dev/null || true
-  log "downloaded $count files into $SEAMS_HOME"
+  done < "$STAGING/manifest.txt"
+
+  if [[ "$have_checksums" == 1 ]]; then
+    command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 \
+      || die "checksums.txt is present but neither sha256sum nor shasum is installed"
+    verified=0
+    while IFS= read -r rel; do
+      rel="${rel%$'\r'}"
+      [[ -z "$rel" || "$rel" == \#* ]] && continue
+      want="$(awk -v p="$rel" '$2 == p {print $1; exit}' "$STAGING/checksums.txt")"
+      [[ -n "$want" ]] || die "no checksum entry for $rel — refusing an unverifiable install"
+      got="$(sha256_of "$STAGING/payload/$rel")"
+      [[ "$got" == "$want" ]] || die "checksum mismatch for $rel (corrupt or skewed download) — nothing was installed"
+      verified=$((verified + 1))
+    done < "$STAGING/manifest.txt"
+    log "verified $verified files against checksums.txt"
+  fi
+  chmod +x "$STAGING/payload/bin/seams.sh" 2>/dev/null || true
+  [[ -f "$STAGING/payload/install.sh" ]] && chmod +x "$STAGING/payload/install.sh" 2>/dev/null || true
+
+  # Swap the verified payload in. Only manifest-managed top-level entries are
+  # touched (user state like ~/.seams/archive is never in the manifest). The
+  # previous payload is kept in .previous until the swap fully succeeds, then
+  # removed; on a failed swap it is restored.
+  entries="$(cd "$STAGING/payload" && ls -1A)"
+  PREV="$SEAMS_HOME/.previous"
+  rm -rf "$PREV"; mkdir -p "$PREV"
+  rollback() {
+    local e
+    for e in $entries; do
+      [[ -e "$PREV/$e" ]] || continue
+      rm -rf "${SEAMS_HOME:?}/$e"
+      mv "$PREV/$e" "$SEAMS_HOME/$e" 2>/dev/null || true
+    done
+    die "install swap failed — previous installation restored"
+  }
+  for e in $entries; do
+    if [[ -e "$SEAMS_HOME/$e" || -L "$SEAMS_HOME/$e" ]]; then
+      mv "$SEAMS_HOME/$e" "$PREV/$e" || rollback
+    fi
+    mv "$STAGING/payload/$e" "$SEAMS_HOME/$e" || rollback
+  done
+  mv "$STAGING/manifest.txt" "$SEAMS_HOME/manifest.txt" || rollback
+  [[ "$have_checksums" == 1 ]] && { mv "$STAGING/checksums.txt" "$SEAMS_HOME/checksums.txt" || true; }
+  rm -rf "$PREV"
+  log "downloaded and installed $count files into $SEAMS_HOME"
 fi
 
 # User-facing command: ~/.local/bin/seams -> ~/.seams/bin/seams.sh (both modes).
