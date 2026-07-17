@@ -48,8 +48,9 @@ Strategy** below as authoritative parts of this prompt. Start from the master
 plan's cited constraints, then read root `AGENTS.md` and follow its routing to the
 area-specific instruction files for the touched slice. Read each applicable
 source once and reuse it across revision rounds unless scope or source changes.
-Cite consulted instruction paths and their applicable constraints in the seam
-plan's Discovery Summary or relevant decision/change section. Skim prior seams'
+Cite an instruction path only where its constraint shapes a specific decision or
+change, inside that section — the Discovery Summary reports findings and
+surprises, never an inventory of what you read. Skim prior seams'
 front matter first (full bodies only when a dependency needs it).
 
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
@@ -100,6 +101,12 @@ tier/gate expectation):
    review coherence. If it starts to bundle separable work, split it.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
+   **Directional check before detail**: if the master plan leaves a
+   human-visible directional choice unresolved for this slice (exposure
+   surface, data scope, UX shape, decommission-vs-keep), surface it to the
+   coordinator for human direction **before** writing full plan detail. A
+   fully-detailed Tier 3 plan superseded at the human gate is the expensive
+   failure mode — direction first, detail second.
 6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
    validated flags (the CLI composes closed YAML, so you never hand-write it) and
    the body streams from stdin as a heredoc:
@@ -130,8 +137,10 @@ instead of three): Is this the *smallest* slice that still compiles, tests, and
 reviews on its own — can anything be deferred to a later seam? Is the tier right
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
 Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
-matter complete and consistent with the body, leaving zero architecture decisions
-for the implementer? Fix any gap before the first send.
+matter consistent with the body (the CLI owns field completeness), leaving zero
+architecture decisions for the implementer? Is the body free of transcribed
+implementations, reading-list discovery, and rationale stated more than once
+(per **Writing Style** / **Seam Plan Format**)? Fix any gap before the first send.
 
 When the coordinator re-invokes you with a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): address every numbered finding, re-scan
@@ -359,13 +368,14 @@ Full tier evidence and gate requirements live in `Tier Rationale and Gates` belo
 
 ### Discovery Summary
 
-What was investigated and found:
+Findings only — what a reviewer or implementer needs and could not guess:
 
-- Files and functions read.
 - What is already in place vs what needs to change.
 - Surprises — things differing from plan assumptions.
 
 Be concrete. "The auth handler already uses canonical user_id lookups" is useful; "I looked at the auth code" is not.
+
+**Not a reading list.** Do not inventory the files, instruction docs, or AGENTS.md routing you consulted — consulting them is assumed. Cite an instruction path only inside the specific decision or change its constraint shapes.
 
 ### Design Decisions
 
@@ -376,6 +386,8 @@ For each non-trivial architecture or approach choice:
 - **Rationale** — why this over others. Cite constraints, existing patterns, risk trade-offs, or codebase evidence.
 
 Not optional. If only one reasonable approach, say so and why others were ruled out. "Seemed cleaner" is not acceptable.
+
+Options-considered is for choices a reviewer could plausibly contest. For an obvious call, one line ("only reasonable approach because X") — don't construct straw-man alternatives to fill the format.
 
 Example decisions: cache per-struct vs per-call; error mapped to `Ok(None)` vs a `NotFound` variant; timeout via `tokio::time::timeout` vs `reqwest::RequestBuilder::timeout`; trait impl on struct A vs B; new file vs extending existing.
 
@@ -391,6 +403,8 @@ For each file or module that changes:
 - Which checklist item it advances.
 
 Group by domain (schema, auth, API routes, tests) when a seam spans areas.
+
+**Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
 ### Proposed Plan Changes
 
@@ -495,8 +509,9 @@ in **Tier Rationale and Gates** below.
 
 ## Discovery Summary
 
-List concrete files, functions, and docs read. State what exists, what is missing,
-and surprises that change the approach. *(Tier 1/2: 1-3 lines.)*
+Findings and surprises only — what exists, what is missing, what differs from
+plan assumptions. Not a reading list of files or instruction docs consulted.
+*(Tier 1/2: 1-3 lines.)*
 
 ## Seam Boundary
 
@@ -526,8 +541,10 @@ acceptable). *(Tier 1/2: only real choices; skip when one approach is obvious.)*
 
 ## Proposed Code Changes
 
-Group by file or domain. Include exact symbols, signatures, and data shape. A
-complete plan leaves zero architecture decisions for the implementer.
+Group by file or domain. Pin the contract — exact symbols, signatures, data
+shapes, invariants — without transcribing full implementations (verbatim code
+only where exactness is the safety mechanism). A complete plan leaves zero
+architecture decisions for the implementer.
 
 ## Production Deploy Safety
 
@@ -632,6 +649,8 @@ created_by: seam_planner
 created_at: "YYYY-MM-DD"
 ---
 ```
+
+Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
 
 `checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
@@ -818,6 +837,16 @@ the code makes obvious.
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
 
+**One home per fact.** Each rationale lives in exactly one section and is
+referenced from everywhere else ("per Design Decision 3"), never restated.
+Front matter never repeats the body; code comments proposed in a plan don't
+re-argue the plan's decisions; a report never re-narrates the plan.
+
+**Every sentence is a claim the reviewer must verify.** Extra prose is not
+free color — it is review surface, and inaccurate side-claims cost whole
+revision rounds. Prefer fewer, load-bearing sentences. Sections with nothing
+to say are one line ("None" / "Unchanged from plan").
+
 **Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
@@ -829,6 +858,9 @@ Reference shared rules and project config **by name** — **Approval Tiers**,
   Design Decisions, full risk matrix, and the Tier 3 Callout.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
+Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
+lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
+length belongs in the sections carrying the risk, not spread evenly.
 
 {{@config/_tiers.md}}
 

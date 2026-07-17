@@ -50,8 +50,9 @@ in **Tier Rationale and Gates** below.
 
 ## Discovery Summary
 
-List concrete files, functions, and docs read. State what exists, what is missing,
-and surprises that change the approach. *(Tier 1/2: 1-3 lines.)*
+Findings and surprises only — what exists, what is missing, what differs from
+plan assumptions. Not a reading list of files or instruction docs consulted.
+*(Tier 1/2: 1-3 lines.)*
 
 ## Seam Boundary
 
@@ -81,8 +82,10 @@ acceptable). *(Tier 1/2: only real choices; skip when one approach is obvious.)*
 
 ## Proposed Code Changes
 
-Group by file or domain. Include exact symbols, signatures, and data shape. A
-complete plan leaves zero architecture decisions for the implementer.
+Group by file or domain. Pin the contract — exact symbols, signatures, data
+shapes, invariants — without transcribing full implementations (verbatim code
+only where exactness is the safety mechanism). A complete plan leaves zero
+architecture decisions for the implementer.
 
 ## Production Deploy Safety
 

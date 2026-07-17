@@ -37,8 +37,9 @@ Strategy** below as authoritative parts of this prompt. Start from the master
 plan's cited constraints, then read root `AGENTS.md` and follow its routing to the
 area-specific instruction files for the touched slice. Read each applicable
 source once and reuse it across revision rounds unless scope or source changes.
-Cite consulted instruction paths and their applicable constraints in the seam
-plan's Discovery Summary or relevant decision/change section. Skim prior seams'
+Cite an instruction path only where its constraint shapes a specific decision or
+change, inside that section — the Discovery Summary reports findings and
+surprises, never an inventory of what you read. Skim prior seams'
 front matter first (full bodies only when a dependency needs it).
 
 You are **bounded** to this seam's plan lifecycle: the coordinator may re-invoke
@@ -70,6 +71,12 @@ tier/gate expectation):
    review coherence. If it starts to bundle separable work, split it.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
+   **Directional check before detail**: if the master plan leaves a
+   human-visible directional choice unresolved for this slice (exposure
+   surface, data scope, UX shape, decommission-vs-keep), surface it to the
+   coordinator for human direction **before** writing full plan detail. A
+   fully-detailed Tier 3 plan superseded at the human gate is the expensive
+   failure mode — direction first, detail second.
 6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
    validated flags (the CLI composes closed YAML, so you never hand-write it) and
    the body streams from stdin as a heredoc:
@@ -100,8 +107,10 @@ instead of three): Is this the *smallest* slice that still compiles, tests, and
 reviews on its own — can anything be deferred to a later seam? Is the tier right
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
 Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
-matter complete and consistent with the body, leaving zero architecture decisions
-for the implementer? Fix any gap before the first send.
+matter consistent with the body (the CLI owns field completeness), leaving zero
+architecture decisions for the implementer? Is the body free of transcribed
+implementations, reading-list discovery, and rationale stated more than once
+(per **Writing Style** / **Seam Plan Format**)? Fix any gap before the first send.
 
 When the coordinator re-invokes you with a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): address every numbered finding, re-scan

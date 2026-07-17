@@ -1619,9 +1619,19 @@ cmd_author() {
   [[ -n "${body//[[:space:]]/}" ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
 
   # Compose validated front matter with yq (guarantees valid, closed YAML).
-  local fm
-  fm="$(ARTIFACT="$artifact_kind" ISSUE="$issue" SEAM="$seam" TITLE="$title" TIER="$tier" \
-    yq -n -oy '{"artifact": strenv(ARTIFACT), "issue": strenv(ISSUE), "seam_id": strenv(SEAM), "title": strenv(TITLE), "tier": (strenv(TIER) | tonumber), "checklist_ids": []}')" || die "failed to compose front matter"
+  # Optional boilerplate fields are defaulted per artifact kind so a reviewer
+  # never bounces an artifact for a missing `risk_flags: []`-style field;
+  # --set/--list and the dedicated flags override the defaults below.
+  local fm today; today="$(date -u +%F)"
+  if [[ "$artifact_kind" == "seam_plan" ]]; then
+    # Tier 3 plans always carry the human gate; make front matter say so.
+    [[ "$tier" == 3 ]] && req_human=1
+    fm="$(ARTIFACT="$artifact_kind" ISSUE="$issue" SEAM="$seam" TITLE="$title" TIER="$tier" TODAY="$today" \
+      yq -n -oy '{"artifact": strenv(ARTIFACT), "issue": strenv(ISSUE), "seam_id": strenv(SEAM), "title": strenv(TITLE), "tier": (strenv(TIER) | tonumber), "checklist_ids": [], "seam_pr_shape": null, "depends_on": [], "expected_files": [], "risk_flags": [], "requires_human_approval": false, "seam_kind": "implementation", "created_by": "seam_planner", "created_at": strenv(TODAY)}')" || die "failed to compose front matter"
+  else
+    fm="$(ARTIFACT="$artifact_kind" ISSUE="$issue" SEAM="$seam" TITLE="$title" TIER="$tier" TODAY="$today" \
+      yq -n -oy '{"artifact": strenv(ARTIFACT), "issue": strenv(ISSUE), "seam_id": strenv(SEAM), "title": strenv(TITLE), "tier": (strenv(TIER) | tonumber), "checklist_ids": [], "seam_pr_shape": null, "changed_files": [], "followups": [], "next_seam": null, "created_by": "seam_reporter", "created_at": strenv(TODAY)}')" || die "failed to compose front matter"
+  fi
   for c in "${checklists[@]}"; do
     fm="$(C="$c" yq -oy '.checklist_ids += [strenv(C)]' <<<"$fm")" || die "failed to add checklist id"
   done

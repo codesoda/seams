@@ -15,6 +15,16 @@ the code makes obvious.
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
 
+**One home per fact.** Each rationale lives in exactly one section and is
+referenced from everywhere else ("per Design Decision 3"), never restated.
+Front matter never repeats the body; code comments proposed in a plan don't
+re-argue the plan's decisions; a report never re-narrates the plan.
+
+**Every sentence is a claim the reviewer must verify.** Extra prose is not
+free color — it is review surface, and inaccurate side-claims cost whole
+revision rounds. Prefer fewer, load-bearing sentences. Sections with nothing
+to say are one line ("None" / "Unchanged from plan").
+
 **Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
@@ -26,3 +36,6 @@ Reference shared rules and project config **by name** — **Approval Tiers**,
   Design Decisions, full risk matrix, and the Tier 3 Callout.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
+Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
+lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
+length belongs in the sections carrying the risk, not spread evenly.

@@ -4,6 +4,8 @@ Written **after implementation**, reviewed by the seam report reviewer before co
 
 **Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
 
+**A no-divergence report is short.** When the diff matched the plan: What Changed is one line per file ending "per plan"; Grounding and Standards is "Per plan Discovery — no new sources"; Risk Matrix, Deferred Cleanup, and Production Deploy Safety are one line each. Spend prose only on divergences, surprises, and verification evidence — those are the only things the plan doesn't already say.
+
 ## Required: YAML front matter
 
 Every seam report **must** begin with the static YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read without opening the body. Copy **Seam Report Template** as skeleton. Its matching seam plan must already be fully approved and verified in the records ledger; `seams record` refuses report review/commit records otherwise. Lifecycle state (review verdicts with `--target implementation|report`, the Tier 3 human gate, the two-phase commit, handoff) lives in the ledger via `seams record`, recorded by whoever owns the evidence. A recorded commit remains in flight until a `complete` handoff record confirms PR/CI/review handoff.
@@ -111,7 +113,7 @@ Every instance needs a `// TODO @agent: CH-XXX will remove this` comment in the 
 
 ### Manual Review Guide
 
-Tell the reviewer exactly how to verify this seam. Group by review activity:
+Only the non-obvious review steps — the subtle clause worth reading closely, the verification a reviewer wouldn't think to run. Do not restate the staged-file list or narrate the diff a second time. Cite verification by its recorded run-id/evidence path rather than hand-deriving equivalent commands (a hand-written command that mismatches the evidence is a review bounce). Group by review activity:
 
 - **Read closely**
   - `path/to/file.rs:fn name` — the conflict resolution clause.

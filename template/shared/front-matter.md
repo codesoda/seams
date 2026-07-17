@@ -71,6 +71,8 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
+Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
+
 `checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields

@@ -48,13 +48,14 @@ Full tier evidence and gate requirements live in `Tier Rationale and Gates` belo
 
 ### Discovery Summary
 
-What was investigated and found:
+Findings only — what a reviewer or implementer needs and could not guess:
 
-- Files and functions read.
 - What is already in place vs what needs to change.
 - Surprises — things differing from plan assumptions.
 
 Be concrete. "The auth handler already uses canonical user_id lookups" is useful; "I looked at the auth code" is not.
+
+**Not a reading list.** Do not inventory the files, instruction docs, or AGENTS.md routing you consulted — consulting them is assumed. Cite an instruction path only inside the specific decision or change its constraint shapes.
 
 ### Design Decisions
 
@@ -65,6 +66,8 @@ For each non-trivial architecture or approach choice:
 - **Rationale** — why this over others. Cite constraints, existing patterns, risk trade-offs, or codebase evidence.
 
 Not optional. If only one reasonable approach, say so and why others were ruled out. "Seemed cleaner" is not acceptable.
+
+Options-considered is for choices a reviewer could plausibly contest. For an obvious call, one line ("only reasonable approach because X") — don't construct straw-man alternatives to fill the format.
 
 Example decisions: cache per-struct vs per-call; error mapped to `Ok(None)` vs a `NotFound` variant; timeout via `tokio::time::timeout` vs `reqwest::RequestBuilder::timeout`; trait impl on struct A vs B; new file vs extending existing.
 
@@ -80,6 +83,8 @@ For each file or module that changes:
 - Which checklist item it advances.
 
 Group by domain (schema, auth, API routes, tests) when a seam spans areas.
+
+**Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
 ### Proposed Plan Changes
 

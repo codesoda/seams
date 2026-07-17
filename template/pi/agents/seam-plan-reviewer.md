@@ -65,14 +65,19 @@ verified** section may contain only checks you performed first-hand.
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
-- **Front matter** — present, complete, and matching the body's tier/scope; the
-  three skim fields don't echo each other or the body (per **Seam Front Matter**).
+- **Front matter** — matches the body's tier/scope; the three skim fields don't
+  echo each other or the body (per **Seam Front Matter**). Mechanical
+  completeness (fields present, valid YAML, defaults) is CLI-validated at
+  authoring — never bounce a plan for missing optional boilerplate fields.
 - **Conciseness / tier-proportional depth** — flag wordiness, redundancy, or
   depth out of proportion to tier (e.g. a Tier 1 plan with full options-considered
   Design Decisions) as a **note**, not a blocker, per **Writing Style**.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
   the **Review Process** (tenant scoping, additive contracts, reversible migrations,
-  ownership boundaries, etc.).
+  ownership boundaries, etc.). A compliance finding must cite an actual violated
+  constraint in the plan's proposed changes — a plan that doesn't *mention*
+  consulting an instruction file is not a finding when nothing in it violates
+  that file. Documented consultation is not required; compliant output is.
 - **Ownership-boundary repairs** — per the **Boundary Drift Rules**:
   if the seam touches code whose responsibility sits in the wrong layer, the plan
   must include the coupled repair or defer it with a concrete `CH-NNN` owner.
@@ -94,6 +99,14 @@ Boundary repair coupled to the seam is a scope/requirements blocker, not a
 cosmetic note (per the **Boundary Drift Rules**). If the repair makes the seam too large,
 request a split or a specific deferred-cleanup marker; never silently approve a
 plan that preserves misplaced responsibility in code it touches.
+
+**Blockers are code-affecting.** Inaccurate claims in normative sections —
+Proposed Code Changes, Test Plan, Production Deploy Safety, Tier 3
+Callout/blast radius, Dependencies — are blockers: the implementer executes
+them. Inaccurate or overstated prose in narrative sections (Discovery Summary,
+rationale asides) gets a suggested correction as a **note** batched with the
+verdict, unless it would mislead a tier/gate decision. Never spend a round
+solely on narrative wording.
 
 **The bar comes first.** A correctness, scope, smallest-slice, tier, ownership-boundary,
 or claims-accuracy problem is a blocker — never soften it to a note to save a round.

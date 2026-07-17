@@ -152,6 +152,8 @@ Written **after implementation**, reviewed by the seam report reviewer before co
 
 **Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
 
+**A no-divergence report is short.** When the diff matched the plan: What Changed is one line per file ending "per plan"; Grounding and Standards is "Per plan Discovery — no new sources"; Risk Matrix, Deferred Cleanup, and Production Deploy Safety are one line each. Spend prose only on divergences, surprises, and verification evidence — those are the only things the plan doesn't already say.
+
 ## Required: YAML front matter
 
 Every seam report **must** begin with the static YAML front-matter block defined in **Seam Front Matter** — the skim index other agents and the coordinator read without opening the body. Copy **Seam Report Template** as skeleton. Its matching seam plan must already be fully approved and verified in the records ledger; `seams record` refuses report review/commit records otherwise. Lifecycle state (review verdicts with `--target implementation|report`, the Tier 3 human gate, the two-phase commit, handoff) lives in the ledger via `seams record`, recorded by whoever owns the evidence. A recorded commit remains in flight until a `complete` handoff record confirms PR/CI/review handoff.
@@ -259,7 +261,7 @@ Every instance needs a `// TODO @agent: CH-XXX will remove this` comment in the 
 
 ### Manual Review Guide
 
-Tell the reviewer exactly how to verify this seam. Group by review activity:
+Only the non-obvious review steps — the subtle clause worth reading closely, the verification a reviewer wouldn't think to run. Do not restate the staged-file list or narrate the diff a second time. Cite verification by its recorded run-id/evidence path rather than hand-deriving equivalent commands (a hand-written command that mismatches the evidence is a review bounce). Group by review activity:
 
 - **Read closely**
   - `path/to/file.rs:fn name` — the conflict resolution clause.
@@ -387,7 +389,8 @@ State `None` or list every temporary bridge and its cleanup checklist ID.
 
 ## Manual Review Guide
 
-Tell the reviewer exactly what to inspect and how to re-run verification.
+Only non-obvious review steps; cite recorded run-ids/evidence paths instead of
+hand-deriving commands. Don't restate the staged-file list.
 
 ## If Approved
 
@@ -467,6 +470,8 @@ created_by: seam_planner
 created_at: "YYYY-MM-DD"
 ---
 ```
+
+Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
 
 `checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
@@ -569,6 +574,16 @@ the code makes obvious.
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
 
+**One home per fact.** Each rationale lives in exactly one section and is
+referenced from everywhere else ("per Design Decision 3"), never restated.
+Front matter never repeats the body; code comments proposed in a plan don't
+re-argue the plan's decisions; a report never re-narrates the plan.
+
+**Every sentence is a claim the reviewer must verify.** Extra prose is not
+free color — it is review surface, and inaccurate side-claims cost whole
+revision rounds. Prefer fewer, load-bearing sentences. Sections with nothing
+to say are one line ("None" / "Unchanged from plan").
+
 **Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
@@ -580,6 +595,9 @@ Reference shared rules and project config **by name** — **Approval Tiers**,
   Design Decisions, full risk matrix, and the Tier 3 Callout.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
+Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
+lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
+length belongs in the sections carrying the risk, not spread evenly.
 
 {{@config/_tiers.md}}
 

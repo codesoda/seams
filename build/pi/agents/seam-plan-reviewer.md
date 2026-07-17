@@ -95,14 +95,19 @@ verified** section may contain only checks you performed first-hand.
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
   every temporary bridge has a `// TODO @agent: CH-XXX` owner.
-- **Front matter** — present, complete, and matching the body's tier/scope; the
-  three skim fields don't echo each other or the body (per **Seam Front Matter**).
+- **Front matter** — matches the body's tier/scope; the three skim fields don't
+  echo each other or the body (per **Seam Front Matter**). Mechanical
+  completeness (fields present, valid YAML, defaults) is CLI-validated at
+  authoring — never bounce a plan for missing optional boilerplate fields.
 - **Conciseness / tier-proportional depth** — flag wordiness, redundancy, or
   depth out of proportion to tier (e.g. a Tier 1 plan with full options-considered
   Design Decisions) as a **note**, not a blocker, per **Writing Style**.
 - **Compliance** — `AGENTS.md`, relevant `docs/agents/**`, project invariants in
   the **Review Process** (tenant scoping, additive contracts, reversible migrations,
-  ownership boundaries, etc.).
+  ownership boundaries, etc.). A compliance finding must cite an actual violated
+  constraint in the plan's proposed changes — a plan that doesn't *mention*
+  consulting an instruction file is not a finding when nothing in it violates
+  that file. Documented consultation is not required; compliant output is.
 - **Ownership-boundary repairs** — per the **Boundary Drift Rules**:
   if the seam touches code whose responsibility sits in the wrong layer, the plan
   must include the coupled repair or defer it with a concrete `CH-NNN` owner.
@@ -124,6 +129,14 @@ Boundary repair coupled to the seam is a scope/requirements blocker, not a
 cosmetic note (per the **Boundary Drift Rules**). If the repair makes the seam too large,
 request a split or a specific deferred-cleanup marker; never silently approve a
 plan that preserves misplaced responsibility in code it touches.
+
+**Blockers are code-affecting.** Inaccurate claims in normative sections —
+Proposed Code Changes, Test Plan, Production Deploy Safety, Tier 3
+Callout/blast radius, Dependencies — are blockers: the implementer executes
+them. Inaccurate or overstated prose in narrative sections (Discovery Summary,
+rationale asides) gets a suggested correction as a **note** batched with the
+verdict, unless it would mislead a tier/gate decision. Never spend a round
+solely on narrative wording.
 
 **The bar comes first.** A correctness, scope, smallest-slice, tier, ownership-boundary,
 or claims-accuracy problem is a blocker — never soften it to a note to save a round.
@@ -365,13 +378,14 @@ Full tier evidence and gate requirements live in `Tier Rationale and Gates` belo
 
 ### Discovery Summary
 
-What was investigated and found:
+Findings only — what a reviewer or implementer needs and could not guess:
 
-- Files and functions read.
 - What is already in place vs what needs to change.
 - Surprises — things differing from plan assumptions.
 
 Be concrete. "The auth handler already uses canonical user_id lookups" is useful; "I looked at the auth code" is not.
+
+**Not a reading list.** Do not inventory the files, instruction docs, or AGENTS.md routing you consulted — consulting them is assumed. Cite an instruction path only inside the specific decision or change its constraint shapes.
 
 ### Design Decisions
 
@@ -382,6 +396,8 @@ For each non-trivial architecture or approach choice:
 - **Rationale** — why this over others. Cite constraints, existing patterns, risk trade-offs, or codebase evidence.
 
 Not optional. If only one reasonable approach, say so and why others were ruled out. "Seemed cleaner" is not acceptable.
+
+Options-considered is for choices a reviewer could plausibly contest. For an obvious call, one line ("only reasonable approach because X") — don't construct straw-man alternatives to fill the format.
 
 Example decisions: cache per-struct vs per-call; error mapped to `Ok(None)` vs a `NotFound` variant; timeout via `tokio::time::timeout` vs `reqwest::RequestBuilder::timeout`; trait impl on struct A vs B; new file vs extending existing.
 
@@ -397,6 +413,8 @@ For each file or module that changes:
 - Which checklist item it advances.
 
 Group by domain (schema, auth, API routes, tests) when a seam spans areas.
+
+**Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
 ### Proposed Plan Changes
 
@@ -522,6 +540,8 @@ created_at: "YYYY-MM-DD"
 ---
 ```
 
+Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
+
 `checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields
@@ -623,6 +643,16 @@ the code makes obvious.
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
 
+**One home per fact.** Each rationale lives in exactly one section and is
+referenced from everywhere else ("per Design Decision 3"), never restated.
+Front matter never repeats the body; code comments proposed in a plan don't
+re-argue the plan's decisions; a report never re-narrates the plan.
+
+**Every sentence is a claim the reviewer must verify.** Extra prose is not
+free color — it is review surface, and inaccurate side-claims cost whole
+revision rounds. Prefer fewer, load-bearing sentences. Sections with nothing
+to say are one line ("None" / "Unchanged from plan").
+
 **Depth scales with tier** (**Approval Tiers**):
 
 - **Tier 1** — docs/config/test-only. Discovery and Design Decisions 1-3 lines
@@ -634,6 +664,9 @@ Reference shared rules and project config **by name** — **Approval Tiers**,
   Design Decisions, full risk matrix, and the Tier 3 Callout.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
+Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
+lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
+length belongs in the sections carrying the risk, not spread evenly.
 
 # Boundary Drift Rules
 

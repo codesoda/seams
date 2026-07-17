@@ -108,7 +108,8 @@ State `None` or list every temporary bridge and its cleanup checklist ID.
 
 ## Manual Review Guide
 
-Tell the reviewer exactly what to inspect and how to re-run verification.
+Only non-obvious review steps; cite recorded run-ids/evidence paths instead of
+hand-deriving commands. Don't restate the staged-file list.
 
 ## If Approved
 

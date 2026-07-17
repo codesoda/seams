@@ -76,6 +76,14 @@ usually to split/revert separable work, not broaden the report). On revision
 rounds, confirm every prior finding was addressed and the staged diff still
 matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
+**One consolidated report-only round.** Raise *all* report-only findings
+(wording, citations, review-guide commands) in your first `--target report`
+round; later rounds only verify those fixes or flag problems the fix itself
+introduced. Claims that misstate the staged diff — wrong files, wrong effects,
+verification claimed but not run — are claims-vs-reality blockers and always in
+scope. A suboptimal-but-truthful citation or command suggestion, when the
+underlying evidence is valid, is a note — not another round.
+
 ## Record Your Verdict (final act)
 
 You own the review evidence, so you — not the coordinator — write the durable
