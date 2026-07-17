@@ -80,7 +80,11 @@ independently checking a repository constraint that affects the verdict.
 
 You are **bounded** to this master-plan review lifecycle: the coordinator may
 re-invoke you to re-review the same plan across rounds until it is approved. Do
-not review anything else.
+not review anything else. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: it lists every prior round's verdict and
+verbatim findings, so you review the **delta** — confirm prior findings are
+addressed and raise only new ones. Never drip-feed findings you could have
+raised in an earlier round; each round must be your complete current position.
 
 {{@../../shared/support-delegation.md}}
 
@@ -144,6 +148,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 `approved` takes no details. The CLI rejects these outcomes
 without details and prints the required form, so re-run with the findings if you
 see that error.
+
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (seam carving and implementation), never edits to the
+plan you just approved. Records are digest-bound: if a note requires editing
+the plan document itself, following it would invalidate the approval that
+carried it — record `changes_requested` instead, however small the edit.
 
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `master-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in

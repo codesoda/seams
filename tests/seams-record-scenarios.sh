@@ -252,6 +252,29 @@ scenario_verify_and_evidence() {
   out="$(tail -1 "$repo/.seams/verify-flow/records/ledger.jsonl")"
   assert_contains "$out" "\"evidence\":\".seams/verify-flow/evidence/$rid.log\"" "ledger stores the evidence path"
   assert_contains "$out" '"evidence_digest":"' "ledger stores the evidence digest"
+
+  # `seams record --show` — evidence audit: outcomes mapped to sources, digest
+  # currency, and evidence integrity. Read-only.
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )" || fail "record --show failed"
+  assert_contains "$out" "# Record audit — $rel" "audit header names the artifact"
+  assert_contains "$out" 'plan_review:approved' "audit lists the review record"
+  assert_contains "$out" 'implementation:verified' "audit lists the verified record"
+  assert_contains "$out" 'source: verifier-session:v1' "audit maps outcome to source"
+  assert_contains "$out" 'artifact digest: current' "audit marks digest-current records"
+  assert_contains "$out" "evidence: .seams/verify-flow/evidence/$rid.log — resolvable, digest intact" "audit verifies the evidence file"
+
+  # Tampering with the evidence file is visible in the audit.
+  printf 'tampered\n' >>"$repo/.seams/verify-flow/evidence/$rid.log"
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )"
+  assert_contains "$out" 'TAMPERED (digest mismatch)' "audit flags tampered evidence"
+
+  # A missing evidence file is visible too.
+  rm "$repo/.seams/verify-flow/evidence/$rid.log"
+  out="$( (cd "$repo" && "$SEAMS" record --show "$rel") 2>/dev/null )"
+  assert_contains "$out" 'MISSING (file not found)' "audit flags missing evidence"
+
+  # --show is strictly read-only: mixing it with record options is refused.
+  expect_fail "--show with --outcome" bash -c 'cd "$1" && "$2" record --show "$3" --outcome approved --source agent-session:x' _ "$repo" "$SEAMS" "$rel"
 }
 
 scenario_digest_and_staleness() {
@@ -355,6 +378,7 @@ scenario_details_required_and_surfaced() {
   # state's legal-records templates advertise the --details placeholder.
   out="$(state_out "$repo")"
   assert_contains "$out" '--outcome changes_requested --source agent-session:<reviewer-session-id> --details "<findings>"' "state template carries --details"
+  assert_contains "$out" 'the notes bind the NEXT stage, never edits to this artifact' "legal records carry the notes-scope semantic"
 
   # With multiline details, the record stores them and state surfaces them
   # verbatim (real newlines) under Recorded Feedback.
@@ -371,7 +395,11 @@ scenario_details_required_and_surfaced() {
 
   # A clean approved takes no details and is accepted as-is.
   printf '\nRevised.\n' >>"$master"
-  record "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-2 --details 'minor: tighten wording'
+  out="$(record_out "$repo" docs/plans/master.md --outcome approved_with_notes --source agent-session:mp-rev-2 --details 'minor: tighten wording')" \
+    || fail "approved_with_notes with details should record" "$out"
+  # Defined semantic: the notes bind the NEXT stage, never the approved artifact.
+  assert_contains "$out" 'notes bind the NEXT stage owner' "record prints the notes-scope semantic"
+  assert_contains "$out" 'should have been changes_requested' "record names the correct verdict for artifact edits"
   out="$(state_out "$repo")"
   assert_contains "$out" 'minor: tighten wording' "latest feedback replaces prior in Recorded Feedback"
 
@@ -388,6 +416,21 @@ DETAILS
   assert_contains "$out" 'Streamed finding A' "stdin details captured (line 1)"
   assert_contains "$out" '  nested detail: keep verbatim' "stdin details preserve indentation"
   assert_contains "$out" 'Streamed finding B' "stdin details captured (line 3)"
+
+  # `seams feedback` returns the FULL round history — state shows only the
+  # latest round, feedback shows every prior round with verbatim details.
+  assert_not_contains "$out" 'Issue 1: scope too broad' "state shows only the latest round"
+  out="$( (cd "$repo" && "$SEAMS" feedback docs/plans/master.md) 2>/dev/null )" || fail "seams feedback failed"
+  assert_contains "$out" 'rounds: 3 (changes_requested, approved_with_notes, changes_requested)' "feedback counts every round"
+  assert_contains "$out" 'Issue 1: scope too broad' "round 1 details preserved"
+  assert_contains "$out" 'minor: tighten wording' "round 2 details preserved"
+  assert_contains "$out" 'Streamed finding A' "round 3 details preserved"
+  assert_contains "$out" '## Round 1 — changes_requested (master-plan-reviewer' "rounds carry role attribution"
+  assert_contains "$out" 'artifact-at-recording: earlier revision' "stale rounds marked as earlier revisions"
+  assert_contains "$out" 'artifact-at-recording: current bytes' "the current round is marked digest-current"
+
+  # Artifacts with no verdicts yet report that plainly.
+  out="$( (cd "$repo" && "$SEAMS" feedback .seams/details-req/../../docs/plans/master.md) 2>&1 )" || fail "feedback path canonicalization failed"
 }
 
 scenario_master_gates_and_digest() {
@@ -647,6 +690,24 @@ scenario_report_flow() {
   # A shipped seam can be reopened only by an explicit changes_requested record.
   record "$repo" "$rel" --outcome changes_requested --target implementation --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" implementation_revision "reopened shipped seam"
+  out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "progress marks post-handoff rework"
+  out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
+  assert_contains "$out" 'reopened:' "info surfaces the post-handoff reopen"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  record "$repo" "$rel" --outcome complete --source pr:99
+
+  # Post-handoff HUMAN rework: a gh:-sourced PR review reopens the shipped seam
+  # as a post_handoff_review record attributed to a human — previously this
+  # rework had no record type and was invisible to progress.
+  out="$(record_out "$repo" "$rel" --outcome verified --source agent-session:x || true)"
+  assert_contains "$out" 'gh:<pr-review-url>' "complete stage offers the human post-handoff record"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source gh:https://github.com/acme/x/pull/99#pullrequestreview-7 --details 'human: retry loop drops the last attempt'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "gh review reopens the shipped seam"
+  out="$(tail -1 "$repo/.seams/report-flow/records/ledger.jsonl")"
+  assert_contains "$out" '"record":"post_handoff_review"' "ledger stores the post-handoff record type"
+  assert_contains "$out" '"role":"human"' "post-handoff review is attributed to the human"
+  out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "human rework is visible in progress"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   record "$repo" "$rel" --outcome complete --source pr:99
   (cd "$repo" && "$SEAMS" set done true >/dev/null)
@@ -688,6 +749,57 @@ scenario_plan_only() {
   assert_eq "$(state_field "$repo" stage)" fresh_seam "plan-only shipped"
   expect_record_fail "supersede completed handoff" "$repo" "$rel" --outcome superseded --source agent-session:coord-1
   out="$(progress "$repo")"; assert_contains "$out" '## Shipped (1 committed)' "plan-only progress shipped"
+}
+
+# `seams matter --check` — validate-only front-matter lint (issue #7 ask.jsonl:
+# 'How can I validate required seam-plan front matter without writing it?').
+# Mechanical/format bounces become a lint run instead of a review round.
+scenario_matter_check() {
+  local repo out plan
+  repo="$(make_repo matter-check)"
+
+  # A CLI-authored plan and the fixture master plan both lint clean.
+  plan="$(write_plan "$repo" 0001 1)"
+  out="$( (cd "$repo" && "$SEAMS" matter --check docs/plans/master.md "$plan") 2>&1 )" || fail "clean artifacts must pass --check" "$out"
+  assert_contains "$out" "ok" "clean artifact reports ok"
+  assert_not_contains "$out" "FAIL" "clean artifacts produce no findings"
+
+  # Unclosed front matter fails.
+  printf -- '---\nartifact: seam_plan\n# no closing fence\n' >"$repo/.seams/matter-check/0002-CH-001-broken-plan.md"
+  out="$( (cd "$repo" && "$SEAMS" matter --check .seams/matter-check/0002-CH-001-broken-plan.md) 2>&1 )" && fail "unclosed front matter must fail --check"
+  assert_contains "$out" "close with a matching" "unclosed fence is named"
+
+  # Missing/invalid identity fields fail with one finding each.
+  cat >"$repo/.seams/matter-check/0003-CH-001-bad-plan.md" <<'BAD'
+---
+artifact: seam_plan
+issue: matter-check
+seam_id: "12"
+title: "Bad plan"
+tier: 9
+checklist_ids: ["bogus id"]
+seam_kind: exploratory
+---
+# Bad
+BAD
+  out="$( (cd "$repo" && "$SEAMS" matter --check .seams/matter-check/0003-CH-001-bad-plan.md) 2>&1 )" && fail "invalid identity fields must fail --check"
+  assert_contains "$out" "invalid or missing tier '9'" "tier finding"
+  assert_contains "$out" "seam_id must be a zero-padded 4-digit id" "seam_id finding"
+  assert_contains "$out" "must look like CH-001" "checklist id finding"
+  assert_contains "$out" "invalid seam_kind 'exploratory'" "seam_kind finding"
+
+  # Lifecycle fields smuggled into front matter are flagged.
+  yq --front-matter=process -i '.status = "approved" | .review_verdict = "approve"' "$plan"
+  out="$( (cd "$repo" && "$SEAMS" matter --check "$plan") 2>&1 )" && fail "lifecycle fields must fail --check"
+  assert_contains "$out" "lifecycle field 'status:'" "status flagged"
+  assert_contains "$out" "lifecycle field 'review_verdict:'" "review_verdict flagged"
+
+  # The lint never writes: bytes identical before/after a failing check.
+  local sum_before sum_after
+  sum_before="$(shasum "$plan")"
+  ( (cd "$repo" && "$SEAMS" matter --check "$plan") >/dev/null 2>&1 || true )
+  sum_after="$(shasum "$plan")"
+  assert_eq "$sum_after" "$sum_before" "--check never mutates the artifact"
 }
 
 # Handoff completion is bound to the live PR head (issue #7: 'Handoff evidence
@@ -931,6 +1043,7 @@ scenario_set_plan_ordering
 scenario_plan_gates_and_implementation
 scenario_report_flow
 scenario_plan_only
+scenario_matter_check
 scenario_handoff_pr_binding
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect

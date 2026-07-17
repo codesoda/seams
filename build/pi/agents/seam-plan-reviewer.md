@@ -53,7 +53,10 @@ Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
 needs the body (say so if you open one). You are **bounded** to this seam's
 plan-review lifecycle; the coordinator may re-invoke you to re-review revisions
-until the plan is approved.
+until the plan is approved. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: every prior round's verdict and verbatim
+findings, so you review the **delta** — confirm prior findings are addressed
+and raise only new ones, never re-litigating settled rounds.
 
 ## Optional Nested Support
 
@@ -170,6 +173,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 without details and prints the required form, so re-run with the findings if you
 see that error.
 
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (implementation), never edits to the plan you just
+approved. Records are digest-bound: if a note requires editing the plan file
+itself, following it would invalidate the approval that carried it — record
+`changes_requested` instead, however small the edit.
+
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
 your result message does not exist — the ledger record (with its `--details`) is
@@ -198,7 +207,9 @@ just changed state yourself (committed, ran `seams record`).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
-- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
+- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
+- `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
 Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.
@@ -623,6 +634,7 @@ Every record binds the artifact's canonical path and its SHA-256 content digest 
 - Reviewer approval and human approval are separate ledger facts. Tier 1/2 need reviewer approval only; master plans and Tier 3 artifacts also stop at the human `/discuss` gate until its completed verdict is recorded.
 - Starting implementation, completing verification, beginning a commit, recording its SHA, and completing the PR/CI/review handoff are distinct records. A recorded commit whose handoff is incomplete remains in flight.
 - A `changes_requested` record invalidates prior approval and any completed handoff; reports carry `--target implementation|report` so a restart routes findings to the right specialist. A finished session must first be explicitly reopened with `seams set done false`.
+- `approved_with_notes` is an **approval**: its notes bind the *next* stage's owner, never edits to the approved artifact itself (which would invalidate the approval via the digest binding). Feedback that requires editing the artifact is always `changes_requested`.
 - Whoever owns the evidence records the outcome: reviewers and verifiers run `seams record` themselves as the final act of their own session, rather than reporting a verdict for the coordinator to transcribe.
 - The authoritative session-done marker is set separately with `seams set done true`, which refuses while a non-superseded seam is incomplete.
 
