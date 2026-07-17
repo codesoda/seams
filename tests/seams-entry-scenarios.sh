@@ -297,6 +297,36 @@ test_prune_orphaned_baked_agents() {
   assert_not_contains "$(cat "$repo/.pi/agents/.seams-owned")" "beta.md" "manifest drops the pruned agent"
 }
 
+# ── commands.jsonl carries measurement fields: exit, duration_ms, version ───
+# Issue #7: the usage log recorded invocation but not outcome, duration, or
+# provenance, and the agent column was blank unless --agent was remembered.
+test_command_log_measurement() {
+  local repo log row
+  repo="$(make_repo cmd-log)"
+  (cd "$repo" && printf 'GH-9\n\n' | seams setup --no-worktree) >/dev/null 2>&1 || fail "setup for cmd-log failed"
+  log="$repo/.seams/commands.jsonl"
+  : >"$log"   # measure only the calls below
+
+  (cd "$repo" && seams --agent coordinator get issue) >/dev/null 2>&1 || fail "seams get failed"
+  (cd "$repo" && SEAMS_AGENT=seam-verifier seams get issue) >/dev/null 2>&1 || fail "seams get (env agent) failed"
+  (cd "$repo" && seams get) >/dev/null 2>&1 && fail "seams get with no key must fail"
+
+  [[ "$(grep -c . "$log")" == 3 ]] || fail "expected 3 usage rows, got $(grep -c . "$log")" "$(cat "$log")"
+
+  row="$(sed -n 1p "$log")"
+  assert_eq "$(yq -p json -oy -r '.agent' <<<"$row")" "coordinator" "--agent tags the row"
+  assert_eq "$(yq -p json -oy -r '.exit' <<<"$row")" "0" "success records exit 0"
+  [[ "$(yq -p json -oy -r '.duration_ms' <<<"$row")" =~ ^[0-9]+$ ]] || fail "duration_ms must be a number" "$row"
+  assert_contains "$(yq -p json -oy -r '.version' <<<"$row")" "$(cat "$ROOT/VERSION")" "row carries version provenance"
+
+  row="$(sed -n 2p "$log")"
+  assert_eq "$(yq -p json -oy -r '.agent' <<<"$row")" "seam-verifier" "SEAMS_AGENT env fallback tags the row"
+
+  row="$(sed -n 3p "$log")"
+  assert_eq "$(yq -p json -oy -r '.exit' <<<"$row")" "1" "failure records its exit code"
+  assert_eq "$(yq -p json -oy -r '.cmd' <<<"$row")" "get" "failed row still carries the command"
+}
+
 # ── Setup hook runs in strict mode: mid-script failures fail setup ──────────
 # Regression for the gh-1047 warmup false success: a hook whose internal step
 # fails but which still prints a final "done" line must fail `seams setup`.
@@ -344,5 +374,6 @@ test_hint_injection
 test_hint_manager
 test_prune_orphaned_baked_agents
 test_setup_hook_strict_mode
+test_command_log_measurement
 
 echo "seams-entry-scenarios: OK"

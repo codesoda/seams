@@ -127,5 +127,7 @@ commands instead of crawling files — meta and pointers, not file bodies:
   Refuses an unfinished session unless `--force`. Leaves databases and the
   pi-subagents extension entry untouched.
 
-Top-level invocations are logged to `.seams/commands.jsonl` (tag the caller with
-`--agent <type>`).
+Top-level invocations are logged to `.seams/commands.jsonl` with their exit
+code, wall-clock `duration_ms`, and the seams version+SHA, so sessions can be
+measured, not just replayed. Tag the caller with `--agent <type>` (or export
+`SEAMS_AGENT=<type>` once per session).

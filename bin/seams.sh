@@ -24,6 +24,12 @@ PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subag
 # Augmented with the clone's short SHA when run from a git checkout so
 # `seams --version` pins the exact code.
 SEAMS_VERSION="$(cat "$SEAMS_HOME/VERSION" 2>/dev/null || true)"; SEAMS_VERSION="${SEAMS_VERSION:-0.0.0+unknown}"
+# version_string: machine form ("0.4.0+g1a2b3c4") — the provenance stamp used
+# in the usage log so before/after cohorts can be joined to the exact code.
+version_string() {
+  local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
+  printf '%s%s' "$SEAMS_VERSION" "${sha:++g$sha}"
+}
 version() {
   local sha; sha="$(git -C "$SEAMS_HOME" rev-parse --short HEAD 2>/dev/null || true)"
   [[ -n "$sha" ]] && printf 'seams %s (%s)\n' "$SEAMS_VERSION" "$sha" || printf 'seams %s\n' "$SEAMS_VERSION"
@@ -216,19 +222,49 @@ git_local_ignore_global() {
 }
 
 # Log a top-level `seams` invocation to ./.seams/commands.jsonl (beside ask.jsonl),
-# so we can reflect on how the commands are actually driven. Nested/internal calls
-# pass a leading --no-log and are skipped. Never fatal.
+# so we can reflect on how the commands are actually driven — and measure it.
+# Each row carries the invocation (ts/agent/cmd/args/cwd/branch) plus the
+# measurement fields issue #7 requires: exit code, wall-clock duration_ms, and
+# the seams version+SHA provenance stamp. The row is appended once, at process
+# exit (EXIT trap), so outcome and duration are real, not guesses. Commands
+# that exec away (run → pi, setup → worktree shell) flush explicitly first
+# with exit=0: the CLI's own work succeeded and handed off. Nested/internal
+# calls pass a leading --no-log and are skipped. Never fatal.
+LOG_ARMED=0 LOG_TS="" LOG_CMD="" LOG_ARGS="" LOG_CWD="" LOG_BRANCH="" LOG_FILE="" LOG_START_US=""
+
+# Microsecond wall clock: EPOCHREALTIME (bash 5+; always six decimals), else
+# whole seconds. Either way the math below yields milliseconds.
+now_us() {
+  local t="${EPOCHREALTIME:-}"
+  if [[ -n "$t" ]]; then printf '%s' "${t/[.,]/}"; else printf '%s000000' "$(date +%s)"; fi
+}
+
 log_invocation() {
   local cmd="${1:-run}"
   case "$cmd" in -h|--help|help|--version|version) return 0 ;; esac
   shift 2>/dev/null || true
   local root; root="$(project_root 2>/dev/null)" || return 0
   [[ -d "$root/.seams" ]] || return 0
-  local logfile="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}" ts branch
-  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; branch="$(git -C "$root" branch --show-current 2>/dev/null || true)"
-  TS="$ts" CMD="$cmd" AGENT="${AGENT:-}" ARGS="$*" CWD="$root" BRANCH="$branch" \
-    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH)}' \
-    >> "$logfile" 2>/dev/null || true
+  LOG_FILE="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}"
+  LOG_TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  LOG_BRANCH="$(git -C "$root" branch --show-current 2>/dev/null || true)"
+  LOG_CMD="$cmd" LOG_ARGS="$*" LOG_CWD="$root" LOG_START_US="$(now_us)"
+  LOG_ARMED=1
+  trap 'log_invocation_flush "$?"' EXIT
+}
+
+log_invocation_flush() {
+  local code="${1:-0}"
+  [[ "$LOG_ARMED" == 1 ]] || return 0
+  LOG_ARMED=0
+  local end_us dur_ms
+  end_us="$(now_us)"
+  dur_ms=$(( (end_us - LOG_START_US) / 1000 )); [[ "$dur_ms" -lt 0 ]] && dur_ms=0
+  TS="$LOG_TS" CMD="$LOG_CMD" AGENT="${AGENT:-}" ARGS="$LOG_ARGS" CWD="$LOG_CWD" BRANCH="$LOG_BRANCH" \
+  CODE="$code" DUR="$dur_ms" VER="$(version_string 2>/dev/null || true)" \
+    yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH),"exit":env(CODE),"duration_ms":env(DUR),"version":strenv(VER)}' \
+    >> "$LOG_FILE" 2>/dev/null || true
+  return 0
 }
 
 usage() {
@@ -307,7 +343,8 @@ Usage:
   seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
-  --agent <type>        Tag the caller in .seams/commands.jsonl (optional)
+  --agent <type>        Tag the caller in .seams/commands.jsonl (optional;
+                        falls back to the SEAMS_AGENT environment variable)
   --no-log              Mark an internal/nested call; skip usage logging
 
 Environment:
@@ -787,6 +824,7 @@ if [[ "$CREATED_WORKTREE" == 1 ]]; then
   log "done. Dropping you into the worktree — run 'seams' to start:"
   log "  $ROOT"
   cd "$ROOT"
+  log_invocation_flush 0   # exec never returns; the CLI's own work succeeded
   exec "${SHELL:-bash}"
 else
   log "done. Run:  seams        ($wf workflow)"
@@ -2740,6 +2778,7 @@ ${hints_block%$'\n'}"
 
   log "starting coordinator parent pi session (model=${model:-default}, thinking=${thinking:-default}, cache=${PI_CACHE_RETENTION:-default})"
   cd "$root"
+  log_invocation_flush 0   # exec never returns; the CLI handed off to pi
   exec pi "${pi_args[@]}" "$kickoff"
 }
 
@@ -3095,9 +3134,12 @@ route_entry() {
 
 # Global flags, accepted before or after the subcommand:
 #   --no-log         internal/nested call (e.g. build.sh -> seams render); skip logging
-#   --agent <type>   caller identity, tagged into the usage log (optional; commands ignore it)
+#   --agent <type>   caller identity, tagged into the usage log (optional; commands
+#                    ignore it). Falls back to $SEAMS_AGENT so a specialist session
+#                    can export its identity once instead of remembering the flag
+#                    on every call — the usage log's agent column must not be blank.
 NOLOG=0
-AGENT=""
+AGENT="${SEAMS_AGENT:-}"
 _argv=()
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
