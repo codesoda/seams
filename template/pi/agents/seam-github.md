@@ -100,7 +100,10 @@ Git/GitHub history carries fixups.
    reviews complete), `failing` (with failure details), or `pending_review` (which
    tools haven't reported). On `green`, record the handoff yourself as your final
    act — `seams record <report-or-plan> --outcome complete --source pr:<pr-url>` —
-   then report it; a commit alone intentionally remains in flight.
+   then report it; a commit alone intentionally remains in flight. The CLI
+   verifies the PR live via `gh` (open/merged, head contains the recorded seam
+   commit) and binds the record to the observed PR head SHA — so push before
+   recording, and expect the record to fail on a closed or mismatched PR.
 
 ### Review feedback
 

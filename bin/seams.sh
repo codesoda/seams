@@ -1319,7 +1319,7 @@ legal_records() {
       printf 'commit|committed||commit:<sha>|reconcile the in-progress commit by recording its SHA\n'
       ;;
     handoff)
-      printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear\n'
+      printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
       if [[ "$kind" == "seam_report" ]]; then
         printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|CI/review feedback requires a code fix; reopens implementation\n' "$rev_rec"
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|CI/review feedback requires only report revisions\n' "$rev_rec"
@@ -1469,6 +1469,32 @@ cmd_record() {
     [[ -n "$sha" && "$sha" == "$src_val"* ]] || die "commit SHA is not a commit in this repository"
     git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || die "commit SHA is not reachable from HEAD"
   }
+  # Handoff evidence is live, not syntactic: `complete --source pr:N` must
+  # resolve to a real PR whose head carries the recorded seam commit. A PR
+  # number in prose proved nothing (live cohort: seams recorded complete while
+  # their PRs sat closed or pointed elsewhere). The PR head SHA is stored in
+  # the record, so a skipped verification is visible as a null sha. Escape
+  # hatch for hermetic tests/offline: SEAMS_PR_VERIFY=off.
+  resolve_pr_source() {
+    local prval="${source#pr:}" pj state head
+    if [[ "${SEAMS_PR_VERIFY:-on}" == "off" ]]; then
+      log "SEAMS_PR_VERIFY=off — recording handoff WITHOUT verifying $source against GitHub"
+      return 0
+    fi
+    command -v gh >/dev/null 2>&1 || die "handoff complete must be verified against the live PR and 'gh' is not installed (SEAMS_PR_VERIFY=off records unverified)"
+    pj="$(gh pr view "$prval" --json state,headRefOid 2>/dev/null)" || die "cannot resolve '$source' to a live PR via gh — handoff complete is only recordable against a real PR"
+    state="$(printf '%s' "$pj" | yq -p json -oy -r '.state // ""')"
+    head="$(printf '%s' "$pj" | yq -p json -oy -r '.headRefOid // ""')"
+    case "$state" in OPEN|MERGED) ;; *) die "PR $prval is '$state' — a closed PR cannot complete a handoff" ;; esac
+    [[ -n "$head" ]] || die "could not read the PR head SHA for $prval"
+    if [[ -n "$LC_COMMIT_SHA" ]]; then
+      git -C "$root" cat-file -e "$head^{commit}" 2>/dev/null \
+        || die "PR $prval head $head is not present locally — fetch/push so the handoff can be bound to the recorded seam commit"
+      [[ "$head" == "$LC_COMMIT_SHA" ]] || git -C "$root" merge-base --is-ancestor "$LC_COMMIT_SHA" "$head" 2>/dev/null \
+        || die "PR $prval head $head does not contain the recorded seam commit ${LC_COMMIT_SHA:0:9} — wrong PR or unpushed commit"
+    fi
+    sha="$head"   # bind the record to the PR head observed at handoff time
+  }
   if [[ "$outcome" == "committed" && -n "$LC_COMMIT_SHA" ]]; then
     resolve_commit_source
     [[ "$LC_COMMIT_SHA" == "$sha" ]] && { printf 'already recorded: committed %s for %s\n' "${sha:0:9}" "$rel"; return 0; }
@@ -1515,6 +1541,7 @@ cmd_record() {
   [[ "$source" == "$prefix":* ]] || die "outcome '$outcome' at stage '$STAGE' requires --source $src_hint (got '$source')"
   [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
   [[ "$outcome" == "committed" ]] && resolve_commit_source
+  [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] && resolve_pr_source
 
   # Inline feedback: outcomes that exist to route findings to the next agent
   # must carry them durably in the record (never only in ephemeral chat/context).
