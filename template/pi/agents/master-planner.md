@@ -111,7 +111,10 @@ answers** the coordinator already gathered from the user):
    step-by-step implementation instructions, stop — that belongs to seams. Keep
    areas coarse enough that the seam planner has room to carve the smallest next
    change.
-5. **Return `master_plan`** to the coordinator with the path and a concise summary
+5. **Lint, then return `master_plan`.** Run `seams matter --check <plan-path>`
+   and fix every finding (it validates the identity block without writing — a
+   format problem caught here costs a lint run, not a review round). Then
+   return `master_plan` to the coordinator with the path and a concise summary
    of the problem, the chosen direction, the locked decisions, and the scope
    areas.
 

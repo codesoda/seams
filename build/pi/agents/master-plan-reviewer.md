@@ -91,7 +91,11 @@ independently checking a repository constraint that affects the verdict.
 
 You are **bounded** to this master-plan review lifecycle: the coordinator may
 re-invoke you to re-review the same plan across rounds until it is approved. Do
-not review anything else.
+not review anything else. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: it lists every prior round's verdict and
+verbatim findings, so you review the **delta** — confirm prior findings are
+addressed and raise only new ones. Never drip-feed findings you could have
+raised in an earlier round; each round must be your complete current position.
 
 ## Optional Nested Support
 
@@ -175,6 +179,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 without details and prints the required form, so re-run with the findings if you
 see that error.
 
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (seam carving and implementation), never edits to the
+plan you just approved. Records are digest-bound: if a note requires editing
+the plan document itself, following it would invalidate the approval that
+carried it — record `changes_requested` instead, however small the edit.
+
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `master-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in
 your result message does not exist — the ledger record (with its `--details`) is
@@ -204,7 +214,9 @@ just changed state yourself (committed, ran `seams record`).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
-- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
+- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
+- `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
 Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.

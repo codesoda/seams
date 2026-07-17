@@ -120,6 +120,13 @@ subagent launch.
   findings to the planner/implementer/reporter — never reconstruct them from an
   old subagent transcript or your own context. If a reviewer approved without
   details, that verdict was clean.
+- **`approved_with_notes` routes forward, never back.** It is an approval whose
+  notes bind the **next stage's owner** (implementation for a plan, commit/PR
+  handoff for a report) — brief them with the notes and proceed. Never edit the
+  approved artifact to "apply" notes: records are digest-bound, so the edit
+  would invalidate the approval that carried them. If a note can only be
+  satisfied by editing the artifact itself, treat that as a reviewer error —
+  route it back for an explicit `changes_requested` round instead of stalling.
 - Need more than these give? Run `seams ask --agent coordinator "<what you need>"` — it points you to the right artifact and logs the gap so the commands improve.
 
 Example shapes (placeholders, trimmed):

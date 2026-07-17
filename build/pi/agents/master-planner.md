@@ -141,7 +141,10 @@ answers** the coordinator already gathered from the user):
    step-by-step implementation instructions, stop — that belongs to seams. Keep
    areas coarse enough that the seam planner has room to carve the smallest next
    change.
-5. **Return `master_plan`** to the coordinator with the path and a concise summary
+5. **Lint, then return `master_plan`.** Run `seams matter --check <plan-path>`
+   and fix every finding (it validates the identity block without writing — a
+   format problem caught here costs a lint run, not a review round). Then
+   return `master_plan` to the coordinator with the path and a concise summary
    of the problem, the chosen direction, the locked decisions, and the scope
    areas.
 
@@ -227,7 +230,9 @@ just changed state yourself (committed, ran `seams record`).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
-- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
+- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
+- `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
 Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.

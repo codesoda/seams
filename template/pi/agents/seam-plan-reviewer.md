@@ -42,7 +42,10 @@ Read the **assigned seam plan body in full** (it is the artifact under review).
 For **prior** seams, read front matter only unless a specific dependency claim
 needs the body (say so if you open one). You are **bounded** to this seam's
 plan-review lifecycle; the coordinator may re-invoke you to re-review revisions
-until the plan is approved.
+until the plan is approved. On a re-review (or a fresh session mid-loop), run
+`seams feedback <plan-path>` first: every prior round's verdict and verbatim
+findings, so you review the **delta** — confirm prior findings are addressed
+and raise only new ones, never re-litigating settled rounds.
 
 {{@../../shared/support-delegation.md}}
 
@@ -139,6 +142,12 @@ breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
 `approved` takes no details. The CLI rejects these outcomes
 without details and prints the required form, so re-run with the findings if you
 see that error.
+
+**Choosing the verdict:** `approved_with_notes` is an *approval* — its notes
+bind the **next stage** (implementation), never edits to the plan you just
+approved. Records are digest-bound: if a note requires editing the plan file
+itself, following it would invalidate the approval that carried it — record
+`changes_requested` instead, however small the edit.
 
 Use the session identifier from your briefing (or `$PI_SESSION_ID` if set; else
 `seam-plan-reviewer-<UTC-timestamp>`). A verdict that exists only as prose in

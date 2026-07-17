@@ -276,11 +276,12 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   setup     scripted repo setup (scripts/CI — prefer `seams` directly)
   build     bake .pi/agents from built prompts + config [--force]
   render    expand a template's {{@includes}} to stdout
-  matter    print artifact front matter [--fields a,b] [--all] [--json]
-  record    record a durable workflow outcome (the one mutating command)
+  matter    print/lint artifact front matter [--fields|--all|--json|--check]
+  record    record a workflow outcome (--show: audit)
+  feedback  all review rounds for one artifact
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
-  evidence  peek captured evidence by run-id [--tail N|A-B] [--head N|A-B]
+  evidence  peek captured evidence by run-id [--tail|--head N|A-B]
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
@@ -289,9 +290,9 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   get       read a seams.toml key
   hint      append or manage session hints
   ask       log a context request; prints where to look
-  state     durable stage + legal record commands [--expect <stage>]
+  state     durable stage + legal record commands [--expect]
   status    basic setup/session status
-  cleanup   archive artifacts, then remove scaffolding [<worktree>] [--force] [-y]
+  cleanup   archive artifacts, remove scaffolding [--force] [-y]
 Flags (any command): --agent <type>  --no-log  --version
 Full prose: seams help --full    Per-command: seams <cmd> --help
 USAGE
@@ -315,13 +316,23 @@ Usage:
                         coordinator start); with no argument opens the manager
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
-  seams matter <f>      Print an artifact's front matter (--fields, --all, --json)
+  seams matter <f>      Print an artifact's front matter (--fields, --all, --json);
+                        --check lints it without writing (exit 1 on findings) —
+                        run before submitting for review so format problems
+                        cost a lint run, not a review round
+  seams feedback <f>    Full review-round history for one artifact: every
+                        recorded verdict, oldest first, with verbatim details
+                        (state shows only the most recent round)
   seams record <artifact> --outcome <value> --source <evidence> [--details <text>]
                         Record a durable workflow outcome (the one mutating
                         command; digest-bound, append-only records ledger).
                         --details is required for changes_requested and
                         approved_with_notes: inline feedback (\n for line
                         breaks) the next agent acts on, stored in the record
+  seams record --show <artifact>
+                        Read-only evidence audit: every record for the
+                        artifact with its source, digest currency, bound SHA,
+                        and evidence-file integrity (resolvable / tampered)
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
                     --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]
                         Author a seam plan/report in one pass: front matter from
@@ -1017,6 +1028,66 @@ latest_record_evidence() {
     "$lf" 2>/dev/null || true
 }
 
+# resolve_artifact_rel <root> <path>: canonicalize a user-supplied artifact
+# path to its root-relative form (introspection commands accept any path the
+# way `record` does, without record's placement legality).
+resolve_artifact_rel() {
+  local root="$1" requested="$2" file canonical_root
+  file="$(canonical_regular_file "$requested")" || die "artifact must be a regular non-symlink file: $requested"
+  canonical_root="$(cd "$root" && pwd -P)"
+  case "$file" in
+    "$canonical_root"/*) printf '%s' "${file#"$canonical_root"/}" ;;
+    *) die "artifact is outside this checkout: $requested" ;;
+  esac
+}
+
+# seams feedback <artifact> — the FULL review-round history for one artifact,
+# oldest first, with each round's verbatim recorded details. `seams state`
+# deliberately surfaces only the most recent feedback; a reviewer doing a
+# delta re-review needs every prior round (what was found, what was already
+# fixed) without re-deriving it — the exact drip-feed gap mined from
+# ask.jsonl in issue #7.
+cmd_feedback() {
+  local requested=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --agent) shift 2 ;;
+      -*) die "unknown feedback option: $1" ;;
+      *) [[ -z "$requested" ]] || die "feedback takes exactly one artifact"; requested="$1"; shift ;;
+    esac
+  done
+  [[ -n "$requested" ]] || die "usage: seams feedback <artifact>"
+  local root rel lf cur rounds n i outcome role target ts source digest details verdicts
+  root="$(project_root)"
+  rel="$(resolve_artifact_rel "$root" "$requested")"
+  lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || { printf '# Review history — %s\n\nNo records ledger yet — no review rounds recorded.\n' "$rel"; return 0; }
+  cur="$(sha256_file "$root/$rel" 2>/dev/null || true)"
+  # Verdict records only, in ledger (chronological) order. Read from the JSONL
+  # (never the TSV cache) so multiline details survive verbatim.
+  rounds="$(ART="$rel" yq ea -p json -o json -I0 \
+    '[.] | map(select(.artifact == strenv(ART) and (.outcome == "approved" or .outcome == "approved_with_notes" or .outcome == "changes_requested" or .outcome == "failed" or .outcome == "cancelled")))' \
+    "$lf" 2>/dev/null || printf '[]')"
+  n="$(printf '%s' "$rounds" | yq -p json 'length' 2>/dev/null || printf 0)"
+  printf '# Review history — %s\n\n' "$rel"
+  if [[ "$n" -eq 0 ]]; then printf 'No review rounds recorded.\n'; return 0; fi
+  verdicts="$(printf '%s' "$rounds" | yq -p json -oy -r '[.[].outcome] | join(", ")' 2>/dev/null || true)"
+  printf 'rounds: %s (%s)\n' "$n" "$verdicts"
+  for ((i=0; i<n; i++)); do
+    outcome="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].outcome // \"\"")"
+    role="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].role // \"\"")"
+    target="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].target // \"\"")"
+    ts="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
+    source="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].source // \"\"")"
+    digest="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    details="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].details // \"\"")"
+    printf '\n## Round %d — %s%s (%s, %s)\n' "$((i + 1))" "$outcome" "${target:+ --target $target}" "${role:-?}" "${ts:-?}"
+    printf '   source: %s   artifact-at-recording: %s\n' "$source" "$([[ -n "$digest" && "$digest" == "$cur" ]] && printf 'current bytes' || printf 'earlier revision')"
+    if [[ -n "$details" ]]; then printf '%s\n' "$details" | sed 's/^/   /'; else printf '   (no recorded details)\n'; fi
+  done
+  return 0
+}
+
 # Rows for one artifact, in ledger order: record outcome target digest sha source
 # ('-' marks an empty field; TSV).
 artifact_record_rows() {
@@ -1060,7 +1131,7 @@ artifact_lifecycle() {
   local root="$1" rel="$2" record outcome target digest sha source
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
-  LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST=""
+  LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
   if [[ -f "$root/$rel" ]]; then
     if [[ "$_DIG_PATH" == "$root/$rel" && -n "$_DIG_VAL" ]]; then LC_CUR_DIGEST="$_DIG_VAL"
     else
@@ -1085,6 +1156,10 @@ artifact_lifecycle() {
           *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target" ;;
           *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target" ;;
         esac
+        # A change requested against a completed handoff reopens a SHIPPED seam
+        # — remember that durably so progress/info can show the rework as
+        # post-handoff instead of silently re-listing the seam as in flight.
+        [[ "$LC_HANDOFF" == "complete" ]] && LC_REOPENED=1
         LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
       failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
       started|verified) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
@@ -1281,12 +1356,12 @@ legal_records() {
   case "$stage" in
     master_plan_review|master_plan_revision|plan_review|plan_revision)
       printf '%s|approved||agent-session:<reviewer-session-id>|the reviewer approves the artifact as-is\n' "$rev_rec"
-      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested||agent-session:<reviewer-session-id>|the reviewer requires another revision\n' "$rev_rec"
       ;;
     report_review|report_revision|implementation_revision)
       printf '%s|approved||agent-session:<reviewer-session-id>|the report reviewer approves the report as-is\n' "$rev_rec"
-      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|the report reviewer approves with non-blocking notes\n' "$rev_rec"
+      printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a code/test/behavior fix is required; reopens implementation\n' "$rev_rec"
       printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|only the report document needs revision\n' "$rev_rec"
       ;;
@@ -1347,6 +1422,11 @@ legal_records() {
       if [[ "$kind" == "seam_report" ]]; then
         printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a post-handoff finding requires a code fix; reopens the shipped seam\n' "$rev_rec"
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|a post-handoff finding requires only report revisions\n' "$rev_rec"
+        # Human PR-review feedback after handoff:complete — without this record
+        # the rework is invisible to seams progress (issue #7 §11: the ledger
+        # had no record type for it).
+        printf 'post_handoff_review|changes_requested|implementation|gh:<pr-review-url>|a human PR review after handoff requires a code fix; reopens the shipped seam\n'
+        printf 'post_handoff_review|changes_requested|report|gh:<pr-review-url>|a human PR review after handoff requires only report revisions\n'
       fi
       ;;
     report_blocked|plan_locked|superseded|master_plan_approved|report_write) ;;
@@ -1386,6 +1466,7 @@ record_role_for() {
     master_plan_review) printf 'master-plan-reviewer' ;;
     plan_review) printf 'seam-plan-reviewer' ;;
     report_review) printf 'seam-report-reviewer' ;;
+    post_handoff_review) printf 'human' ;;
     *_human) printf 'human' ;;
     implementation)
       if [[ "$outcome" == "started" ]]; then printf 'seam-implementer'
@@ -1410,14 +1491,63 @@ record_append() {
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
 
+# seams record --show <artifact> — the evidence-audit view: every ledger
+# record for one artifact mapped to its source, digest currency, bound SHA,
+# and evidence file (resolvable? digest still matching?). Issue #7 ask.jsonl
+# (GH-909): a reviewer verifying recorded approvals and their claimed evidence
+# had no query surface — records existed but nothing mapped outcomes to their
+# sources. Read-only.
+cmd_record_show() {
+  local requested="$1" root rel lf cur recs n i
+  [[ -n "$requested" ]] || die "usage: seams record --show <artifact>"
+  root="$(project_root)"
+  rel="$(resolve_artifact_rel "$root" "$requested")"
+  lf="$(records_ledger "$root")"
+  [[ -n "$lf" && -f "$lf" ]] || { printf '# Record audit — %s\n\nNo records ledger yet.\n' "$rel"; return 0; }
+  cur="$(sha256_file "$root/$rel" 2>/dev/null || true)"
+  recs="$(ART="$rel" yq ea -p json -o json -I0 '[.] | map(select(.artifact == strenv(ART)))' "$lf" 2>/dev/null || printf '[]')"
+  n="$(printf '%s' "$recs" | yq -p json 'length' 2>/dev/null || printf 0)"
+  printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
+  [[ "$n" -eq 0 ]] && return 0
+  local ts record role outcome target source sha digest evidence evdigest details dstate estate dl
+  for ((i=0; i<n; i++)); do
+    ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
+    record="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].record // \"\"")"
+    role="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].role // \"\"")"
+    outcome="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].outcome // \"\"")"
+    target="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].target // \"\"")"
+    source="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].source // \"\"")"
+    sha="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].sha // \"\"")"
+    digest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    evidence="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence // \"\"")"
+    evdigest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence_digest // \"\"")"
+    details="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].details // \"\" | length")"
+    dstate="stale (artifact edited since)"
+    [[ -n "$digest" && "$digest" == "$cur" ]] && dstate="current"
+    printf '\n%2d. %s  %s:%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}"
+    printf '    role: %-22s source: %s\n' "$role" "$source"
+    printf '    artifact digest: %s\n' "$dstate"
+    [[ -n "$sha" && "$sha" != "null" ]] && printf '    bound sha: %s\n' "$sha"
+    if [[ -n "$evidence" && "$evidence" != "null" ]]; then
+      if [[ ! -f "$root/$evidence" ]]; then estate="MISSING (file not found)"
+      elif [[ -n "$evdigest" && "$evdigest" != "null" && "$(sha256_file "$root/$evidence" 2>/dev/null)" != "$evdigest" ]]; then estate="TAMPERED (digest mismatch)"
+      else estate="resolvable, digest intact"; fi
+      printf '    evidence: %s — %s\n' "$evidence" "$estate"
+    fi
+    [[ -n "$details" && "$details" != "0" ]] && printf '    details: %s chars (read them with: seams feedback %s)\n' "$details" "$rel"
+  done
+  return 0
+}
+
 # seams record <artifact> --outcome <value> --source <structured-evidence>
 # The one mutating durable-state command. The CLI infers the record type from
 # the artifact and its current ledger stage; it rejects any outcome/source
 # combination that is not legal right now and prints the commands that are.
 cmd_record() {
-  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest=""
+  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest="" show=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
+      --show) show=1; shift ;;
       --outcome) outcome="${2:-}"; shift 2 ;;
       --target)  target="${2:-}"; shift 2 ;;
       --source)  source="${2:-}"; shift 2 ;;
@@ -1428,6 +1558,10 @@ cmd_record() {
       *) [[ -z "$requested" ]] || die "record takes exactly one artifact"; requested="$1"; shift ;;
     esac
   done
+  if [[ "$show" == 1 ]]; then
+    [[ -z "$outcome$target$source$details$evidence" ]] || die "--show is read-only and takes no other record options"
+    cmd_record_show "$requested"; return 0
+  fi
   [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] --source <structured-evidence>"
   case "$target" in ""|implementation|report) ;; *) die "--target must be implementation|report" ;; esac
 
@@ -1541,13 +1675,19 @@ cmd_record() {
   if [[ "$noop" == 1 ]]; then printf 'already recorded: %s for %s\n' "$outcome" "$rel"; return 0; fi
 
   # Legality: the outcome/target pair must be in the routing function's legal
-  # set for this artifact at this stage.
-  local rtype="" src_hint="" l_rtype l_outcome l_target l_src _l_use
+  # set for this artifact at this stage. Several rows may share an outcome and
+  # target while requiring different evidence (e.g. a reviewer-relayed
+  # agent-session finding vs a human gh: PR review post-handoff) — prefer the
+  # row whose evidence prefix matches the provided source, falling back to the
+  # first outcome/target match so the error message still shows a valid form.
+  local rtype="" src_hint="" l_rtype l_outcome l_target l_src _l_use first_rtype="" first_src=""
   while IFS='|' read -r l_rtype l_outcome l_target l_src _l_use; do
     [[ -n "$l_rtype" ]] || continue
     [[ "$l_outcome" == "$outcome" && "$l_target" == "$target" ]] || continue
-    rtype="$l_rtype"; src_hint="$l_src"; break
+    [[ -n "$first_rtype" ]] || { first_rtype="$l_rtype"; first_src="$l_src"; }
+    if [[ "$source" == "${l_src%%:*}":* ]]; then rtype="$l_rtype"; src_hint="$l_src"; break; fi
   done < <(legal_records "$STAGE" "$ART_KIND")
+  [[ -z "$rtype" && -n "$first_rtype" ]] && { rtype="$first_rtype"; src_hint="$first_src"; }
   if [[ -z "$rtype" ]]; then
     {
       printf '[seams] ERROR: '\''%s'\'' is not a legal record for %s at stage '\''%s'\''.\n' "${outcome}${target:+ --target $target}" "$rel" "$STAGE"
@@ -1615,6 +1755,13 @@ cmd_record() {
   record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest"
   artifact_stage "$root" "$rel"
   printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
+  # Defined semantic (issue #7): approved_with_notes is an APPROVAL whose notes
+  # bind the next stage's owner. Notes that would edit the approved artifact
+  # collide with digest binding — following them would invalidate this very
+  # approval — so that feedback must be recorded as changes_requested instead.
+  if [[ "$outcome" == "approved_with_notes" ]]; then
+    printf 'note: the notes bind the NEXT stage owner; editing %s now would make this approval stale and reopen review. If the notes require edits to the artifact itself, that verdict should have been changes_requested.\n' "${rel##*/}"
+  fi
   [[ -n "$evidence" ]] && printf 'evidence: %s\n' "$evidence"
   if [[ -n "$details" ]]; then
     printf 'feedback: %d chars recorded (surfaced by seams state / seams info %s)\n' "${#details}" "${rel##*/}"
@@ -1910,13 +2057,70 @@ cmd_evidence() {
 }
 
 # seams matter [--fields a,b,c] [--all] [--json] <file...>  — front-matter accessor
+# matter_check_file <file>: validate-only front-matter lint — every static
+# check `seams record` would enforce, plus the mechanical-bounce causes
+# (missing identity fields, malformed checklist ids, lifecycle fields smuggled
+# into front matter). Prints one indented finding per problem; returns 0 when
+# clean, 1 when any finding fired. Never writes.
+matter_check_file() {
+  local f="$1" bad=0 artifact tier kind required id title issue cl
+  _mc() { printf '  FAIL %s\n' "$1"; bad=$((bad + 1)); }
+  if ! front_matter_is_closed "$f"; then
+    _mc "front matter must open with '---' on line 1 and close with a matching '---' line"
+    return 1
+  fi
+  if ! fm_block "$f" | yq -p yaml -e 'tag == "!!map"' >/dev/null 2>&1; then
+    _mc "front matter is not a valid YAML map"
+    return 1
+  fi
+  artifact="$(fm_get "$f" '.artifact')"
+  case "$artifact" in
+    master_plan|seam_plan|seam_report) ;;
+    "") _mc "missing 'artifact:' (master_plan | seam_plan | seam_report)" ;;
+    *) _mc "unsupported artifact type '$artifact'" ;;
+  esac
+  issue="$(fm_get "$f" '.issue')"; [[ -n "$issue" ]] || _mc "missing 'issue:'"
+  title="$(fm_get "$f" '.title')"; [[ -n "$title" ]] || _mc "missing 'title:'"
+  required="$(fm_get "$f" '.requires_human_approval')"
+  case "$required" in ""|true|false) ;; *) _mc "requires_human_approval must be boolean (got '$required')" ;; esac
+  if [[ "$artifact" == "seam_plan" || "$artifact" == "seam_report" ]]; then
+    tier="$(fm_get "$f" '.tier')"
+    case "$tier" in 1|2|3) ;; *) _mc "invalid or missing tier '$tier' (1 | 2 | 3)" ;; esac
+    id="$(fm_get "$f" '.seam_id')"
+    if [[ -z "$id" ]]; then _mc "missing 'seam_id:'"
+    elif [[ ! "$id" =~ ^[0-9]{4}$ ]]; then _mc "seam_id must be a zero-padded 4-digit id (got '$id')"; fi
+    cl="$(fm_get "$f" '.checklist_ids | length')"
+    if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"
+    else
+      while IFS= read -r c; do
+        [[ -z "$c" ]] && continue
+        [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || _mc "checklist id '$c' must look like CH-001"
+      done < <(fm_get "$f" '.checklist_ids[]')
+    fi
+  fi
+  kind="$(fm_get "$f" '.seam_kind')"
+  if [[ "$artifact" == "seam_plan" ]]; then
+    case "$kind" in ""|implementation|plan_only) ;; *) _mc "invalid seam_kind '$kind' for a seam_plan (implementation | plan_only)" ;; esac
+  elif [[ "$artifact" == "seam_report" ]]; then
+    case "$kind" in ""|research) ;; *) _mc "invalid seam_kind '$kind' for a seam_report (only 'research')" ;; esac
+  fi
+  # Lifecycle facts live in the ledger; writing them into front matter is at
+  # best ignored and at worst a false-approval attempt — flag every one.
+  local lk
+  for lk in status review_verdict human_approval implementation_status commit handoff_status revision_target; do
+    [[ -n "$(fm_get "$f" ".$lk")" ]] && _mc "lifecycle field '$lk:' does not belong in front matter (the ledger owns lifecycle; remove it)"
+  done
+  [[ "$bad" -eq 0 ]]
+}
+
 cmd_matter() {
-  local fields="" all=0 json=0; local -a files=()
+  local fields="" all=0 json=0 check=0; local -a files=()
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --fields) fields="${2:-}"; [[ -n "$fields" ]] || die "--fields needs a comma list"; shift 2 ;;
       --all) all=1; shift ;;
       --json) json=1; shift ;;
+      --check) check=1; shift ;;
       -*) die "unknown matter option: $1" ;;
       *) files+=("$1"); shift ;;
     esac
@@ -1926,7 +2130,20 @@ cmd_matter() {
     [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
     local g; for g in "$dir"/[0-9]*.md; do [[ -e "$g" ]] && files+=("$g"); done
   fi
-  [[ "${#files[@]}" -gt 0 ]] || die "usage: seams matter [--fields a,b,c] [--all] [--json] <file...>"
+  [[ "${#files[@]}" -gt 0 ]] || die "usage: seams matter [--fields a,b,c] [--all] [--json] [--check] <file...>"
+  if [[ "$check" == 1 ]]; then
+    # Validate-only lint: everything record/state derivation needs, checkable
+    # BEFORE submitting for review — so format problems cost a lint run, not a
+    # review round. Exit 1 if any file fails.
+    local cf failed=0
+    for cf in "${files[@]}"; do
+      if [[ ! -f "$cf" ]]; then printf '%s\n  FAIL file not found\n' "$cf"; failed=1; continue; fi
+      printf '%s\n' "$cf"
+      if matter_check_file "$cf"; then printf '  ok\n'; else failed=1; fi
+    done
+    [[ "$failed" == 0 ]] || exit 1
+    return 0
+  fi
   local f k fmj obj
   if [[ "$json" == 1 ]]; then
     local out="[" first=1; local -a _ks=()
@@ -2268,6 +2485,7 @@ cmd_progress() {
       anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
     else
       stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
+      [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
     fi
   done
@@ -2333,6 +2551,7 @@ cmd_info() {
   [[ -n "$evidence_ref" ]] && printf '%-13s %s\n' 'evidence:' "$evidence_ref"
   [[ -n "$commit"   && "$commit"   != "null" ]] && printf '%-13s %s\n' 'commit:'       "$commit"
   [[ -n "$handoff"  && "$handoff"  != "null" ]] && printf '%-13s %s\n' 'handoff:'      "$handoff"
+  [[ "$LC_REOPENED" == 1 && "$handoff" != "complete" ]] && printf '%-13s %s\n' 'reopened:' 'post-handoff rework in progress (a change was requested after handoff:complete)'
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
   [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf '%-13s %s\n' 'next_seam:'    "$nextseam"
   plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
@@ -3212,7 +3431,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -3225,6 +3444,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   record) shift; cmd_record "$@" ;;
+  feedback) shift; cmd_feedback "$@" ;;
   plan) shift; cmd_author seam_plan "$@" ;;
   report) shift; cmd_author seam_report "$@" ;;
   verify) shift; cmd_verify "$@" ;;

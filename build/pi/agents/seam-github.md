@@ -147,7 +147,20 @@ Git/GitHub history carries fixups.
 Relay each actionable finding (file, line, issue) to the coordinator so the
 implementer can fix it. After fixes are pushed, reply to threads explaining what
 was done and resolve them; re-request bot review if needed. No new seam report for
-PR fixups.
+PR fixups **while the handoff is still open** (stage `handoff`).
+
+**After `handoff:complete`** a human review requesting changes reopens the
+shipped seam — that rework must be durable, not invisible. You own the GitHub
+evidence, so record it before any fix work starts:
+
+```bash
+seams record <seam-report> --outcome changes_requested --target implementation \
+  --source gh:<pr-review-url> --details "<the findings, verbatim>"   # or --target report
+```
+
+`seams progress` then shows the seam as reopened post-handoff, and the normal
+fix → re-verify → re-review → handoff loop applies (the new handoff record
+binds to the new PR head).
 
 ## Key Rules
 
@@ -176,7 +189,9 @@ just changed state yourself (committed, ran `seams record`).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
-- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed.
+- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
+- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
+- `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
 Read a full plan/report **body** only when a decision needs it. `seams info` reports each artifact's current `digest`; if it matches the digest you already read, the file is unchanged — skip the re-read.
