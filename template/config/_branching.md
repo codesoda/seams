@@ -33,10 +33,11 @@ Track the stack reference in the plan (e.g., `#444 -> #446 -> #447`).
 
 Title and describe every stacked seam PR per the **Stacked PR Naming &
 Description Standard** (shared partial `stacked-pr-format.md`) — that is the
-authoritative format for titles, the stack-position opening line, head vs
-non-head sections, and the required **Review hotspots** block. GitHub's native
-stacked-PR UI is still preview/waitlist, so the base branch plus that explicit
-stack section are how reviewers see the chain today.
+authoritative format for titles, the stack-position opening line, base vs
+child sections (only the base PR carries the full nested stack list; children
+reference their parent), and the required **Review hotspots** block. GitHub's
+native stacked-PR UI is still preview/waitlist, so the base branch plus that
+explicit stack section are how reviewers see the chain today.
 
 Project-specific mechanics that support it:
 
@@ -44,8 +45,8 @@ Project-specific mechanics that support it:
   `gh pr list --head <base-branch> --json number,title`.
 - Use `#NNN` refs so GitHub auto-links them (cross-references appear in each PR's
   timeline, navigable both directions).
-- Keep current: when you open a later seam PR on the same base, refresh prior
-  siblings' stack sections too.
+- Keep current: when you open a later seam PR in the stack, refresh the
+  **base PR's** nested stack list (children only reference their parent).
 
 ## Merge Tiers Within a Stack
 

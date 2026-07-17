@@ -76,12 +76,14 @@ Git/GitHub history carries fixups.
 2. `git push -u origin <branch>`.
 3. `gh pr create --draft`. Title and body **must** follow the **Stacked PR
    Naming & Description Standard** below (title `Stack {issue}: {seam number/id}
-   {descriptive title}`; stack-position opening line; head vs non-head
-   sections; a **Review hotspots** table in the review section). Set the base
-   branch for stacked PRs. Resolve the parent/siblings with
-   `gh pr list --head <base-branch>`. When you open a later seam PR on the same
-   base, refresh the prior siblings' stack sections too so the chain stays
-   navigable both ways.
+   {descriptive title}`; stack-position opening line; base vs child sections —
+   only the base PR carries the full nested stack list, children reference
+   their parent; concise body with novel detail in `<details>` blocks; a
+   **Review hotspots** table in the review section). Set the base branch for
+   stacked PRs. Resolve the parent/siblings with
+   `gh pr list --head <base-branch>`. When you open a later seam PR in the
+   stack, refresh the **base PR's** nested stack list so the chain stays
+   navigable (children don't need touching).
 4. **Pre-placed review comments** — *only if the `inspect` CLI is available*
    (`command -v inspect`): post one non-blocking PR review that annotates each
    hotspot line with its blast radius (`inspect comment <n> --remote
