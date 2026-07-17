@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Remote-install integrity scenarios (issue #7: 'Installer integrity').
+# Install integrity scenarios (issue #7: 'Installer integrity').
+# Also covers local-clone mode: it must COPY a snapshot into ~/.seams (never
+# symlink back to the clone), so in-progress clone edits can't break installs.
 # The remote path must stage downloads, verify them against checksums.txt,
 # and swap atomically with rollback — a corrupt download must never leave a
 # mixed-version ~/.seams. The remote source is simulated with file:// URLs
@@ -80,5 +82,34 @@ cp "$ROOT/bin/seams.sh" "$MIRROR/bin/seams.sh"   # undo the scenario-2 tampering
 grep -v '  VERSION$' "$MIRROR/checksums.txt" >"$MIRROR/checksums.tmp" && mv "$MIRROR/checksums.tmp" "$MIRROR/checksums.txt"
 out="$(remote_install)" && fail "install with a missing checksum entry must fail" "$out"
 assert_contains "$out" "no checksum entry" "missing entry is named"
+
+# ── 4. Local-clone install: copies (never symlinks), replaces old symlinked
+#     installs, and preserves user state ────────────────────────────────
+CLONE="$TMP_ROOT/clone"
+mkdir -p "$CLONE"
+(cd "$ROOT" && git ls-files -z | xargs -0 tar cf -) | (cd "$CLONE" && tar xf -)
+LOCAL_HOME="$TMP_ROOT/local-home"
+LOCAL_BIN="$TMP_ROOT/local-home-bin"
+# Simulate a pre-existing OLD-style symlinked install plus user state.
+mkdir -p "$LOCAL_HOME/bin" "$LOCAL_HOME/archive"
+ln -sfn "$CLONE/bin/seams.sh" "$LOCAL_HOME/bin/seams.sh"
+ln -sfn "$CLONE/template" "$LOCAL_HOME/template"
+ln -sfn "$CLONE/build" "$LOCAL_HOME/build"
+echo userdata >"$LOCAL_HOME/archive/keep.txt"
+out="$(PATH="$STUB_BIN:$PATH" SEAMS_HOME="$LOCAL_HOME" SEAMS_BIN_DIR="$LOCAL_BIN" bash "$CLONE/install.sh" 2>&1)" \
+  || fail "local install failed" "$out"
+assert_contains "$out" "staged" "local install stages a payload"
+for p in bin/seams.sh template build VERSION install.sh manifest.txt; do
+  [[ -L "$LOCAL_HOME/$p" ]] && fail "local install must not symlink: $p"
+  [[ -e "$LOCAL_HOME/$p" ]] || fail "local install missing: $p"
+done
+[[ -x "$LOCAL_HOME/bin/seams.sh" ]] || fail "local-installed seams.sh must be executable"
+[[ "$(cat "$LOCAL_HOME/archive/keep.txt")" == "userdata" ]] || fail "local install must preserve user state"
+[[ -e "$LOCAL_HOME/.previous" ]] && fail "successful local install must clean up .previous"
+# Snapshot semantics: editing the clone must not change the install.
+sum_before="$(sha256_of "$LOCAL_HOME/bin/seams.sh")"
+printf '\n# clone drift\n' >>"$CLONE/bin/seams.sh"
+[[ "$(sha256_of "$LOCAL_HOME/bin/seams.sh")" == "$sum_before" ]] \
+  || fail "editing the clone must not affect the installed snapshot"
 
 echo "seams-install-scenarios: OK"

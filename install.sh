@@ -51,8 +51,10 @@ gen_checksums() {
 }
 
 # ── Detect install mode ──────────────────────────────────────────────────────
-# local: running from a cloned repo (symlink ~/.seams back to the clone — live
-#        editing). remote: piped via `curl … | bash` (download per manifest.txt).
+# local: running from a cloned repo (copy a built snapshot into ~/.seams).
+# remote: piped via `curl … | bash` (download per manifest.txt).
+# Both modes stage a payload and swap it in, so ~/.seams is a standalone
+# snapshot — ongoing edits to a clone never affect existing installs.
 REPO=""
 SRC="${BASH_SOURCE[0]:-}"
 if [[ -n "$SRC" && -f "$SRC" ]]; then
@@ -74,7 +76,12 @@ fi
 
 command -v pi >/dev/null 2>&1 || die "pi not found in PATH. Install Pi first from https://pi.dev, then re-run."
 
-mkdir -p "$SEAMS_HOME/bin" "$BIN_DIR"
+mkdir -p "$SEAMS_HOME" "$BIN_DIR"
+
+STAGING="$(mktemp -d "${TMPDIR:-/tmp}/seams-install.XXXXXX")"
+trap 'rm -rf "$STAGING"' EXIT
+have_checksums=0
+count=0
 
 if [[ "$MODE" == "local" ]]; then
   log "local clone install from: $REPO"
@@ -96,15 +103,25 @@ if [[ "$MODE" == "local" ]]; then
     fi
   fi
   chmod +x "$REPO/bin/seams.sh" "$REPO/install.sh" 2>/dev/null || true
-  # ~/.seams entries are symlinks back to the clone (auto-updating).
-  ln -sfn "$REPO/bin/seams.sh" "$SEAMS_HOME/bin/seams.sh"
-  ln -sfn "$REPO/template"     "$SEAMS_HOME/template"
-  ln -sfn "$REPO/build"        "$SEAMS_HOME/build"
-  ln -sfn "$REPO/install.sh"   "$SEAMS_HOME/install.sh"
-  [[ -f "$REPO/VERSION" ]] && ln -sfn "$REPO/VERSION" "$SEAMS_HOME/VERSION"
-  [[ -f "$REPO/manifest.txt" ]] && ln -sfn "$REPO/manifest.txt" "$SEAMS_HOME/manifest.txt"
-  [[ -f "$REPO/checksums.txt" ]] && ln -sfn "$REPO/checksums.txt" "$SEAMS_HOME/checksums.txt"
-  log "symlinked ~/.seams/{bin/seams.sh,template,build,VERSION,install.sh,manifest.txt} -> clone"
+  # Copy (never symlink) manifest files into a staging payload so ~/.seams is
+  # a frozen snapshot of this checkout. Re-run install.sh to pick up changes.
+  [[ -f "$REPO/manifest.txt" ]] || die "manifest.txt missing from clone"
+  while IFS= read -r rel; do
+    rel="${rel%$'\r'}"
+    [[ -z "$rel" || "$rel" == \#* ]] && continue
+    case "$rel" in /*|*..*) die "unsafe path in manifest: $rel" ;; esac
+    [[ -f "$REPO/$rel" ]] || die "manifest names a missing file: $rel"
+    dest="$STAGING/payload/$rel"
+    mkdir -p "$(dirname "$dest")"
+    cp "$REPO/$rel" "$dest"
+    count=$((count + 1))
+  done < "$REPO/manifest.txt"
+  cp "$REPO/manifest.txt" "$STAGING/manifest.txt"
+  if [[ -f "$REPO/checksums.txt" ]]; then
+    cp "$REPO/checksums.txt" "$STAGING/checksums.txt"
+    have_checksums=1
+  fi
+  log "staged $count files from the clone"
 else
   # Remote install: integrity by construction (issue #7) —
   #   1. pin the mutable ref to a commit SHA so every file comes from ONE
@@ -130,14 +147,10 @@ else
   fi
   log "remote install from: $RAW_BASE"
 
-  STAGING="$(mktemp -d "${TMPDIR:-/tmp}/seams-install.XXXXXX")"
-  trap 'rm -rf "$STAGING"' EXIT
   fetch "$RAW_BASE/manifest.txt" "$STAGING/manifest.txt"
-  have_checksums=0
   if fetch_ok "$RAW_BASE/checksums.txt" "$STAGING/checksums.txt"; then have_checksums=1
   else log "WARNING: no checksums.txt at this ref; skipping download verification"; fi
 
-  count=0
   while IFS= read -r rel; do
     rel="${rel%$'\r'}"
     [[ -z "$rel" || "$rel" == \#* ]] && continue
@@ -163,36 +176,43 @@ else
     done < "$STAGING/manifest.txt"
     log "verified $verified files against checksums.txt"
   fi
-  chmod +x "$STAGING/payload/bin/seams.sh" 2>/dev/null || true
-  [[ -f "$STAGING/payload/install.sh" ]] && chmod +x "$STAGING/payload/install.sh" 2>/dev/null || true
-
-  # Swap the verified payload in. Only manifest-managed top-level entries are
-  # touched (user state like ~/.seams/archive is never in the manifest). The
-  # previous payload is kept in .previous until the swap fully succeeds, then
-  # removed; on a failed swap it is restored.
-  entries="$(cd "$STAGING/payload" && ls -1A)"
-  PREV="$SEAMS_HOME/.previous"
-  rm -rf "$PREV"; mkdir -p "$PREV"
-  rollback() {
-    local e
-    for e in $entries; do
-      [[ -e "$PREV/$e" ]] || continue
-      rm -rf "${SEAMS_HOME:?}/$e"
-      mv "$PREV/$e" "$SEAMS_HOME/$e" 2>/dev/null || true
-    done
-    die "install swap failed — previous installation restored"
-  }
-  for e in $entries; do
-    if [[ -e "$SEAMS_HOME/$e" || -L "$SEAMS_HOME/$e" ]]; then
-      mv "$SEAMS_HOME/$e" "$PREV/$e" || rollback
-    fi
-    mv "$STAGING/payload/$e" "$SEAMS_HOME/$e" || rollback
-  done
-  mv "$STAGING/manifest.txt" "$SEAMS_HOME/manifest.txt" || rollback
-  [[ "$have_checksums" == 1 ]] && { mv "$STAGING/checksums.txt" "$SEAMS_HOME/checksums.txt" || true; }
-  rm -rf "$PREV"
-  log "downloaded and installed $count files into $SEAMS_HOME"
 fi
+
+chmod +x "$STAGING/payload/bin/seams.sh" 2>/dev/null || true
+[[ -f "$STAGING/payload/install.sh" ]] && chmod +x "$STAGING/payload/install.sh" 2>/dev/null || true
+
+# Swap the staged payload in (both modes). Only manifest-managed top-level
+# entries are touched (user state like ~/.seams/archive is never in the
+# manifest). The previous payload is kept in .previous until the swap fully
+# succeeds, then removed; on a failed swap it is restored.
+entries="$(cd "$STAGING/payload" && ls -1A)"
+PREV="$SEAMS_HOME/.previous"
+rm -rf "$PREV"; mkdir -p "$PREV"
+rollback() {
+  local e
+  for e in $entries; do
+    [[ -e "$PREV/$e" ]] || continue
+    rm -rf "${SEAMS_HOME:?}/$e"
+    mv "$PREV/$e" "$SEAMS_HOME/$e" 2>/dev/null || true
+  done
+  die "install swap failed — previous installation restored"
+}
+for e in $entries; do
+  if [[ -e "$SEAMS_HOME/$e" || -L "$SEAMS_HOME/$e" ]]; then
+    mv "$SEAMS_HOME/$e" "$PREV/$e" || rollback
+  fi
+  mv "$STAGING/payload/$e" "$SEAMS_HOME/$e" || rollback
+done
+if [[ -e "$SEAMS_HOME/manifest.txt" || -L "$SEAMS_HOME/manifest.txt" ]]; then
+  mv "$SEAMS_HOME/manifest.txt" "$PREV/manifest.txt" 2>/dev/null || true
+fi
+mv "$STAGING/manifest.txt" "$SEAMS_HOME/manifest.txt" || rollback
+if [[ "$have_checksums" == 1 ]]; then
+  rm -f "$SEAMS_HOME/checksums.txt"
+  mv "$STAGING/checksums.txt" "$SEAMS_HOME/checksums.txt" || true
+fi
+rm -rf "$PREV"
+log "installed $count files into $SEAMS_HOME"
 
 # User-facing command: ~/.local/bin/seams -> ~/.seams/bin/seams.sh (both modes).
 ln -sfn "$SEAMS_HOME/bin/seams.sh" "$BIN_DIR/seams"
