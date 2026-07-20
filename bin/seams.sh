@@ -2440,10 +2440,93 @@ cmd_route() {
 # must never affect the session.
 usage_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/usage.jsonl' "$d"; return 0; }
 
+# pi persists every session (subagents included: persist_session) as JSONL in
+# <base>/<escaped-cwd>/, where <base> is PI_CODING_AGENT_SESSION_DIR or
+# ~/.pi/agent/sessions and <escaped-cwd> is the absolute cwd with '/'→'-',
+# wrapped in '-' … '--'. Each file carries the ground truth the models cannot
+# be trusted to self-report: per-message usage (input/output/cacheRead/
+# cacheWrite/reasoning/totalTokens and dollar cost), model_change /
+# thinking_level_change events, and the session_info name ("<name>#<agent-id>"
+# for pi-subagents launches).
+pi_session_dir() {
+  local base="${PI_CODING_AGENT_SESSION_DIR:-$HOME/.pi/agent/sessions}"
+  printf '%s/-%s--' "$base" "$(printf '%s' "$(cd "$1" && pwd -P)" | tr '/' '-')"
+}
+
+# usage_collect <root> <rescan-all>: read pi session files for this checkout
+# and append one seams.session-usage.v1 record per (new or grown) session to
+# usage.jsonl. Deterministic and idempotent: a resumed session gets a fresh
+# record with larger totals; consumers take the last record per session_id.
+usage_collect() {
+  local root="$1" all="${2:-0}"
+  local lf dir marker f summary count=0
+  lf="$(usage_ledger "$root")"
+  [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+  mkdir -p "$(dirname "$lf")"
+  dir="$(pi_session_dir "$root")"
+  [[ -d "$dir" ]] || { log "usage collect: no pi session store at $dir"; return 0; }
+  marker="$(dirname "$lf")/.usage-collected"
+
+  local -a files=()
+  if [[ "$all" == 1 || ! -f "$marker" ]]; then
+    for f in "$dir"/*.jsonl; do [[ -e "$f" ]] && files+=("$f"); done
+  else
+    while IFS= read -r f; do [[ -n "$f" ]] && files+=("$f"); done \
+      < <(find "$dir" -name '*.jsonl' -newer "$marker" 2>/dev/null)
+  fi
+  # Refresh the marker BEFORE processing: a session that grows mid-collect is
+  # picked up again next time rather than lost to a late timestamp.
+  touch "$marker"
+  [[ "${#files[@]}" -gt 0 ]] || { log "usage collect: no new sessions"; return 0; }
+
+  local issue ts; issue="$(seams_issue "$root")"; ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  for f in "${files[@]}"; do
+    # One pass per file: header identity, latest name/model/thinking, usage sums.
+    # mikefarah yq has no jq `add`; sums use ireduce (0 on empty). `[.]`
+    # collects the JSONL stream into one array so the pipeline runs once.
+    summary="$(yq ea -p json -o json -I0 '[.]
+      | {"session_id": (map(select(.type == "session")) | .[0].id // ""),
+         "started_at": (map(select(.type == "session")) | .[0].timestamp // ""),
+         "name": (map(select(.type == "session_info" and (.name // "") != "")) | reverse | .[0].name // ""),
+         "provider": (map(select(.type == "model_change")) | reverse | .[0].provider // ""),
+         "model_id": (map(select(.type == "model_change")) | reverse | .[0].modelId // ""),
+         "thinking": (map(select(.type == "thinking_level_change")) | reverse | .[0].thinkingLevel // ""),
+         "assistant_messages": (map(select(.type == "message" and .message.role == "assistant")) | length),
+         "tokens_in": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.input // 0) | .[] as $i ireduce(0; . + $i)),
+         "tokens_out": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.output // 0) | .[] as $i ireduce(0; . + $i)),
+         "cache_read": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.cacheRead // 0) | .[] as $i ireduce(0; . + $i)),
+         "cache_write": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.cacheWrite // 0) | .[] as $i ireduce(0; . + $i)),
+         "reasoning": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.reasoning // 0) | .[] as $i ireduce(0; . + $i)),
+         "tokens_total": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.totalTokens // 0) | .[] as $i ireduce(0; . + $i)),
+         "cost_total": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.cost.total // 0) | .[] as $i ireduce(0; . + $i))}' "$f" 2>/dev/null)" || continue
+    [[ -n "$summary" ]] || continue
+    local sid; sid="$(printf '%s' "$summary" | yq -p json -oy -r '.session_id')"
+    [[ -n "$sid" ]] || continue
+
+    # Attribution from the session name: "<base>#<agent-id>" for subagent
+    # launches; base is a role when it matches a baked agent, otherwise the
+    # coordinator-assigned name (e.g. "CH-005 plan") is preserved as-is.
+    local name base agent_id="" role=""
+    name="$(printf '%s' "$summary" | yq -p json -oy -r '.name')"
+    base="$name"
+    if [[ "$name" == *"#"* ]]; then base="${name%%#*}"; agent_id="${name##*#}"; fi
+    [[ -n "$base" && -f "$root/.pi/agents/$base.md" ]] && role="$base"
+
+    SUM="$summary" ISSUE="$issue" FILE="$f" NAME="$name" ROLE="$role" AGENT_ID="$agent_id" TS="$ts" \
+    yq -n -o json -I0 '(strenv(SUM) | from_json) as $s | {"schema":"seams.session-usage.v1","issue":strenv(ISSUE),"session_id":$s.session_id,"session_file":strenv(FILE),"session_name":(strenv(NAME) | select(. != "") // null),"agent_id":(strenv(AGENT_ID) | select(. != "") // null),"role":(strenv(ROLE) | select(. != "") // null),"model":(([$s.provider, $s.model_id] | map(select(. != "")) | join("/")) | select(. != "") // null),"thinking":($s.thinking | select(. != "") // null),"assistant_messages":$s.assistant_messages,"tokens_in":$s.tokens_in,"tokens_out":$s.tokens_out,"cache_read":$s.cache_read,"cache_write":$s.cache_write,"reasoning":$s.reasoning,"tokens_total":$s.tokens_total,"cost_total":$s.cost_total,"started_at":($s.started_at | select(. != "") // null),"collected_at":strenv(TS)}' >> "$lf" \
+      || continue
+    count=$((count + 1))
+  done
+  log "usage collect: $count session(s) recorded from $dir"
+  return 0
+}
+
 cmd_usage() {
-  local role="" seam="" stage="" model="" thinking="" tokens="" tokens_in="" tokens_out="" session=""
+  local role="" seam="" stage="" model="" thinking="" tokens="" tokens_in="" tokens_out="" session="" collect=0 all=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
+      --collect) collect=1; shift ;;
+      --all) all=1; shift ;;
       --seam) seam="${2:-}"; shift 2 ;;
       --stage) stage="${2:-}"; shift 2 ;;
       --model) model="${2:-}"; shift 2 ;;
@@ -2457,7 +2540,13 @@ cmd_usage() {
       *) [[ -z "$role" ]] || die "usage takes exactly one role"; role="$1"; shift ;;
     esac
   done
-  [[ -n "$role" ]] || die "usage: seams usage <role> [--seam <id>] [--stage <stage>] [--tokens <n>] [--tokens-in <n>] [--tokens-out <n>] [--model <m>] [--thinking <t>] [--session <agent-id>]"
+  if [[ "$collect" == 1 ]]; then
+    [[ -z "$role$seam$stage$model$thinking$tokens$tokens_in$tokens_out$session" ]] \
+      || die "--collect reads pi session files and takes no per-dispatch options"
+    usage_collect "$(project_root)" "$all"
+    return 0
+  fi
+  [[ -n "$role" ]] || die "usage: seams usage --collect [--all]   (or manual: seams usage <role> [--seam <id>] [--stage <stage>] [--tokens <n>] [--tokens-in <n>] [--tokens-out <n>] [--model <m>] [--thinking <t>] [--session <agent-id>])"
   local t
   for t in "$tokens" "$tokens_in" "$tokens_out"; do
     [[ -z "$t" || "$t" =~ ^[0-9]+$ ]] || die "token counts must be non-negative integers"

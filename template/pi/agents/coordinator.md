@@ -63,15 +63,16 @@ through you**. The model is request/response over the `Agent` tool:
    scope-only carve launch). It is fire-and-forget observability — ignore its
    output, never wait on it, never let its failure block or change a launch.
 
-   **Usage capture:** when each `Agent(...)` call returns (launch or resume),
-   record what it actually consumed:
-   `seams usage <subagent_type> [--seam <id>] --tokens <total> --session <agent-id>`,
-   taking the token total from the Agent result's reported usage (omit
-   `--tokens` if unavailable — the model identity alone is still worth
-   recording). Also fire-and-forget: never let it block or fail the session.
-   This per-dispatch (model, thinking, tokens) trail — joined with the carve
-   scopes, plans/reports, and ledger — is how the routing setup is audited and
-   improved later; treat it as part of shipping a seam, not optional telemetry.
+   **Usage capture:** after each `Agent(...)` call returns (launch or resume),
+   run `seams usage --collect`. It reads the persisted pi session files
+   directly — model, thinking, per-message token counts, and cost come from
+   the session store, never from anyone's self-report; you supply no numbers.
+   Idempotent and incremental, so a missed call is caught up by the next one;
+   fire-and-forget — never let it block or fail the session. This
+   per-dispatch trail (session id + file, model, thinking, tokens, cost) —
+   joined with the carve scopes, plans/reports, and ledger — is how the
+   routing setup is audited and improved later; treat it as part of shipping
+   a seam, not optional telemetry.
 
    Build every launch or resume briefing deliberately:
    - Pass applicable **operational rules** from your loaded context (for example,

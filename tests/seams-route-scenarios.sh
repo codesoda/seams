@@ -325,6 +325,81 @@ scenario_usage_capture() {
   echo "ok: usage capture (model+thinking+tokens) independent of routing, route-linked when available"
 }
 
+# ── Scenario: usage --collect reads pi session files (no self-reporting) ────
+scenario_usage_collect() {
+  local repo base esc dir uf out urec
+  repo="$(make_repo route-collect)"
+  uf="$repo/.seams/route-collect/records/usage.jsonl"
+  base="$TMP_ROOT/pi-sessions"
+  esc="-$(cd "$repo" && pwd -P | tr '/' '-')--"
+  dir="$base/$esc"; mkdir -p "$dir"
+
+  # Synthetic pi session file in the real store schema (v3): header,
+  # model/thinking change events, session_info name, assistant usage.
+  cat >"$dir/2026-07-20T01-00-00-000Z_sess-aaaa.jsonl" <<'SESS'
+{"type":"session","version":3,"id":"sess-aaaa","timestamp":"2026-07-20T01:00:00.000Z","cwd":"/x"}
+{"type":"model_change","id":"m1","provider":"openai-codex","modelId":"gpt-5.6-sol"}
+{"type":"thinking_level_change","id":"t1","thinkingLevel":"high"}
+{"type":"session_info","id":"i1","name":"seam-implementer#abcd1234"}
+{"type":"message","message":{"role":"user","content":"x"}}
+{"type":"message","message":{"role":"assistant","usage":{"input":1000,"output":200,"cacheRead":5000,"cacheWrite":10,"reasoning":50,"totalTokens":6260,"cost":{"total":0.25}}}}
+{"type":"message","message":{"role":"assistant","usage":{"input":2000,"output":300,"cacheRead":6000,"cacheWrite":0,"reasoning":70,"totalTokens":8370,"cost":{"total":0.5}}}}
+SESS
+  # A coordinator-named session whose base is not a baked agent role.
+  cat >"$dir/2026-07-20T02-00-00-000Z_sess-bbbb.jsonl" <<'SESS'
+{"type":"session","version":3,"id":"sess-bbbb","timestamp":"2026-07-20T02:00:00.000Z","cwd":"/x"}
+{"type":"model_change","id":"m1","provider":"anthropic","modelId":"claude-fable-5"}
+{"type":"session_info","id":"i1","name":"CH-005 plan#beef5678"}
+{"type":"message","message":{"role":"assistant","usage":{"input":10,"output":20,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":30,"cost":{"total":0.001}}}}
+SESS
+
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" usage --collect 2>&1)" \
+    || fail "usage --collect must exit 0" "$out"
+  assert_contains "$out" "2 session(s) recorded" "both sessions collected"
+
+  urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-aaaa")) | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.schema')" "seams.session-usage.v1" "collected schema"
+  assert_eq "$(rec_field "$urec" '.role')" "seam-implementer" "role derived from session name"
+  assert_eq "$(rec_field "$urec" '.agent_id')" "abcd1234" "agent id from session name suffix"
+  assert_eq "$(rec_field "$urec" '.model')" "openai-codex/gpt-5.6-sol" "model from model_change event"
+  assert_eq "$(rec_field "$urec" '.thinking')" "high" "thinking from thinking_level_change event"
+  assert_eq "$(rec_field "$urec" '.tokens_in')" "3000" "input tokens summed"
+  assert_eq "$(rec_field "$urec" '.tokens_out')" "500" "output tokens summed"
+  assert_eq "$(rec_field "$urec" '.cache_read')" "11000" "cache reads summed"
+  assert_eq "$(rec_field "$urec" '.reasoning')" "120" "reasoning tokens summed"
+  assert_eq "$(rec_field "$urec" '.tokens_total')" "14630" "total tokens summed"
+  assert_eq "$(rec_field "$urec" '.cost_total')" "0.75" "dollar cost summed"
+  assert_contains "$(rec_field "$urec" '.session_file')" "sess-aaaa.jsonl" "session file path recorded"
+
+  urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-bbbb")) | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.role')" "" "non-role session name leaves role null"
+  assert_eq "$(rec_field "$urec" '.session_name')" "CH-005 plan#beef5678" "coordinator-assigned name preserved"
+
+  # Idempotent: nothing new => nothing appended.
+  local before after
+  before="$(wc -l < "$uf")"
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" usage --collect 2>&1)" \
+    || fail "repeat collect must exit 0" "$out"
+  after="$(wc -l < "$uf")"
+  assert_eq "$after" "$before" "repeat collect appends nothing"
+
+  # A session that GREW gets a fresh record with larger totals (consumers
+  # take the last record per session_id).
+  sleep 1   # marker granularity is mtime seconds
+  printf '%s\n' '{"type":"message","message":{"role":"assistant","usage":{"input":1,"output":1,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":2,"cost":{"total":0.0001}}}}' \
+    >> "$dir/2026-07-20T02-00-00-000Z_sess-bbbb.jsonl"
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" usage --collect 2>&1)" \
+    || fail "grown-session collect must exit 0" "$out"
+  urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-bbbb")) | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.tokens_total')" "32" "grown session re-collected with updated totals"
+
+  # No session store at all: harmless no-op.
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$TMP_ROOT/empty-base" "$SEAMS" usage --collect 2>&1)" \
+    || fail "collect without a store must exit 0" "$out"
+  assert_contains "$out" "no pi session store" "missing store reported"
+  echo "ok: usage --collect reads pi session files deterministically (ids, files, model, thinking, tokens, cost)"
+}
+
 scenario_off_is_noop
 scenario_scope_artifact
 scenario_shadow_records
@@ -333,5 +408,6 @@ scenario_floored
 scenario_attempt_from_ledger
 scenario_outcome_backfill
 scenario_usage_capture
+scenario_usage_collect
 
 echo "seams-route-scenarios: OK"
