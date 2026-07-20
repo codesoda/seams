@@ -63,6 +63,16 @@ through you**. The model is request/response over the `Agent` tool:
    scope-only carve launch). It is fire-and-forget observability — ignore its
    output, never wait on it, never let its failure block or change a launch.
 
+   **Usage capture:** when each `Agent(...)` call returns (launch or resume),
+   record what it actually consumed:
+   `seams usage <subagent_type> [--seam <id>] --tokens <total> --session <agent-id>`,
+   taking the token total from the Agent result's reported usage (omit
+   `--tokens` if unavailable — the model identity alone is still worth
+   recording). Also fire-and-forget: never let it block or fail the session.
+   This per-dispatch (model, thinking, tokens) trail — joined with the carve
+   scopes, plans/reports, and ledger — is how the routing setup is audited and
+   improved later; treat it as part of shipping a seam, not optional telemetry.
+
    Build every launch or resume briefing deliberately:
    - Pass applicable **operational rules** from your loaded context (for example,
      validation budgets, CI stop rules, and approval gates), but only to roles

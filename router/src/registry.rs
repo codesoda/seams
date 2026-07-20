@@ -70,6 +70,18 @@ pub struct ClassEntry {
     /// Different-family fallback used by the reviewer-independence rule.
     #[serde(default)]
     pub alternate_model: Option<String>,
+    /// Cheaper `(model, thinking)` rung *within* this class, used only when
+    /// every pressure signal is absent (see policy). Often the same model at
+    /// lower effort — measured token-to-complete gaps within one model dwarf
+    /// most model swaps at equal capability.
+    #[serde(default)]
+    pub downshift: Option<DownshiftRung>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DownshiftRung {
+    pub model: String,
+    pub thinking: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -92,6 +104,10 @@ pub struct Policy {
     pub risk_floors: Vec<String>,
     /// `reasoning_demand >= this` raises thinking one rung within the class.
     pub thinking_bump_at_demand: u8,
+    /// `reasoning_demand <= this` (with zero pressure signals) may take the
+    /// class's downshift rung. 0 or absent disables downshifting globally.
+    #[serde(default)]
+    pub downshift_at_demand: u8,
     #[serde(default = "default_true")]
     pub independent_review: bool,
 }
@@ -157,6 +173,17 @@ impl Registry {
                     "[classes.{name}] has unknown thinking level {:?} (expected one of {THINKING_LEVELS:?})",
                     entry.thinking
                 );
+            }
+            if let Some(rung) = &entry.downshift {
+                if rung.model.trim().is_empty() {
+                    bail!("[classes.{name}] downshift has an empty model");
+                }
+                let Some(rank) = thinking_rank(&rung.thinking) else {
+                    bail!("[classes.{name}] downshift has unknown thinking level {:?}", rung.thinking);
+                };
+                if rank > thinking_rank(&entry.thinking).unwrap_or(usize::MAX) {
+                    bail!("[classes.{name}] downshift thinking must not exceed the class default");
+                }
             }
             if let Some(target) = entry.escalates_to {
                 if !self.classes.contains_key(&target) {

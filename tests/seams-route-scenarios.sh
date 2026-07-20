@@ -261,17 +261,68 @@ scenario_outcome_backfill() {
   route "$repo" seam-implementer --seam 0007 >/dev/null || fail "route must exit 0"
   rid="$(yq ea -p json -oy -r '[.] | map(select(.schema == "seams.route-record.v1")) | .[-1].route_id' "$lf")"
 
-  out="$(route "$repo" --outcome approved --role seam-implementer --seam 0007 --source agent-session:rev-9)" \
+  out="$(route "$repo" --outcome approved --role seam-implementer --seam 0007 --source agent-session:rev-9 --tokens 123456)" \
     || fail "outcome backfill must exit 0" "$out"
   local orec
   orec="$(yq ea -p json -o json -I0 '[.] | map(select(.schema == "seams.route-outcome.v1")) | .[-1]' "$lf")"
   assert_eq "$(rec_field "$orec" '.route_id')" "$rid" "outcome links latest matching route record"
   assert_eq "$(rec_field "$orec" '.outcome')" "approved" "outcome value recorded"
   assert_eq "$(rec_field "$orec" '.source')" "agent-session:rev-9" "outcome source recorded"
+  assert_eq "$(rec_field "$orec" '.tokens')" "123456" "measured tokens recorded on the outcome"
+
+  if (cd "$repo" && "$SEAMS" route --outcome approved --role seam-implementer --tokens banana) >/dev/null 2>&1; then
+    fail "non-numeric --tokens must be rejected"
+  fi
 
   # Backfill with no matching route record is a harmless no-op.
   out="$(route "$repo" --outcome approved --role seam-verifier)" || fail "unmatched backfill must exit 0" "$out"
   echo "ok: outcome backfill links route records"
+}
+
+# ── Scenario: usage capture works regardless of routing enablement ─────────
+scenario_usage_capture() {
+  local repo out urec uf
+  repo="$(make_repo route-usage)"
+  uf="$repo/.seams/route-usage/records/usage.jsonl"
+
+  # No routing config at all — usage still records (the reflection corpus
+  # exists even before routing is ever enabled).
+  out="$(cd "$repo" && "$SEAMS" usage seam-implementer --seam 0007 --tokens 84213 --session ag-42 2>&1)" \
+    || fail "usage must exit 0 without routing config" "$out"
+  [[ -f "$uf" ]] || fail "usage.jsonl must be created"
+  urec="$(yq ea -p json -o json -I0 '[.] | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.schema')" "seams.usage-record.v1" "usage schema"
+  assert_eq "$(rec_field "$urec" '.model')" "openai-codex/gpt-5.6-sol" "model defaulted from baked front matter"
+  assert_eq "$(rec_field "$urec" '.thinking')" "high" "thinking defaulted from baked front matter"
+  assert_eq "$(rec_field "$urec" '.tokens')" "84213" "token total recorded"
+  assert_eq "$(rec_field "$urec" '.agent_session')" "ag-42" "agent session recorded"
+  assert_eq "$(rec_field "$urec" '.stage')" "implementation" "stage derived from role"
+  assert_eq "$(rec_field "$urec" '.route_id')" "" "no route link without route records"
+
+  # With shadow routing on, usage links the latest matching route record.
+  write_scope "$repo" route-usage >/dev/null
+  enable_routing "$repo" shadow
+  route "$repo" seam-implementer --seam 0007 >/dev/null || fail "route must exit 0"
+  local rid
+  rid="$(yq ea -p json -oy -r '[.] | map(select(.schema == "seams.route-record.v1")) | .[-1].route_id' "$(routes_file "$repo" route-usage)")"
+  out="$(cd "$repo" && "$SEAMS" usage seam-implementer --seam 0007 --tokens-in 6100 --tokens-out 78113 --tokens 84213 2>&1)" \
+    || fail "usage with routing on must exit 0" "$out"
+  urec="$(yq ea -p json -o json -I0 '[.] | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.route_id')" "$rid" "usage links the matching route record"
+  assert_eq "$(rec_field "$urec" '.tokens_in')" "6100" "tokens_in recorded"
+  assert_eq "$(rec_field "$urec" '.tokens_out')" "78113" "tokens_out recorded"
+
+  # Explicit --model/--thinking override the baked default (enforce mode).
+  (cd "$repo" && "$SEAMS" usage seam-implementer --model stub/other --thinking low --tokens 10) >/dev/null 2>&1 \
+    || fail "usage with explicit model must exit 0"
+  urec="$(yq ea -p json -o json -I0 '[.] | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.model')" "stub/other" "explicit model wins"
+  assert_eq "$(rec_field "$urec" '.thinking')" "low" "explicit thinking wins"
+
+  if (cd "$repo" && "$SEAMS" usage seam-implementer --tokens nope) >/dev/null 2>&1; then
+    fail "non-numeric usage tokens must be rejected"
+  fi
+  echo "ok: usage capture (model+thinking+tokens) independent of routing, route-linked when available"
 }
 
 scenario_off_is_noop
@@ -281,5 +332,6 @@ scenario_fail_closed
 scenario_floored
 scenario_attempt_from_ledger
 scenario_outcome_backfill
+scenario_usage_capture
 
 echo "seams-route-scenarios: OK"

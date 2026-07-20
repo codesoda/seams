@@ -33,6 +33,11 @@ escalates_to = "frontier_coder"
 model = "openai-codex/gpt-5.6-sol"
 thinking = "high"
 escalates_to = "frontier_reasoner"
+# Cheaper rung within the class, taken only when every pressure signal is
+# absent (low demand, first attempt, confident, unfloored, tier < 3). Often
+# the same model at lower effort: measured token-to-complete gaps within one
+# model dwarf most model swaps at equal capability.
+downshift = { model = "openai-codex/gpt-5.6-sol", thinking = "medium" }
 
 [classes.frontier_reasoner]
 model = "anthropic/claude-fable-5"
@@ -118,6 +123,8 @@ confidence_floor = 0.7       # below ⇒ escalate one class (never down)
 risk_floors = ["auth", "authz", "schema", "billing", "permission", "secret", "migration"]
 thinking_bump_at_demand = 4  # reasoning_demand >= this ⇒ raise thinking one
                              # rung within the class before class escalation
+downshift_at_demand = 2      # reasoning_demand <= this (zero pressure) ⇒ take
+                             # the class downshift rung; 0 disables
 independent_review = true    # reviewer family must differ from author family
 
 # Roles eligible for enforcement (bake-unpinned; Phase 4). Rollout order and

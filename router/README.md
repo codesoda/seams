@@ -65,7 +65,11 @@ later runs reuse them.
 - **`seams.route-selection.v1`** (`router decide` output) — final class,
   model, thinking, and the policy overrides applied (`fail_closed`,
   `low_confidence`, `escalation`, `risk_floor`, `tier_floor`,
-  `review_floor`, `thinking_bump`, `independence`).
+  `review_floor`, `downshift`, `thinking_bump`, `independence`).
+  Classes may declare a `downshift = { model, thinking }` rung — a cheaper
+  pair within the class (often the same model at lower effort), taken only
+  under zero pressure: demand ≤ `downshift_at_demand`, confident, first
+  attempt, no failures, unfloored, tier < 3.
 - **`routes/seams-v1.json`** — the 10 task varieties as Arch
   `{name, description}` entries, written for mutual exclusivity. The
   task-kind → capability-class table lives in `src/schema.rs`

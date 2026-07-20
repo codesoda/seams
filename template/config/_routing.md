@@ -12,6 +12,7 @@ A route selects an abstract **capability class**, never a provider-specific mode
 Routing **may**:
 - Recommend a cheaper capability class for low-consequence work (mostly Tier 1–2 implementation, discovery, and verification lanes).
 - Raise thinking effort within a class before escalating a whole class.
+- Take a class's declared **downshift rung** — a cheaper `(model, thinking)` pair within the same class, often the same model at lower effort — but only when every pressure signal is absent: low reasoning demand, confident classification, first attempt, no prior failures, no floor applied, tier below 3. Any pressure blocks the downshift; escalation undoes it first.
 - Escalate one class after a failed attempt or a low-confidence classification.
 
 Routing may **never**:
@@ -25,3 +26,7 @@ Routing may **never**:
 Every dispatch always gets a usable selection. If the router's output is invalid, missing, or the router binary is absent, the dispatch **fails closed** to the role's registry default — which mirrors the role's static frontmatter assignment exactly. `enabled = "off"` in `_routing.toml` disables routing entirely and reproduces today's behavior byte-for-byte.
 
 `shadow` mode records what the router *would* have chosen without changing any dispatch; `enforce` mode applies routed selections only to the roles explicitly allowlisted in `[enforce]`.
+
+## The reflection corpus
+
+Every dispatch leaves a measurable trail regardless of routing enablement: the carve scope (`seam_scope`), the plan/report artifacts, the ledger's review/verification rounds, the route records (recommendation + policy overrides + actually-used model), and the **usage records** (`seams usage`: model, thinking, and token counts per dispatch). Joined per seam and lane, these answer the questions that decide the setup's future: which `(model, thinking)` pairs complete which task varieties reliably, at what measured token cost, and where cheaper rungs would have held — evidence, not sticker prices.

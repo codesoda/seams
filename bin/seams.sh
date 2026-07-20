@@ -279,6 +279,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   matter    print/lint artifact front matter [--fields|--all|--json|--check]
   record    record a workflow outcome (--show: audit)
   route     record a shadow routing decision for a dispatch
+  usage     record model+thinking+tokens actually used by a dispatch
   feedback  all review rounds for one artifact
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
@@ -2262,7 +2263,7 @@ find_router_bin() {
 }
 
 cmd_route() {
-  local role="" seam="" stage_override="" author_model="" outcome="" source=""
+  local role="" seam="" stage_override="" author_model="" outcome="" source="" tokens=""
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --seam) seam="${2:-}"; shift 2 ;;
@@ -2271,11 +2272,13 @@ cmd_route() {
       --outcome) outcome="${2:-}"; shift 2 ;;
       --role) role="${2:-}"; shift 2 ;;
       --source) source="${2:-}"; shift 2 ;;
+      --tokens) tokens="${2:-}"; shift 2 ;;   # measured usage for the outcome's dispatch
       --agent) shift 2 ;;   # usage-log tag; accepted everywhere
       -*) die "unknown route option: $1" ;;
       *) [[ -z "$role" ]] || die "route takes exactly one role"; role="$1"; shift ;;
     esac
   done
+  [[ -z "$tokens" || "$tokens" =~ ^[0-9]+$ ]] || die "--tokens must be a non-negative integer"
 
   local root cfg enabled backend quantized
   root="$(project_root)"
@@ -2297,8 +2300,8 @@ cmd_route() {
       "$lf" 2>/dev/null || true)"
     [[ -n "$rid" ]] || return 0
     local ts; ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    RID="$rid" ROLE="$role" SEAM="$seam" OUTCOME="$outcome" SRC="$source" TS="$ts" \
-    yq -n -o json -I0 '{"schema":"seams.route-outcome.v1","route_id":strenv(RID),"role":strenv(ROLE),"seam_id":(strenv(SEAM) | select(. != "") // null),"outcome":strenv(OUTCOME),"source":(strenv(SRC) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+    RID="$rid" ROLE="$role" SEAM="$seam" OUTCOME="$outcome" SRC="$source" TOKENS="$tokens" TS="$ts" \
+    yq -n -o json -I0 '{"schema":"seams.route-outcome.v1","route_id":strenv(RID),"role":strenv(ROLE),"seam_id":(strenv(SEAM) | select(. != "") // null),"outcome":strenv(OUTCOME),"source":(strenv(SRC) | select(. != "") // null),"tokens":((strenv(TOKENS) | select(. != "") | tonumber) // null),"recorded_at":strenv(TS)}' >> "$lf" \
       || die "failed to append route outcome"
     log "route outcome '$outcome' linked to $rid"
     return 0
@@ -2425,6 +2428,70 @@ cmd_route() {
     log "route $role: $sel_model ($sel_think) [$enabled$( [[ "$floored" == 1 ]] && printf ', floored')]"
     [[ "$enabled" == "enforce" ]] && printf '%s\n' "$selection_json"
   fi
+  return 0
+}
+
+# ── Per-dispatch usage capture (gh-11: the reflection corpus) ───────────────
+# `seams usage <role>` records which (model, thinking) actually ran a dispatch
+# and what it consumed — REGARDLESS of routing enablement, so the setup can be
+# audited and re-evaluated later (carves + plans/reports + ledger + routes +
+# usage join into the cost-vs-quality picture per lane). Called by the
+# coordinator after each Agent(...) completes, fire-and-forget: usage errors
+# must never affect the session.
+usage_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/usage.jsonl' "$d"; return 0; }
+
+cmd_usage() {
+  local role="" seam="" stage="" model="" thinking="" tokens="" tokens_in="" tokens_out="" session=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam) seam="${2:-}"; shift 2 ;;
+      --stage) stage="${2:-}"; shift 2 ;;
+      --model) model="${2:-}"; shift 2 ;;
+      --thinking) thinking="${2:-}"; shift 2 ;;
+      --tokens) tokens="${2:-}"; shift 2 ;;
+      --tokens-in) tokens_in="${2:-}"; shift 2 ;;
+      --tokens-out) tokens_out="${2:-}"; shift 2 ;;
+      --session) session="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;   # usage-log tag; accepted everywhere
+      -*) die "unknown usage option: $1" ;;
+      *) [[ -z "$role" ]] || die "usage takes exactly one role"; role="$1"; shift ;;
+    esac
+  done
+  [[ -n "$role" ]] || die "usage: seams usage <role> [--seam <id>] [--stage <stage>] [--tokens <n>] [--tokens-in <n>] [--tokens-out <n>] [--model <m>] [--thinking <t>] [--session <agent-id>]"
+  local t
+  for t in "$tokens" "$tokens_in" "$tokens_out"; do
+    [[ -z "$t" || "$t" =~ ^[0-9]+$ ]] || die "token counts must be non-negative integers"
+  done
+
+  local root lf
+  root="$(project_root)"
+  lf="$(usage_ledger "$root")"
+  [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+  mkdir -p "$(dirname "$lf")"
+
+  [[ -n "$stage" ]] || stage="$(role_dispatch_stage "$role")"
+  # Default the (model, thinking) to what the baked agent front matter pins —
+  # the launch-time truth unless the caller overrides (enforce mode, Phase 4).
+  if [[ -z "$model" && -f "$root/.pi/agents/$role.md" ]]; then
+    model="$(fm_get "$root/.pi/agents/$role.md" '.model')"
+    [[ -n "$thinking" ]] || thinking="$(fm_get "$root/.pi/agents/$role.md" '.thinking')"
+  fi
+
+  # Link the latest matching route record when shadow/enforce routing left one.
+  local rid="" rf; rf="$(routes_ledger "$root")"
+  if [[ -n "$rf" && -f "$rf" ]]; then
+    rid="$(ROLE="$role" SEAM="$seam" yq ea -p json -oy -r \
+      '[.] | map(select(.schema == "seams.route-record.v1" and .role == strenv(ROLE) and (strenv(SEAM) == "" or .seam_id == strenv(SEAM)))) | reverse | (.[0].route_id // "")' \
+      "$rf" 2>/dev/null || true)"
+  fi
+
+  local ts issue
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
+  ISSUE="$issue" ROLE="$role" SEAM="$seam" STAGE_V="$stage" MODEL="$model" THINKING="$thinking" \
+  TOKENS="$tokens" TIN="$tokens_in" TOUT="$tokens_out" SESSION="$session" RID="$rid" TS="$ts" \
+  yq -n -o json -I0 '{"schema":"seams.usage-record.v1","issue":strenv(ISSUE),"seam_id":(strenv(SEAM) | select(. != "") // null),"role":strenv(ROLE),"stage":(strenv(STAGE_V) | select(. != "") // null),"model":(strenv(MODEL) | select(. != "") // null),"thinking":(strenv(THINKING) | select(. != "") // null),"tokens":((strenv(TOKENS) | select(. != "") | tonumber) // null),"tokens_in":((strenv(TIN) | select(. != "") | tonumber) // null),"tokens_out":((strenv(TOUT) | select(. != "") | tonumber) // null),"agent_session":(strenv(SESSION) | select(. != "") // null),"route_id":(strenv(RID) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+    || die "failed to append usage record"
+  log "usage $role: ${model:-unknown-model}${thinking:+ ($thinking)}${tokens:+ — $tokens tokens}${rid:+ [route $rid]}"
   return 0
 }
 
@@ -3682,7 +3749,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|route|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -3695,6 +3762,7 @@ case "$cmd" in
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
   route) shift; cmd_route "$@" ;;
+  usage) shift; cmd_usage "$@" ;;
   record) shift; cmd_record "$@" ;;
   feedback) shift; cmd_feedback "$@" ;;
   plan) shift; cmd_author seam_plan "$@" ;;

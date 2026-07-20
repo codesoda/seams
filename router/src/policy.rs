@@ -34,7 +34,8 @@ pub struct RouteSelection {
     pub review_class: RouteClass,
     /// Policy overrides applied, in application order:
     /// `fail_closed`, `low_confidence`, `escalation`, `risk_floor`,
-    /// `tier_floor`, `review_floor`, `thinking_bump`, `independence`.
+    /// `tier_floor`, `review_floor`, `downshift`, `thinking_bump`,
+    /// `independence`.
     pub overrides: Vec<String>,
     pub fail_closed: bool,
     pub policy_version: String,
@@ -159,11 +160,36 @@ pub fn decide(
 
     let entry = registry.class(class);
     let mut model = entry.model.clone();
+    let mut thinking = entry.thinking.clone();
+
+    // Rule: within-class downshift — the cheaper (model, thinking) rung — is
+    // taken only when EVERY pressure signal is absent: low demand, confident
+    // decision, first attempt, no prior failures, and no floor/escalation
+    // override applied above. Floored or escalated selections never downshift,
+    // review lanes never downshift, and a downshift never changes the class.
+    let mut downshifted = false;
+    if let Some(rung) = &entry.downshift
+        && registry.policy.downshift_at_demand > 0
+        && overrides.is_empty()
+        && !is_review_stage(&input.stage)
+        && tier < 3
+        && input.attempt <= 1
+        && input.prior_failures.is_empty()
+        && decision.confidence >= registry.policy.confidence_floor
+        && decision.reasoning_demand.is_some_and(|d| d <= registry.policy.downshift_at_demand)
+    {
+        model = rung.model.clone();
+        thinking = rung.thinking.clone();
+        downshifted = true;
+        overrides.push("downshift".to_string());
+    }
 
     // Rule: thinking may be raised (never lowered) within a class from the
     // router's reasoning_demand — a cheaper rung before class escalation.
-    let mut thinking = entry.thinking.clone();
-    if let Some(demand) = decision.reasoning_demand
+    // (Mutually exclusive with downshift by construction: bump triggers on
+    // high demand, downshift on low.)
+    if !downshifted
+        && let Some(demand) = decision.reasoning_demand
         && demand >= registry.policy.thinking_bump_at_demand {
             let bumped = bump_thinking(&thinking).to_string();
             if thinking_rank(&bumped) > thinking_rank(&thinking) {
