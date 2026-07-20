@@ -1,0 +1,212 @@
+{
+  "adversarial_review-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "adversarial_review",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "adversarial_review-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "adversarial_review",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "adversarial_review-3": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "adversarial_review",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "architecture_and_seam_slicing-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "architecture_and_seam_slicing",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "architecture_and_seam_slicing-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "architecture_and_seam_slicing",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "architecture_and_seam_slicing-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "architecture_and_seam_slicing",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "callsite_tracing-1": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "callsite_tracing-2": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "callsite_tracing-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "command_verification-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "command_verification",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "command_verification-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "command_verification",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "command_verification-3": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "command_verification",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "cross_cutting_implementation-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "cross_cutting_implementation-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "cross_cutting_implementation-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "evidence_synthesis-1": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "evidence_synthesis",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "evidence_synthesis-2": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "evidence_synthesis",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "evidence_synthesis-3": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "evidence_synthesis",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "file_test_discovery-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "file_test_discovery-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "file_test_discovery-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "file_test_discovery",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "localized_implementation-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "localized_implementation-2": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "localized_implementation-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "mechanical_edit-1": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  },
+  "mechanical_edit-2": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "mechanical_edit-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "root_cause_debugging-1": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "root_cause_debugging-2": {
+    "valid": true,
+    "route": "utility",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 2,
+    "confidence": 0.8
+  },
+  "root_cause_debugging-3": {
+    "valid": true,
+    "route": "frontier_coder",
+    "task_kind": "localized_implementation",
+    "reasoning_demand": 3,
+    "confidence": 0.8
+  }
+}

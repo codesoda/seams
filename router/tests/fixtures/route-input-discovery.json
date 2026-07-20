@@ -1,0 +1,16 @@
+{
+  "schema": "seams.route-input.v1",
+  "stage": "discovery",
+  "agent_role": "support-file-finder",
+  "issue": "gh-1001",
+  "seam_id": "",
+  "tier": 2,
+  "risk_flags": [],
+  "summary": "Inventory every file, test, and fixture that references the snapshot selector: list paths, symbols, and existing test coverage. Read-only; do not modify anything or judge code quality.",
+  "expected_files": [],
+  "languages": ["rust"],
+  "depends_on": [],
+  "attempt": 1,
+  "prior_failures": [],
+  "seam_kind": "discovery"
+}

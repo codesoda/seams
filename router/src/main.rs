@@ -1,75 +1,147 @@
-use anyhow::{Context, Result, bail};
-use candle_core::{DType, Device, Tensor};
-use candle_nn::VarBuilder;
-use candle_transformers::models::llama::{Cache, Llama, LlamaConfig, LlamaEosToks};
-use hf_hub::{Repo, RepoType, api::sync::Api};
-use tokenizers::Tokenizer;
+//! SEAMS capability router CLI.
+//!
+//! Exit-code contract: nonzero is reserved for *operational* errors (bad
+//! arguments, unreadable files, model download/inference failure). Malformed
+//! *model output* is never an error — it produces a schema-valid
+//! `route-decision.v1` with `valid: false` (fail closed) and exit 0.
 
-const MODEL_ID: &str = "SupraLabs/Supra-Router-51M";
-const MODEL_REVISION: &str = "d65abde567b62ba89fc5d4c689092917df392c5a";
-const MAX_NEW_TOKENS: usize = 128;
+use anyhow::{Result, bail};
+use clap::{Parser, Subcommand, ValueEnum};
+
+use router::arch::{self, ArchBackend};
+use router::backend::RouterBackend;
+use router::prompt;
+use router::schema::{
+    BUILTIN_ROUTES_VERSION, ROUTE_DECISION_SCHEMA, ROUTE_INPUT_SCHEMA, RouteInput, RouteSet,
+    TAXONOMY_VERSION,
+};
+use router::supra::{self, SupraBackend};
+
+#[derive(Parser)]
+#[command(name = "router", version, about = "SEAMS capability router (issue #11)")]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum BackendKind {
+    Supra,
+    Arch,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Classify a dispatch and emit a `route-decision.v1` JSON document.
+    Route {
+        /// Backend to run.
+        #[arg(long = "router", value_enum)]
+        router: BackendKind,
+        /// Route-description JSON file (defaults to the built-in seams-v1 set).
+        #[arg(long)]
+        routes: Option<String>,
+        /// `route-input.v1` JSON file describing the dispatch.
+        #[arg(long, conflicts_with = "prompt")]
+        input: Option<String>,
+        /// Use the Q4_K_M GGUF quantized weights (arch backend only).
+        #[arg(long)]
+        quantized: bool,
+        /// Emit compact single-line JSON (default is pretty-printed).
+        #[arg(long)]
+        json: bool,
+        /// Print the raw model output instead of the decision (debugging and
+        /// corpus capture; goldens derive from these).
+        #[arg(long, conflicts_with = "json")]
+        raw: bool,
+        /// Ad-hoc quick form: free-text task description instead of --input.
+        #[arg(trailing_var_arg = true)]
+        prompt: Vec<String>,
+    },
+    /// Print schema versions, pinned model revisions, and the effective routes.
+    Describe {
+        /// Route-description JSON file (defaults to the built-in seams-v1 set).
+        #[arg(long)]
+        routes: Option<String>,
+    },
+}
+
+fn load_routes(path: Option<&str>) -> Result<RouteSet> {
+    let routes: RouteSet = match path {
+        Some(path) => serde_json::from_str(&std::fs::read_to_string(path)?)?,
+        None => RouteSet::builtin(),
+    };
+    routes.validate()?;
+    Ok(routes)
+}
 
 fn main() -> Result<()> {
-    let task = std::env::args().skip(1).collect::<Vec<_>>().join(" ");
-    if task.is_empty() {
-        bail!("usage: router <prompt>");
-    }
+    let cli = Cli::parse();
+    match cli.command {
+        Command::Route { router, routes, input, quantized, json, raw, prompt } => {
+            let routes = load_routes(routes.as_deref())?;
 
-    let repo = Api::new()?.repo(Repo::with_revision(
-        MODEL_ID.into(),
-        RepoType::Model,
-        MODEL_REVISION.into(),
-    ));
+            let input = match (input, prompt.is_empty()) {
+                (Some(path), _) => {
+                    let parsed: RouteInput =
+                        serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+                    parsed.validate()?;
+                    parsed
+                }
+                (None, false) => RouteInput::adhoc(&prompt.join(" ")),
+                (None, true) => {
+                    bail!("provide --input <file> or an ad-hoc prompt (see --help)")
+                }
+            };
 
-    let config: LlamaConfig = serde_json::from_slice(&std::fs::read(repo.get("config.json")?)?)?;
-    let config = config.into_config(false);
-    let tokenizer = Tokenizer::from_file(repo.get("tokenizer.json")?)
-        .map_err(|error| anyhow::anyhow!("failed to load tokenizer: {error}"))?;
-    let weights = repo.get("model.safetensors")?;
+            if quantized && matches!(router, BackendKind::Supra) {
+                bail!("--quantized is only supported by the arch backend");
+            }
 
-    let device = Device::Cpu;
-    let dtype = DType::F32;
-    let weights = unsafe {
-        VarBuilder::from_mmaped_safetensors(&[weights], dtype, &device)
-            .context("failed to load model weights")?
-    };
-    let model = Llama::load(weights, &config)?;
-    let mut cache = Cache::new(true, dtype, &config, &device)?;
+            let mut backend: Box<dyn RouterBackend> = match router {
+                BackendKind::Supra => Box::new(SupraBackend::load()?),
+                BackendKind::Arch => Box::new(ArchBackend::load(quantized)?),
+            };
 
-    // Supra Router expects this exact completion prompt, including the trailing space.
-    let prompt = format!("Task: {task}\nAnalysis: ");
-    let encoding = tokenizer
-        .encode(prompt, true)
-        .map_err(|error| anyhow::anyhow!("failed to tokenize prompt: {error}"))?;
-    let mut token_ids = encoding.get_ids().to_vec();
-    let generated_start = token_ids.len();
-    let mut position = 0;
+            if raw {
+                println!("{}", backend.infer(&input, &routes)?);
+                return Ok(());
+            }
 
-    for step in 0..MAX_NEW_TOKENS {
-        let context = if step == 0 {
-            &token_ids[..]
-        } else {
-            &token_ids[token_ids.len() - 1..]
-        };
-        let input = Tensor::new(context, &device)?.unsqueeze(0)?;
-        let logits = model.forward(&input, position, &mut cache)?.squeeze(0)?;
-        position += context.len();
-
-        let next = logits.argmax(0)?.to_scalar::<u32>()?;
-        let is_eos = matches!(
-            config.eos_token_id,
-            Some(LlamaEosToks::Single(id)) if id == next
-        );
-        if is_eos {
-            break;
+            let decision = backend.route(&input, &routes)?;
+            if json {
+                println!("{}", serde_json::to_string(&decision)?);
+            } else {
+                println!("{}", serde_json::to_string_pretty(&decision)?);
+            }
+            Ok(())
         }
-        token_ids.push(next);
+        Command::Describe { routes } => {
+            let routes = load_routes(routes.as_deref())?;
+            let description = serde_json::json!({
+                "schemas": {
+                    "route_input": ROUTE_INPUT_SCHEMA,
+                    "route_decision": ROUTE_DECISION_SCHEMA,
+                },
+                "taxonomy_version": TAXONOMY_VERSION,
+                "prompt_version": prompt::PROMPT_VERSION,
+                "routes_version": BUILTIN_ROUTES_VERSION,
+                "backends": {
+                    "supra": {
+                        "model": supra::SUPRA_MODEL_ID,
+                        "revision": supra::SUPRA_MODEL_REVISION,
+                    },
+                    "arch": {
+                        "model": arch::ARCH_MODEL_ID,
+                        "revision": arch::ARCH_MODEL_REVISION,
+                        "gguf_repo": arch::ARCH_GGUF_REPO_ID,
+                        "gguf_revision": arch::ARCH_GGUF_REVISION,
+                        "gguf_file": arch::ARCH_GGUF_FILENAME,
+                    },
+                },
+                "routes": routes,
+            });
+            println!("{}", serde_json::to_string_pretty(&description)?);
+            Ok(())
+        }
     }
-
-    let output = tokenizer
-        .decode(&token_ids[generated_start..], true)
-        .map_err(|error| anyhow::anyhow!("failed to decode output: {error}"))?;
-    println!("{output}");
-
-    Ok(())
 }

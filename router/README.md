@@ -1,26 +1,103 @@
-# Supra Router CLI
+# SEAMS capability router CLI
 
-A small Rust CLI that runs [`SupraLabs/Supra-Router-51M`](https://huggingface.co/SupraLabs/Supra-Router-51M) locally with Candle.
+Multi-backend router for SEAMS capability routing (issue #11, Phase 1). It
+classifies a workflow dispatch and emits a strict, versioned, **fail-closed**
+`route-decision.v1` JSON document recommending an abstract capability class —
+never a provider-specific model. Tier policy, floors, and escalation are
+applied later by the deterministic `router decide` policy step (Phase 2).
 
-## Run
+Design doc: `docs/plans/2026-07-20-capability-routing-and-router-cli.md`.
+
+## Backends
+
+| Backend | Model (pinned) | Notes |
+|---|---|---|
+| `supra` | [`SupraLabs/Supra-Router-51M`](https://huggingface.co/SupraLabs/Supra-Router-51M) `@d65abde` | ~104 MB SafeTensors, CPU f32, greedy. Free-text output re-parsed into the decision schema. Fine-tune target (Phase 6). |
+| `arch` | [`katanemo/Arch-Router-1.5B`](https://huggingface.co/katanemo/Arch-Router-1.5B) `@5b15689` | Preference-aligned routing; our task varieties are its routes JSON. Zero training. `--quantized` uses the Q4_K_M GGUF (`@bd9b1ca`, ~1 GB) — recommended on CPU. |
+
+Both backends emit the same `seams.route-decision.v1` schema. Malformed model
+output **never crashes**: it produces `"valid": false` with nulled
+classification fields and exit code 0, and the caller falls back to the
+role's registry default. Nonzero exits are reserved for operational errors
+(bad arguments, unreadable files, model download/inference failure).
+
+## Usage
 
 ```bash
-cargo run --release -- "Implement a concurrent HTTP server in Rust"
+# Structured dispatch input (route-input.v1 JSON):
+router route --router arch --quantized --input dispatch.json --json
+
+# Ad-hoc quick form:
+router route --router supra "Implement a concurrent HTTP server in Rust"
+
+# Custom route descriptions (defaults to the built-in routes/seams-v1.json):
+router route --router arch --routes my-routes.json --input dispatch.json
+
+# Raw model output (debugging / corpus capture):
+router route --router supra --raw --input dispatch.json
+
+# Schema versions, pinned revisions, effective routes:
+router describe
 ```
 
-The first run downloads roughly 100 MB of model files to the Hugging Face cache. Later runs reuse the cached files.
+First run per backend downloads model files to the Hugging Face cache;
+later runs reuse them.
 
-The model emits a routing assessment similar to:
+## Contracts
 
-```text
-Domain: Software engineering | Complexity: 4 | Math: False | Code: True | Route: big model | Justification: ...
-```
+- **`seams.route-input.v1`** — point-in-time dispatch snapshot (stage, role,
+  tier, risk flags, summary, expected surface, attempt, prior failures).
+  Never contains diffs, verdicts, or file contents.
+- **`seams.route-decision.v1`** — backend + pinned model rev, enumerated
+  `task_kind` (10 varieties) and `route`/`review_route` (5 classes),
+  `reasoning_demand`, `uncertainty`, `confidence`, bounded `reasons[]`,
+  `valid`.
+- **`routes/seams-v1.json`** — the 10 task varieties as Arch
+  `{name, description}` entries, written for mutual exclusivity. The
+  task-kind → capability-class table lives in `src/schema.rs`
+  (plan Appendix A2).
 
-## Build
+The input-serialization contract (`render_dispatch_text`, `src/prompt.rs`) is
+versioned as `prompt_version`; change it, bump it.
+
+## Layout
+
+- `src/main.rs` — CLI (`route`, `describe`)
+- `src/schema.rs` — the versioned contracts + taxonomy tables
+- `src/backend.rs` — `RouterBackend` trait (inference vs pure interpretation)
+- `src/supra.rs` / `src/parse.rs` — Supra inference + table-driven free-text parser
+- `src/arch.rs` — Arch prompt template (model-card verbatim), qwen2 full +
+  quantized GGUF inference, output interpretation
+- `src/prompt.rs` — `route-input.v1` → dispatch text renderer
+
+## Tests
 
 ```bash
-cargo build --release
-./target/release/router "What is the capital of France?"
+cargo test          # no network, no model downloads
 ```
 
-Inference currently uses portable CPU `f32` execution and greedy decoding. The model repository revision is pinned in `src/main.rs` for reproducible behavior.
+- Golden decision tests per backend run against **recorded** model outputs:
+  - `tests/fixtures/supra-corpus/*.txt` — 30 raw Supra completions spanning
+    all 10 task varieties (regenerate goldens after an intentional parser
+    change: `UPDATE_GOLDENS=1 cargo test --test supra_corpus`).
+  - `tests/fixtures/arch-corpus/*.txt` — raw Arch outputs paired with the
+    `route-input-*.json` fixtures they were produced from.
+- Parser fuzz cases (garbage never panics, always fails closed), schema
+  round-trips, prompt-render goldens, route-set validation.
+
+Observed quirk pinned by fixtures: the Arch Q4_K_M checkpoint emits
+Python-style single-quoted dicts (`{'route': '...'}`); the interpreter
+normalizes quotes before failing closed.
+
+## Benchmarks (Apple Silicon, CPU)
+
+Rough single-dispatch timings, model already cached: Supra 51M f32 ≈ 2 s;
+Arch 1.5B Q4_K_M ≈ 8 s end-to-end (~28 s CPU time). The F16 SafeTensors Arch
+path loads ~3 GB and is noticeably slower — use `--quantized` on CPU.
+
+## Packaging
+
+Standalone crate (not a workspace member). The intended delivery is the
+release binary shipped via the `~/.seams` install manifest alongside
+`bin/seams.sh` (issue #11 open question 1, resolved). Manifest/checksum
+wiring lands with the Phase 3 `seams route` integration.
