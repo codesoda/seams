@@ -18,6 +18,13 @@ emit install.sh
 emit build.sh
 emit VERSION
 
+# Router crate sources (no target/, no tests): install.sh builds the
+# capability-routing binary from these when cargo is available.
+emit router/Cargo.toml
+emit router/Cargo.lock
+emit router/README.md
+find router/src router/routes -type f ! -name '.DS_Store' | LC_ALL=C sort
+
 find template build -type f \
   ! -name '.DS_Store' \
   ! -name '.env.seams' \

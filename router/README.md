@@ -147,7 +147,11 @@ identical for every dispatch) — not needed at shadow-mode call rates.
 
 ## Packaging
 
-Standalone crate (not a workspace member). The intended delivery is the
-release binary shipped via the `~/.seams` install manifest alongside
-`bin/seams.sh` (issue #11 open question 1, resolved). Manifest/checksum
-wiring lands with the Phase 3 `seams route` integration.
+Standalone crate (not a workspace member). `install.sh` ships the crate
+sources in the manifest (`~/.seams/router/`), builds the release binary when
+cargo is available (Metal automatically on Apple Silicon), installs it to
+`~/.seams/bin/router` (where `seams route` looks first), and links
+`~/.local/bin/seams-router`. No cargo ⇒ no binary ⇒ routing fails closed;
+the install itself never fails on a router build problem. Skip explicitly
+with `SEAMS_SKIP_ROUTER_BUILD=1`. Rebuilds stay incremental via the
+persistent `~/.seams/.cache/router-target`.

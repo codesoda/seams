@@ -2257,7 +2257,7 @@ find_router_bin() {
     [[ -x "$SEAMS_ROUTER_BIN" ]] && { printf '%s' "$SEAMS_ROUTER_BIN"; return 0; }
     return 1
   fi
-  [[ -x "$TEMPLATE/bin/router" ]] && { printf '%s' "$TEMPLATE/bin/router"; return 0; }
+  [[ -x "$SEAMS_HOME/bin/router" ]] && { printf '%s' "$SEAMS_HOME/bin/router"; return 0; }
   command -v seams-router 2>/dev/null && return 0
   command -v router 2>/dev/null && return 0
   return 1
