@@ -36,6 +36,12 @@ router route --router arch --routes my-routes.json --input dispatch.json
 # Raw model output (debugging / corpus capture):
 router route --router supra --raw --input dispatch.json
 
+# Deterministic policy step: floors, escalation, independence, thinking bump.
+# Input + backend decision + registry -> final (model, thinking) selection:
+router decide --input dispatch.json --decision decision.json \
+  --registry .seams/config/_routing.toml [--role seam-implementer] \
+  [--author-model anthropic/claude-fable-5] [--json]
+
 # Schema versions, pinned revisions, effective routes:
 router describe
 ```
@@ -52,6 +58,14 @@ later runs reuse them.
   `task_kind` (10 varieties) and `route`/`review_route` (5 classes),
   `reasoning_demand`, `uncertainty`, `confidence`, bounded `reasons[]`,
   `valid`.
+- **`seams.routing-config.v1`** (`_routing.toml`, template default in
+  `template/config/`) — classes → `(model, thinking)`, per-role fail-closed
+  `[defaults]` mirroring today's frontmatter, `[minimums]` floors,
+  `[policy]` knobs, `[enforce]` allowlist. Ships `enabled = "off"`.
+- **`seams.route-selection.v1`** (`router decide` output) — final class,
+  model, thinking, and the policy overrides applied (`fail_closed`,
+  `low_confidence`, `escalation`, `risk_floor`, `tier_floor`,
+  `review_floor`, `thinking_bump`, `independence`).
 - **`routes/seams-v1.json`** — the 10 task varieties as Arch
   `{name, description}` entries, written for mutual exclusivity. The
   task-kind → capability-class table lives in `src/schema.rs`
@@ -69,6 +83,8 @@ versioned as `prompt_version`; change it, bump it.
 - `src/arch.rs` — Arch prompt template (model-card verbatim), qwen2 full +
   quantized GGUF inference, output interpretation
 - `src/prompt.rs` — `route-input.v1` → dispatch text renderer
+- `src/registry.rs` — `_routing.toml` types + validation, ladders, families
+- `src/policy.rs` — `router decide`: the pure-function policy step
 
 ## Tests
 
@@ -84,6 +100,10 @@ cargo test          # no network, no model downloads
     `route-input-*.json` fixtures they were produced from.
 - Parser fuzz cases (garbage never panics, always fails closed), schema
   round-trips, prompt-render goldens, route-set validation.
+- Property tests (proptest) over `router decide` against the checked-in
+  template registry: never below an applicable floor, low confidence never
+  downgrades, fail-closed selection byte-identical to the role default,
+  thinking never below the class default, reviewer family ≠ author family.
 
 Observed quirk pinned by fixtures: the Arch Q4_K_M checkpoint emits
 Python-style single-quoted dicts (`{'route': '...'}`); the interpreter

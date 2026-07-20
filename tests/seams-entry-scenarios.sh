@@ -365,6 +365,39 @@ HOOK
   assert_contains "$out" "project setup hook complete" "healthy hook completes"
 }
 
+# ── Routing registry delivery: _routing.toml links like prose config ────────
+# Phase 2 of gh-11: the template default lands in .seams/config, and a
+# project override in docs/seams_config wins (same flow as *.md partials).
+test_routing_config_linking() {
+  local repo cfg
+
+  # Template default is linked when no project override exists.
+  repo="$(make_repo routing-toml-default)"
+  (cd "$repo" && printf 'GH-1\n\n' | seams setup --no-worktree) >/dev/null 2>&1 \
+    || fail "setup must succeed for routing default scenario"
+  [[ -L "$repo/.seams/config/_routing.toml" ]] || fail "_routing.toml not linked from template"
+  grep -q 'enabled = "off"' "$repo/.seams/config/_routing.toml" \
+    || fail "template _routing.toml must ship disabled"
+
+  # Project override wins over the template default.
+  repo="$(make_repo routing-toml-override)"
+  cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
+  sed 's/enabled = "off"/enabled = "shadow"/' "$ROOT/template/config/_routing.toml" >"$cfg/_routing.toml"
+  (cd "$repo" && printf 'GH-2\n\n' | seams setup --config docs/seams_config --no-worktree) >/dev/null 2>&1 \
+    || fail "setup must succeed for routing override scenario"
+  grep -q 'enabled = "shadow"' "$repo/.seams/config/_routing.toml" \
+    || fail "project _routing.toml override must win over the template default"
+
+  # Project-only toml with no template counterpart is linked too.
+  repo="$(make_repo routing-toml-project-only)"
+  cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
+  printf 'answer = 42\n' >"$cfg/_extra.toml"
+  (cd "$repo" && printf 'GH-3\n\n' | seams setup --config docs/seams_config --no-worktree) >/dev/null 2>&1 \
+    || fail "setup must succeed for project-only toml scenario"
+  grep -q 'answer = 42' "$repo/.seams/config/_extra.toml" \
+    || fail "project-only toml must be linked into .seams/config"
+}
+
 test_spike_intake
 test_first_use_guidance
 test_issue_intake
@@ -374,6 +407,7 @@ test_hint_injection
 test_hint_manager
 test_prune_orphaned_baked_agents
 test_setup_hook_strict_mode
+test_routing_config_linking
 test_command_log_measurement
 
 echo "seams-entry-scenarios: OK"

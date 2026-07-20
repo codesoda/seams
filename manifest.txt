@@ -22,6 +22,8 @@ template/README.md
 template/config/_branching.md
 template/config/_ci-review.md
 template/config/_review.md
+template/config/_routing.md
+template/config/_routing.toml
 template/config/_tiers.md
 template/config/_verification.md
 template/pi/agents/coordinator.md

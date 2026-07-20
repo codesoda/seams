@@ -15,8 +15,8 @@ pub const TAXONOMY_VERSION: &str = "seams-taxonomy-v1";
 pub const MAX_REASONS: usize = 4;
 pub const MAX_REASON_LEN: usize = 200;
 
-/// Provider-neutral capability classes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Provider-neutral capability classes. Derive order = cost-ladder order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RouteClass {
     Utility,

@@ -560,7 +560,7 @@ setup_config() {
   mkdir -p "$SEAMS_DIR/config"
   local f base src
   if [[ -d "$TEMPLATE/config" ]]; then
-    for f in "$TEMPLATE"/config/*.md; do
+    for f in "$TEMPLATE"/config/*.md "$TEMPLATE"/config/*.toml; do
       [[ -e "$f" ]] || continue
       base="$(basename "$f")"
       if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/$base" ]]; then src="$CONFIG_DIR/$base"; else src="$f"; fi
@@ -569,7 +569,7 @@ setup_config() {
   fi
   # Project-only config files that have no template counterpart.
   if [[ -n "$CONFIG_DIR" && -d "$CONFIG_DIR" ]]; then
-    for f in "$CONFIG_DIR"/*.md; do
+    for f in "$CONFIG_DIR"/*.md "$CONFIG_DIR"/*.toml; do
       [[ -e "$f" ]] || continue
       base="$(basename "$f")"
       [[ -f "$TEMPLATE/config/$base" ]] && continue

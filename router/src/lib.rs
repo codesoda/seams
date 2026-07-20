@@ -4,6 +4,8 @@
 pub mod arch;
 pub mod backend;
 pub mod parse;
+pub mod policy;
+pub mod registry;
 pub mod prompt;
 pub mod schema;
 pub mod supra;

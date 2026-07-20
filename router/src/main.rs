@@ -10,7 +10,9 @@ use clap::{Parser, Subcommand, ValueEnum};
 
 use router::arch::{self, ArchBackend};
 use router::backend::RouterBackend;
+use router::policy;
 use router::prompt;
+use router::registry::Registry;
 use router::schema::{
     BUILTIN_ROUTES_VERSION, ROUTE_DECISION_SCHEMA, ROUTE_INPUT_SCHEMA, RouteInput, RouteSet,
     TAXONOMY_VERSION,
@@ -56,6 +58,28 @@ enum Command {
         /// Ad-hoc quick form: free-text task description instead of --input.
         #[arg(trailing_var_arg = true)]
         prompt: Vec<String>,
+    },
+    /// Apply the deterministic policy (floors, escalation, independence,
+    /// thinking bump) to a backend decision and emit a route selection.
+    Decide {
+        /// `route-input.v1` JSON file describing the dispatch.
+        #[arg(long)]
+        input: String,
+        /// `route-decision.v1` JSON file (backend output).
+        #[arg(long)]
+        decision: String,
+        /// `_routing.toml` registry file.
+        #[arg(long)]
+        registry: String,
+        /// Role being dispatched (defaults to the input's agent_role).
+        #[arg(long)]
+        role: Option<String>,
+        /// Author model id, for the reviewer-independence rule.
+        #[arg(long)]
+        author_model: Option<String>,
+        /// Emit compact single-line JSON (default is pretty-printed).
+        #[arg(long)]
+        json: bool,
     },
     /// Print schema versions, pinned model revisions, and the effective routes.
     Describe {
@@ -115,15 +139,37 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        Command::Decide { input, decision, registry, role, author_model, json } => {
+            let input: RouteInput = serde_json::from_str(&std::fs::read_to_string(&input)?)?;
+            input.validate()?;
+            let decision: router::schema::RouteDecision =
+                serde_json::from_str(&std::fs::read_to_string(&decision)?)?;
+            let registry = Registry::from_toml(&std::fs::read_to_string(&registry)?)?;
+            let role = match role {
+                Some(role) => role,
+                None if !input.agent_role.trim().is_empty() => input.agent_role.clone(),
+                None => bail!("provide --role or an input with agent_role set"),
+            };
+            let selection =
+                policy::decide(&input, &decision, &registry, &role, author_model.as_deref())?;
+            if json {
+                println!("{}", serde_json::to_string(&selection)?);
+            } else {
+                println!("{}", serde_json::to_string_pretty(&selection)?);
+            }
+            Ok(())
+        }
         Command::Describe { routes } => {
             let routes = load_routes(routes.as_deref())?;
             let description = serde_json::json!({
                 "schemas": {
                     "route_input": ROUTE_INPUT_SCHEMA,
                     "route_decision": ROUTE_DECISION_SCHEMA,
+                    "route_selection": policy::ROUTE_SELECTION_SCHEMA,
                 },
                 "taxonomy_version": TAXONOMY_VERSION,
                 "prompt_version": prompt::PROMPT_VERSION,
+                "policy_version": policy::POLICY_VERSION,
                 "routes_version": BUILTIN_ROUTES_VERSION,
                 "backends": {
                     "supra": {
