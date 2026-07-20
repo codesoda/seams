@@ -278,6 +278,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   render    expand a template's {{@includes}} to stdout
   matter    print/lint artifact front matter [--fields|--all|--json|--check]
   record    record a workflow outcome (--show: audit)
+  route     record a shadow routing decision for a dispatch
   feedback  all review rounds for one artifact
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
@@ -861,7 +862,7 @@ artifact_dir() { local i; i="$(seams_issue "$1")"; [[ -n "$i" ]] && printf '%s/.
 # live in front matter (ledger owns those). Anything fancier: use fm_get.
 FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind=""
 FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
-FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+FM_checklist_ids="" FM_depends_on="" FM_changed_files="" FM_provisional_tier=""
 
 # _fm_unquote: trim whitespace and strip one layer of matching quotes from $_fmv.
 _fmv=""
@@ -885,7 +886,7 @@ fm_load() {
   local file="$1" line key val rest first=1 lastkey=""
   FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind=""
   FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
-  FM_checklist_ids="" FM_depends_on="" FM_changed_files=""
+  FM_checklist_ids="" FM_depends_on="" FM_changed_files="" FM_provisional_tier=""
   [[ -n "$file" && -f "$file" ]] || return 0
   while IFS= read -r line || [[ -n "$line" ]]; do
     if [[ "$first" == 1 ]]; then
@@ -920,7 +921,7 @@ fm_load() {
           lastkey="$key"   # block-style array follows
         fi
         ;;
-      artifact|issue|seam_id|title|tier|seam_kind|requires_human_approval|next_seam|verification_summary)
+      artifact|issue|seam_id|title|tier|seam_kind|requires_human_approval|next_seam|verification_summary|provisional_tier)
         _fmv="$val"; _fm_unquote
         printf -v "FM_$key" '%s' "$_fmv"
         ;;
@@ -1164,7 +1165,7 @@ artifact_lifecycle() {
         [[ "$LC_HANDOFF" == "complete" ]] && LC_REOPENED=1
         LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
       failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
-      started|verified) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
+      started|verified|recorded) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
       committing) LC_COMMITTING_DIGEST="$digest" ;;
       committed) [[ -z "$LC_COMMIT_SHA" ]] && LC_COMMIT_SHA="$sha" ;;
       complete) LC_HANDOFF="complete" ;;
@@ -1203,6 +1204,7 @@ plan_supports_report() {
 # First matching file or nothing; always returns 0 (glob, not ls, to stay pipefail-safe).
 seam_plan_file()   { local m; for m in "$1/$2"-*-plan.md;   do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
 seam_report_file() { local m; for m in "$1/$2"-*-report.md; do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
+seam_scope_file()  { local m; for m in "$1/$2"-*-scope.md;  do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
 latest_seam_id() {
   local dir="$1" f base id last=""
   for f in "$dir"/[0-9]*-*.md; do
@@ -1236,7 +1238,12 @@ validate_record_artifact() {
   front_matter_is_closed "$f" || die "artifact must have valid closed YAML front matter: $f"
   fm_block "$f" | yq -p yaml -e 'tag == "!!map"' >/dev/null 2>&1 || die "invalid YAML front matter: $f"
   artifact="$(fm_get "$f" '.artifact')"
-  case "$artifact" in master_plan|seam_plan|seam_report) ;; *) die "unsupported artifact type '$artifact'" ;; esac
+  case "$artifact" in master_plan|seam_plan|seam_report|seam_scope) ;; *) die "unsupported artifact type '$artifact'" ;; esac
+  if [[ "$artifact" == "seam_scope" ]]; then
+    tier="$(fm_get "$f" '.provisional_tier')"; case "$tier" in 1|2|3) ;; *) die "invalid or missing provisional_tier '$tier'" ;; esac
+    [[ -n "$(fm_get "$f" '.seam_id')" ]] || die "seam_scope must declare seam_id"
+    return 0
+  fi
   required="$(fm_get "$f" '.requires_human_approval')"
   case "$required" in ""|true|false) ;; *) die "requires_human_approval must be boolean" ;; esac
   if [[ "$artifact" == "seam_plan" || "$artifact" == "seam_report" ]]; then
@@ -1261,6 +1268,7 @@ artifact_stage() {
   fm_load "$file"   # one parse; capture before any nested fm_load clobbers FM_*
   ART_KIND="$FM_artifact"
   ART_TIER="$FM_tier"
+  [[ "$ART_KIND" == "seam_scope" && -z "$ART_TIER" ]] && ART_TIER="$FM_provisional_tier"
   PLAN_KIND="${FM_seam_kind:-implementation}"
   [[ "$ART_KIND" == "seam_report" ]] && PLAN_KIND="${FM_seam_kind:-}"
   seam_id="$FM_seam_id"
@@ -1339,6 +1347,12 @@ artifact_stage() {
         if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
       elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
       else STAGE=complete; fi ;;
+    seam_scope)
+      # Scopes are single-shot routing inputs: written by the scope-only
+      # planner launch, recorded once (digest-bound), superseded on re-carve.
+      if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
+      elif [[ "$LC_IMPL" == "recorded" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; then STAGE=scope_recorded
+      else STAGE=scope_open; fi ;;
     *) die "unsupported artifact type '$ART_KIND'" ;;
   esac
 }
@@ -1431,10 +1445,19 @@ legal_records() {
         printf 'post_handoff_review|changes_requested|report|gh:<pr-review-url>|a human PR review after handoff requires only report revisions\n'
       fi
       ;;
+    scope_open)
+      printf 'scope|recorded||agent-session:<planner-session-id>|the seam scope is complete; its fields become the routing input for downstream dispatches\n'
+      ;;
+    scope_recorded) ;;
     report_blocked|plan_locked|superseded|master_plan_approved|report_write) ;;
   esac
   # Superseding stays legal for seam artifacts until handoff completes.
   case "$kind" in
+    seam_scope)
+      case "$stage" in
+        superseded) ;;
+        *) printf 'supersede|superseded||agent-session:<coordinator-session-id>|abandon this scope (terminal; re-carve writes a fresh one)\n' ;;
+      esac ;;
     seam_plan|seam_report)
       case "$stage" in
         complete|superseded|plan_locked) ;;
@@ -1599,6 +1622,7 @@ cmd_record() {
   # digest-current), only research seams may record. Implementation work still
   # requires the approved plan; approval is the key that unlocks writing code.
   if [[ "$TOML_WORKFLOW" == "spike-first" && "$artifact_kind" != "master_plan" \
+        && "$artifact_kind" != "seam_scope" \
         && "$(fm_get "$file" '.seam_kind')" != "research" ]]; then
     local mp_approved=0 mp_stage=""
     if [[ -n "$configured_abs" ]]; then
@@ -1669,7 +1693,7 @@ cmd_record() {
         agent-session:*)
           [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST" && noop=1 ;;
       esac ;;
-    started|verified) [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1 ;;
+    started|verified|recorded) [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1 ;;
     committing) lc_committing_current && noop=1 ;;
     complete) [[ "$LC_HANDOFF" == "complete" ]] && noop=1 ;;
     superseded) [[ "$LC_SUPERSEDED" == 1 ]] && noop=1 ;;
@@ -2077,11 +2101,29 @@ matter_check_file() {
   fi
   artifact="$(fm_get "$f" '.artifact')"
   case "$artifact" in
-    master_plan|seam_plan|seam_report) ;;
-    "") _mc "missing 'artifact:' (master_plan | seam_plan | seam_report)" ;;
+    master_plan|seam_plan|seam_report|seam_scope) ;;
+    "") _mc "missing 'artifact:' (master_plan | seam_plan | seam_report | seam_scope)" ;;
     *) _mc "unsupported artifact type '$artifact'" ;;
   esac
   issue="$(fm_get "$f" '.issue')"; [[ -n "$issue" ]] || _mc "missing 'issue:'"
+  if [[ "$artifact" == "seam_scope" ]]; then
+    # Scope artifacts (seam-scope.v1): frontmatter-only routing input.
+    tier="$(fm_get "$f" '.provisional_tier')"
+    case "$tier" in 1|2|3) ;; *) _mc "invalid or missing provisional_tier '$tier' (1 | 2 | 3)" ;; esac
+    id="$(fm_get "$f" '.seam_id')"
+    if [[ -z "$id" ]]; then _mc "missing 'seam_id:'"
+    elif [[ ! "$id" =~ ^[0-9]{4}$ ]]; then _mc "seam_id must be a zero-padded 4-digit id (got '$id')"; fi
+    [[ -n "$(fm_get "$f" '.accomplishes')" ]] || _mc "missing 'accomplishes:'"
+    [[ -n "$(fm_get "$f" '.boundary')" ]] || _mc "missing 'boundary:'"
+    cl="$(fm_get "$f" '.checklist_ids | length')"
+    if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"; fi
+    local lk2
+    for lk2 in status review_verdict human_approval implementation_status commit handoff_status revision_target; do
+      [[ -n "$(fm_get "$f" ".$lk2")" ]] && _mc "lifecycle field '$lk2:' does not belong in front matter (the ledger owns lifecycle; remove it)"
+    done
+    [[ "$bad" -eq 0 ]]
+    return
+  fi
   title="$(fm_get "$f" '.title')"; [[ -n "$title" ]] || _mc "missing 'title:'"
   required="$(fm_get "$f" '.requires_human_approval')"
   case "$required" in ""|true|false) ;; *) _mc "requires_human_approval must be boolean (got '$required')" ;; esac
@@ -2177,6 +2219,213 @@ cmd_matter() {
       printf '# %s\n' "$f"; fm_block "$f"; printf '\n'
     fi
   done
+}
+
+# ── Capability routing (gh-11 Phase 3: shadow mode) ──────────────────────────
+# `seams route <role>` is called by the coordinator once per agent launch,
+# immediately before `Agent(...)`. It assembles a point-in-time route-input.v1
+# snapshot (seam_scope artifact → seam-plan front matter → ledger), invokes
+# the router binary when `_routing.toml` enables routing, and appends a
+# route-record.v1 line to .seams/<ISSUE>/records/routes.jsonl. In shadow mode
+# dispatch is UNCHANGED — and the command must never break a launch: every
+# non-usage failure degrades to a fail-closed record and exit 0.
+routing_config_file() { printf '%s/.seams/config/_routing.toml' "$1"; }
+routes_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/routes.jsonl' "$d"; return 0; }
+
+# Dispatch stage seen by the router for each role. `--stage scoping` overrides
+# this for the carve launch (scope-only seam-planner run).
+role_dispatch_stage() {
+  case "$1" in
+    master-planner) printf 'master_planning' ;;
+    master-plan-reviewer|seam-plan-reviewer) printf 'plan_review' ;;
+    seam-planner) printf 'planning' ;;
+    seam-implementer) printf 'implementation' ;;
+    seam-verifier|seam-e2e-verifier) printf 'verification' ;;
+    seam-reporter) printf 'reporting' ;;
+    seam-report-reviewer) printf 'report_review' ;;
+    seam-github) printf 'github' ;;
+    support-*) printf 'discovery' ;;
+    *) printf '' ;;
+  esac
+}
+
+# Locate the router binary: explicit override, toolkit install dir, PATH.
+find_router_bin() {
+  if [[ -n "${SEAMS_ROUTER_BIN:-}" ]]; then
+    [[ -x "$SEAMS_ROUTER_BIN" ]] && { printf '%s' "$SEAMS_ROUTER_BIN"; return 0; }
+    return 1
+  fi
+  [[ -x "$TEMPLATE/bin/router" ]] && { printf '%s' "$TEMPLATE/bin/router"; return 0; }
+  command -v seams-router 2>/dev/null && return 0
+  command -v router 2>/dev/null && return 0
+  return 1
+}
+
+cmd_route() {
+  local role="" seam="" stage_override="" author_model="" outcome="" source=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam) seam="${2:-}"; shift 2 ;;
+      --stage) stage_override="${2:-}"; shift 2 ;;
+      --author-model) author_model="${2:-}"; shift 2 ;;
+      --outcome) outcome="${2:-}"; shift 2 ;;
+      --role) role="${2:-}"; shift 2 ;;
+      --source) source="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;   # usage-log tag; accepted everywhere
+      -*) die "unknown route option: $1" ;;
+      *) [[ -z "$role" ]] || die "route takes exactly one role"; role="$1"; shift ;;
+    esac
+  done
+
+  local root cfg enabled backend quantized
+  root="$(project_root)"
+  cfg="$(routing_config_file "$root")"
+  enabled="$(yq -p toml -oy -r '.enabled // "off"' "$cfg" 2>/dev/null || printf 'off')"
+  case "$enabled" in shadow|enforce) ;; *) return 0 ;; esac   # kill switch: byte-identical no-op
+
+  local lf; lf="$(routes_ledger "$root")"
+  [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+
+  # ── Outcome backfill: link a review/verification outcome to the latest
+  # matching route record (what makes route records trainable).
+  if [[ -n "$outcome" ]]; then
+    [[ -n "$role" ]] || die "usage: seams route --outcome <outcome> --role <role> [--seam <id>] [--source <src>]"
+    [[ -f "$lf" ]] || return 0   # nothing recorded for this dispatch; harmless
+    local rid
+    rid="$(ROLE="$role" SEAM="$seam" yq ea -p json -oy -r \
+      '[.] | map(select(.schema == "seams.route-record.v1" and .role == strenv(ROLE) and (strenv(SEAM) == "" or .seam_id == strenv(SEAM)))) | reverse | (.[0].route_id // "")' \
+      "$lf" 2>/dev/null || true)"
+    [[ -n "$rid" ]] || return 0
+    local ts; ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    RID="$rid" ROLE="$role" SEAM="$seam" OUTCOME="$outcome" SRC="$source" TS="$ts" \
+    yq -n -o json -I0 '{"schema":"seams.route-outcome.v1","route_id":strenv(RID),"role":strenv(ROLE),"seam_id":(strenv(SEAM) | select(. != "") // null),"outcome":strenv(OUTCOME),"source":(strenv(SRC) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+      || die "failed to append route outcome"
+    log "route outcome '$outcome' linked to $rid"
+    return 0
+  fi
+
+  [[ -n "$role" ]] || die "usage: seams route <role> [--seam <id>] [--stage <stage>] [--author-model <model>]"
+  local stage; stage="${stage_override:-$(role_dispatch_stage "$role")}"
+  [[ -n "$stage" ]] || stage="discovery"
+
+  # Hard-floored dispatches (issue #11 dispatch matrix rows 1–3): recorded,
+  # never routed down. The record carries floored=true.
+  local floored=0
+  case "$role:$stage" in
+    master-planner:*|master-plan-reviewer:*) floored=1 ;;
+    *:scoping|*:carve) floored=1 ;;
+  esac
+
+  backend="$(yq -p toml -oy -r '.backend // "arch"' "$cfg" 2>/dev/null || printf 'arch')"
+  quantized="$(yq -p toml -oy -r '.quantized // "true"' "$cfg" 2>/dev/null || printf 'true')"
+
+  # ── Assemble route-input.v1: scope artifact → plan front matter → ledger.
+  local dir issue tier="" risks="" summary="" files="" langs="" deps="" kind=""
+  dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"
+  local sfile="" pfile="" prel="" rrel="" rfile=""
+  if [[ -n "$seam" && -n "$dir" && -d "$dir" ]]; then
+    sfile="$(seam_scope_file "$dir" "$seam")"
+    pfile="$(seam_plan_file "$dir" "$seam")"
+    rfile="$(seam_report_file "$dir" "$seam")"
+    [[ -n "$pfile" ]] && prel="${pfile#"$root"/}"
+    [[ -n "$rfile" ]] && rrel="${rfile#"$root"/}"
+  fi
+  # Plan front matter supersedes the scope once it exists (dispatches 7–11).
+  if [[ -n "$pfile" ]]; then
+    fm_load "$pfile"
+    tier="$FM_tier"; summary="$FM_title"; deps="$FM_depends_on"; kind="${FM_seam_kind:-implementation}"
+  fi
+  if [[ -n "$sfile" ]]; then
+    [[ -n "$tier" ]] || tier="$(fm_get "$sfile" '.provisional_tier')"
+    risks="$(fm_get "$sfile" '.risk_flags[]' 2>/dev/null || true)"
+    files="$(fm_get "$sfile" '.expected_surface.files[]' 2>/dev/null || true)"
+    langs="$(fm_get "$sfile" '.expected_surface.languages[]' 2>/dev/null || true)"
+    if [[ -z "$summary" ]]; then
+      local acc bnd; acc="$(fm_get "$sfile" '.accomplishes')"; bnd="$(fm_get "$sfile" '.boundary')"
+      summary="$acc${bnd:+. Boundary: $bnd}"
+    fi
+    [[ -n "$kind" ]] || kind="$(fm_get "$sfile" '.task_kind_hint')"
+  fi
+  [[ -n "$summary" ]] || summary="dispatch $role for ${issue:-session}"
+
+  # Attempt + prior failures from the ledger (point-in-time, no verdict text).
+  local attempt=1 priors="" l_art l_rec l_out l_tgt _d1 _d2 _d3
+  if [[ -n "$prel" || -n "$rrel" ]]; then
+    load_ledger "$root"
+    while IFS=$'\t' read -r l_art l_rec l_out l_tgt _d1 _d2 _d3; do
+      [[ "$l_art" == "$prel" || "$l_art" == "$rrel" ]] || continue
+      [[ "$l_out" == "changes_requested" ]] || continue
+      [[ "$l_tgt" == "-" ]] && l_tgt=""
+      priors="${priors:+$priors$'\n'}${l_rec}:${l_out}${l_tgt:+:$l_tgt}"
+      case "$stage" in
+        implementation) [[ "$l_tgt" == "implementation" ]] && attempt=$((attempt + 1)) ;;
+        planning)       [[ "$l_rec" == "plan_review" || "$l_rec" == "plan_human" ]] && attempt=$((attempt + 1)) ;;
+        reporting|report_review) [[ "$l_tgt" == "report" ]] && attempt=$((attempt + 1)) ;;
+      esac
+    done <<< "$LEDGER_TSV"
+  fi
+
+  local input_json
+  input_json="$(STAGE="$stage" ROLE="$role" ISSUE="$issue" SEAM="$seam" TIER="$tier" RISKS="$risks" \
+    SUMMARY="$summary" FILES="$files" LANGS="$langs" DEPS="$deps" ATTEMPT="$attempt" PRIORS="$priors" KIND="$kind" \
+    yq -n -o json -I0 '{"schema":"seams.route-input.v1","stage":strenv(STAGE),"agent_role":strenv(ROLE),"issue":strenv(ISSUE),"seam_id":strenv(SEAM),"tier":((strenv(TIER) | select(. != "") | tonumber) // null),"risk_flags":((strenv(RISKS) | select(. != "") | split("\n")) // []),"summary":strenv(SUMMARY),"expected_files":((strenv(FILES) | select(. != "") | split("\n")) // []),"languages":((strenv(LANGS) | select(. != "") | split("\n")) // []),"depends_on":((strenv(DEPS) | select(. != "") | split("\n")) // []),"attempt":(strenv(ATTEMPT) | tonumber),"prior_failures":((strenv(PRIORS) | select(. != "") | split("\n")) // []),"seam_kind":((strenv(KIND) | select(. != "")) // null)}' 2>/dev/null)" \
+    || input_json=""
+
+  # The model actually used for this launch today (baked front matter) —
+  # recorded even when fail-closed; closes the model-identity artifact gap.
+  local used_model="" used_thinking=""
+  if [[ -f "$root/.pi/agents/$role.md" ]]; then
+    used_model="$(fm_get "$root/.pi/agents/$role.md" '.model')"
+    used_thinking="$(fm_get "$root/.pi/agents/$role.md" '.thinking')"
+  fi
+
+  # ── Run the router; ANY failure degrades to a fail-closed record.
+  local rbin="" decision_json="" selection_json="" fail_reason=""
+  local tmpd; tmpd="$(mktemp -d "${TMPDIR:-/tmp}/seams-route.XXXXXX")"
+  if [[ -z "$input_json" ]]; then
+    fail_reason="input_assembly_failed"
+  elif ! rbin="$(find_router_bin)"; then
+    fail_reason="router_binary_missing"
+  else
+    printf '%s' "$input_json" > "$tmpd/input.json"
+    local -a rargs=(route --router "$backend" --input "$tmpd/input.json" --json)
+    [[ "$backend" == "arch" && "$quantized" == "true" ]] && rargs+=(--quantized)
+    if ! decision_json="$("$rbin" "${rargs[@]}" 2>"$tmpd/route.err")"; then
+      fail_reason="router_route_failed"; decision_json=""
+    else
+      printf '%s' "$decision_json" > "$tmpd/decision.json"
+      local -a dargs=(decide --input "$tmpd/input.json" --decision "$tmpd/decision.json" --registry "$cfg" --role "$role" --json)
+      [[ -n "$author_model" ]] && dargs+=(--author-model "$author_model")
+      if ! selection_json="$("$rbin" "${dargs[@]}" 2>"$tmpd/decide.err")"; then
+        fail_reason="router_decide_failed"; selection_json=""
+      fi
+    fi
+  fi
+  rm -rf "$tmpd"
+
+  # ── Append route-record.v1 (every dispatch gets a record, floored and
+  # fail-closed included).
+  mkdir -p "$(dirname "$lf")"
+  local ts rid input_digest
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  rid="$(date -u +%Y%m%dT%H%M%SZ).$$.${RANDOM}-${role}"
+  input_digest="$(printf '%s' "$input_json" | shasum -a 256 | awk '{print $1}')"
+  RID="$rid" ISSUE="$issue" SEAM="$seam" ROLE="$role" STAGE_V="$stage" MODE="$enabled" BACKEND="$backend" \
+  FLOORED="$floored" INPUT="$input_json" IDIG="$input_digest" DEC="$decision_json" SEL="$selection_json" \
+  USEDM="$used_model" USEDT="$used_thinking" FREASON="$fail_reason" TS="$ts" \
+  yq -n -o json -I0 '{"schema":"seams.route-record.v1","route_id":strenv(RID),"issue":strenv(ISSUE),"seam_id":(strenv(SEAM) | select(. != "") // null),"role":strenv(ROLE),"stage":strenv(STAGE_V),"mode":strenv(MODE),"backend":strenv(BACKEND),"floored":(strenv(FLOORED) == "1"),"input":((strenv(INPUT) | select(. != "") | from_json) // null),"input_digest":(strenv(IDIG) | select(. != "") // null),"decision":((strenv(DEC) | select(. != "") | from_json) // null),"selection":((strenv(SEL) | select(. != "") | from_json) // null),"used_model":(strenv(USEDM) | select(. != "") // null),"used_thinking":(strenv(USEDT) | select(. != "") // null),"fail_closed":(strenv(FREASON) != "" or strenv(SEL) == ""),"fail_reason":(strenv(FREASON) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+    || die "failed to append route record"
+
+  if [[ -n "$fail_reason" ]]; then
+    log "route $role: fail-closed ($fail_reason) — recorded, dispatch unchanged"
+  else
+    local sel_model sel_think
+    sel_model="$(printf '%s' "$selection_json" | yq -p json -oy -r '.model // ""')"
+    sel_think="$(printf '%s' "$selection_json" | yq -p json -oy -r '.thinking // ""')"
+    log "route $role: $sel_model ($sel_think) [$enabled$( [[ "$floored" == 1 ]] && printf ', floored')]"
+    [[ "$enabled" == "enforce" ]] && printf '%s\n' "$selection_json"
+  fi
+  return 0
 }
 
 # seams ask --agent <type> [--seam <id>] "<query>"  — fallback context request.
@@ -3433,7 +3682,7 @@ cmd="${1:-}"
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|route|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -3445,6 +3694,7 @@ case "$cmd" in
   build) shift; cmd_build "$@" ;;
   render) shift; cmd_render "$@" ;;
   matter) shift; cmd_matter "$@" ;;
+  route) shift; cmd_route "$@" ;;
   record) shift; cmd_record "$@" ;;
   feedback) shift; cmd_feedback "$@" ;;
   plan) shift; cmd_author seam_plan "$@" ;;

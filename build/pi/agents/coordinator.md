@@ -58,6 +58,11 @@ through you**. The model is request/response over the `Agent` tool:
    expectation, and what to return. (Each agent's model/thinking/tools are pinned
    in its own front matter; you don't set those.)
 
+   **Routing shadow log:** immediately before each `Agent(...)` launch, run
+   `seams route <subagent_type> [--seam <id>]` (add `--stage scoping` for a
+   scope-only carve launch). It is fire-and-forget observability — ignore its
+   output, never wait on it, never let its failure block or change a launch.
+
    Build every launch or resume briefing deliberately:
    - Pass applicable **operational rules** from your loaded context (for example,
      validation budgets, CI stop rules, and approval gates), but only to roles
@@ -351,9 +356,20 @@ prior seam front matter, and git state, pick the **smallest reviewable next
 change**. Scope areas are backlog markers — one may take several seams; you decide
 the slice with the planner, not by treating a `CH-NNN` as one seam.
 
+**Phase A0 — Carve (scope).** Before detailed planning, launch `seam-planner`
+for a **scope-only run**: brief it with the seam ID, the master-plan scope
+area(s) and checklist IDs, and prior-seam context, and tell it *scope only* —
+its deliverable is the frontmatter-only `NNNN-…-scope.md` artifact (**Seam Scope
+Format**), recorded with `--outcome recorded`. The scope's fields (boundary,
+provisional tier, risk flags, expected surface) become the routing input for
+every later dispatch of this seam. Skip the carve only when a current recorded
+scope for this seam already exists. If the eventual plan contradicts its scope
+(different boundary or subsystems), supersede the scope and re-carve — tier may
+only move up.
+
 **Phase A — Plan.**
-1. Launch `seam-planner` with the seam ID, master-plan scope area(s), critical
-   files, and tier/gate expectation. New plans carry static **Seam Front Matter**
+1. Launch `seam-planner` with the seam ID, the recorded scope artifact path,
+   master-plan scope area(s), critical files, and tier/gate expectation. New plans carry static **Seam Front Matter**
    identity fields only; never infer approval merely because a plan file exists —
    approval exists only as a current ledger record.
 2. Launch `seam-plan-reviewer` with the exact `seams record` verdict commands from
@@ -519,6 +535,10 @@ just happened, what needs their decision, and what happens next. Point to artifa
 paths and summarize — do not paste full plans or reports into chat. `seams summary
 <seam_id>` gives a one-line factual lead-in to build a handoff on — still tailor the
 decision and next step yourself.
+
+## Capability Routing (shadow)
+
+{{@config/_routing.md}}
 
 ## Hard Rules
 

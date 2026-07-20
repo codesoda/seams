@@ -1,0 +1,285 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Hermetic scenario coverage for gh-11 Phase 3: the seam_scope artifact
+# (carve output) and `seams route` shadow-mode recording. The router binary is
+# stubbed via SEAMS_ROUTER_BIN; no models, no network. Invariants under test:
+# routing off/absent is a byte-identical no-op; shadow mode records but never
+# changes or breaks a dispatch; every failure degrades to a fail-closed record
+# with exit 0.
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+SEAMS="$ROOT/bin/seams.sh"
+command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
+
+TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-route-scenarios.XXXXXX")"
+trap 'rm -rf "$TMP_ROOT"' EXIT
+
+fail() { printf 'Assertion failed: %s\n' "$1" >&2; [[ -n "${2:-}" ]] && printf -- '--- context ---\n%s\n---------------\n' "$2" >&2; exit 1; }
+assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
+assert_contains() { grep -Fq -e "$2" <<<"$1" || fail "$3: missing '$2'" "$1"; }
+
+# ── Router stub: canned decision/selection JSON, argv log for assertions ─────
+STUB_BIN="$TMP_ROOT/stub"
+mkdir -p "$STUB_BIN"
+cat >"$STUB_BIN/router" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${ROUTER_STUB_LOG:?}"
+[[ "${ROUTER_STUB_FAIL:-}" == 1 ]] && exit 1
+case "$1" in
+  route)
+    printf '{"schema":"seams.route-decision.v1","backend":"supra","backend_model":"stub@rev","task_kind":"localized_implementation","route":"balanced_coder","review_route":"adversarial_reviewer","reasoning_demand":3,"uncertainty":3,"confidence":0.8,"reasons":["stub"],"valid":true}\n' ;;
+  decide)
+    printf '{"schema":"seams.route-selection.v1","role":"stub-role","class":"frontier_coder","model":"stub/frontier","thinking":"high","review_class":"adversarial_reviewer","overrides":["tier_floor"],"fail_closed":false,"policy_version":"seams-policy-v1"}\n' ;;
+  *) exit 2 ;;
+esac
+STUB
+chmod +x "$STUB_BIN/router"
+
+make_repo() {
+  local name="$1" repo="$TMP_ROOT/$1"
+  mkdir -p "$repo/.seams/$name" "$repo/.seams/config" "$repo/.pi/agents"
+  git init -q "$repo"
+  git -C "$repo" config user.name "SEAMS route test"
+  git -C "$repo" config user.email "seams-route@example.test"
+  cat >"$repo/.seams/seams.toml" <<TOML
+[seams]
+issue = "$name"
+branch_prefix = "feat/$name-"
+TOML
+  # Baked agent front matter = the actually-used model recorded per launch.
+  cat >"$repo/.pi/agents/seam-implementer.md" <<'AGENT'
+---
+description: test implementer
+model: openai-codex/gpt-5.6-sol
+thinking: high
+---
+body
+AGENT
+  printf '%s' "$repo"
+}
+
+enable_routing() {  # enable_routing <repo> <mode>
+  cat >"$1/.seams/config/_routing.toml" <<TOML
+schema = "seams.routing-config.v1"
+enabled = "$2"
+backend = "supra"
+TOML
+}
+
+write_scope() {  # write_scope <repo> <issue>
+  cat >"$1/.seams/$2/0007-CH-004-selector-scope.md" <<'SCOPE'
+---
+artifact: seam_scope
+issue: PLACEHOLDER
+seam_id: "0007"
+checklist_ids: [CH-004]
+accomplishes: "Selector falls back to last-good snapshot when staleness exceeds threshold"
+boundary: "selector read path only; no schema or write-path changes"
+non_scope: ["retention policy"]
+provisional_tier: 3
+risk_flags: [selector-serving-behavior-change]
+expected_surface:
+  files: ["crates/api/src/selector.rs"]
+  subsystems: [api]
+  languages: [rust]
+known_unknowns: ["caller retry behavior unconfirmed"]
+task_kind_hint: localized_implementation
+---
+SCOPE
+  ISSUE="$2" yq --front-matter=process -i '.issue = strenv(ISSUE)' "$1/.seams/$2/0007-CH-004-selector-scope.md"
+  printf '%s' ".seams/$2/0007-CH-004-selector-scope.md"
+}
+
+route() {  # route <repo> <args...>
+  local repo="$1"; shift
+  (cd "$repo" && SEAMS_ROUTER_BIN="$STUB_BIN/router" ROUTER_STUB_LOG="$TMP_ROOT/stub.log" "$SEAMS" route "$@" 2>&1)
+}
+
+routes_file() { printf '%s/.seams/%s/records/routes.jsonl' "$1" "$2"; }
+last_route_record() { yq ea -p json -o json -I0 '[.] | map(select(.schema == "seams.route-record.v1")) | .[-1]' "$1"; }
+rec_field() { printf '%s' "$1" | yq -p json -oy -r "$2 // \"\""; }
+# Booleans: `// ""` coerces false to empty; read them without the fallback.
+rec_bool() { printf '%s' "$1" | yq -p json -oy -r "$2"; }
+
+# ── Scenario: routing off or unconfigured is a byte-identical no-op ──────────
+scenario_off_is_noop() {
+  local repo out
+  repo="$(make_repo route-off)"
+  out="$(route "$repo" seam-implementer --seam 0007)" || fail "route with no config must exit 0" "$out"
+  [[ -f "$(routes_file "$repo" route-off)" ]] && fail "no config must not create routes.jsonl"
+  enable_routing "$repo" off
+  out="$(route "$repo" seam-implementer --seam 0007)" || fail "route with enabled=off must exit 0" "$out"
+  [[ -f "$(routes_file "$repo" route-off)" ]] && fail "enabled=off must not create routes.jsonl"
+  echo "ok: off/unconfigured routing is a no-op"
+}
+
+# ── Scenario: seam_scope artifact lifecycle (carve output) ───────────────────
+scenario_scope_artifact() {
+  local repo rel out
+  repo="$(make_repo route-scope)"
+  rel="$(write_scope "$repo" route-scope)"
+
+  out="$(cd "$repo" && "$SEAMS" matter --check "$rel" 2>&1)" || fail "valid scope must pass matter --check" "$out"
+
+  out="$(cd "$repo" && "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
+    || fail "scope record must succeed" "$out"
+  out="$(cd "$repo" && "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
+    || fail "scope re-record must be a no-op" "$out"
+  assert_contains "$out" "already recorded" "scope recording is idempotent"
+
+  # A scope missing provisional_tier must be rejected at record time.
+  local bad="$repo/.seams/route-scope/0008-CH-005-bad-scope.md"
+  printf -- '---\nartifact: seam_scope\nissue: route-scope\nseam_id: "0008"\naccomplishes: "x"\nboundary: "y"\n---\n' >"$bad"
+  if (cd "$repo" && "$SEAMS" record "$bad" --outcome recorded --source agent-session:planner-1) >/dev/null 2>&1; then
+    fail "scope without provisional_tier must be rejected"
+  fi
+  echo "ok: seam_scope lifecycle (lint, record, idempotent re-record, validation)"
+}
+
+# ── Scenario: shadow mode records scope-derived input + used model ───────────
+scenario_shadow_records() {
+  local repo rel out rec
+  repo="$(make_repo route-shadow)"
+  rel="$(write_scope "$repo" route-shadow)"
+  enable_routing "$repo" shadow
+  : > "$TMP_ROOT/stub.log"
+
+  out="$(route "$repo" seam-implementer --seam 0007)" || fail "shadow route must exit 0" "$out"
+  assert_contains "$out" "route seam-implementer: stub/frontier (high) [shadow]" "shadow log line"
+
+  rec="$(last_route_record "$(routes_file "$repo" route-shadow)")"
+  assert_eq "$(rec_field "$rec" '.schema')" "seams.route-record.v1" "record schema"
+  assert_eq "$(rec_field "$rec" '.mode')" "shadow" "record mode"
+  assert_eq "$(rec_field "$rec" '.role')" "seam-implementer" "record role"
+  assert_eq "$(rec_field "$rec" '.stage')" "implementation" "stage derived from role"
+  assert_eq "$(rec_bool "$rec" '.fail_closed')" "false" "not fail-closed"
+  assert_eq "$(rec_bool "$rec" '.floored')" "false" "implementer is not floored"
+  # Input assembled from the scope artifact:
+  assert_eq "$(rec_field "$rec" '.input.tier')" "3" "tier from scope provisional_tier"
+  assert_eq "$(rec_field "$rec" '.input.risk_flags[0]')" "selector-serving-behavior-change" "risk flags from scope"
+  assert_eq "$(rec_field "$rec" '.input.expected_files[0]')" "crates/api/src/selector.rs" "files from scope expected_surface"
+  assert_eq "$(rec_field "$rec" '.input.languages[0]')" "rust" "languages from scope"
+  assert_contains "$(rec_field "$rec" '.input.summary')" "Boundary: selector read path only" "summary from accomplishes+boundary"
+  assert_eq "$(rec_field "$rec" '.input.attempt')" "1" "first attempt"
+  # Decision + selection embedded; actually-used model recorded:
+  assert_eq "$(rec_field "$rec" '.decision.route')" "balanced_coder" "backend decision embedded"
+  assert_eq "$(rec_field "$rec" '.selection.model')" "stub/frontier" "policy selection embedded"
+  assert_eq "$(rec_field "$rec" '.used_model')" "openai-codex/gpt-5.6-sol" "used model from baked front matter"
+  assert_eq "$(rec_field "$rec" '.used_thinking')" "high" "used thinking from baked front matter"
+  [[ -n "$(rec_field "$rec" '.input_digest')" ]] || fail "input digest must be recorded"
+  # The stub saw the assembled input via `route --router supra --input …`:
+  assert_contains "$(cat "$TMP_ROOT/stub.log")" "route --router supra --input" "router invoked with configured backend"
+  echo "ok: shadow mode records scope-derived input, decision, selection, used model"
+}
+
+# ── Scenario: missing binary / failing router degrade to fail-closed ─────────
+scenario_fail_closed() {
+  local repo out rec lf
+  repo="$(make_repo route-failclosed)"
+  write_scope "$repo" route-failclosed >/dev/null
+  enable_routing "$repo" shadow
+  lf="$(routes_file "$repo" route-failclosed)"
+
+  out="$(cd "$repo" && SEAMS_ROUTER_BIN="$TMP_ROOT/does-not-exist" "$SEAMS" route seam-implementer --seam 0007 2>&1)" \
+    || fail "missing binary must still exit 0" "$out"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_bool "$rec" '.fail_closed')" "true" "missing binary fails closed"
+  assert_eq "$(rec_field "$rec" '.fail_reason')" "router_binary_missing" "fail reason recorded"
+  assert_eq "$(rec_field "$rec" '.used_model')" "openai-codex/gpt-5.6-sol" "used model recorded even when fail-closed"
+
+  out="$(cd "$repo" && SEAMS_ROUTER_BIN="$STUB_BIN/router" ROUTER_STUB_LOG="$TMP_ROOT/stub.log" ROUTER_STUB_FAIL=1 "$SEAMS" route seam-implementer --seam 0007 2>&1)" \
+    || fail "router failure must still exit 0" "$out"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_field "$rec" '.fail_reason')" "router_route_failed" "router failure fails closed"
+  echo "ok: missing/failing router degrades to fail-closed records, exit 0"
+}
+
+# ── Scenario: floored dispatches are recorded as floored ─────────────────────
+scenario_floored() {
+  local repo rec lf
+  repo="$(make_repo route-floored)"
+  enable_routing "$repo" shadow
+  lf="$(routes_file "$repo" route-floored)"
+
+  route "$repo" master-planner >/dev/null || fail "master-planner route must exit 0"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_bool "$rec" '.floored')" "true" "master-planner is hard-floored"
+  assert_eq "$(rec_field "$rec" '.stage')" "master_planning" "master-planner stage"
+
+  route "$repo" seam-planner --seam 0007 --stage scoping >/dev/null || fail "carve route must exit 0"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_bool "$rec" '.floored')" "true" "carve (scoping) launch is hard-floored"
+  assert_eq "$(rec_field "$rec" '.stage')" "scoping" "stage override respected"
+  echo "ok: floored dispatches still get records with floored=true"
+}
+
+# ── Scenario: attempt counting from ledger rework rounds ─────────────────────
+scenario_attempt_from_ledger() {
+  local repo rel rec lf
+  repo="$(make_repo route-attempt)"
+  write_scope "$repo" route-attempt >/dev/null
+  enable_routing "$repo" shadow
+  lf="$(routes_file "$repo" route-attempt)"
+
+  # A seam plan that has been through one review rejection.
+  cat >"$repo/.seams/route-attempt/0007-CH-004-selector-plan.md" <<'PLAN'
+---
+artifact: seam_plan
+issue: route-attempt
+seam_id: "0007"
+title: "Selector staleness fallback"
+tier: 2
+checklist_ids: [CH-004]
+depends_on: ["0006"]
+---
+# Plan body
+PLAN
+  (cd "$repo" && "$SEAMS" record ".seams/route-attempt/0007-CH-004-selector-plan.md" \
+    --outcome changes_requested --source agent-session:reviewer-1 --details "needs work") >/dev/null 2>&1 \
+    || fail "plan changes_requested record must succeed"
+
+  route "$repo" seam-planner --seam 0007 >/dev/null || fail "planner route must exit 0"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_field "$rec" '.input.attempt')" "2" "attempt reflects prior plan rejection"
+  assert_contains "$(rec_field "$rec" '.input.prior_failures[0]')" "plan_review:changes_requested" "prior failure recorded"
+  # Plan front matter supersedes the scope for tier/summary:
+  assert_eq "$(rec_field "$rec" '.input.tier')" "2" "plan tier supersedes scope provisional_tier"
+  assert_eq "$(rec_field "$rec" '.input.summary')" "Selector staleness fallback" "summary from plan title"
+  assert_eq "$(rec_field "$rec" '.input.depends_on[0]')" "0006" "depends_on from plan"
+  echo "ok: attempt/prior_failures assembled from ledger; plan supersedes scope"
+}
+
+# ── Scenario: outcome backfill links the latest matching route record ────────
+scenario_outcome_backfill() {
+  local repo rid lf out
+  repo="$(make_repo route-outcome)"
+  write_scope "$repo" route-outcome >/dev/null
+  enable_routing "$repo" shadow
+  lf="$(routes_file "$repo" route-outcome)"
+
+  route "$repo" seam-implementer --seam 0007 >/dev/null || fail "route must exit 0"
+  rid="$(yq ea -p json -oy -r '[.] | map(select(.schema == "seams.route-record.v1")) | .[-1].route_id' "$lf")"
+
+  out="$(route "$repo" --outcome approved --role seam-implementer --seam 0007 --source agent-session:rev-9)" \
+    || fail "outcome backfill must exit 0" "$out"
+  local orec
+  orec="$(yq ea -p json -o json -I0 '[.] | map(select(.schema == "seams.route-outcome.v1")) | .[-1]' "$lf")"
+  assert_eq "$(rec_field "$orec" '.route_id')" "$rid" "outcome links latest matching route record"
+  assert_eq "$(rec_field "$orec" '.outcome')" "approved" "outcome value recorded"
+  assert_eq "$(rec_field "$orec" '.source')" "agent-session:rev-9" "outcome source recorded"
+
+  # Backfill with no matching route record is a harmless no-op.
+  out="$(route "$repo" --outcome approved --role seam-verifier)" || fail "unmatched backfill must exit 0" "$out"
+  echo "ok: outcome backfill links route records"
+}
+
+scenario_off_is_noop
+scenario_scope_artifact
+scenario_shadow_records
+scenario_fail_closed
+scenario_floored
+scenario_attempt_from_ledger
+scenario_outcome_backfill
+
+echo "seams-route-scenarios: OK"
