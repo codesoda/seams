@@ -161,7 +161,13 @@ fn main() -> Result<()> {
         }
         Command::Describe { routes } => {
             let routes = load_routes(routes.as_deref())?;
+            let device = if router::backend::best_device().is_metal() {
+                "metal"
+            } else {
+                "cpu"
+            };
             let description = serde_json::json!({
+                "device": device,
                 "schemas": {
                     "route_input": ROUTE_INPUT_SCHEMA,
                     "route_decision": ROUTE_DECISION_SCHEMA,

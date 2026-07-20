@@ -124,14 +124,34 @@ Observed quirk pinned by fixtures: the Arch Q4_K_M checkpoint emits
 Python-style single-quoted dicts (`{'route': '...'}`); the interpreter
 normalizes quotes before failing closed.
 
-## Performance
+## Performance and Metal
 
-Build with Metal on Apple Silicon — same weights, same greedy decode, ~4×
-faster; the live fixture tests verify outputs stay byte-identical:
+Metal (Apple Silicon GPU) is a **compile-time cargo feature, not a runtime
+flag** — there is no `--metal` option on the CLI. A binary either has Metal
+support built in or it doesn't:
 
 ```bash
-cargo build --release --features metal
+cargo build --release --features metal   # Metal-capable binary
+cargo build --release                    # CPU-only binary
 ```
+
+At runtime a Metal-capable binary picks the GPU automatically and falls
+back to CPU when no Metal device is available (`Device::metal_if_available`)
+— same weights, same temperature-0 greedy decode on either device, and the
+live fixture tests (`cargo test --release --features metal --test
+live_models -- --ignored`) verify outputs stay **byte-identical**.
+
+**Check which build you're running** — `router describe` reports the active
+device:
+
+```bash
+router describe | yq -p json '.device'    # "metal" or "cpu"
+```
+
+You normally don't build this by hand: **`install.sh` selects
+`--features metal` automatically on Apple Silicon** (CPU elsewhere) when it
+builds `~/.seams/bin/router`. If `seams route` feels slow, check the
+installed binary first: `seams-router describe | yq -p json '.device'`.
 
 Measured single-dispatch timings (Apple Silicon, model cached):
 
