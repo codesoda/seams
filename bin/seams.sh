@@ -1780,6 +1780,7 @@ cmd_record() {
 
   local role; role="$(record_role_for "$rtype" "$outcome" "$ART_KIND")"
   record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest"
+  usage_autocollect "$root"   # every lifecycle transition sweeps session usage
   artifact_stage "$root" "$rel"
   printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
   # Defined semantic (issue #7): approved_with_notes is an APPROVAL whose notes
@@ -2419,6 +2420,7 @@ cmd_route() {
   yq -n -o json -I0 '{"schema":"seams.route-record.v1","route_id":strenv(RID),"issue":strenv(ISSUE),"seam_id":(strenv(SEAM) | select(. != "") // null),"role":strenv(ROLE),"stage":strenv(STAGE_V),"mode":strenv(MODE),"backend":strenv(BACKEND),"floored":(strenv(FLOORED) == "1"),"input":((strenv(INPUT) | select(. != "") | from_json) // null),"input_digest":(strenv(IDIG) | select(. != "") // null),"decision":((strenv(DEC) | select(. != "") | from_json) // null),"selection":((strenv(SEL) | select(. != "") | from_json) // null),"used_model":(strenv(USEDM) | select(. != "") // null),"used_thinking":(strenv(USEDT) | select(. != "") // null),"fail_closed":(strenv(FREASON) != "" or strenv(SEL) == ""),"fail_reason":(strenv(FREASON) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
     || die "failed to append route record"
 
+  usage_autocollect "$root"   # pre-launch sweep catches the previous dispatch's session
   if [[ -n "$fail_reason" ]]; then
     log "route $role: fail-closed ($fail_reason) — recorded, dispatch unchanged"
   else
@@ -2458,13 +2460,13 @@ pi_session_dir() {
 # usage.jsonl. Deterministic and idempotent: a resumed session gets a fresh
 # record with larger totals; consumers take the last record per session_id.
 usage_collect() {
-  local root="$1" all="${2:-0}"
+  local root="$1" all="${2:-0}" quiet="${3:-0}"
   local lf dir marker f summary count=0
   lf="$(usage_ledger "$root")"
   [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
   mkdir -p "$(dirname "$lf")"
   dir="$(pi_session_dir "$root")"
-  [[ -d "$dir" ]] || { log "usage collect: no pi session store at $dir"; return 0; }
+  [[ -d "$dir" ]] || { [[ "$quiet" == 1 ]] || log "usage collect: no pi session store at $dir"; return 0; }
   marker="$(dirname "$lf")/.usage-collected"
 
   local -a files=()
@@ -2477,7 +2479,7 @@ usage_collect() {
   # Refresh the marker BEFORE processing: a session that grows mid-collect is
   # picked up again next time rather than lost to a late timestamp.
   touch "$marker"
-  [[ "${#files[@]}" -gt 0 ]] || { log "usage collect: no new sessions"; return 0; }
+  [[ "${#files[@]}" -gt 0 ]] || { [[ "$quiet" == 1 ]] || log "usage collect: no new sessions"; return 0; }
 
   local issue ts; issue="$(seams_issue "$root")"; ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   for f in "${files[@]}"; do
@@ -2517,8 +2519,18 @@ usage_collect() {
       || continue
     count=$((count + 1))
   done
-  log "usage collect: $count session(s) recorded from $dir"
+  [[ "$quiet" == 1 && "$count" == 0 ]] || log "usage collect: $count session(s) recorded from $dir"
   return 0
+}
+
+# Deterministic collection trigger: piggyback on commands the workflow's
+# state machine already FORCES (seams record advances every lifecycle stage;
+# seams route precedes every routed launch). Collection is then a side effect
+# of making progress — no agent has to remember a telemetry call, and a
+# session that records outcomes cannot fail to collect usage. Best-effort by
+# construction: never let it fail or slow the parent command's contract.
+usage_autocollect() {
+  ( usage_collect "$1" 0 1 ) 2>/dev/null || true
 }
 
 cmd_usage() {
@@ -3045,7 +3057,10 @@ cmd_set() {
       if [[ "$b" == "true" ]] && ! all_non_superseded_seams_complete "$root"; then
         die "cannot set done=true while a non-superseded seam is incomplete"
       fi
-      yq -p toml -o toml -i ".seams.done = $b" "$cf"; log "done = $b" ;;
+      yq -p toml -o toml -i ".seams.done = $b" "$cf"; log "done = $b"
+      # Session wrap-up: one full usage sweep so the reflection corpus is
+      # complete even if incremental collects were missed along the way.
+      if [[ "$b" == "true" ]]; then ( usage_collect "$root" 1 1 ) 2>/dev/null || true; fi ;;
     issue)
       [[ -n "$val" ]] || die "usage: seams set issue <value>"
       [[ "$val" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$val" != "." && "$val" != ".." ]] || die "issue must be one safe path component"

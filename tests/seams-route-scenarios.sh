@@ -400,6 +400,44 @@ SESS
   echo "ok: usage --collect reads pi session files deterministically (ids, files, model, thinking, tokens, cost)"
 }
 
+# ── Scenario: collection triggers automatically on forced workflow commands ─
+# No agent goodwill required: `seams record` (which the state machine forces
+# for every lifecycle transition) and `seams route` sweep the session store
+# as a side effect.
+scenario_autocollect() {
+  local repo base esc dir uf rel out urec
+  repo="$(make_repo route-autocollect)"
+  uf="$repo/.seams/route-autocollect/records/usage.jsonl"
+  base="$TMP_ROOT/pi-sessions-auto"
+  esc="-$(cd "$repo" && pwd -P | tr '/' '-')--"
+  dir="$base/$esc"; mkdir -p "$dir"
+  cat >"$dir/2026-07-20T03-00-00-000Z_sess-auto.jsonl" <<'SESS'
+{"type":"session","version":3,"id":"sess-auto","timestamp":"2026-07-20T03:00:00.000Z","cwd":"/x"}
+{"type":"model_change","id":"m1","provider":"anthropic","modelId":"claude-sonnet-5"}
+{"type":"session_info","id":"i1","name":"seam-implementer#feed0001"}
+{"type":"message","message":{"role":"assistant","usage":{"input":100,"output":50,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":150,"cost":{"total":0.25}}}}
+SESS
+
+  # A plain `seams record` (scope recording) must sweep the store.
+  rel="$(write_scope "$repo" route-autocollect)"
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
+    || fail "record must succeed" "$out"
+  [[ -f "$uf" ]] || fail "seams record must auto-collect session usage"
+  urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-auto")) | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.tokens_total')" "150" "auto-collected totals from record trigger"
+
+  # `seams route` also sweeps (pre-launch catch-up of the prior dispatch).
+  sleep 1
+  printf '%s\n' '{"type":"message","message":{"role":"assistant","usage":{"input":10,"output":10,"cacheRead":0,"cacheWrite":0,"reasoning":0,"totalTokens":20,"cost":{"total":0.25}}}}' \
+    >> "$dir/2026-07-20T03-00-00-000Z_sess-auto.jsonl"
+  enable_routing "$repo" shadow
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" SEAMS_ROUTER_BIN="$STUB_BIN/router" ROUTER_STUB_LOG="$TMP_ROOT/stub.log" "$SEAMS" route seam-implementer --seam 0007 2>&1)" \
+    || fail "route must exit 0" "$out"
+  urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-auto")) | .[-1]' "$uf")"
+  assert_eq "$(rec_field "$urec" '.tokens_total')" "170" "route trigger re-collected the grown session"
+  echo "ok: usage collection auto-triggers on seams record and seams route"
+}
+
 scenario_off_is_noop
 scenario_scope_artifact
 scenario_shadow_records
@@ -409,5 +447,6 @@ scenario_attempt_from_ledger
 scenario_outcome_backfill
 scenario_usage_capture
 scenario_usage_collect
+scenario_autocollect
 
 echo "seams-route-scenarios: OK"
