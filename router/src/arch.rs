@@ -189,7 +189,7 @@ impl ArchBackend {
         ));
         let tokenizer = Tokenizer::from_file(repo.get("tokenizer.json")?)
             .map_err(|error| anyhow!("failed to load tokenizer: {error}"))?;
-        let device = Device::Cpu;
+        let device = crate::backend::best_device();
 
         let model = if quantized {
             let gguf_repo = api.repo(Repo::with_revision(

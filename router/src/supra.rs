@@ -40,7 +40,7 @@ impl SupraBackend {
             .map_err(|error| anyhow!("failed to load tokenizer: {error}"))?;
         let weights = repo.get("model.safetensors")?;
 
-        let device = Device::Cpu;
+        let device = crate::backend::best_device();
         let dtype = DType::F32;
         let vb = unsafe {
             VarBuilder::from_mmaped_safetensors(&[weights], dtype, &device)

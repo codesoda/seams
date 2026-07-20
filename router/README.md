@@ -121,11 +121,29 @@ Observed quirk pinned by fixtures: the Arch Q4_K_M checkpoint emits
 Python-style single-quoted dicts (`{'route': '...'}`); the interpreter
 normalizes quotes before failing closed.
 
-## Benchmarks (Apple Silicon, CPU)
+## Performance
 
-Rough single-dispatch timings, model already cached: Supra 51M f32 ≈ 2 s;
-Arch 1.5B Q4_K_M ≈ 8 s end-to-end (~28 s CPU time). The F16 SafeTensors Arch
-path loads ~3 GB and is noticeably slower — use `--quantized` on CPU.
+Build with Metal on Apple Silicon — same weights, same greedy decode, ~4×
+faster; the live fixture tests verify outputs stay byte-identical:
+
+```bash
+cargo build --release --features metal
+```
+
+Measured single-dispatch timings (Apple Silicon, model cached):
+
+| Path | Wall time |
+|---|---|
+| Arch Q4_K_M, CPU | ~9.5 s (~8.3 s is model load + constant prompt prefix) |
+| Arch Q4_K_M, Metal (warm) | **~2.3 s** |
+| Arch Q4_K_M, Metal (first run) | ~15 s (one-time shader compile) |
+| Supra 51M f32 | ~2 s |
+
+The F16 SafeTensors Arch path loads ~3 GB and stays slower — use
+`--quantized`. Next lever if per-dispatch latency ever matters more: a
+`router serve` daemon holding the model plus a KV cache of the constant
+prompt prefix (the routes JSON dominates the ~1300-token prompt and is
+identical for every dispatch) — not needed at shadow-mode call rates.
 
 ## Packaging
 
