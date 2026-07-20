@@ -89,13 +89,21 @@ versioned as `prompt_version`; change it, bump it.
 ## Tests
 
 ```bash
-cargo test          # no network, no model downloads
+cargo test                                            # fast tier: no network, no models
+cargo test --release --test live_models -- --ignored  # live tier: runs the pinned checkpoints
 ```
+
+**Run the live tier locally before committing router changes.** CI only
+pins parser behavior against recorded outputs; the `#[ignore]`d live tests
+re-run the pinned Supra + Arch checkpoints and fail if their raw outputs
+drift from the committed fixtures (i.e. the goldens no longer describe
+reality). ~40 s once models are cached; first run downloads them.
 
 - Golden decision tests per backend run against **recorded** model outputs:
   - `tests/fixtures/supra-corpus/*.txt` — 30 raw Supra completions spanning
-    all 10 task varieties (regenerate goldens after an intentional parser
-    change: `UPDATE_GOLDENS=1 cargo test --test supra_corpus`).
+    all 10 task varieties, generated from the committed
+    `supra-corpus-prompts.json` (regenerate goldens after an intentional
+    parser change: `UPDATE_GOLDENS=1 cargo test --test supra_corpus`).
   - `tests/fixtures/arch-corpus/*.txt` — raw Arch outputs paired with the
     `route-input-*.json` fixtures they were produced from.
 - Parser fuzz cases (garbage never panics, always fails closed), schema
