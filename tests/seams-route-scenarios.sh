@@ -250,6 +250,32 @@ PLAN
   echo "ok: attempt/prior_failures assembled from ledger; plan supersedes scope"
 }
 
+# ── Scenario: reviewer dispatches derive the pair's author automatically ────
+scenario_pair_author_reuse() {
+  local repo out rec lf
+  repo="$(make_repo route-pair)"
+  write_scope "$repo" route-pair >/dev/null
+  enable_routing "$repo" shadow
+  lf="$(routes_file "$repo" route-pair)"
+  : > "$TMP_ROOT/stub.log"
+
+  # Writer dispatch first: its used_model (baked front matter) becomes the
+  # pair's author of record.
+  route "$repo" seam-implementer --seam 0007 >/dev/null || fail "implementer route must exit 0"
+  # Reviewer dispatch: --author-model not passed; derived from the record.
+  route "$repo" seam-report-reviewer --seam 0007 >/dev/null || fail "reviewer route must exit 0"
+  assert_contains "$(cat "$TMP_ROOT/stub.log")" "--author-model openai-codex/gpt-5.6-sol" \
+    "reviewer decide received the writer's model automatically"
+
+  # No matching writer record => no author flag (router treats it as unknown).
+  : > "$TMP_ROOT/stub.log"
+  route "$repo" seam-plan-reviewer --seam 0099 >/dev/null || fail "reviewer route without writer must exit 0"
+  if grep -q -- "--author-model" "$TMP_ROOT/stub.log"; then
+    fail "no writer record must mean no derived author"
+  fi
+  echo "ok: reviewer dispatches reuse the seam's writer for pair independence"
+}
+
 # ── Scenario: outcome backfill links the latest matching route record ────────
 scenario_outcome_backfill() {
   local repo rid lf out
@@ -444,6 +470,7 @@ scenario_shadow_records
 scenario_fail_closed
 scenario_floored
 scenario_attempt_from_ledger
+scenario_pair_author_reuse
 scenario_outcome_backfill
 scenario_usage_capture
 scenario_usage_collect

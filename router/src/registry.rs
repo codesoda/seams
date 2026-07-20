@@ -41,15 +41,14 @@ pub fn class_rank(class: RouteClass) -> Option<u8> {
     }
 }
 
-/// Escalate one class up the ladder (saturating). The reviewer lane never
-/// escalates out of itself.
-pub fn escalate(class: RouteClass) -> RouteClass {
-    match class {
-        RouteClass::Utility => RouteClass::BalancedCoder,
-        RouteClass::BalancedCoder => RouteClass::FrontierCoder,
-        RouteClass::FrontierCoder => RouteClass::FrontierReasoner,
-        RouteClass::FrontierReasoner => RouteClass::FrontierReasoner,
-        RouteClass::AdversarialReviewer => RouteClass::AdversarialReviewer,
+/// Escalate one class up the registry's *declared* `escalates_to` chain
+/// (saturating where no target is declared). The reviewer lane never
+/// escalates out of itself. Validation guarantees declared chains only go
+/// up the ladder, so this can never downgrade.
+pub fn escalate(registry: &Registry, class: RouteClass) -> RouteClass {
+    match registry.classes.get(&class).and_then(|entry| entry.escalates_to) {
+        Some(target) => target,
+        None => class,
     }
 }
 
@@ -75,11 +74,16 @@ pub struct ClassEntry {
     /// lower effort — measured token-to-complete gaps within one model dwarf
     /// most model swaps at equal capability.
     #[serde(default)]
-    pub downshift: Option<DownshiftRung>,
+    pub downshift: Option<Rung>,
+    /// Stronger rung. On `adversarial_reviewer` this is the "slightly more
+    /// capable reviewer" used when the pair carries risk: cheap/downshifted
+    /// writer, tier >= 3, risk flags, or any escalation pressure.
+    #[serde(default)]
+    pub strong: Option<Rung>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DownshiftRung {
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Rung {
     pub model: String,
     pub thinking: String,
 }
@@ -185,6 +189,14 @@ impl Registry {
                     bail!("[classes.{name}] downshift thinking must not exceed the class default");
                 }
             }
+            if let Some(rung) = &entry.strong {
+                if rung.model.trim().is_empty() {
+                    bail!("[classes.{name}] strong rung has an empty model");
+                }
+                if thinking_rank(&rung.thinking).is_none() {
+                    bail!("[classes.{name}] strong rung has unknown thinking level {:?}", rung.thinking);
+                }
+            }
             if let Some(target) = entry.escalates_to {
                 if !self.classes.contains_key(&target) {
                     bail!("[classes.{name}] escalates_to an undefined class");
@@ -252,10 +264,12 @@ mod tests {
     }
 
     #[test]
-    fn escalation_ladder_is_monotone_and_saturating() {
+    fn escalation_follows_declared_chain_and_saturates() {
+        let registry = Registry::from_toml(include_str!("../../template/config/_routing.toml"))
+            .expect("template registry");
         let mut class = RouteClass::Utility;
         for _ in 0..10 {
-            let next = escalate(class);
+            let next = escalate(&registry, class);
             match (class_rank(class), class_rank(next)) {
                 (Some(a), Some(b)) => assert!(b >= a),
                 _ => panic!("ladder classes only"),
@@ -263,7 +277,10 @@ mod tests {
             class = next;
         }
         assert_eq!(class, RouteClass::FrontierReasoner);
-        assert_eq!(escalate(RouteClass::AdversarialReviewer), RouteClass::AdversarialReviewer);
+        assert_eq!(
+            escalate(&registry, RouteClass::AdversarialReviewer),
+            RouteClass::AdversarialReviewer
+        );
     }
 
     #[test]

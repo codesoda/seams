@@ -2375,6 +2375,24 @@ cmd_route() {
     yq -n -o json -I0 '{"schema":"seams.route-input.v1","stage":strenv(STAGE),"agent_role":strenv(ROLE),"issue":strenv(ISSUE),"seam_id":strenv(SEAM),"tier":((strenv(TIER) | select(. != "") | tonumber) // null),"risk_flags":((strenv(RISKS) | select(. != "") | split("\n")) // []),"summary":strenv(SUMMARY),"expected_files":((strenv(FILES) | select(. != "") | split("\n")) // []),"languages":((strenv(LANGS) | select(. != "") | split("\n")) // []),"depends_on":((strenv(DEPS) | select(. != "") | split("\n")) // []),"attempt":(strenv(ATTEMPT) | tonumber),"prior_failures":((strenv(PRIORS) | select(. != "") | split("\n")) // []),"seam_kind":((strenv(KIND) | select(. != "")) // null)}' 2>/dev/null)" \
     || input_json=""
 
+  # Pair routing: a reviewer dispatch checks someone's work — derive the
+  # author model from the seam's latest writer route record (used_model =
+  # launch-time truth) so family independence is structural, not remembered.
+  if [[ -z "$author_model" && -f "$lf" ]]; then
+    local writer_role=""
+    case "$role" in
+      seam-plan-reviewer) writer_role="seam-planner" ;;
+      seam-report-reviewer) writer_role="seam-implementer" ;;
+      master-plan-reviewer) writer_role="master-planner" ;;
+    esac
+    if [[ -n "$writer_role" ]]; then
+      author_model="$(ROLE="$writer_role" SEAM="$seam" yq ea -p json -oy -r \
+        '[.] | map(select(.schema == "seams.route-record.v1" and .role == strenv(ROLE) and (strenv(SEAM) == "" or .seam_id == strenv(SEAM)))) | reverse | (.[0].used_model // .[0].selection.model // "")' \
+        "$lf" 2>/dev/null || true)"
+      [[ "$author_model" == "null" ]] && author_model=""
+    fi
+  fi
+
   # The model actually used for this launch today (baked front matter) —
   # recorded even when fail-closed; closes the model-identity artifact gap.
   local used_model="" used_thinking=""

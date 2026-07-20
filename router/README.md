@@ -62,14 +62,17 @@ later runs reuse them.
   `template/config/`) — classes → `(model, thinking)`, per-role fail-closed
   `[defaults]` mirroring today's frontmatter, `[minimums]` floors,
   `[policy]` knobs, `[enforce]` allowlist. Ships `enabled = "off"`.
-- **`seams.route-selection.v1`** (`router decide` output) — final class,
-  model, thinking, and the policy overrides applied (`fail_closed`,
-  `low_confidence`, `escalation`, `risk_floor`, `tier_floor`,
-  `review_floor`, `downshift`, `thinking_bump`, `independence`).
-  Classes may declare a `downshift = { model, thinking }` rung — a cheaper
-  pair within the class (often the same model at lower effort), taken only
-  under zero pressure: demand ≤ `downshift_at_demand`, confident, first
-  attempt, no failures, unfloored, tier < 3.
+- **`seams.route-selection.v1`** (`router decide` output) — a **(writer,
+  reviewer) pair**: final class, model, thinking, `review_model`/
+  `review_thinking`, and the policy overrides applied (`fail_closed`,
+  `escalation_effort`, `escalation`, `risk_floor`, `tier_floor`,
+  `review_floor`, `downshift`, `thinking_bump`, `review_strong`,
+  `independence`). Escalation is effort-first: low confidence = thinking up
+  one rung + strong reviewer; retry/failure = one class up the declared
+  `escalates_to` chain. Classes may declare `downshift = { model, thinking }`
+  (cheaper rung, zero-pressure only) and the reviewer class a
+  `strong = { model, thinking }` rung (risky pairs). Reviewer family always
+  differs from the writer's when a cross-family candidate is configured.
 - **`routes/seams-v1.json`** — the 10 task varieties as Arch
   `{name, description}` entries, written for mutual exclusivity. The
   task-kind → capability-class table lives in `src/schema.rs`

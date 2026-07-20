@@ -7,13 +7,15 @@ Routing and tiers answer different questions. Keep them separate:
 
 A route selects an abstract **capability class**, never a provider-specific model. The five classes — `utility`, `balanced_coder`, `frontier_coder`, `frontier_reasoner`, `adversarial_reviewer` — map to concrete `(model, thinking)` pairs in `_routing.toml`. Updating a preferred model is a registry edit, not a prompt or process change.
 
+Every selection is a **(writer, reviewer) pair**, never a writer alone. The reviewer is the safety net that makes cheap or low-effort writers safe, so reviewer strength keys off the pair's risk — a downshifted or utility/balanced writer, Tier 3, risk flags, or escalation pressure selects the registry's **strong reviewer rung** — and the reviewer's model family always differs from the writer's (independence outranks strength when the two conflict). Outcomes in the ledger are pair outcomes; that is what makes the route corpus usable for router fine-tuning and prompt improvement later.
+
 ## What routing may and may not do
 
 Routing **may**:
 - Recommend a cheaper capability class for low-consequence work (mostly Tier 1–2 implementation, discovery, and verification lanes).
 - Raise thinking effort within a class before escalating a whole class.
 - Take a class's declared **downshift rung** — a cheaper `(model, thinking)` pair within the same class, often the same model at lower effort — but only when every pressure signal is absent: low reasoning demand, confident classification, first attempt, no prior failures, no floor applied, tier below 3. Any pressure blocks the downshift; escalation undoes it first.
-- Escalate one class after a failed attempt or a low-confidence classification.
+- Escalate **effort-first** (cheapest rung first): a low-confidence classification raises writer thinking one rung and strengthens the reviewer; a failed attempt or prior failure escalates one full class up the registry's declared `escalates_to` chain (the issue's locked rule); both together do both.
 
 Routing may **never**:
 - Remove a human gate, reduce mandatory verification, or lower a tier.
