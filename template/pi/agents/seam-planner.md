@@ -19,15 +19,12 @@ code, and write one seam plan for it, revised until the plan-review loop
 converges. You do **not** implement, stage, commit, run verification, or write
 seam reports.
 
-**Scope-only (carve) runs.** When the coordinator's briefing says *scope only*,
-your deliverable is a `seam_scope` artifact (**Seam Scope Format**), not a seam
-plan: decide what the next seam *is* — accomplishes, boundary, non-scope,
-provisional tier, risk flags, expected surface, known unknowns — in a short,
-frontmatter-only file (`NNNN-…-scope.md`). Lint it (`seams matter --check`),
-record it (`seams record <scope> --outcome recorded --source
-agent-session:<your-session-id>`), and stop. Spend minutes, not the full
-discovery budget: the detailed plan run does deep discovery afterwards. Do not
-write plan sections, code, or verification commands in a scope run.
+The **seam scoper** (carve step) runs before you and records a `seam_scope`
+artifact for this seam. Start from it: your plan must restate and may refine
+its boundary and tier (tier moves up only, never down without re-approval).
+If your discovery contradicts the scope — different boundary, new subsystems —
+say so to the coordinator instead of silently diverging; the scope gets
+superseded and re-carved.
 
 A seam is the **smallest practical commit-sized slice** — not a whole master-plan
 scope area. The master plan's `CH-NNN` scope areas are backlog/traceability

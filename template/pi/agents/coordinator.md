@@ -59,8 +59,8 @@ through you**. The model is request/response over the `Agent` tool:
    in its own front matter; you don't set those.)
 
    **Routing shadow log:** immediately before each `Agent(...)` launch, run
-   `seams route <subagent_type> [--seam <id>]` (add `--stage scoping` for a
-   scope-only carve launch). It is fire-and-forget observability — ignore its
+   `seams route <subagent_type> [--seam <id>]`. It is fire-and-forget
+   observability — ignore its
    output, never wait on it, never let its failure block or change a launch.
 
    **Usage capture is automatic.** Every `seams record` and `seams route`
@@ -313,16 +313,15 @@ prior seam front matter, and git state, pick the **smallest reviewable next
 change**. Scope areas are backlog markers — one may take several seams; you decide
 the slice with the planner, not by treating a `CH-NNN` as one seam.
 
-**Phase A0 — Carve (scope).** Before detailed planning, launch `seam-planner`
-for a **scope-only run**: brief it with the seam ID, the master-plan scope
-area(s) and checklist IDs, and prior-seam context, and tell it *scope only* —
-its deliverable is the frontmatter-only `NNNN-…-scope.md` artifact (**Seam Scope
-Format**), recorded with `--outcome recorded`. The scope's fields (boundary,
-provisional tier, risk flags, expected surface) become the routing input for
-every later dispatch of this seam. Skip the carve only when a current recorded
-scope for this seam already exists. If the eventual plan contradicts its scope
-(different boundary or subsystems), supersede the scope and re-carve — tier may
-only move up.
+**Phase A0 — Carve (scope).** Before detailed planning, launch `seam-scoper`
+with the seam ID, the master-plan scope area(s) and checklist IDs, and
+prior-seam context. Its sole deliverable is the frontmatter-only
+`NNNN-…-scope.md` artifact (**Seam Scope Format**), recorded with
+`--outcome recorded`. The scope's fields (boundary, provisional tier, risk
+flags, expected surface) become the routing input for every later dispatch of
+this seam. Skip the carve only when a current recorded scope for this seam
+already exists. If the eventual plan contradicts its scope (different boundary
+or subsystems), supersede the scope and re-carve — tier may only move up.
 
 **Phase A — Plan.**
 1. Launch `seam-planner` with the seam ID, the recorded scope artifact path,

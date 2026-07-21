@@ -1,6 +1,6 @@
 # Seam Scope Format
 
-Written by the **carve step** — a short, scope-only seam-planner launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
+Written by the **seam scoper** (the carve step) — a short, dedicated launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
 
 The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without re-approval; a plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging.
 
@@ -50,7 +50,7 @@ Field rules:
 Lifecycle facts never live in front matter. The scope is digest-bound in the ledger like every other artifact:
 
 ```
-seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<planner-session-id>
+seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --agent seam-scoper
 ```
 
 Editing a recorded scope makes the record stale (digest binding) — re-record it, or supersede and re-carve when the seam's shape actually changed.

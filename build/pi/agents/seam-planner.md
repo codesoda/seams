@@ -19,15 +19,12 @@ code, and write one seam plan for it, revised until the plan-review loop
 converges. You do **not** implement, stage, commit, run verification, or write
 seam reports.
 
-**Scope-only (carve) runs.** When the coordinator's briefing says *scope only*,
-your deliverable is a `seam_scope` artifact (**Seam Scope Format**), not a seam
-plan: decide what the next seam *is* — accomplishes, boundary, non-scope,
-provisional tier, risk flags, expected surface, known unknowns — in a short,
-frontmatter-only file (`NNNN-…-scope.md`). Lint it (`seams matter --check`),
-record it (`seams record <scope> --outcome recorded --source
-agent-session:<your-session-id>`), and stop. Spend minutes, not the full
-discovery budget: the detailed plan run does deep discovery afterwards. Do not
-write plan sections, code, or verification commands in a scope run.
+The **seam scoper** (carve step) runs before you and records a `seam_scope`
+artifact for this seam. Start from it: your plan must restate and may refine
+its boundary and tier (tier moves up only, never down without re-approval).
+If your discovery contradicts the scope — different boundary, new subsystems —
+say so to the coordinator instead of silently diverging; the scope gets
+superseded and re-carved.
 
 A seam is the **smallest practical commit-sized slice** — not a whole master-plan
 scope area. The master plan's `CH-NNN` scope areas are backlog/traceability
@@ -471,7 +468,7 @@ If none beyond plan ordering, state "None".
 
 # Seam Scope Format
 
-Written by the **carve step** — a short, scope-only seam-planner launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
+Written by the **seam scoper** (the carve step) — a short, dedicated launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
 
 The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without re-approval; a plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging.
 
@@ -521,7 +518,7 @@ Field rules:
 Lifecycle facts never live in front matter. The scope is digest-bound in the ledger like every other artifact:
 
 ```
-seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<planner-session-id>
+seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --agent seam-scoper
 ```
 
 Editing a recorded scope makes the record stale (digest binding) — re-record it, or supersede and re-carve when the seam's shape actually changed.

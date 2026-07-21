@@ -2240,6 +2240,7 @@ role_dispatch_stage() {
   case "$1" in
     master-planner) printf 'master_planning' ;;
     master-plan-reviewer|seam-plan-reviewer) printf 'plan_review' ;;
+    seam-scoper) printf 'scoping' ;;
     seam-planner) printf 'planning' ;;
     seam-implementer) printf 'implementation' ;;
     seam-verifier|seam-e2e-verifier) printf 'verification' ;;
@@ -2316,7 +2317,7 @@ cmd_route() {
   # never routed down. The record carries floored=true.
   local floored=0
   case "$role:$stage" in
-    master-planner:*|master-plan-reviewer:*) floored=1 ;;
+    master-planner:*|master-plan-reviewer:*|seam-scoper:*) floored=1 ;;
     *:scoping|*:carve) floored=1 ;;
   esac
 

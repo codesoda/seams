@@ -71,6 +71,10 @@ thinking = "high"
 model = "openai-codex/gpt-5.6-sol"
 thinking = "high"
 
+[defaults.seam-scoper]
+model = "anthropic/claude-fable-5"
+thinking = "high"
+
 [defaults.seam-planner]
 model = "anthropic/claude-fable-5"
 thinking = "high"

@@ -211,6 +211,11 @@ scenario_floored() {
   rec="$(last_route_record "$lf")"
   assert_eq "$(rec_bool "$rec" '.floored')" "true" "carve (scoping) launch is hard-floored"
   assert_eq "$(rec_field "$rec" '.stage')" "scoping" "stage override respected"
+
+  route "$repo" seam-scoper --seam 0007 >/dev/null || fail "scoper route must exit 0"
+  rec="$(last_route_record "$lf")"
+  assert_eq "$(rec_bool "$rec" '.floored')" "true" "seam-scoper is hard-floored"
+  assert_eq "$(rec_field "$rec" '.stage')" "scoping" "seam-scoper stage derives to scoping"
   echo "ok: floored dispatches still get records with floored=true"
 }
 

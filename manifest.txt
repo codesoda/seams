@@ -26,6 +26,7 @@ build/pi/agents/seam-plan-reviewer.md
 build/pi/agents/seam-planner.md
 build/pi/agents/seam-report-reviewer.md
 build/pi/agents/seam-reporter.md
+build/pi/agents/seam-scoper.md
 build/pi/agents/seam-verifier.md
 build/pi/agents/support-callsite-tracer.md
 build/pi/agents/support-claim-challenger.md
@@ -50,6 +51,7 @@ template/pi/agents/seam-plan-reviewer.md
 template/pi/agents/seam-planner.md
 template/pi/agents/seam-report-reviewer.md
 template/pi/agents/seam-reporter.md
+template/pi/agents/seam-scoper.md
 template/pi/agents/seam-verifier.md
 template/pi/agents/support-callsite-tracer.md
 template/pi/agents/support-claim-challenger.md
