@@ -469,12 +469,44 @@ SESS
   echo "ok: usage collection auto-triggers on seams record and seams route"
 }
 
+# ── Scenario: in-flight session rollup surfaces in seams info ─────────────
+scenario_session_rollup() {
+  local repo out uf
+  repo="$(make_repo route-sessions)"
+  # A seam plan so `seams info 0007` works and provides CH-004 for matching.
+  cat >"$repo/.seams/route-sessions/0007-CH-004-selector-plan.md" <<'PLAN'
+---
+artifact: seam_plan
+issue: route-sessions
+seam_id: "0007"
+title: "Selector staleness fallback"
+tier: 2
+checklist_ids: [CH-004]
+---
+# Plan body
+PLAN
+  uf="$repo/.seams/route-sessions/records/usage.jsonl"
+  mkdir -p "$(dirname "$uf")"
+  cat >>"$uf" <<'REC'
+{"schema":"seams.session-usage.v1","issue":"route-sessions","session_id":"sess-implementer-1","session_file":"/tmp/x.jsonl","session_name":"CH-004 implement#ab12cd34","agent_id":"ab12cd34","role":null,"model":"openai-codex/gpt-5.6-sol","thinking":"high","assistant_messages":9,"tokens_in":100,"tokens_out":50,"cache_read":0,"cache_write":0,"reasoning":0,"tokens_total":900000,"cost_total":2.5,"started_at":"2026-07-21T01:00:00Z","collected_at":"2026-07-21T01:30:00Z"}
+{"schema":"seams.session-usage.v1","issue":"route-sessions","session_id":"sess-other-seam","session_file":"/tmp/y.jsonl","session_name":"CH-009 implement#ffee0011","agent_id":"ffee0011","role":null,"model":"x/y","thinking":"low","assistant_messages":1,"tokens_in":1,"tokens_out":1,"cache_read":0,"cache_write":0,"reasoning":0,"tokens_total":2,"cost_total":0.01,"started_at":"2026-07-21T01:00:00Z","collected_at":"2026-07-21T01:30:00Z"}
+REC
+  out="$(cd "$repo" && "$SEAMS" info 0007 2>&1)" || fail "seams info must succeed" "$out"
+  assert_contains "$out" "Sessions (this seam" "info shows the sessions section"
+  assert_contains "$out" "CH-004 implement#ab12cd34" "matching session listed"
+  assert_contains "$out" "agent:ab12cd34" "agent id surfaced for resume"
+  assert_contains "$out" "sess-imp" "pi session id surfaced"
+  grep -q "CH-009" <<<"$out" && fail "other seams' sessions must not be listed"
+  echo "ok: seams info lists the seam's recorded sessions (agent + session ids)"
+}
+
 scenario_off_is_noop
 scenario_scope_artifact
 scenario_shadow_records
 scenario_fail_closed
 scenario_floored
 scenario_attempt_from_ledger
+scenario_session_rollup
 scenario_pair_author_reuse
 scenario_outcome_backfill
 scenario_usage_capture

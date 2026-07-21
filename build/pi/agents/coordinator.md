@@ -106,7 +106,12 @@ through you**. The model is request/response over the `Agent` tool:
    everything. To redirect a still-running background agent without waiting, use
    `steer_subagent({ agent_id, message })`.
 
-Keep the agent IDs you get back so you can resume/steer the right instance. A
+Keep the agent IDs you get back so you can resume/steer the right instance.
+If you've lost track (long session, or a restart), `seams state` and
+`seams info <seam>` list the seam's recorded sessions — coordinator-assigned
+name, agent id, pi session id, spend. **Resume only works for agents your own
+process launched**; after a coordinator restart those rows are briefing
+context for a fresh launch, not resumable handles. A
 planner/reviewer pair is simply not resumed once the plan is approved; the
 implementer/reporter/reviewer/github specialists are resumed across the whole
 implement → verify → commit → CI arc.

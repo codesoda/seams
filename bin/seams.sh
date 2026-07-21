@@ -2615,6 +2615,67 @@ cmd_usage() {
   return 0
 }
 
+# ── In-flight session rollup (cold-start context recovery) ────────────────
+# A fresh coordinator has no memory of prior specialist launches, but the
+# usage corpus does: print the seam's recorded sessions (coordinator-assigned
+# name, agent id, pi session id, spend) so `seams state` / `seams info`
+# answer "who worked this seam and can I resume them?". Resume only works
+# inside the coordinator process that launched the agent; for a cold start
+# these rows are the briefing context (the pi session files persist — paths
+# live in usage.jsonl).
+print_seam_sessions() {
+  local root="$1" dir="$2" seam="$3"
+  local uf; uf="$(usage_ledger "$root")"
+  [[ -n "$uf" && -f "$uf" ]] || return 0
+  usage_autocollect "$root"   # cheap incremental sweep so the rollup is fresh
+
+  # Match sessions by the coordinator naming convention "<label> <action>#id"
+  # against this seam's checklist ids (CH-XXX) and seam id.
+  local pf cl_re="" c
+  pf="$(seam_plan_file "$dir" "$seam")"
+  [[ -z "$pf" ]] && pf="$(seam_scope_file "$dir" "$seam")"
+  if [[ -n "$pf" ]]; then
+    fm_load "$pf"
+    while IFS= read -r c; do
+      [[ -n "$c" ]] && cl_re="${cl_re:+$cl_re|}$c"
+    done <<< "$FM_checklist_ids"
+  fi
+  cl_re="${cl_re:+$cl_re|}seam $seam"
+
+  # yq's eval-all mode re-runs operator pipelines per document, its tsv/csv
+  # encoders merge sequence rows onto one line, and nested join() calls reuse
+  # the inner separator (all verified against v4.53). The one shape that
+  # evaluates exactly once: flatten the fixed-width rows into a single
+  # sentinel-joined field stream, then consume 5 fields at a time in bash.
+  local stream printed=0 name agent sid tokens cost
+  stream="$(yq ea -p json -oy -r \
+    '[.] | map(select(.schema == "seams.session-usage.v1")) | group_by(.session_id) | map(.[-1]) | map([(.session_name // "-"), (.agent_id // "-"), (.session_id // "-"), ((.tokens_total // 0) | tostring), ((.cost_total // 0) | tostring)]) | flatten | join("%FS%")' \
+    "$uf" 2>/dev/null || true)"
+  [[ -n "$stream" && "$stream" != "null" ]] || return 0
+  local -a fields=()
+  while [[ -n "$stream" ]]; do
+    if [[ "$stream" == *"%FS%"* ]]; then
+      fields+=("${stream%%\%FS\%*}"); stream="${stream#*\%FS\%}"
+    else
+      fields+=("$stream"); stream=""
+    fi
+  done
+  local i n="${#fields[@]}"
+  for ((i = 0; i + 4 < n; i += 5)); do
+    name="${fields[i]}"; agent="${fields[i+1]}"; sid="${fields[i+2]}"
+    tokens="${fields[i+3]}"; cost="${fields[i+4]}"
+    [[ "$name" == "-" || -z "$name" ]] && continue
+    printf '%s' "$name" | grep -Eiq "$cl_re" || continue
+    if [[ "$printed" == 0 ]]; then
+      printf '\n## Sessions (this seam; resume works only in the coordinator process that launched them)\n'
+      printed=1
+    fi
+    printf '  %-34s agent:%-10s session:%.8s…  %s tok  $%.2f\n' "$name" "$agent" "$sid" "$tokens" "$cost" 2>/dev/null \
+      || printf '  %-34s agent:%-10s session:%.8s…  %s tok  $%s\n' "$name" "$agent" "$sid" "$tokens" "$cost"
+  done
+  return 0
+}
+
 # seams ask --agent <type> [--seam <id>] "<query>"  — fallback context request.
 # Does NOT look anything up: it logs the request (so we can see what agents reach
 # for and tune prompts/commands), then points to the real sources.
@@ -2850,6 +2911,7 @@ EOF
     [[ -n "$commit_disp" ]] && printf '  %-8s %s\n' 'commit:' "$commit_disp"
     printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"
+    [[ -n "$dir" ]] && print_seam_sessions "$root" "$dir" "$cur"
   else
     printf 'current_seam: %s\n' "$nocur"
   fi
@@ -3009,6 +3071,7 @@ cmd_info() {
     git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
     printf '(full: seams diff %s)\n' "$seam"
   fi
+  print_seam_sessions "$root" "$dir" "$seam"
 }
 
 # seams diff <seam_id | commit> — full diff for a seam (resolved via its report
