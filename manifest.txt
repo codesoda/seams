@@ -2,6 +2,20 @@ bin/seams.sh
 install.sh
 build.sh
 VERSION
+router/Cargo.toml
+router/Cargo.lock
+router/README.md
+router/routes/seams-v1.json
+router/src/arch.rs
+router/src/backend.rs
+router/src/lib.rs
+router/src/main.rs
+router/src/parse.rs
+router/src/policy.rs
+router/src/prompt.rs
+router/src/registry.rs
+router/src/schema.rs
+router/src/supra.rs
 build/pi/agents/coordinator.md
 build/pi/agents/master-plan-reviewer.md
 build/pi/agents/master-planner.md
@@ -12,6 +26,7 @@ build/pi/agents/seam-plan-reviewer.md
 build/pi/agents/seam-planner.md
 build/pi/agents/seam-report-reviewer.md
 build/pi/agents/seam-reporter.md
+build/pi/agents/seam-scoper.md
 build/pi/agents/seam-verifier.md
 build/pi/agents/support-callsite-tracer.md
 build/pi/agents/support-claim-challenger.md
@@ -22,6 +37,8 @@ template/README.md
 template/config/_branching.md
 template/config/_ci-review.md
 template/config/_review.md
+template/config/_routing.md
+template/config/_routing.toml
 template/config/_tiers.md
 template/config/_verification.md
 template/pi/agents/coordinator.md
@@ -34,6 +51,7 @@ template/pi/agents/seam-plan-reviewer.md
 template/pi/agents/seam-planner.md
 template/pi/agents/seam-report-reviewer.md
 template/pi/agents/seam-reporter.md
+template/pi/agents/seam-scoper.md
 template/pi/agents/seam-verifier.md
 template/pi/agents/support-callsite-tracer.md
 template/pi/agents/support-claim-challenger.md
@@ -51,6 +69,7 @@ template/shared/seam-plan-format.md
 template/shared/seam-plan-template.md
 template/shared/seam-report-format.md
 template/shared/seam-report-template.md
+template/shared/seam-scope-format.md
 template/shared/seams-process.md
 template/shared/stacked-pr-format.md
 template/shared/support-agent-contract.md

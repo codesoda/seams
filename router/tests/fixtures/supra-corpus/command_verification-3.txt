@@ -1,0 +1,1 @@
+Domain: Computer Science Education | Complexity: 2 | Math: False | Code: False | Route: small model | Justification: Automated override: Simple text or factual task with low complexity (2), perfectly optimized for an edge SLM.

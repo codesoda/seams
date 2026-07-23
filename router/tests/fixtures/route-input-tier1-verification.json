@@ -1,0 +1,16 @@
+{
+  "schema": "seams.route-input.v1",
+  "stage": "verification",
+  "agent_role": "seam-verifier",
+  "issue": "gh-1001",
+  "seam_id": "0003",
+  "tier": 1,
+  "risk_flags": [],
+  "summary": "Run the seam verification commands for the test-only seam: cargo test -p api selector_staleness, cargo clippy -p api, and the fixture regeneration check. Report exit codes and any failing test names.",
+  "expected_files": ["crates/api/tests/selector_staleness.rs"],
+  "languages": ["rust"],
+  "depends_on": [],
+  "attempt": 1,
+  "prior_failures": [],
+  "seam_kind": "verification"
+}

@@ -214,6 +214,47 @@ fi
 rm -rf "$PREV"
 log "installed $count files into $SEAMS_HOME"
 
+# ── Capability router binary (gh-11) ───────────────────────────────────
+# Build the router from the installed sources (~/.seams/router) when cargo is
+# available. Best-effort by design: routing fails closed without the binary
+# (`seams route` records fail_closed and dispatch proceeds unchanged), so a
+# missing toolchain or failed build must never fail the install.
+# SEAMS_SKIP_ROUTER_BUILD=1 skips explicitly (CI / hermetic tests).
+build_router() {
+  [[ -z "${SEAMS_SKIP_ROUTER_BUILD:-}" ]] || { log "router: build skipped (SEAMS_SKIP_ROUTER_BUILD)"; return 0; }
+  [[ -f "$SEAMS_HOME/router/Cargo.toml" ]] || { log "router: no sources installed; skipping"; return 0; }
+  command -v cargo >/dev/null 2>&1 || {
+    log "router: cargo not found; skipping build (capability routing will fail closed)."
+    log "        Install Rust (https://rustup.rs), then re-run install.sh."
+    return 0
+  }
+  # Same weights + greedy decode on either device; Metal is ~4x faster on
+  # Apple Silicon (verified byte-identical by the router's live fixture tests).
+  local -a features=()
+  if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" ]]; then
+    features=(--features metal)
+    log "router: building with Metal (Apple Silicon)"
+  else
+    log "router: building (CPU)"
+  fi
+  # Persistent target dir (dot-entry: never manifest-swapped) keeps rebuilds
+  # incremental across installs.
+  local target_dir="$SEAMS_HOME/.cache/router-target"
+  mkdir -p "$target_dir"
+  if (cd "$SEAMS_HOME/router" && CARGO_TARGET_DIR="$target_dir" cargo build --release "${features[@]+"${features[@]}"}" >/dev/null 2>&1); then
+    install -m 0755 "$target_dir/release/router" "$SEAMS_HOME/bin/router" \
+      || { log "WARNING: router built but could not be installed to $SEAMS_HOME/bin/router"; return 0; }
+    log "router: installed $SEAMS_HOME/bin/router"
+    ln -sfn "$SEAMS_HOME/bin/router" "$BIN_DIR/seams-router"
+    log "linked $BIN_DIR/seams-router -> $SEAMS_HOME/bin/router"
+  else
+    log "WARNING: router build failed; capability routing will fail closed."
+    log "         Retry manually: cd $SEAMS_HOME/router && CARGO_TARGET_DIR=$target_dir cargo build --release${features[0]:+ ${features[*]}} && install -m 0755 $target_dir/release/router $SEAMS_HOME/bin/router"
+  fi
+  return 0
+}
+build_router
+
 # User-facing command: ~/.local/bin/seams -> ~/.seams/bin/seams.sh (both modes).
 ln -sfn "$SEAMS_HOME/bin/seams.sh" "$BIN_DIR/seams"
 log "linked $BIN_DIR/seams -> $SEAMS_HOME/bin/seams.sh"

@@ -1,0 +1,16 @@
+{
+  "schema": "seams.route-input.v1",
+  "stage": "implementation",
+  "agent_role": "seam-implementer",
+  "issue": "gh-1001",
+  "seam_id": "0007",
+  "tier": 3,
+  "risk_flags": ["selector-serving-behavior-change"],
+  "summary": "Selector falls back to last-good snapshot when staleness exceeds threshold. Boundary: selector read path only; no schema or write-path changes.",
+  "expected_files": ["crates/api/src/selector.rs"],
+  "languages": ["rust", "sql"],
+  "depends_on": ["0006"],
+  "attempt": 1,
+  "prior_failures": [],
+  "seam_kind": "implementation"
+}

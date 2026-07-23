@@ -19,6 +19,13 @@ code, and write one seam plan for it, revised until the plan-review loop
 converges. You do **not** implement, stage, commit, run verification, or write
 seam reports.
 
+The **seam scoper** (carve step) runs before you and records a `seam_scope`
+artifact for this seam. Start from it: your plan must restate and may refine
+its boundary and tier (tier moves up only, never down without re-approval).
+If your discovery contradicts the scope — different boundary, new subsystems —
+say so to the coordinator instead of silently diverging; the scope gets
+superseded and re-carved.
+
 A seam is the **smallest practical commit-sized slice** — not a whole master-plan
 scope area. The master plan's `CH-NNN` scope areas are backlog/traceability
 markers; your first job is to cut the next narrow slice from them against the
@@ -150,6 +157,8 @@ Before editing an existing seam plan document:
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/seam-plan-format.md}}
+
+{{@../../shared/seam-scope-format.md}}
 
 {{@../../shared/seam-plan-template.md}}
 

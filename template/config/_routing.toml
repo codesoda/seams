@@ -1,0 +1,148 @@
+# SEAMS capability-routing registry (seams.routing-config.v1).
+#
+# SEAMS tier policy (see _tiers.md) stays authoritative for risk, approvals,
+# and required verification. This file only maps abstract capability classes
+# to concrete (model, thinking) pairs and sets the deterministic routing
+# policy. Routing never removes a human gate or reduces verification.
+#
+# enabled:
+#   off     — routing fully disabled; behavior is byte-identical to the
+#             static frontmatter assignments (kill switch).
+#   shadow  — `seams route` records decisions; dispatch is unchanged.
+#   enforce — coordinator passes the routed (model, thinking) as Agent-tool
+#             params for roles listed in [enforce] (bake-unpinned roles only).
+#
+# The [classes] models below are placeholders mirroring today's agent
+# frontmatter; choosing the real class → model mapping is a human decision.
+
+schema = "seams.routing-config.v1"
+enabled = "off"           # off | shadow | enforce
+backend = "arch"          # arch | supra
+
+[classes.utility]
+model = "anthropic/claude-haiku-4-5"
+thinking = "low"
+escalates_to = "balanced_coder"
+
+[classes.balanced_coder]
+model = "anthropic/claude-sonnet-5"
+thinking = "medium"
+escalates_to = "frontier_coder"
+
+# Implementation runs from APPROVED seam plans — the best-specified coding
+# tasks around ("zero architecture decisions left for the implementer").
+# Effort mostly buys exploration, and a good spec removes the exploration:
+# default modest, bump on demand/pressure, downshift lower when calm.
+[classes.frontier_coder]
+model = "openai-codex/gpt-5.6-sol"
+thinking = "medium"
+escalates_to = "frontier_reasoner"
+# Cheaper rung within the class, taken only when every pressure signal is
+# absent (low demand, first attempt, confident, unfloored, tier < 3). Often
+# the same model at lower effort: measured token-to-complete gaps within one
+# model dwarf most model swaps at equal capability.
+downshift = { model = "openai-codex/gpt-5.6-sol", thinking = "low" }
+
+[classes.frontier_reasoner]
+model = "anthropic/claude-fable-5"
+thinking = "high"
+
+# Review is exploration by nature (find what is wrong/missing/unproven):
+# effort stays high. Every selection is a (writer, reviewer) PAIR — the
+# reviewer is the safety net that makes cheap/low-effort writers safe.
+[classes.adversarial_reviewer]
+model = "openai-codex/gpt-5.6-sol"
+thinking = "high"
+# Used when the author's model family matches the reviewer's (independence).
+alternate_model = "anthropic/claude-fable-5"
+# Stronger reviewer rung, selected when the pair carries risk: downshifted or
+# cheap (utility/balanced) writer, tier >= 3, risk flags, or escalation
+# pressure. Family independence still applies.
+strong = { model = "anthropic/claude-fable-5", thinking = "high" }
+
+# Per-role fail-closed defaults. These MUST mirror each role's current
+# frontmatter (model, thinking) exactly: an invalid or missing router
+# decision selects exactly what today's static assignment would.
+[defaults.master-planner]
+model = "anthropic/claude-fable-5"
+thinking = "high"
+
+[defaults.master-plan-reviewer]
+model = "openai-codex/gpt-5.6-sol"
+thinking = "high"
+
+[defaults.seam-scoper]
+model = "anthropic/claude-fable-5"
+thinking = "high"
+
+[defaults.seam-planner]
+model = "anthropic/claude-fable-5"
+thinking = "high"
+
+[defaults.seam-plan-reviewer]
+model = "openai-codex/gpt-5.6-sol"
+thinking = "high"
+
+[defaults.seam-implementer]
+model = "openai-codex/gpt-5.6-sol"
+thinking = "high"
+
+[defaults.seam-verifier]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+[defaults.seam-e2e-verifier]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+[defaults.seam-reporter]
+model = "anthropic/claude-sonnet-5"
+thinking = "medium"
+
+[defaults.seam-report-reviewer]
+model = "openai-codex/gpt-5.5"
+thinking = "medium"
+
+[defaults.seam-github]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+[defaults.support-file-finder]
+model = "anthropic/claude-haiku-4-5"
+thinking = "low"
+
+[defaults.support-pattern-scout]
+model = "anthropic/claude-haiku-4-5"
+thinking = "low"
+
+[defaults.support-test-scout]
+model = "anthropic/claude-haiku-4-5"
+thinking = "low"
+
+[defaults.support-callsite-tracer]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+[defaults.support-claim-challenger]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+# Deterministic floors the router can never lower.
+[minimums]
+tier3_planning = "frontier_reasoner"
+tier3_implementation = "frontier_coder"
+review = "adversarial_reviewer"
+
+[policy]
+confidence_floor = 0.7       # below ⇒ escalate one class (never down)
+risk_floors = ["auth", "authz", "schema", "billing", "permission", "secret", "migration"]
+thinking_bump_at_demand = 4  # reasoning_demand >= this ⇒ raise thinking one
+                             # rung within the class before class escalation
+downshift_at_demand = 2      # reasoning_demand <= this (zero pressure) ⇒ take
+                             # the class downshift rung; 0 disables
+independent_review = true    # reviewer family must differ from author family
+
+# Roles eligible for enforcement (bake-unpinned; Phase 4). Rollout order and
+# membership are human decisions — empty until decided.
+[enforce]
+roles = []

@@ -1,0 +1,22 @@
+[
+  {"name": "file_test_discovery",
+   "description": "Locate files, symbols, tests, fixtures, or patterns in the repository and inventory what exists. Read-only search and listing. Not tracing how code calls other code, and not judging quality."},
+  {"name": "callsite_tracing",
+   "description": "Trace how a specific function, type, or value flows through the codebase: find callers, callees, and downstream assumptions. Read-only analysis of relationships between code sites. Not simple file or test lookup, and not diagnosing a bug."},
+  {"name": "mechanical_edit",
+   "description": "Apply a precisely specified, low-judgment code change: rename, move, update a constant or config, apply a documented pattern to listed locations. The edit locations and content are already known. Not work that requires design choices."},
+  {"name": "localized_implementation",
+   "description": "Implement planned functionality confined to one module or a small set of files with a clear approved plan and bounded ownership. Requires coding judgment within the boundary. Not a change that crosses subsystem or ownership boundaries."},
+  {"name": "cross_cutting_implementation",
+   "description": "Implement functionality spanning multiple subsystems, ownership boundaries, or layers (for example API plus persistence), where interactions between areas must be reasoned about while coding. Not a single-module change and not an unknown-cause investigation."},
+  {"name": "root_cause_debugging",
+   "description": "Investigate a defect or failure whose cause is not yet known: form hypotheses, gather evidence, and identify the mechanism. The primary output is a diagnosis. Not implementing an already-understood fix."},
+  {"name": "architecture_and_seam_slicing",
+   "description": "Decide structure: design an approach, decompose work into ordered seams, define boundaries, evaluate trade-offs between options, or classify risk for a whole effort. The output is a plan or scope, not code."},
+  {"name": "adversarial_review",
+   "description": "Critically examine someone else's plan, code change, report, or claim with the explicit goal of finding what is wrong, missing, or unproven. The output is a verdict with findings. Not producing or fixing the artifact itself."},
+  {"name": "command_verification",
+   "description": "Execute predetermined verification commands (tests, builds, linters, scripted checks) and report results and exit codes faithfully. Interpretation is limited to reading output. Not diagnosing why something fails."},
+  {"name": "evidence_synthesis",
+   "description": "Assemble existing records, logs, diffs, and verdicts into an accurate structured summary or report with citations. The facts already exist; the work is faithful organization. Not reviewing for flaws and not discovering new information."}
+]

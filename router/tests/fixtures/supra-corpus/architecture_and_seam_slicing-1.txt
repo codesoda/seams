@@ -1,0 +1,1 @@
+Domain: Product Design | Complexity: 3 | Math: False | Code: False | Route: big model | Justification: Automated override: Task complexity is high (3) or involves technical logic (Math: False, Code: False), requiring frontier capabilities.
