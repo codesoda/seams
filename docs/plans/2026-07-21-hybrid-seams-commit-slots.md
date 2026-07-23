@@ -44,11 +44,15 @@ two-phase record pair (slot-named intent, then completion) each. The final slot 
 unchanged** report-owned commit path: extended verification, one seam report
 over the cumulative diff, one adversarial report review, then the final
 commit, push, PR, and handoff exactly as today. A legacy plan that declares
-no slots **is** today's process, byte for byte — no slot records exist, and
-every current gate fires in its current place; a plan that explicitly
-declares `commit_slots: 1` gains only the authoring lint of its one-row
-table, with an identical lifecycle (see the compatibility rule in Desired
-End State).
+no slots keeps today's process: identical exit codes, stdout bytes, stderr
+bytes, computed stages, and ledger records — except the FR-15 repair-lane
+re-verification, which applies to every implementation seam — with row
+parsing never invoked; the only new code executed is the field-presence
+check and heading probe that detect the legacy case. No slot records
+exist, and every current gate fires in its current place; a plan that
+explicitly declares `commit_slots: 1` gains only the authoring lint of its
+one-row table, with an identical lifecycle (see the compatibility rule in
+Desired End State).
 
 This plan also closes the residual items from `todo.md` (the `seams record`
 consolidation) so that file can be retired; the audit is in **Current
@@ -75,8 +79,12 @@ State** below.
   ledger and rendered by `seams state` / `seams progress` with a copyable
   next record command — verified by a scripted cold-restart scenario.
 - **Backward compatibility is provable**: a legacy plan (no `commit_slots`
-  field, no Planned Commits table) exercises zero new code paths, and the
-  existing scenario suites and their expected outputs pass unchanged — with
+  field, no Planned Commits table) keeps identical exit codes, stdout
+  bytes, stderr bytes, computed stages, and ledger records, and row
+  parsing is never invoked — the only new code executed is the
+  field-presence check and heading probe that detect the legacy case. The
+  existing scenario suites and their expected outputs pass unchanged —
+  with
   one deliberate, cited exception: the repair-lane re-verification contract
   (FR-15) changes `implementation_revision` behavior for all implementation
   seams, and its expected-output diffs are acceptance evidence, not silent
@@ -228,7 +236,13 @@ machinery, untouched except where this plan explicitly says otherwise
 
 **Compatibility rule (normative).** A plan with neither a `commit_slots`
 field nor a Planned Commits table is a **legacy plan**: it means `N = 1`,
-bypasses all slot validation, and takes exactly today's code paths. A plan
+bypasses all slot validation, and keeps today's behavior — identical exit
+codes, stdout bytes, stderr bytes, computed stages, and ledger records —
+with row parsing never invoked; the only new code executed is the
+field-presence check and heading probe that detect the legacy case. The
+single deliberate exception is the FR-15 repair-lane re-verification,
+which applies to every implementation seam regardless of `commit_slots`;
+outside that repair lane the guarantee is absolute. A plan
 that declares `commit_slots: N` — any value, **including 1** — must carry a
 Planned Commits table with exactly rows `c1..cN` and is validated by the
 new authoring/lint path; a field without a table, or a table without a
@@ -505,8 +519,10 @@ change that reaches legacy seams is the repair-lane re-verification gate
    Open Questions).
 10. **No migration; compatibility is structural.** Existing and in-flight
     one-commit seams *are* the legacy case: neither field nor table, no
-    slot validation, no new code path (compatibility rule, Desired End
-    State); no ledger rewrite, no artifact touch-ups. Declaring
+    slot validation, identical exit codes, stdout bytes, stderr bytes,
+    computed stages, and ledger records — except the FR-15 repair lane
+    (LD 11) — with row parsing never invoked (compatibility rule, Desired
+    End State); no ledger rewrite, no artifact touch-ups. Declaring
     `commit_slots` — including `commit_slots: 1` — opts a plan into the
     table requirement and its lint. Master plans stay
     outcome-level: slot tables exist **only** in seam plans, and the seam
@@ -950,9 +966,13 @@ No schema, billing, or user-data surface — this is tooling + docs. Still:
   never serves templates ahead of their checksums. For consuming projects,
   version skew fails loud (Risks table, mixed-version row).
 - **Kill switch**: none needed — projects that never author
-  `commit_slots > 1` plans never enter the slot code paths (FR-11); the
-  only universally reached change is the FR-15 repair gate, which is a
-  refusal-until-verified, not a new mutation.
+  `commit_slots > 1` plans never enter the multi-slot lifecycle and never
+  produce slot records (FR-11): a legacy plan executes only the
+  field-presence check and heading probe before short-circuiting, and an
+  explicit `commit_slots: 1` plan adds only the authoring/lint path with a
+  legacy-identical lifecycle; the only universally reached change is the
+  FR-15 repair gate, which is a refusal-until-verified, not a new
+  mutation.
 
 ## Progress Log
 
