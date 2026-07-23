@@ -1,5 +1,13 @@
 # TODO: Consolidate SEAMS durable-state commands
 
+> **Superseded (2026-07-21):** the consolidation described below is
+> substantially shipped (`seams record`, single routing function, demoted
+> front matter, ledger-derived progress). The audited residual items (R1–R4)
+> and their closure plan live in
+> `docs/plans/2026-07-21-hybrid-seams-commit-slots.md` — see "Residual
+> todo.md items" and CH-001 there. This file is retained for backstory until
+> R1–R3 close, then retired per R4.
+
 ## Status
 
 **Do not merge draft PR #3 unchanged.** It demonstrates receipt-backed approval gates, but its public `seams gate` namespace adds a second mutation model beside the uncommitted `seams transition` checkpoint work. Consolidate the user-facing interface before continuing.
