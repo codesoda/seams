@@ -2074,7 +2074,7 @@ cmd_author() {
   # Read the markdown body from stdin (validate args first, then stream).
   [[ -t 0 ]] && die "the markdown body comes from stdin — pipe it or use a heredoc (e.g. seams $suffix ... <<'BODY' ... BODY)"
   local body; body="$(cat)"
-  [[ -n "${body//[[:space:]]/}" ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
+  [[ "$body" == *[![:space:]]* ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
   if [[ "$commit_slots_set" == 1 ]] && [[ "$(plan_slot_heading_count <(printf -- '---\n---\n\n%s\n' "$body"))" == 0 ]]; then
     body+=$'\n\n## Planned Commits\n\n| Slot | Scope | Files | Verification |\n| --- | --- | --- | --- |'
     local slot
