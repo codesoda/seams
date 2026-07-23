@@ -427,6 +427,25 @@ Group by domain (schema, auth, API routes, tests) when a seam spans areas.
 
 **Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
+### Planned Commits (slot-declaring plans)
+
+Declare commit slots with `seams plan --commit-slots N`. The CLI writes
+`commit_slots: N` and, when absent from the supplied body, composes the table
+skeleton. Include one row per planned commit: its slot id, one-line scope,
+files/symbols, and minimal verification command. Rows are exactly `c1` through
+`cN`, in order, matching `commit_slots: N`.
+
+The table is required for every plan that declares `commit_slots`, for any N
+including 1. Omission is legal only for legacy plans with no `commit_slots`
+field. Field-without-table, table-without-field, and a mismatched pair are each
+rejected by `seams matter --check` and at record time. More than 5 rows ⇒ the
+plan reviewer directs a split; this is review guidance, not a CLI limit, and
+the CLI accepts any N ≥ 1.
+
+Use a four-column header and separator row. Escape a literal pipe in a cell as
+`\|`. Surrounding backticks are optional and are stripped from the canonical
+cell form.
+
 ### Proposed Plan Changes
 
 If this seam modifies the plan document itself:
@@ -552,6 +571,12 @@ created_at: "YYYY-MM-DD"
 ```
 
 Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
+
+For slot-declaring plans, `commit_slots` is optional static identity: an
+unquoted integer ≥ 1 written by `seams plan --commit-slots N`. Declaring it
+requires the matching Planned Commits table defined by **Seam Plan Format**.
+When absent, the artifact is a legacy single-commit seam. Slot records and
+lifecycle semantics are documented separately.
 
 `checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 

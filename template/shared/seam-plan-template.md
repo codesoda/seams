@@ -12,6 +12,7 @@ seam_id: "0001"
 title: "Short title"
 tier: 1
 tier_rationale: "Tier 1 because this is docs/config/test-only per **Approval Tiers**."
+# commit_slots: 2  — slot-declaring plans; composed by seams plan --commit-slots N
 checklist_ids: ["CH-001"]
 branch: "branch-name"
 pr_strategy: "{per **Branching Strategy**}"
@@ -86,6 +87,16 @@ Group by file or domain. Pin the contract — exact symbols, signatures, data
 shapes, invariants — without transcribing full implementations (verbatim code
 only where exactness is the safety mechanism). A complete plan leaves zero
 architecture decisions for the implementer.
+
+## Planned Commits
+
+Required whenever `commit_slots` is declared (any N, including 1); omit only
+for legacy plans with no `commit_slots` field.
+
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | One-line commit scope | Files/symbols | Minimal verification command |
+| c2 | One-line commit scope | Files/symbols | Minimal verification command |
 
 ## Production Deploy Safety
 

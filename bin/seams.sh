@@ -336,7 +336,8 @@ Usage:
                         artifact with its source, digest currency, bound SHA,
                         and evidence-file integrity (resolvable / tampered)
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
-                    --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]
+                    --title <t> [--seam-kind ..] [--commit-slots <N> (plan only)]
+                    [--set k=v] [--list k=v] [--overwrite]
                         Author a seam plan/report in one pass: front matter from
                         args (validated), markdown body from stdin (heredoc).
                         Existing file needs --overwrite
@@ -1232,6 +1233,182 @@ canonical_regular_file() {
   printf '%s/%s' "$d" "$b"
 }
 
+# Count exact Planned Commits section headings in the body. This intentionally
+# does no row parsing: legacy plans pay only this cheap probe.
+plan_slot_heading_count() {
+  awk '
+    NR == 1 && /^---[[:space:]]*$/ { in_fm = 1; next }
+    in_fm && /^---[[:space:]]*$/ { in_fm = 0; next }
+    in_fm { next }
+    /^## Planned Commits[[:space:]]*$/ { count++ }
+    END { print count + 0 }
+  ' "$1"
+}
+
+# Emit the first Planned Commits table as canonical TSV. Header, separator,
+# and data rows all use the same tokenizer; output is buffered until the whole
+# section has passed sentinel and framing validation.
+plan_slot_table() {
+  awk '
+    function trim(s) {
+      sub(/^[[:space:]]+/, "", s)
+      sub(/[[:space:]]+$/, "", s)
+      return s
+    }
+    function tokenize(line, cells, s, n, i) {
+      for (i in cells) delete cells[i]
+      s = trim(line)
+      gsub(/\\[|]/, SOH, s)
+      sub(/^\|/, "", s)
+      sub(/\|$/, "", s)
+      n = split(s, cells, /\|/)
+      for (i = 1; i <= n; i++) {
+        cells[i] = trim(cells[i])
+        gsub(TAB, " ", cells[i])
+        if (length(cells[i]) >= 2 && substr(cells[i], 1, 1) == "`" && substr(cells[i], length(cells[i]), 1) == "`") {
+          cells[i] = substr(cells[i], 2, length(cells[i]) - 2)
+        }
+        gsub(SOH, "|", cells[i])
+      }
+      return n
+    }
+    BEGIN { SOH = sprintf("%c", 1); TAB = sprintf("%c", 9) }
+    NR == 1 && /^---[[:space:]]*$/ { in_fm = 1; next }
+    in_fm && /^---[[:space:]]*$/ { in_fm = 0; next }
+    in_fm { next }
+    !found && /^## Planned Commits[[:space:]]*$/ { found = 1; in_section = 1; next }
+    in_section && /^## / { in_section = 0; done = 1; next }
+    done || !in_section { next }
+    {
+      if (index($0, SOH)) control = 1
+      section[++section_count] = $0
+      if ($0 ~ /^[[:space:]]*\|/) pipe[++pipe_count] = $0
+    }
+    END {
+      if (!found) exit 1
+      if (control) exit 3
+      if (pipe_count < 2) exit 2
+
+      for (row = 1; row <= pipe_count; row++) {
+        count = tokenize(pipe[row], cell)
+        if (row == 1) {
+          if (count != 4) exit 2
+          continue
+        }
+        if (row == 2) {
+          if (count != 4) exit 2
+          for (col = 1; col <= 4; col++) {
+            if (cell[col] !~ /^:?-+:?$/) exit 2
+          }
+          continue
+        }
+        line = cell[1]
+        for (col = 2; col <= count; col++) line = line TAB cell[col]
+        output = output line "\n"
+      }
+      printf "%s", output
+    }
+  ' "$1"
+}
+
+# Print one structural slot-contract finding per line. Both record-time
+# validation and matter --check consume this function so the rules cannot drift.
+slot_lint_findings() {
+  local f="$1" artifact has_field=0 headings tag value valid_n="" table rc row_findings bad=0
+  artifact="$(fm_get "$f" '.artifact')"
+  if fm_block "$f" | yq -p yaml -e 'has("commit_slots")' >/dev/null 2>&1; then
+    has_field=1
+  fi
+
+  if [[ "$artifact" != "seam_plan" ]]; then
+    if [[ "$has_field" == 1 ]]; then
+      printf '%s\n' "'commit_slots' belongs only in seam plans"
+      return 1
+    fi
+    return 0
+  fi
+
+  headings="$(plan_slot_heading_count "$f")"
+  if [[ "$has_field" == 0 && "$headings" == 0 ]]; then
+    return 0
+  fi
+
+  if [[ "$has_field" == 1 ]]; then
+    tag="$(fm_block "$f" | yq -p yaml -oy -r '.commit_slots | tag' 2>/dev/null || true)"
+    value="$(fm_block "$f" | yq -p yaml -oy -r '.commit_slots' 2>/dev/null || true)"
+    if [[ "$tag" != "!!int" ]]; then
+      printf 'commit_slots must be an unquoted YAML integer >= 1 (got tag '\''%s'\'')\n' "$tag"
+      bad=1
+    elif ! fm_block "$f" | yq -p yaml -e '.commit_slots >= 1' >/dev/null 2>&1; then
+      printf 'commit_slots must be >= 1 (got '\''%s'\'')\n' "$value"
+      bad=1
+    else
+      valid_n="$value"
+    fi
+  fi
+
+  if [[ "$headings" -gt 1 ]]; then
+    printf '%s\n' "multiple '## Planned Commits' sections"
+    bad=1
+  fi
+  if [[ "$has_field" == 1 && "$headings" == 0 ]]; then
+    printf "commit_slots: %s declared but the body has no '## Planned Commits' table\n" "$value"
+    return 1
+  fi
+  if [[ "$has_field" == 0 ]]; then
+    printf '%s\n' 'Planned Commits table present but front matter has no commit_slots field'
+    bad=1
+  fi
+
+  if table="$(plan_slot_table "$f")"; then
+    rc=0
+  else
+    rc=$?
+  fi
+  case "$rc" in
+    0) ;;
+    3)
+      printf '%s\n' 'Planned Commits section contains a raw 0x01 control byte'
+      return 1 ;;
+    *)
+      printf '%s\n' "Planned Commits table must open with a 4-column header row and a '---' separator row"
+      return 1 ;;
+  esac
+
+  row_findings="$(printf '%s' "$table" | awk -F '\t' -v expected="$valid_n" '
+    BEGIN {
+      label[2] = "scope"
+      label[3] = "files"
+      label[4] = "verification"
+    }
+    {
+      row++
+      if (NF != 4) {
+        printf "Planned Commits row %d: expected 4 columns (slot, scope, files, verification), got %d\n", row, NF
+        next
+      }
+      wanted = "c" row
+      if ($1 != wanted) {
+        printf "Planned Commits row %d: expected slot id '\''%s'\'', got '\''%s'\''\n", row, wanted, $1
+      }
+      for (col = 2; col <= 4; col++) {
+        if ($col == "") printf "Planned Commits row %d: empty %s cell\n", row, label[col]
+      }
+    }
+    END {
+      if (expected != "" && (row "") != expected) {
+        printf "Planned Commits table has %d rows but commit_slots is %s\n", row, expected
+      }
+    }
+  ')"
+  if [[ -n "$row_findings" ]]; then
+    printf '%s\n' "$row_findings"
+    bad=1
+  fi
+
+  [[ "$bad" == 0 ]]
+}
+
 # Static identity validation only. Lifecycle facts live in the records ledger,
 # never in front matter, so no lifecycle fields are read (or accepted) here.
 validate_record_artifact() {
@@ -1257,6 +1434,10 @@ validate_record_artifact() {
   elif [[ "$artifact" == "seam_report" ]]; then
     kind="$(fm_get "$f" '.seam_kind')"
     case "$kind" in ""|research) ;; *) die "invalid seam_kind '$kind' for seam_report (only 'research' is allowed)" ;; esac
+  fi
+  local findings
+  if ! findings="$(slot_lint_findings "$f")"; then
+    die "slot contract violation(s) in $f:"$'\n'"$findings"
   fi
 }
 
@@ -1809,7 +1990,7 @@ cmd_record() {
 # re-authoring reopens review via the digest binding).
 cmd_author() {
   local artifact_kind="$1"; shift
-  local suffix seam="" slug="" tier="" title="" seam_kind="" overwrite=0 req_human=0
+  local suffix seam="" slug="" tier="" title="" seam_kind="" commit_slots="" commit_slots_set=0 overwrite=0 req_human=0
   local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=()
   case "$artifact_kind" in
     seam_plan)   suffix=plan ;;
@@ -1824,15 +2005,20 @@ cmd_author() {
       --tier)       tier="${2:-}"; shift 2 ;;
       --title)      title="${2:-}"; shift 2 ;;
       --seam-kind)  seam_kind="${2:-}"; shift 2 ;;
+      --commit-slots)
+        commit_slots="${2:-}"; commit_slots_set=1
+        if [[ "$#" -ge 2 ]]; then shift 2; else shift; fi ;;
       --requires-human) req_human=1; shift ;;
       --overwrite)  overwrite=1; shift ;;
       --set)
         local pair="${2:-}"; shift 2
         [[ "$pair" == *=* ]] || die "--set expects key=value (got '$pair')"
+        [[ "${pair%%=*}" != "commit_slots" ]] || die "use --commit-slots <N>"
         set_keys+=("${pair%%=*}"); set_vals+=("${pair#*=}") ;;
       --list)
         local lpair="${2:-}"; shift 2
         [[ "$lpair" == *=* ]] || die "--list expects key=value (got '$lpair')"
+        [[ "${lpair%%=*}" != "commit_slots" ]] || die "use --commit-slots <N>"
         list_keys+=("${lpair%%=*}"); list_vals+=("${lpair#*=}") ;;
       --agent) shift 2 ;;
       -*) die "unknown $suffix option: $1" ;;
@@ -1852,6 +2038,10 @@ cmd_author() {
   [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "--slug must be lowercase words joined by hyphens (got '$slug')"
   case "$tier" in 1|2|3) ;; *) die "--tier must be 1, 2, or 3" ;; esac
   [[ -n "$title" ]] || die "--title <text> is required"
+  if [[ "$commit_slots_set" == 1 ]]; then
+    [[ "$artifact_kind" == "seam_plan" ]] || die "--commit-slots applies to seam plans only"
+    [[ "$commit_slots" =~ ^[1-9][0-9]*$ ]] || die "--commit-slots must be an integer >= 1"
+  fi
   if [[ "$artifact_kind" == "seam_plan" ]]; then
     case "$seam_kind" in ""|implementation|plan_only) ;; *) die "--seam-kind must be implementation or plan_only" ;; esac
   else
@@ -1885,6 +2075,13 @@ cmd_author() {
   [[ -t 0 ]] && die "the markdown body comes from stdin — pipe it or use a heredoc (e.g. seams $suffix ... <<'BODY' ... BODY)"
   local body; body="$(cat)"
   [[ -n "${body//[[:space:]]/}" ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
+  if [[ "$commit_slots_set" == 1 ]] && [[ "$(plan_slot_heading_count <(printf -- '---\n---\n\n%s\n' "$body"))" == 0 ]]; then
+    body+=$'\n\n## Planned Commits\n\n| Slot | Scope | Files | Verification |\n| --- | --- | --- | --- |'
+    local slot
+    for ((slot = 1; slot <= 10#$commit_slots; slot++)); do
+      body+=$'\n'"| c$slot | TODO scope | TODO files/symbols | TODO verification command |"
+    done
+  fi
 
   # Compose validated front matter with yq (guarantees valid, closed YAML).
   # Optional boilerplate fields are defaulted per artifact kind so a reviewer
@@ -1905,6 +2102,7 @@ cmd_author() {
   done
   [[ -n "$seam_kind" ]] && fm="$(K="$seam_kind" yq -oy '.seam_kind = strenv(K)' <<<"$fm")"
   [[ "$req_human" == 1 ]] && fm="$(yq -oy '.requires_human_approval = true' <<<"$fm")"
+  [[ "$commit_slots_set" == 1 ]] && fm="$(N="$commit_slots" yq -oy '.commit_slots = (strenv(N) | tonumber)' <<<"$fm")"
   # Long tail: --set key=value sets a scalar; --list key=value appends to an
   # array (repeatable). Both use dynamic-key assignment with env interpolation.
   local i k v
@@ -2149,6 +2347,12 @@ matter_check_file() {
     case "$kind" in ""|implementation|plan_only) ;; *) _mc "invalid seam_kind '$kind' for a seam_plan (implementation | plan_only)" ;; esac
   elif [[ "$artifact" == "seam_report" ]]; then
     case "$kind" in ""|research) ;; *) _mc "invalid seam_kind '$kind' for a seam_report (only 'research')" ;; esac
+  fi
+  local slot_findings finding
+  if ! slot_findings="$(slot_lint_findings "$f")"; then
+    while IFS= read -r finding; do
+      [[ -n "$finding" ]] && _mc "$finding"
+    done <<<"$slot_findings"
   fi
   # Lifecycle facts live in the ledger; writing them into front matter is at
   # best ignored and at worst a false-approval attempt — flag every one.
@@ -3918,6 +4122,9 @@ route_entry() {
 #                    ignore it). Falls back to $SEAMS_AGENT so a specialist session
 #                    can export its identity once instead of remembering the flag
 #                    on every call — the usage log's agent column must not be blank.
+# Internal test hook: source the function library without parsing or dispatching.
+# shellcheck disable=SC2317
+if [[ -n "${SEAMS_SOURCE_ONLY:-}" ]]; then return 0 2>/dev/null || exit 0; fi
 NOLOG=0
 AGENT="${SEAMS_AGENT:-}"
 _argv=()
