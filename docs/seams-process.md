@@ -63,7 +63,7 @@ Every agent session starts fresh. Catch up by reading these in order:
 
 1. Your role-specific prompt and the shared process docs.
 2. The config files (tiers, verification, branching, CI review).
-3. The plan document (full checklist, locked decisions, current status).
+3. The plan document (full checklist, locked decisions). Reconstruct status from `seams state` / `seams progress`, not from the document.
 4. All existing seam plans and reports in `.seams/{issue}/` in order.
 5. `git log` to see what has been committed.
 6. `git status` to see what is staged or in progress.
@@ -89,8 +89,8 @@ The plan document is the committed source of truth. It is only modified through 
 
 - Plan changes are proposed in seam plans and applied after review.
 - No agent edits the plan document directly outside of a reviewed seam.
-- The plan includes checkboxes, traceability notes, progress log, and a current status summary at the top.
-- Each checklist item includes: the goal, why it matters, expected code areas, risks or open questions, and traceability linking code/test/commit back to the checklist ID.
+- Progress, checklist rollup, and traceability are derived, not written: `seams progress` reports which checklist items shipped, in which seam, at which commit, from each seam plan's `checklist_ids` plus the ledger's commit/handoff records (`committed` + `complete`). Ticking a checklist item never requires editing the approved plan.
+- Each checklist item includes: the goal, why it matters, expected code areas, risks or open questions, and a stable `CH-NNN` ID that seam artifacts reference.
 
 ## Mid-Implementation Divergence
 
@@ -118,4 +118,4 @@ A checklist item is only complete when:
 - Verification has been run.
 - The seam has been staged and committed.
 - Required PR, CI, and automated-review handoff is complete.
-- The plan document has been updated with progress and traceability notes.
+- Every boundary above is recorded in the records ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.
