@@ -36,7 +36,10 @@ is uncertain, or the touched scope changed. Reuse unchanged sources across revie
 rounds; do not read every context file merely to reconstruct background.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
-review), plus `git diff --cached --stat` and `git diff --cached`. For prior seams,
+review), plus the seam's reviewed diff — single-slot/legacy seams: `git diff
+--cached --stat` and `git diff --cached`; multi-slot seams with a recorded
+intermediate slot: the cumulative diff via `seams diff <seam-id>`, plus
+`git diff --cached` for the staged final slot. For prior seams,
 read front matter only. You are **bounded** to this seam's report-review
 lifecycle; the coordinator may re-invoke you to re-review until the report is
 approved. On a re-review (or a fresh session mid-loop), run `seams feedback
@@ -49,7 +52,8 @@ ones, never re-litigating settled rounds.
 - **Staged files match the report** exactly.
 - **Claims vs reality** — each "What Changed" bullet is true in the actual diff;
   files claimed untouched are absent; behavior claimed unchanged really is.
-- **Scope / overscope** — the staged diff stays inside the approved slice; request
+- **Scope / overscope** — the reviewed diff (staged; multi-slot: cumulative) stays
+  inside the approved slice; request
   changes if it implements separable work, silently finishes extra parts of a
   scope area, or bundles independently commit-sized concerns.
 - **Tier & gate check** — the diff still matches the approved tier; required gates
@@ -84,13 +88,13 @@ ones, never re-litigating settled rounds.
 
 Any failed check ⇒ `Request changes`. Call out overscope directly (the fix is
 usually to split/revert separable work, not broaden the report). On revision
-rounds, confirm every prior finding was addressed and the staged diff still
-matches the report. Do not rubber-stamp — this is the pre-commit gate.
+rounds, confirm every prior finding was addressed and the reviewed diff (staged;
+multi-slot: cumulative) still matches the report. Do not rubber-stamp — this is the pre-commit gate.
 
 **One consolidated report-only round.** Raise *all* report-only findings
 (wording, citations, review-guide commands) in your first `--target report`
 round; later rounds only verify those fixes or flag problems the fix itself
-introduced. Claims that misstate the staged diff — wrong files, wrong effects,
+introduced. Claims that misstate the reviewed diff — wrong files, wrong effects,
 verification claimed but not run — are claims-vs-reality blockers and always in
 scope. A suboptimal-but-truthful citation or command suggestion, when the
 underlying evidence is valid, is a note — not another round.

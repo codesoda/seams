@@ -62,9 +62,16 @@ per **Verification Policy** (Repair Re-Verification, FR-15).
 
 6. **If every required check passed**, record the durable verification boundary
    yourself as your final act — you own this evidence, the coordinator never
-   transcribes it — binding the passing run's evidence:
-   `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id> --evidence <run-id>`
-   (exact command comes in your briefing; use `$PI_SESSION_ID` if set, else
+   transcribes it — binding the passing run's evidence. The target artifact
+   depends on which pass this is:
+   - **First-pass extended verification** (normal flow): record on the **seam plan** —
+     `seams record <seam-plan-path> --outcome verified --source verifier-session:<your-session-id> --evidence <run-id>`
+   - **Repair re-verification** (FR-15; a report-round implementation finding
+     was recorded): record on the **seam report** —
+     `seams record <seam-report-path> --outcome verified --source verifier-session:<your-session-id> --evidence <run-id>`
+     — `--evidence` is mandatory here; the CLI rejects the record without it.
+   Copy the exact legal command from `seams state` or your briefing rather than
+   composing it (use `$PI_SESSION_ID` if set, else
    `seam-verifier-<UTC-timestamp>`; if you ran several checks, cite the primary
    test run's run-id). If **any** check failed, record nothing — just report the
    failures with their run-ids.
