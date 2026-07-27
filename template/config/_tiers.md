@@ -2,12 +2,12 @@
 
 Tiers classify seam risk and set the approval gate. Apply to both seam plans (before implementation) and seam reports (after implementation).
 
-Each tier requires verification before staging/commit; for the exact commands per tier see **Verification Policy**.
+Each tier requires the verifier's extended verification before staging and the final commit (intermediate slot commits on a multi-slot seam each carry their own recorded slot check); for the exact commands per tier see **Verification Policy**.
 
 Every tier still requires:
 - A seam plan, reviewed by the reviewer agent.
 - A seam report (if code changed), reviewed by the reviewer agent.
-- Staged review before commit.
+- Review of the seam's whole diff before the final commit — the staged diff, or on a multi-slot seam the cumulative diff (recorded slot commits plus the staged final slot).
 
 The tier sets **when the human is involved**, not whether review happens.
 
@@ -35,9 +35,11 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Examples**: Auth flow behavior changes, schema migrations, resolution logic changes, anything that changes what the database looks like after a user action, billing or payment logic, permission changes.
 
-**Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins.
+**Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins. On a multi-slot plan that approval covers the declared slot list (the Planned Commits table).
 
-**Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before commit.
+**Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before the final commit and any publication (push or PR). Intermediate slot commits are local-only work products sanctioned by the approved slot list; nothing is pushed or published before this gate.
+
+**Implementation repairs**: a report-round implementation finding reopens implementation; the verifier's fresh `verified` (with evidence) on the report is required before re-review and human reapproval (FR-15 — see **Verification Policy**).
 
 **Verification**: required, including full FTUE at flow boundaries (see **Verification Policy**).
 
