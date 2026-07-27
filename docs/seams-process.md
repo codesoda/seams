@@ -1,12 +1,11 @@
 # SEAMS Process
 
 > **Reference copy for plan authors.** This is a copy of the canonical process
-> doc (`template/prompts/shared/seams-process.md`, the version the SEAMS agents
+> doc (`template/shared/seams-process.md`, the version the SEAMS agents
 > actually read). Keep it here so that when you write a master plan you can write
 > it *for* SEAMS.
 >
-> **The one rule to design plans around: a seam is the single simplest, smallest
-> reviewable change — one commit.** Not a feature, not a checklist item, not a
+> **The one rule to design plans around: a seam is the single simplest, smallest reviewable change — one commit by default, or the `commit_slots: N` planned commits a seam plan may declare (still one plan, one report, one review of the seam's whole diff).** Not a feature, not a checklist item, not a
 > scope area. A plan's `CH-NNN` scope areas are coarse *outcomes*; the seam
 > planner slices each into the smallest changes that still compile, test, and
 > review on their own (one scope area often becomes several seams). So write
@@ -19,7 +18,7 @@ You are an agent participating in a SEAMS session. This document describes the p
 
 ## Core Concepts
 
-**Seam**: A single logical, reviewable commit. Not a feature, not a user story -- one commit that can be understood and verified on its own.
+**Seam**: A single logical, reviewable slice -- not a feature, not a user story. By default it lands as one commit that is understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
 
 **Seam Plan**: A written artifact describing what a seam will change, why, and what risks exist. Reviewed before implementation begins.
 
@@ -45,12 +44,12 @@ For each checklist item, repeat this loop:
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- write the code and tests as described in the approved plan.
-7. **Run verification** -- the smallest loop that gives meaningful confidence for this seam.
+6. **Implement the seam** -- write the code and tests as described in the approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved slot list; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
+7. **Run verification** -- the smallest loop that gives meaningful confidence for this seam. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
 8. **Write a seam report** -- a structured artifact describing what actually changed, verification results, and how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
-9. **Stage** only the files that belong in this seam.
-10. **Reviewer reviews the report** -- validates claims against the actual diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (and human approval for Tier 3), commit with a message that explains the why.
+9. **Stage** only the files that belong in this seam (multi-slot: the final slot's files).
+10. **Reviewer reviews the report** -- validates claims against the actual diff -- for a multi-slot seam, the cumulative diff: recorded slot commits plus the staged final slot -- checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (and human approval for Tier 3), commit with a message that explains the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
 12. **Propose the next seam** -- state the next logical checklist item and what the next seam plan will likely cover.
 
 ### Plan-Only Seams
@@ -98,6 +97,8 @@ If the implementer realises during implementation that the approved seam plan is
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
+Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+
 ## Deferred Cleanup
 
 Brownfield work often requires temporary bridge code. Every instance must be tracked:
@@ -116,6 +117,7 @@ A checklist item is only complete when:
 - The code is implemented (if applicable).
 - The seam report was written and reviewed (if code was changed).
 - Verification has been run.
+- Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - The seam has been staged and committed.
 - Required PR, CI, and automated-review handoff is complete.
 - The plan document has been updated with progress and traceability notes.
