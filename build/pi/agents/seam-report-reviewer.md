@@ -178,7 +178,9 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 # Seam Report Format
 
-Written **after implementation**, reviewed by the seam report reviewer before commit. Documents what actually changed, what was verified, how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved slot list; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
+
+On a multi-slot seam with a recorded intermediate slot the report covers the **cumulative diff** -- every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state). A `commit_slots: 1` seam records no intermediate slot, so its reviewed diff degrades to the ordinary staged diff -- identical to a legacy single-commit seam. One report for the whole seam; never a report per slot.
 
 **Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
 
@@ -213,7 +215,7 @@ No separate header section in the body. Seam plan path (`plan_path`), issue, bra
 
 State in a few lines:
 
-- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change in the staged diff, not the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
+- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change in the reviewed diff (staged diff; multi-slot: cumulative diff), not the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
 - **Where it lives** — the What Changed entry (file + symbol) carrying the risky change.
 - **Blast radius** — user-visible behavior or stored data that changes after this seam, and what is out of scope.
 
@@ -252,6 +254,8 @@ No known practices or standards; best intent used: {one-line intent statement}
 
 Every file staged for this seam, relative to repo root.
 
+Multi-slot seams: list the final slot's staged files; earlier slots are already committed -- the review scope is still the cumulative diff.
+
 ### Verification Completed
 
 Every command or test run and its result:
@@ -264,6 +268,8 @@ Every command or test run and its result:
 ```
 
 If verification was scoped rather than full, state exactly what was and was not covered. If something could not run, explain why. Never claim a command ran without running it.
+
+Multi-slot seams: cite each recorded slot's evidence run-id (bound to its `committed --slot` record) alongside the extended verification run -- per-slot evidence is auditable from the ledger, not re-run.
 
 ### Risk Matrix
 
@@ -387,10 +393,9 @@ Agents never hand-write this block: `seams plan` / `seams report` compose it fro
 For slot-declaring plans, `commit_slots` is optional static identity: an
 unquoted integer ≥ 1 written by `seams plan --commit-slots N`. Declaring it
 requires the matching Planned Commits table defined by **Seam Plan Format**.
-When absent, the artifact is a legacy single-commit seam. Slot records and
-lifecycle semantics are documented separately.
+When absent, the artifact is a legacy single-commit seam. For `commit_slots: N > 1`, intermediate slots `c1..c(N-1)` are recorded on the **plan** during implementation with the two-phase pair `committing --slot c<k> --source agent-session:<id>` then `committed --slot c<k> --source commit:<sha> --evidence <run-id>` -- the evidence is the run-id from `seams verify --seam <id> --slot c<k>` and is validated at record time. Each `committed --slot` persists the reviewed table row as a `slot_row` snapshot -- shown by `seams record --show` and `seams info`, immutable thereafter. The final slot `cN` is the ordinary report-owned commit. Copy slot commands from `seams state`; exactly one slot record is legal at a time.
 
-`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
+`checklist_ids` are traceability tags back to the master plan document. Tagging an ID does not by itself mean the seam implements the whole item -- a multi-slot seam commonly covers a full checklist item, and partial coverage stays legal. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields
 
@@ -455,7 +460,7 @@ seams state                                          # durable route + the exact
 seams record <artifact> --outcome <value> --source <structured-evidence>
 ```
 
-Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
+Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository; per intermediate slot with `--slot c<k>` and required evidence on multi-slot plans), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
 
 Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
 

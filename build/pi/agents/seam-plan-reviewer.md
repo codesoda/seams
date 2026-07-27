@@ -232,7 +232,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 ## Core Concepts
 
-**Seam**: Single logical reviewable commit. Not a feature or user story -- one commit understood and verified on its own.
+**Seam**: Single logical reviewable slice -- not a feature or user story. By default it lands as one commit understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
 
 **Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
@@ -256,12 +256,12 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- code and tests per approved plan.
-7. **Run verification** -- smallest loop giving meaningful confidence.
+6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved slot list; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
+7. **Run verification** -- smallest loop giving meaningful confidence. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
 8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
-9. **Stage** only files in this seam.
-10. **Reviewer reviews the report** -- validates claims against the diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why.
+9. **Stage** only files in this seam (multi-slot: the final slot's files).
+10. **Reviewer reviews the report** -- validates claims against the diff -- for a multi-slot seam, the cumulative diff: recorded slot commits plus the staged final slot -- checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
 12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
@@ -323,6 +323,8 @@ If the implementer realises mid-implementation the approved plan is wrong -- dif
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
+Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+
 ## Deferred Cleanup
 
 Brownfield work often needs temporary bridge code. Track every instance per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code without a named owner and removal plan.
@@ -335,6 +337,7 @@ A checklist item is complete only when:
 - Code implemented (if applicable).
 - Seam report written and reviewed (if code changed).
 - Verification run.
+- Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
 - Required PR, CI, and automated-review handoff is complete.
 - Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.
@@ -445,6 +448,8 @@ the CLI accepts any N ≥ 1.
 Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical
 cell form.
+
+Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded its row is **immutable**: the record persists a canonical `slot_row` snapshot and the CLI rejects further plan-side records while the current row disagrees with it -- restore the row verbatim or supersede the seam. A mid-loop amendment may reword only **unrecorded** slots, and `commit_slots` may not drop below recorded intermediate slots + 1; the edit stales approval and routes back to review, while recorded slot records survive re-approval.
 
 ### Proposed Plan Changes
 
@@ -575,10 +580,9 @@ Agents never hand-write this block: `seams plan` / `seams report` compose it fro
 For slot-declaring plans, `commit_slots` is optional static identity: an
 unquoted integer ≥ 1 written by `seams plan --commit-slots N`. Declaring it
 requires the matching Planned Commits table defined by **Seam Plan Format**.
-When absent, the artifact is a legacy single-commit seam. Slot records and
-lifecycle semantics are documented separately.
+When absent, the artifact is a legacy single-commit seam. For `commit_slots: N > 1`, intermediate slots `c1..c(N-1)` are recorded on the **plan** during implementation with the two-phase pair `committing --slot c<k> --source agent-session:<id>` then `committed --slot c<k> --source commit:<sha> --evidence <run-id>` -- the evidence is the run-id from `seams verify --seam <id> --slot c<k>` and is validated at record time. Each `committed --slot` persists the reviewed table row as a `slot_row` snapshot -- shown by `seams record --show` and `seams info`, immutable thereafter. The final slot `cN` is the ordinary report-owned commit. Copy slot commands from `seams state`; exactly one slot record is legal at a time.
 
-`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
+`checklist_ids` are traceability tags back to the master plan document. Tagging an ID does not by itself mean the seam implements the whole item -- a multi-slot seam commonly covers a full checklist item, and partial coverage stays legal. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields
 
@@ -643,7 +647,7 @@ seams state                                          # durable route + the exact
 seams record <artifact> --outcome <value> --source <structured-evidence>
 ```
 
-Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
+Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository; per intermediate slot with `--slot c<k>` and required evidence on multi-slot plans), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
 
 Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
 
