@@ -443,6 +443,12 @@ capture_slot() {
   sed -n 's/^run_id: //p' <<<"$out"
 }
 
+capture_repair() {
+  local repo="$1" id="$2" out
+  out="$(run "$repo" verify --seam "$id" --label repair -- true)" || return $?
+  sed -n 's/^run_id: //p' <<<"$out"
+}
+
 slot_commit_cycle() {
   local repo="$1" rel="$2" id="$3" slot="$4" run_id out sha
   run_id="$(capture_slot "$repo" "$id" "$slot")" || fail "capture $slot"
@@ -543,6 +549,37 @@ scenario_slot_happy_routing_and_separation() {
 
   help="$($SEAMS help --full 2>&1)"; assert_contains "$help" '[--slot c<k>]' "slot help"
   echo "ok: ordered slot happy path, restart reconcile, FR-6/FR-7, final report, and help"
+}
+
+scenario_fr15_gate_slotted() {
+  local repo file rel report rrel c1 run_id out final
+  repo="$(make_repo slot-fr15)"; approve_master_for_state "$repo"
+  file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"
+  approve_and_start "$repo" "$rel"
+  c1="$(slot_commit_cycle "$repo" "$rel" 0001 c1)"
+  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests >/dev/null \
+    || fail "slotted plan verified"
+  report="$(write_lifecycle_report "$repo" 0001)"; rrel="${report#"$repo"/}"
+  run "$repo" record "$rrel" --outcome changes_requested --target implementation \
+    --source agent-session:report-review --details 'slotted implementation finding' >/dev/null \
+    || fail "slotted FR-15 finding"
+  printf '\nUpdated after slotted repair.\n' >>"$report"
+  out="$(run "$repo" state)"; assert_contains "$out" 'stage:        implementation_revision' "slotted report edit remains gated"
+  run_id="$(capture_repair "$repo" 0001)" || fail "slotted repair capture"
+  out="$(run "$repo" record "$rrel" --outcome verified --source verifier-session:repair --evidence "$run_id")" \
+    || fail "slotted repair verified" "$out"
+  assert_contains "$out" 'stage: report_review' "slotted repair verification opens review"
+  out="$(run "$repo" record "$rrel" --outcome approved --source agent-session:report-review-2)" \
+    || fail "slotted repaired report approval" "$out"
+  assert_contains "$out" 'stage: commit' "slotted repaired report reaches final commit"
+  run "$repo" record "$rrel" --outcome committing --source agent-session:github >/dev/null \
+    || fail "slotted final intent"
+  git -C "$repo" commit --allow-empty -qm final; final="$(git -C "$repo" rev-parse --short HEAD)"
+  out="$(run "$repo" record "$rrel" --outcome committed --source "commit:$final")" \
+    || fail "slotted final ancestry-checked commit" "$out"
+  assert_contains "$out" 'stage: handoff' "slotted final commit preserves FR-8 ancestry"
+  git -C "$repo" merge-base --is-ancestor "$c1" "$final" || fail "slotted final commit must retain c1 ancestry"
+  echo "ok: FR-15 repair re-verification applies to slotted seams without disturbing final ancestry"
 }
 
 scenario_capture_and_evidence_validation() {
@@ -1038,6 +1075,7 @@ scenario_canonical_bytes
 scenario_legacy_and_non_plan
 scenario_guidance_help_and_options
 scenario_slot_happy_routing_and_separation
+scenario_fr15_gate_slotted
 scenario_capture_and_evidence_validation
 scenario_stale_snapshot_floor_and_legacy_shape
 scenario_persistence_idempotency_decimal_and_ancestry
