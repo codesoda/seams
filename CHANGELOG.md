@@ -55,6 +55,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Evidence owners record their own outcomes: reviewers, verifiers, the
   implementer, and the GitHub agent run `seams record` inside their own
   sessions; the coordinator records only `/discuss` outcomes and superseding.
+- **Hybrid commit-slot seams.** A seam plan may declare `commit_slots: N` with
+  a reviewed Planned Commits table (`seams plan --commit-slots N`; authoring,
+  canonical parsing, and lint enforce field/table pairing); the seam then lands
+  as N planned commits under one plan, one report, and one review of the whole
+  cumulative diff. Intermediate slots follow a ledger-enforced two-phase
+  lifecycle (`committing`/`committed --slot c<k>`) with per-slot digest-bound
+  validated evidence from `seams verify --slot` (row-hash-stamped capture;
+  immutable `slot_row` snapshots; `slot_blocked` when the recorded contract is
+  broken). Cold-start read surfaces rebuild from the ledger alone: `seams state`
+  and `seams progress` render per-slot progress across the intermediate slot
+  stages (`slot_commit`, `slot_commit_reconcile`), `seams info` and `seams diff`
+  resolve the seam's cumulative multi-slot diff, and `seams record --show`
+  audits per-slot evidence and `slot_row` snapshots.
+  `slot_commit_reconcile` recovers a restart between intent and SHA, a repair
+  after `changes_requested --target implementation` requires a fresh
+  digest-current `verified` with evidence before re-review (FR-15), and the
+  Tier 3 human gate plus all publication move to the final commit + report
+  approval (intermediate slots are local-only). Shipped across prompts, config
+  partials, and docs mirrors; exercised by a scripted end-to-end walk
+  (`tests/seams-e2e-scenarios.sh`) driven by the commands `seams state` prints
+  for every lifecycle mutation — the walk also pins the known final-slot
+  guidance gap (no printed check at `implementation_resume`), which stays open
+  pending its follow-up seam.
 
 ### Changed
 - Artifact front matter is demoted to static identity/description metadata.
@@ -80,6 +103,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   decisive evidence remains subject to first-hand specialist review.
 - Support-agent transcript persistence through Pi's normal session store via
   `persist_session: true` with no `session_dir` override.
+- `todo.md` — retired; the consolidation it tracked shipped, and its residual
+  items (R1–R4) closed via
+  `docs/plans/2026-07-21-hybrid-seams-commit-slots.md` (FR-14).
 
 ## [0.1.0] - 2026-06-28
 
