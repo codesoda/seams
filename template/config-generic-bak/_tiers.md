@@ -5,7 +5,7 @@ Tiers classify seam risk and determine the approval gate. They apply to both sea
 Every tier still requires:
 - A seam plan, reviewed by the reviewer agent.
 - A seam report (if code changed), reviewed by the reviewer agent.
-- Staged review before commit.
+- Review of the seam's whole diff before the final commit — the staged diff, or on a multi-slot seam the cumulative diff (recorded slot commits plus the staged final slot).
 
 The tier determines **when the human is involved**, not whether review happens at all.
 
@@ -31,7 +31,7 @@ The tier determines **when the human is involved**, not whether review happens a
 
 **Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins.
 
-**Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before commit.
+**Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before the final commit and any publication (push or PR). Intermediate slot commits are local-only work products sanctioned by the approved slot list; nothing is pushed or published before this gate.
 
 ## Default
 
