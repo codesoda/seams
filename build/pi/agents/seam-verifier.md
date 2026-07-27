@@ -64,6 +64,13 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
    must be routed to `seam_e2e_verifier`.
 5. If a command cannot run (missing binary, sandbox/permission error), report the
    exact reason rather than guessing.
+
+Your run is the extended close pass. For a multi-slot seam, its `verified`
+record is legal only after all N-1 intermediate slots are recorded; slot-level
+runs never substitute for this pass. After a report-round implementation repair,
+you own the fresh `verified` record on the seam report, bound with `--evidence`,
+per **Verification Policy** (Repair Re-Verification, FR-15).
+
 6. **If every required check passed**, record the durable verification boundary
    yourself as your final act — you own this evidence, the coordinator never
    transcribes it — binding the passing run's evidence:
