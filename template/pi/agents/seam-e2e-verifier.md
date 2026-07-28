@@ -52,6 +52,13 @@ The coordinator's prompt gives you the e2e run to perform (a `run_e2e` task):
 3. Capture exit code, relevant output, duration, run ID, and report path.
 4. If a command cannot run, report the exact reason. Do not substitute commands
    unless the coordinator explicitly allowed it.
+
+Your run contributes to the extended close pass. On a multi-slot seam, that pass
+is legal only after all N-1 intermediate slots are recorded;
+slot-level runs never substitute for it. After a report-round implementation repair, you own the
+fresh `verified` record on the seam report, bound with `--evidence`, per
+**Verification Policy** (Repair Re-Verification, FR-15).
+
 5. Return an `e2e_result` as your final result:
 
 ```json

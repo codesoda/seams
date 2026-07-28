@@ -105,7 +105,14 @@ tier/gate expectation):
 4. **Cut the smallest coherent slice.** Prefer one behavior/contract/schema/UI/
    test concern per seam. State explicitly what part of the scope area is left for
    later seams, and why this slice cannot be smaller without losing compile/test/
-   review coherence. If it starts to bundle separable work, split it.
+   review coherence. If it starts to bundle separable work, split it. A single
+   commit remains the default. Only when the slice is coherent solely as an
+   ordered commit sequence, declare `commit_slots: N` with `seams plan
+   --commit-slots N` and include the Planned Commits table required by **Seam Plan
+   Format**. Each row's Verification cell must be a self-contained shell command
+   that `seams verify --slot` can run verbatim; more than 5 rows means carve a
+   smaller seam. On amendments, reword only unrecorded slots because recorded
+   slot rows are immutable.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a
@@ -228,7 +235,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes. Once approved it is committed on the base branch and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
 
 ## The Execution Loop
 
@@ -274,7 +281,7 @@ Every session starts fresh. Catch up by reading in order:
 
 1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions, status).
+3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
 4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.

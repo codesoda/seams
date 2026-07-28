@@ -76,8 +76,8 @@ project-specific guardrails relevant to this work from `AGENTS.md` and
 
 ## Definition of Done (applies to every seam)
 
-Global quality gates each seam must satisfy before commit (per-seam reviewer
-enforces). Beyond the universal bars in **Quality Standards** and the commands in
+Global quality gates each seam must satisfy before the final commit and any
+publication (per-seam reviewer enforces). Beyond the universal bars in **Quality Standards** and the commands in
 **Verification Policy**, note plan-specific gates here, e.g.:
 
 - Acceptance criteria for the slice met.
@@ -102,6 +102,7 @@ Dependency-ordered **outcomes** with stable IDs for traceability (seam reports
 cite these in `checklist_ids`). Each: an outcome with verifiable acceptance
 criteria and an affected-area hint. Prefer additive/independently-shippable
 outcomes (each could in principle land without breaking the system).
+Scope areas stay outcome-level: no `commit_slots` or Planned Commits tables in a master plan — slot slicing is per-seam planner work, and the 5-slot cap bounds seams, not CH items.
 
 - [ ] **CH-001 — {outcome}.** Acceptance: {verifiable criteria}. Likely touches:
   {areas/crates/files}. (Refs: FR-1, FR-2)

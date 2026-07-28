@@ -94,6 +94,12 @@ verified** section may contain only checks you performed first-hand.
   tags, not proof the whole scope area should be one seam.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that could be separate commits.
+- **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
+  is independently verifiable, the order is sound, every Planned Commits
+  Verification cell is an exact self-contained command, and no more than 5 rows
+  are present; otherwise direct a split. On amendment rounds, use
+  `seams record --show <plan>` to compare recorded rows with their immutable `slot_row`
+  snapshots: only unrecorded rows may change.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
@@ -240,7 +246,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes. Once approved it is committed on the base branch and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
 
 ## The Execution Loop
 
@@ -286,7 +292,7 @@ Every session starts fresh. Catch up by reading in order:
 
 1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions, status).
+3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
 4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.

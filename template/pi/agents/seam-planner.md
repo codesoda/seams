@@ -75,7 +75,14 @@ tier/gate expectation):
 4. **Cut the smallest coherent slice.** Prefer one behavior/contract/schema/UI/
    test concern per seam. State explicitly what part of the scope area is left for
    later seams, and why this slice cannot be smaller without losing compile/test/
-   review coherence. If it starts to bundle separable work, split it.
+   review coherence. If it starts to bundle separable work, split it. A single
+   commit remains the default. Only when the slice is coherent solely as an
+   ordered commit sequence, declare `commit_slots: N` with `seams plan
+   --commit-slots N` and include the Planned Commits table required by **Seam Plan
+   Format**. Each row's Verification cell must be a self-contained shell command
+   that `seams verify --slot` can run verbatim; more than 5 rows means carve a
+   smaller seam. On amendments, reword only unrecorded slots because recorded
+   slot rows are immutable.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a
