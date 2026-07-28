@@ -13,7 +13,7 @@ The tier sets **when the human is involved**, not whether review happens.
 
 ## Tier 1 -- Docs / Config / Test-Only
 
-**Examples**: Import path fixes, doc and plan progress notes, test file renames, .gitignore and harness config, bugatti test-only changes.
+**Examples**: Import path fixes, doc wording fixes, test file renames, .gitignore and harness config, bugatti test-only changes.
 
 **Plan gate**: Implementer and reviewer agree, implementation starts automatically.
 
