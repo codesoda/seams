@@ -64,6 +64,12 @@ verified** section may contain only checks you performed first-hand.
   tags, not proof the whole scope area should be one seam.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that could be separate commits.
+- **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
+  is independently verifiable, the order is sound, every Planned Commits
+  Verification cell is an exact self-contained command, and no more than 5 rows
+  are present; otherwise direct a split. On amendment rounds, use
+  `seams record --show <plan>` to compare recorded rows with their immutable `slot_row`
+  snapshots: only unrecorded rows may change.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;

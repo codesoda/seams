@@ -108,7 +108,7 @@ Coordinator:  Sending to implementer for discovery...
 
 ### Tier 3 Flow (blocks for human approval)
 
-The coordinator pauses twice — once before implementation starts, once before commit:
+The coordinator pauses twice — once before implementation starts, once before the final commit and any publication:
 
 ```
 You:  Let's start CH-009.
