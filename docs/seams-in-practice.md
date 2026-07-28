@@ -37,7 +37,7 @@ For a small task, this usually takes 1-2 rounds.
 
 Turn the PRD into a checklist:
 
-1. Break the work into the smallest meaningful commits. Each one is a seam.
+1. Break the work into the smallest meaningful reviewable slices. Each one is a seam -- one commit by default, or the `commit_slots: N` planned commits its seam plan may declare.
 2. Give each item a stable ID (e.g., `CH-001`, `CH-002`).
 3. Order by dependency -- what must exist before the next thing can be built.
 4. Classify each item by tier (1/2/3) and merge strategy (independent or stacked).
@@ -129,6 +129,8 @@ The plan review (step 3) and report review (step 6) are both **iterate-until loo
 
 **Mid-implementation divergence**: If the implementer discovers during implementation that the approved plan is wrong, it must stop and flag -- not quietly adjust. An amended seam plan is written, re-reviewed, and then implementation continues.
 
+**Multi-slot seams**: A seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`). Intermediate slots are handled one at a time during Phase B, each in the shipped two-phase order: run the slot's reviewed check with `seams verify --seam <id> --slot c<k>`, record the `committing` intent, create the commit, then record `committed` with the commit SHA and verification evidence. The final slot is staged, not committed, and the report review covers the **cumulative diff** -- recorded slot commits plus the staged final slot. Slot commits stay local until report review passes; nothing is pushed or published before it. Recorded slots are immutable and there is no in-flight restructuring -- an amendment may reword only unrecorded slots, and if a recorded slot itself is wrong the seam is superseded.
+
 ## Roles
 
 ### Implementing Agent
@@ -162,7 +164,7 @@ Provides what agents cannot:
 
 - **Scope authority** -- decides what goes in each seam, splits seams, defers items.
 - **Domain expertise** -- provides architectural direction, catches semantic errors agents miss.
-- **Tier 3 approval** -- must explicitly approve before implementation starts and before commit.
+- **Tier 3 approval** -- must explicitly approve before implementation starts and before the final commit and any publication.
 - **Merge authority** -- bots never merge.
 
 The human is the divergent body. Agents converge (implement, refine, review). The human provides creative direction, business context, and final judgment.
@@ -204,7 +206,7 @@ The seam plan and report headers include a **Merge Strategy** field (`independen
 Each seam produces up to two artifacts in `.seams/{issue}/` (gitignored, sequentially numbered, never overwritten):
 
 - **Seam Plan** (`NNNN-{ids}-{slug}-plan.md`) -- reviewed before implementation.
-- **Seam Report** (`NNNN-{ids}-{slug}-report.md`) -- reviewed before commit.
+- **Seam Report** (`NNNN-{ids}-{slug}-report.md`) -- reviewed before the final commit and any publication.
 
 Both share the same sequence number. See `template/shared/front-matter.md`, `seam-plan-format.md`, and `seam-report-format.md` for the schemas and body formats.
 
@@ -285,7 +287,7 @@ Every agent session starts fresh. It catches up by reading:
 
 1. Its role-specific prompt and the shared docs it references.
 2. The config files (tiers, verification, branching, CI review).
-3. The plan document (full checklist, locked decisions, current status).
+3. The plan document (full checklist, locked decisions). Reconstruct status from `seams state` / `seams progress`, not from the document.
 4. All existing seam plans and reports in `.seams/{issue}/` in order.
 5. `git log` and `git status`.
 

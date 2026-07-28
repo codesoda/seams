@@ -1,0 +1,22 @@
+# Seam 0001 — <issue>
+
+## Meta
+title:        Slot plan 0001
+checklist:    CH-002
+tier:         1
+status:       implementation_resume
+disposition:  in_flight
+review:       approved
+digest:       <digest>
+unchanged_since_review: yes
+
+## Files
+plan:     .seams/<issue>/0001-CH-002-slot-plan.md
+report:   (none yet)
+
+## Diff
+
+uncommitted — live staged diff:
+ fA | 1 +
+ 1 file changed, 1 insertion(+)
+(full: seams diff 0001)
