@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Hermetic FR-13 lifecycle walk. Every lifecycle mutation and each printed
-# pending-slot check is executed from fresh `seams state` output. Actor-owned
-# file edits, commits, and plan/report authoring follow next_action narration.
-# The final extended check is the documented F1 bridge because state does not
-# print that check yet.
+# Hermetic FR-13 lifecycle walk. Every lifecycle mutation and every executed
+# check — intermediate slot rows, the verifier-owned final-slot smoke check,
+# and the verifier-owned extended pass — comes from fresh `seams state` output.
+# Actor-owned file edits, commits, and plan/report authoring follow next_action
+# narration.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 SEAMS="${SEAMS_BIN:-$ROOT/bin/seams.sh}"
 command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
@@ -54,11 +54,11 @@ extract_record_cmd() {
   printf '%s' "$matches"
 }
 
-extract_verify_cmd() {
-  local state="$1" matches count
-  matches="$(sed -n 's/^[[:space:]]*verify:[[:space:]]*//p' <<<"$state")"
+extract_labeled_cmd() {
+  local state="$1" label="$2" matches count
+  matches="$(sed -n "s/^[[:space:]]*$label:[[:space:]]*//p" <<<"$state")"
   count="$(printf '%s\n' "$matches" | awk 'NF { n++ } END { print n + 0 }')"
-  [[ "$count" -eq 1 ]] || fail "expected one printed verify command, got $count" "$state"
+  [[ "$count" -eq 1 ]] || fail "expected one printed $label command, got $count" "$state"
   printf '%s' "$matches"
 }
 
@@ -142,7 +142,7 @@ record_slot_block() {
 
 scenario_fr13_walk() {
   local repo plan_rel report_rel body state cmd out verify_out run1 run2 sha1 sha2 final_sha
-  local f1b_out bridge_out progress audit b1 b2 ledger review_counts slot_count
+  local smoke_out ext_out ext_run bad progress audit b1 b2 ledger review_counts slot_count
   repo="$(make_repo)"
   approve_master_for_state "$repo"
 
@@ -165,10 +165,11 @@ scenario_fr13_walk() {
   cold_expect "$repo" slot_commit
   state="$(state_out "$repo")"; assert_stage "$state" slot_commit
   assert_status "$state" 'implementing (c0/c3 committed)'
-  cmd="$(extract_verify_cmd "$state")"
+  cmd="$(extract_labeled_cmd "$state" verify)"
   assert_eq "$cmd" 'seams verify --seam 0001 --slot c1' "c1 printed verify"
   printf 'one\n' >"$repo/f1"
   verify_out="$(exec_printed "$repo" "$cmd")" || fail "printed c1 verify failed" "$verify_out"
+  assert_contains "$verify_out" 'close the slot: record committing --slot c1' "intermediate closing hint"
   run1="$(run_id_from "$verify_out")"
   state="$(state_out "$repo")"
   cmd="$(extract_record_cmd "$state" ' --outcome committing --slot c1 --source ')"
@@ -187,7 +188,7 @@ scenario_fr13_walk() {
   assert_status "$state" 'implementing (c1/c3 committed)'
 
   printf 'two\n' >"$repo/f2"
-  cmd="$(extract_verify_cmd "$state")"
+  cmd="$(extract_labeled_cmd "$state" verify)"
   assert_eq "$cmd" 'seams verify --seam 0001 --slot c2' "c2 printed verify"
   verify_out="$(exec_printed "$repo" "$cmd")" || fail "printed c2 verify failed" "$verify_out"
   run2="$(run_id_from "$verify_out")"
@@ -208,17 +209,25 @@ scenario_fr13_walk() {
   printf 'three\n' >"$repo/f3"
   git -C "$repo" add f3
   cold_expect "$repo" implementation_resume
-  # TODO @agent: CH-007 follow-up seam will remove this bridge — teach implementation_resume to print the final-slot check (F1a), fix the misleading 'verify --slot cN' closing hint (F1b), then drive this step from state output and update these pin assertions.
   state="$(state_out "$repo")"; assert_stage "$state" implementation_resume
-  assert_status "$state" implementation_resume
-  if grep -Eq '^[[:space:]]*verify:[[:space:]]+' <<<"$state"; then fail "F1a pin: implementation_resume unexpectedly prints verify" "$state"; fi
-  if grep -Fq -- '--slot c3' <<<"$state"; then fail "F1a pin: implementation_resume unexpectedly mentions --slot c3" "$state"; fi
-  f1b_out="$(run "$repo" verify --seam 0001 --slot c3)" || fail "F1b pin verify --slot c3 should currently succeed" "$f1b_out"
-  assert_contains "$f1b_out" 'record committing --slot c3' "F1b misleading closing hint pin"
-  bridge_out="$(run "$repo" verify --seam 0001 -- test -f f3)" || fail "F1 bridge extended verification failed" "$bridge_out"
+  assert_status "$state" 'implementing (c2/c3 committed; final slot c3 pending)'
+  cmd="$(extract_labeled_cmd "$state" smoke)"
+  assert_eq "$cmd" 'seams verify --seam 0001 --slot c3' "final-slot smoke command"
+  smoke_out="$(exec_printed "$repo" "$cmd")" || fail "printed c3 smoke check failed" "$smoke_out"
+  assert_contains "$smoke_out" 'final slot c3: no slot record' "final-slot closing hint"
+  if grep -Fq 'close the slot: record committing --slot c3' <<<"$smoke_out"; then fail "final-slot hint still recommends a slot record" "$smoke_out"; fi
+  cmd="$(extract_labeled_cmd "$state" extended)"
+  cmd="$(subst "$cmd" 'command=test -f f3')"
+  ext_out="$(exec_printed "$repo" "$cmd")" || fail "extended verification failed" "$ext_out"
+  ext_run="$(run_id_from "$ext_out")"
+  assert_contains "$ext_out" 'first pass targets the seam plan' "extended-run hint names the plan target"
+  if grep -Fq 'seams record <report>' <<<"$ext_out"; then fail "extended-run hint still hard-codes the report target" "$ext_out"; fi
   state="$(state_out "$repo")"
   cmd="$(extract_record_cmd "$state" ' --outcome verified --source ')"
-  cmd="$(subst "$cmd" verifier-session-id=e2e-verifier)"
+  bad="$(subst "$cmd" verifier-session-id=e2e-verifier "seams-verify-run-id=$run2")"
+  if out="$(exec_printed "$repo" "$bad")"; then fail "slot smoke evidence must not satisfy verified" "$out"; fi
+  assert_contains "$out" 'slot provenance' "slot-evidence rejection reason"
+  cmd="$(subst "$cmd" verifier-session-id=e2e-verifier "seams-verify-run-id=$ext_run")"
   out="$(exec_printed "$repo" "$cmd")" || fail "printed implementation verification record failed" "$out"
 
   body=$'# Report\n\nThe three-slot fixture completed its lifecycle.'
@@ -267,7 +276,7 @@ scenario_fr13_walk() {
   slot_count="$(yq -p json -o tsv '[.artifact, .record, .outcome]' "$ledger" | awk -F '\t' -v p="$plan_rel" '$1 == p && $2 == "slot_commit" && $3 == "committed" { n++ } END { print n + 0 }')"
   assert_eq "$slot_count" 2 "intermediate slot completion record count"
 
-  echo "ok: FR-13 state-output-driven three-slot walk, reconcile restart, F1 pins, final commit, and handoff"
+  echo "ok: FR-13 state-output-driven three-slot walk, reconcile restart, verifier-owned final-slot smoke + evidence-bound extended pass, final commit, and handoff"
 }
 
 scenario_fr13_walk
