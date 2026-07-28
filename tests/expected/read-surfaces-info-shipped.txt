@@ -1,0 +1,32 @@
+# Seam 0001 — <issue>
+
+## Meta
+title:        Lifecycle report 0001
+checklist:    CH-003
+tier:         1
+status:       complete
+disposition:  shipped
+review:       approved
+digest:       <digest>
+unchanged_since_review: yes
+commit:       <sha9>
+handoff:      complete
+
+## Files
+plan:     .seams/<issue>/0001-CH-002-slot-plan.md
+report:   .seams/<issue>/0001-CH-003-slot-lifecycle-report.md
+
+## Diff
+commit <sha40>
+Author:     SEAMS slot test <seams-slot@example.test>
+AuthorDate: 2026-01-02 03:04:05 +0000
+Commit:     SEAMS slot test <seams-slot@example.test>
+CommitDate: 2026-01-02 03:04:05 +0000
+
+  final
+
+
+ fA | 1 +
+ 1 file changed, 1 insertion(+)
+
+full diff: seams diff 0001

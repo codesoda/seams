@@ -70,8 +70,8 @@ or interpret that retrieval. Each specialist and support agent runs with
 lands in Pi's normal session store.
 
 **Tier gates:** Tier 1/2 proceed on reviewer approval; **Tier 3** requires explicit
-human approval (via `/discuss`) before implementation and before commit. These and
-the later implementation, commit, and handoff boundaries are persisted as
+human approval (via `/discuss`) before implementation and before the final commit
+and any publication (push or PR). These and the later implementation, commit, and handoff boundaries are persisted as
 digest-bound records with `seams record <artifact> --outcome <value> --source
 <structured-evidence>` — written by whoever owns the evidence; a restart follows
 `seams state`'s `stage:` instead of repeating completed work.

@@ -86,6 +86,27 @@ Group by domain (schema, auth, API routes, tests) when a seam spans areas.
 
 **Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
+### Planned Commits (slot-declaring plans)
+
+Declare commit slots with `seams plan --commit-slots N`. The CLI writes
+`commit_slots: N` and, when absent from the supplied body, composes the table
+skeleton. Include one row per planned commit: its slot id, one-line scope,
+files/symbols, and minimal verification command. Rows are exactly `c1` through
+`cN`, in order, matching `commit_slots: N`.
+
+The table is required for every plan that declares `commit_slots`, for any N
+including 1. Omission is legal only for legacy plans with no `commit_slots`
+field. Field-without-table, table-without-field, and a mismatched pair are each
+rejected by `seams matter --check` and at record time. More than 5 rows ⇒ the
+plan reviewer directs a split; this is review guidance, not a CLI limit, and
+the CLI accepts any N ≥ 1.
+
+Use a four-column header and separator row. Escape a literal pipe in a cell as
+`\|`. Surrounding backticks are optional and are stripped from the canonical
+cell form.
+
+Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded its row is **immutable**: the record persists a canonical `slot_row` snapshot and the CLI rejects further plan-side records while the current row disagrees with it -- restore the row verbatim or supersede the seam. A mid-loop amendment may reword only **unrecorded** slots, and `commit_slots` may not drop below recorded intermediate slots + 1; the edit stales approval and routes back to review, while recorded slot records survive re-approval.
+
 ### Proposed Plan Changes
 
 If this seam modifies the plan document itself:
