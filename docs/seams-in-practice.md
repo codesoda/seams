@@ -287,7 +287,7 @@ Every agent session starts fresh. It catches up by reading:
 
 1. Its role-specific prompt and the shared docs it references.
 2. The config files (tiers, verification, branching, CI review).
-3. The plan document (full checklist, locked decisions, current status).
+3. The plan document (full checklist, locked decisions). Reconstruct status from `seams state` / `seams progress`, not from the document.
 4. All existing seam plans and reports in `.seams/{issue}/` in order.
 5. `git log` and `git status`.
 
