@@ -1376,6 +1376,8 @@ slot_stage_label() {
   case "$STAGE" in
     slot_commit)           printf 'implementing (c%s/c%s committed)' "$SLOT_DONE" "$SLOT_TOTAL" ;;
     slot_commit_reconcile) printf 'implementing (c%s/c%s committed; %s intent pending)' "$SLOT_DONE" "$SLOT_TOTAL" "$SLOT_NEXT" ;;
+    implementation_resume)
+      if [[ -n "$SLOT_TOTAL" ]]; then printf 'implementing (c%s/c%s committed; final slot %s pending)' "$SLOT_DONE" "$SLOT_TOTAL" "$SLOT_NEXT"; fi ;;
   esac
 }
 
@@ -1466,6 +1468,38 @@ slot_evidence_findings() {
   return 0
 }
 
+verified_evidence_findings() {
+  local snapshot="$1" expected_seam="$2"
+  local prefix first raw good exit_value seam_value malformed=0
+  if grep -Eq '^# (slot|slot_row_hash):' "$snapshot" 2>/dev/null; then
+    printf 'evidence carries slot provenance (made with --slot) — slot smoke runs never satisfy the verifier-owned extended pass; re-run seams verify --seam %s -- <command>\n' "$expected_seam"
+    return 0
+  fi
+
+  first="$(sed -n '1p' "$snapshot" 2>/dev/null || true)"
+  [[ "$first" == '# seams verify' ]] || return 0
+  if ! grep -q '^# ---$' "$snapshot" 2>/dev/null; then
+    printf "%s\n" "evidence claims capture form but is truncated (no '# ---' delimiter)"
+    return 0
+  fi
+  prefix="$(awk '/^# ---$/{found=1; exit} {print} END{exit !found}' "$snapshot" 2>/dev/null || true)"
+
+  raw="$(grep -Ec '^# exit:' <<<"$prefix" || true)"
+  good="$(grep -Ec '^# exit:[[:space:]]+[0-9]+ \([0-9]+s\)$' <<<"$prefix" || true)"
+  if [[ "$raw" != 1 || "$good" != 1 ]]; then printf "%s\n" "evidence capture header is malformed (expected exactly one well-formed '# exit:' line)"; malformed=1
+  else exit_value="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' <<<"$prefix")"; fi
+
+  raw="$(grep -Ec '^# seam:' <<<"$prefix" || true)"
+  good="$(grep -Ec '^# seam:[[:space:]]+[0-9]{4}$' <<<"$prefix" || true)"
+  if [[ "$raw" != 1 || "$good" != 1 ]]; then printf "%s\n" "evidence capture header is malformed (expected exactly one well-formed '# seam:' line)"; malformed=1
+  else seam_value="$(sed -n 's/^# seam:[[:space:]]*\([0-9][0-9][0-9][0-9]\)$/\1/p' <<<"$prefix")"; fi
+
+  [[ "$malformed" == 0 ]] || return 0
+  [[ "$exit_value" == 0 ]] || printf 'evidence capture records exit %s, not 0\n' "$exit_value"
+  [[ "$seam_value" == "$expected_seam" ]] || printf 'evidence capture is for seam %s, not %s\n' "$seam_value" "$expected_seam"
+  return 0
+}
+
 EV_ABS="" EV_SNAP="" EV_SNAP_DIGEST=""
 slot_evidence_pin() {
   local root="$1" token="$2"
@@ -1487,7 +1521,7 @@ slot_evidence_adopt() {
     cp "$EV_SNAP" "$evdir/$adopted" || return 1
     EV_ABS="$canon_evdir/$adopted"
   elif [[ "$(sha256_file "$EV_ABS" 2>/dev/null || true)" != "$EV_SNAP_DIGEST" ]]; then
-    printf 'evidence file changed between validation and recording — re-run seams verify --slot %s\n' "${slot_opt:-c?}"
+    printf 'evidence file changed between validation and recording — re-run seams verify%s\n' "${slot_opt:+ --slot $slot_opt}"
     return 1
   fi
   evidence="${EV_ABS#"$canonical_root"/}"
@@ -1698,7 +1732,10 @@ artifact_stage() {
             SLOT_DONE="$(lc_slot_count)"; SLOT_TOTAL="$slots_n"
             if lc_slot_intent_current; then STAGE=slot_commit_reconcile; SLOT_NEXT="$LC_SLOT_INTENT"
             else STAGE=slot_commit; SLOT_NEXT="c$(( $(lc_slot_count) + 1 ))"; fi
-          else STAGE=implementation_resume; fi
+          else
+            if (( slots_n > 1 )); then SLOT_DONE="$(lc_slot_count)"; SLOT_TOTAL="$slots_n"; SLOT_NEXT="c$slots_n"; fi
+            STAGE=implementation_resume
+          fi
         else STAGE=implementation; fi
       fi ;;
     seam_report)
@@ -1790,7 +1827,11 @@ legal_records() {
       printf 'slot_commit|committed||commit:<sha>|slot %s intent is pending: inspect HEAD and record the already-created slot commit (requires --evidence <seams-verify-run-id>)\n' "${SLOT_NEXT:-c?}"
       ;;
     implementation_resume)
-      printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
+      if [[ -n "$SLOT_TOTAL" ]]; then
+        printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed; bind the non-slot extended-pass run-id with --evidence (slot smoke captures are rejected)\n'
+      else
+        printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
+      fi
       ;;
     apply_plan_update)
       printf 'implementation|verified||agent-session:<planner-session-id>|the reviewed plan-only update has been applied and checked\n'
@@ -1873,7 +1914,7 @@ print_legal_records() {
     else
       printf '  seams record %s --outcome %s%s --source %s%s%s\n      use when: %s\n' \
         "$rel" "$outcome" "${target:+ --target $target}" "$src" \
-        "$([[ "$rtype" == implementation && "$outcome" == verified && "$kind" == seam_report ]] && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
+        "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
     fi
   done < <(legal_records "$stage" "$kind")
   [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
@@ -2194,8 +2235,30 @@ cmd_record() {
   local prefix="${src_hint%%:*}" value="${source#*:}"
   [[ "$source" == "$prefix":* ]] || die "outcome '$outcome' at stage '$STAGE' requires --source $src_hint (got '$source')"
   [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
-  if [[ "$rtype" == "implementation" && "$outcome" == "verified" && "$ART_KIND" == "seam_report" && -z "$evidence" ]]; then
-    slot_record_reject "repair verified requires --evidence <seams-verify-run-id> — the fresh extended-pass capture (FR-15)"
+  if [[ "$rtype" == "implementation" && "$outcome" == "verified" ]]; then
+    if [[ "$ART_KIND" == "seam_report" && -z "$evidence" ]]; then
+      slot_record_reject "repair verified requires --evidence <seams-verify-run-id> — the fresh extended-pass capture (FR-15)"
+    fi
+    if [[ "$ART_KIND" == "seam_plan" && "$STAGE" == "implementation_resume" && -n "$SLOT_TOTAL" && -z "$evidence" ]]; then
+      slot_record_reject "multi-slot verified requires --evidence <seams-verify-run-id> — the verifier's non-slot extended-pass capture (or authorized e2e report path)"
+    fi
+    if [[ -n "$evidence" && ( "$ART_KIND" == "seam_report" || "$STAGE" == "implementation_resume" ) ]]; then
+      local vev_findings vev_adopt_tmp
+      if ! slot_evidence_pin "$root" "$evidence"; then
+        [[ -n "$EV_SNAP" ]] && rm -f "$EV_SNAP"
+        slot_record_reject "--evidence must resolve to a regular file (a 'seams verify' run-id or a path): $evidence"
+      fi
+      vev_findings="$(verified_evidence_findings "$EV_SNAP" "$(fm_get "$file" '.seam_id')")"
+      if [[ -n "$vev_findings" ]]; then rm -f "$EV_SNAP"; EV_SNAP=""; slot_record_reject "$vev_findings"; fi
+      vev_adopt_tmp="$(mktemp "${TMPDIR:-/tmp}/seams-verifiedadopt.XXXXXX")" || { rm -f "$EV_SNAP"; die "failed to create evidence adoption buffer"; }
+      if slot_evidence_adopt "$root" >"$vev_adopt_tmp"; then
+        rm -f "$vev_adopt_tmp"
+      else
+        vev_findings="$(cat "$vev_adopt_tmp")"; rm -f "$vev_adopt_tmp" "$EV_SNAP"; EV_SNAP=""
+        slot_record_reject "${vev_findings:-failed to adopt validated verified evidence}"
+      fi
+      rm -f "$EV_SNAP"; EV_SNAP=""; slot_ev_done=1
+    fi
   fi
   [[ "$outcome" == "committed" ]] && resolve_commit_source
   [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] && resolve_pr_source
@@ -2574,9 +2637,21 @@ cmd_verify() {
     fi
   else
     if [[ -n "$slot" ]]; then
-      printf 'close the slot: record committing --slot %s, create the commit, then seams record <plan-rel> --outcome committed --slot %s --source commit:<sha> --evidence %s\n' "$slot" "$slot" "$run_id"
+      local lint_out="" lint_rc=0 declared_n plan_rel
+      plan_rel="${plan_abs#"$canonical_root"/}"
+      if lint_out="$(slot_lint_findings "$plan_abs")"; then :; else lint_rc=$?; fi
+      if [[ "$lint_rc" != 0 || -n "$lint_out" ]]; then
+        printf 'plan slot contract is invalid (run: seams matter --check %s) — fix the plan before acting on any closing hint\n' "$plan_rel"
+      else
+        declared_n="$(slots_declared_n "$(fm_get "$plan_abs" '.commit_slots')")"
+        if (( ${slot#c} == declared_n )); then
+          printf 'final slot %s: no slot record — this row check is a verifier-side smoke step only; verified binds evidence from a separate non-slot run (seams verify --seam %s -- <command>), never from this capture\n' "$slot" "$seam"
+        else
+          printf 'close the slot: record committing --slot %s, create the commit, then seams record <plan-rel> --outcome committed --slot %s --source commit:<sha> --evidence %s\n' "$slot" "$slot" "$run_id"
+        fi
+      fi
     else
-      printf 'record it: seams record <report> --outcome verified --source verifier-session:<id> --evidence %s\n' "$run_id"
+      printf 'record it: copy the verified legal command from seams state — first pass targets the seam plan; FR-15 repair targets the seam report — and bind --evidence %s\n' "$run_id"
     fi
   fi
   rm -f "$tmp_out"
@@ -3445,7 +3520,9 @@ run_state() {
         slot_commit) next_action="Run seams verify --seam $cur --slot $SLOT_NEXT, record the slot intent, create its commit, then record the SHA with the captured evidence." ;;
         slot_commit_reconcile) next_action="Inspect HEAD and record the already-created $SLOT_NEXT commit with its seams verify evidence." ;;
         slot_blocked) next_action="Restore the recorded slot contract bytes exactly or record the seam superseded." ;;
-        implementation_resume) next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass." ;;
+        implementation_resume)
+          if [[ -n "$SLOT_TOTAL" ]]; then next_action="Finish and stage final slot $SLOT_NEXT (no slot record for the final slot), then launch the seam verifier — it owns both checks below: smoke is an optional commit-local row check, extended is the gate-feeding pass whose run-id is the required verified evidence."
+          else next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass."; fi ;;
         apply_plan_update) next_action="Apply the reviewed plan-only update to the master plan, then record verified." ;;
         report_write) next_action="Write the seam report for the verified implementation." ;;
         report_blocked) next_action="Repair or complete the matching approved, verified seam plan before this report can advance." ;;
@@ -3489,7 +3566,12 @@ EOF
     printf '  %-8s %s\n' 'title:' "${title:-(untitled)}"
     printf '  %-8s %s\n' 'tier:' "${tier:-?}"
     printf '  %-8s %s\n' 'status:' "${slot_label:-${status:-?}}"
-    [[ -n "$slot_label" ]] && printf '  %-8s %s\n' 'verify:' "seams verify --seam $cur --slot $SLOT_NEXT"
+    if [[ "$stage" == "implementation_resume" && -n "$slot_label" ]]; then
+      printf '  %-8s %s\n' 'smoke:' "seams verify --seam $cur --slot $SLOT_NEXT"
+      printf '  %-8s %s\n' 'extended:' "seams verify --seam $cur -- <command>"
+    elif [[ -n "$slot_label" ]]; then
+      printf '  %-8s %s\n' 'verify:' "seams verify --seam $cur --slot $SLOT_NEXT"
+    fi
     [[ -n "$commit_disp" ]] && printf '  %-8s %s\n' 'commit:' "$commit_disp"
     printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"

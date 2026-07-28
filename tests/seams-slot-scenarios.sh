@@ -449,6 +449,12 @@ capture_repair() {
   sed -n 's/^run_id: //p' <<<"$out"
 }
 
+capture_extended() {
+  local repo="$1" id="$2" out
+  out="$(run "$repo" verify --seam "$id" --label extended -- true)" || return $?
+  sed -n 's/^run_id: //p' <<<"$out"
+}
+
 slot_commit_cycle() {
   local repo="$1" rel="$2" id="$3" slot="$4" run_id out sha
   run_id="$(capture_slot "$repo" "$id" "$slot")" || fail "capture $slot"
@@ -482,8 +488,21 @@ assert_slot_reject_unchanged() {
   assert_eq "$(evidence_listing "$repo")" "$before_listing" "rejected evidence directory unchanged"
 }
 
+scenario_malformed_table_hint() {
+  local repo file rel out
+  repo="$(make_repo slot-lint-hint)"; approve_master_for_state "$repo"
+  file="$(write_slot_plan "$repo" 0001 3)"; rel="${file#"$repo"/}"
+  sed -i.bak '/| c2 |/d' "$file"; rm -f "$file.bak"   # commit_slots stays 3; rows c1,c3
+  if out="$(run "$repo" matter --check "$rel")"; then fail "malformed slot table should fail lint" "$out"; fi
+  out="$(run "$repo" verify --seam 0001 --slot c3)" || fail "verify still executes the c3 row" "$out"
+  assert_contains "$out" 'plan slot contract is invalid' "invalid-contract hint"
+  if grep -Fq 'close the slot:' <<<"$out"; then fail "malformed table classified c3 as intermediate" "$out"; fi
+  if grep -Fq 'final slot' <<<"$out"; then fail "malformed table classified c3 as final" "$out"; fi
+}
+
 scenario_slot_happy_routing_and_separation() {
-  local repo file rel out state c1 c2 report rrel final artifact_sha help
+  local repo file rel out state c1 c2 report rrel final artifact_sha help run_id
+  local bad stripped failrid wrongrid ext
   repo="$(make_repo slot-life)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 3)"; rel="${file#"$repo"/}"
   approve_and_start "$repo" "$rel"
   state="$(run "$repo" state)"; assert_contains "$state" 'stage:        slot_commit' "initial slot stage"
@@ -518,6 +537,13 @@ scenario_slot_happy_routing_and_separation() {
   git -C "$repo" commit --allow-empty -qm 'slot c2'; c2="$(git -C "$repo" rev-parse --short HEAD)"
   out="$(run "$repo" record "$rel" --outcome committed --slot c2 --source "commit:$c2" --evidence "$run_id")" || fail "c2 completion" "$out"
   assert_contains "$out" 'stage: implementation_resume' "all intermediate slots complete"
+  state="$(run "$repo" state)"
+  assert_contains "$state" 'status:  implementing (c2/c3 committed; final slot c3 pending)' "final-slot status label"
+  assert_contains "$state" 'smoke:   seams verify --seam 0001 --slot c3' "final-slot smoke line"
+  assert_contains "$state" 'extended: seams verify --seam 0001 -- <command>' "extended pass template line"
+  assert_contains "$state" '--outcome verified --source verifier-session:<verifier-session-id> --evidence <seams-verify-run-id>' "verified template binds evidence"
+  assert_contains "$(run "$repo" progress)" 'status:  implementing (c2/c3 committed; final slot c3 pending)' "progress final-slot label"
+  assert_contains "$(run "$repo" info 0001)" 'status:       implementing (c2/c3 committed; final slot c3 pending)' "info final-slot label"
   if out="$(run "$repo" record "$rel" --outcome committing --slot c3 --source agent-session:slot-implementer)"; then fail "final slot is report" "$out"; fi
   assert_contains "$out" "not a legal option" "final slot rejected"
 
@@ -528,7 +554,27 @@ scenario_slot_happy_routing_and_separation() {
     artifact_commit_sha "$repo" "$rel"
   )"
   assert_eq "$artifact_sha" '' "slot SHAs are not seam commit SHA"
-  out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests)" || fail "plan verified" "$out"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests)"; then fail "multi-slot verified without evidence should reject" "$out"; fi
+  assert_contains "$out" 'requires --evidence' "missing-evidence diagnostic"
+  bad="$(capture_slot "$repo" 0001 c2)" || fail "bad-evidence slot capture"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$bad")"; then fail "slot capture as verified evidence should reject" "$out"; fi
+  assert_contains "$out" 'slot provenance' "slot-evidence rejection"
+  stripped="$TMP_ROOT/stripped.log"
+  sed '1d; /^# ---$/d' "$repo/.seams/slot-life/evidence/$bad.log" >"$stripped"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$stripped")"; then fail "header-stripped slot capture should reject" "$out"; fi
+  assert_contains "$out" 'slot provenance' "whole-file marker scan rejects stripped capture"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence no-such-run-id)"; then fail "nonexistent evidence run-id should reject" "$out"; fi
+  assert_contains "$out" 'must resolve to a regular file' "nonexistent-evidence diagnostic"
+  if out="$(run "$repo" verify --seam 0001 --label failing -- false)"; then fail "failing capture should exit nonzero" "$out"; fi
+  failrid="$(sed -n 's/^run_id: //p' <<<"$out")"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$failrid")"; then fail "failed-exit capture should reject" "$out"; fi
+  assert_contains "$out" 'records exit 1, not 0' "failed-exit diagnostic"
+  out="$(run "$repo" verify --seam 0002 --label extended -- true)" || fail "wrong-seam capture"
+  wrongrid="$(sed -n 's/^run_id: //p' <<<"$out")"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$wrongrid")"; then fail "wrong-seam capture should reject" "$out"; fi
+  assert_contains "$out" 'for seam 0002, not 0001' "wrong-seam diagnostic"
+  ext="$(capture_extended "$repo" 0001)" || fail "extended capture"
+  out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$ext")" || fail "plan verified" "$out"
   assert_contains "$out" 'stage: report_write' "verified report-write stage"
   report="$(write_lifecycle_report "$repo" 0001)"; rrel="${report#"$repo"/}"
   run "$repo" record "$rrel" --outcome approved --source agent-session:report-review >/dev/null || fail "report approval"
@@ -552,19 +598,23 @@ scenario_slot_happy_routing_and_separation() {
 }
 
 scenario_fr15_gate_slotted() {
-  local repo file rel report rrel c1 run_id out final
+  local repo file rel report rrel c1 run_id out final ext_report slot_rid
   repo="$(make_repo slot-fr15)"; approve_master_for_state "$repo"
   file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"
   approve_and_start "$repo" "$rel"
   c1="$(slot_commit_cycle "$repo" "$rel" 0001 c1)"
-  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests >/dev/null \
-    || fail "slotted plan verified"
+  ext_report="$TMP_ROOT/e2e-report.md"; printf '# bugatti report\nall green\n' >"$ext_report"
+  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$ext_report" >/dev/null \
+    || fail "external e2e report accepted as multi-slot verified evidence"
   report="$(write_lifecycle_report "$repo" 0001)"; rrel="${report#"$repo"/}"
   run "$repo" record "$rrel" --outcome changes_requested --target implementation \
     --source agent-session:report-review --details 'slotted implementation finding' >/dev/null \
     || fail "slotted FR-15 finding"
   printf '\nUpdated after slotted repair.\n' >>"$report"
   out="$(run "$repo" state)"; assert_contains "$out" 'stage:        implementation_revision' "slotted report edit remains gated"
+  slot_rid="$(capture_slot "$repo" 0001 c1)" || fail "repair-side slot capture"
+  if out="$(run "$repo" record "$rrel" --outcome verified --source verifier-session:repair --evidence "$slot_rid")"; then fail "slot capture as FR-15 repair evidence should reject" "$out"; fi
+  assert_contains "$out" 'slot provenance' "FR-15 report-side slot-evidence rejection"
   run_id="$(capture_repair "$repo" 0001)" || fail "slotted repair capture"
   out="$(run "$repo" record "$rrel" --outcome verified --source verifier-session:repair --evidence "$run_id")" \
     || fail "slotted repair verified" "$out"
@@ -702,7 +752,7 @@ scenario_stale_snapshot_floor_and_legacy_shape() {
 }
 
 scenario_persistence_idempotency_decimal_and_ancestry() {
-  local repo file rel c1 out ledger last expected_row other report rrel seed a b c n
+  local repo file rel c1 out ledger last expected_row other report rrel seed a b c n slotrid
   repo="$(make_repo slot-persist)"; file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel"
   c1="$(slot_commit_cycle "$repo" "$rel" 0001 c1)"; ledger="$repo/.seams/slot-persist/records/ledger.jsonl"; last="$(tail -n 1 "$ledger")"
   assert_eq "$(yq -p json -r '.slot' <<<"$last")" c1 "persisted slot"
@@ -719,6 +769,13 @@ scenario_persistence_idempotency_decimal_and_ancestry() {
   assert_contains "$(run "$repo" state)" 'stage:        implementation_resume' "commit_slots one legacy lifecycle"
   if out="$(run "$repo" record "$rel" --outcome committing --slot c1 --source agent-session:x)"; then fail "slot on one-slot plan" "$out"; fi
   assert_contains "$out" 'not a legal option' "one-slot rejection"
+  out="$(run "$repo" verify --seam 0001 --slot c1)" || fail "one-slot final verify" "$out"
+  assert_contains "$out" 'final slot c1: no slot record' "one-slot final-slot hint"
+  if grep -Fq 'close the slot:' <<<"$out"; then fail "one-slot hint recommends a slot record" "$out"; fi
+  slotrid="$(sed -n 's/^run_id: //p' <<<"$out")"
+  if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:one --evidence "$slotrid")"; then fail "one-slot slot-capture masquerade should reject" "$out"; fi
+  assert_contains "$out" 'slot provenance' "one-slot masquerade rejection"
+  run "$repo" record "$rel" --outcome verified --source verifier-session:one >/dev/null || fail "one-slot bare verified stays legal"
 
   repo="$(make_repo slot-no-declaration)"; approve_master_for_state "$repo"; file="$(write_plan "$repo" 0001 '' '# Legacy implementation')"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel" implementation_resume
   if out="$(run "$repo" record "$rel" --outcome committing --slot c1 --source agent-session:x)"; then fail "slot on legacy plan" "$out"; fi
@@ -734,7 +791,7 @@ scenario_persistence_idempotency_decimal_and_ancestry() {
 
   repo="$(make_repo slot-ancestor)"; git -C "$repo" commit --allow-empty -qm seed; seed="$(git -C "$repo" rev-parse HEAD)"
   file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel"; a="$(slot_commit_cycle "$repo" "$rel" 0001 c1)"
-  run "$repo" record "$rel" --outcome verified --source verifier-session:ok >/dev/null || fail "ancestor plan verified"
+  run "$repo" record "$rel" --outcome verified --source verifier-session:ok --evidence "$(capture_extended "$repo" 0001)" >/dev/null || fail "ancestor plan verified"
   report="$(write_lifecycle_report "$repo" 0001)"; rrel="${report#"$repo"/}"; run "$repo" record "$rrel" --outcome approved --source agent-session:report >/dev/null; run "$repo" record "$rrel" --outcome committing --source agent-session:github >/dev/null
   git -C "$repo" reset --hard -q "$seed"; git -C "$repo" commit --allow-empty -qm dropped; b="$(git -C "$repo" rev-parse --short HEAD)"
   if out="$(run "$repo" record "$rrel" --outcome committed --source "commit:$b")"; then fail "dropped slot ancestry should reject" "$out"; fi
@@ -898,7 +955,7 @@ scenario_read_surfaces_cumulative_final() {
   run "$repo" record "$rel" --outcome committed --slot c2 --source "commit:$sha2" --evidence "$run2" >/dev/null
 
   printf 'slot three\n' >"$repo/f3"; git -C "$repo" add f3
-  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests >/dev/null || fail "final plan verified"
+  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$(capture_extended "$repo" 0001)" >/dev/null || fail "final plan verified"
   tree_pre="$(git -C "$repo" write-tree)"
   out="$TMP_ROOT/read-final-pre.diff"; rc="$(capture_cmd "$out" "$repo" diff 0001)"; assert_eq "$rc" 0 "pre-final cumulative diff"
   assert_contains "$(cat "$out")" '# seam 0001 — mid-loop (c2/c3 committed); cumulative diff (recorded slots + staged):' "pre-final cumulative header"
@@ -1038,7 +1095,7 @@ scenario_read_surfaces_missing_final() {
   git -C "$repo" commit --allow-empty -qm c1; sha1="$(git -C "$repo" rev-parse HEAD)"
   run "$repo" record "$rel" --outcome committed --slot c1 --source "commit:$sha1" --evidence "$run1" >/dev/null
   printf 'slot two\n' >"$repo/f2"; git -C "$repo" add f2
-  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests >/dev/null
+  run "$repo" record "$rel" --outcome verified --source verifier-session:slot-tests --evidence "$(capture_extended "$repo" 0001)" >/dev/null
   report="$(write_lifecycle_report "$repo" 0001)"; rrel="${report#"$repo"/}"
   run "$repo" record "$rrel" --outcome approved --source agent-session:report-review >/dev/null
   run "$repo" record "$rrel" --outcome committing --source agent-session:github >/dev/null
@@ -1074,6 +1131,7 @@ scenario_row_and_framing_negatives
 scenario_canonical_bytes
 scenario_legacy_and_non_plan
 scenario_guidance_help_and_options
+scenario_malformed_table_hint
 scenario_slot_happy_routing_and_separation
 scenario_fr15_gate_slotted
 scenario_capture_and_evidence_validation
