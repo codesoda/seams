@@ -75,9 +75,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   approval (intermediate slots are local-only). Shipped across prompts, config
   partials, and docs mirrors; exercised by a scripted end-to-end walk
   (`tests/seams-e2e-scenarios.sh`) driven by the commands `seams state` prints
-  for every lifecycle mutation — the walk also pins the known final-slot
-  guidance gap (no printed check at `implementation_resume`), which stays open
-  pending its follow-up seam.
+  for every lifecycle mutation and final-slot check. At `implementation_resume`
+  on a multi-slot seam, `seams state` prints the verifier-owned final-slot smoke
+  check and extended-pass template; `seams record` requires `--evidence` for the
+  multi-slot `verified` record and validates it (slot smoke captures are rejected;
+  non-slot `seams verify` captures and authorized e2e report paths stay bindable),
+  and the `seams verify --slot` closing hint is slot-position-aware.
 
 ### Changed
 - Artifact front matter is demoted to static identity/description metadata.
