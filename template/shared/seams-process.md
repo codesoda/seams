@@ -6,7 +6,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 ## Core Concepts
 
-**Seam**: Single logical reviewable commit. Not a feature or user story -- one commit understood and verified on its own.
+**Seam**: Single logical reviewable slice -- not a feature or user story. By default it lands as one commit understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
 
 **Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
@@ -14,7 +14,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes. Once approved it is committed on the base branch and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
 
 ## The Execution Loop
 
@@ -30,12 +30,12 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- code and tests per approved plan.
-7. **Run verification** -- smallest loop giving meaningful confidence.
+6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved slot list; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
+7. **Run verification** -- smallest loop giving meaningful confidence. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
 8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
-9. **Stage** only files in this seam.
-10. **Reviewer reviews the report** -- validates claims against the diff, checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why.
+9. **Stage** only files in this seam (multi-slot: the final slot's files).
+10. **Reviewer reviews the report** -- validates claims against the diff -- for a multi-slot seam, the cumulative diff: recorded slot commits plus the staged final slot -- checks scope, deferred cleanup, risk matrix.
+11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
 12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
@@ -60,7 +60,7 @@ Every session starts fresh. Catch up by reading in order:
 
 1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions, status).
+3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
 4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.
@@ -97,6 +97,8 @@ If the implementer realises mid-implementation the approved plan is wrong -- dif
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
+Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+
 ## Deferred Cleanup
 
 Brownfield work often needs temporary bridge code. Track every instance per the `// TODO @agent: CH-XXX` rule in **Quality Standards** ("Deferred Cleanup Accountability"). No temporary code without a named owner and removal plan.
@@ -109,6 +111,7 @@ A checklist item is complete only when:
 - Code implemented (if applicable).
 - Seam report written and reviewed (if code changed).
 - Verification run.
+- Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
 - Required PR, CI, and automated-review handoff is complete.
 - Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.

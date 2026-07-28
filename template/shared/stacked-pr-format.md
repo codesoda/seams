@@ -2,8 +2,9 @@
 
 How to title and describe seam PRs — especially **stacked** PRs (each PR merges
 into the one below it; the **base** merges into `main`). A PR maps to one or
-more seams — the smallest independently *mergeable* unit. Usually one seam =
-one PR (one commit); if a seam can't merge alone, group it with its
+more seams — the smallest independently *mergeable* unit. Usually one seam = one PR; its branch carries the seam's single commit or,
+for a multi-slot `commit_slots` seam, the recorded slot commits plus the
+final commit. If a seam can't merge alone, group it with its
 dependencies into one PR and title it with the range (`0001–0002
 (CH-001–CH-002)`). The **seam number** (`NNNN`, from `.seams/{issue}/NNNN-…`)
 is the canonical per-PR id; the `CH-id` is context.

@@ -1,0 +1,15 @@
+# Record audit — .seams/<issue>/0001-CH-002-slot-plan.md
+
+records: 3   ledger: .seams/<issue>/records/ledger.jsonl
+
+ 1. <ts>  plan_review:approved
+    role: seam-plan-reviewer     source: agent-session:slot-review
+    artifact digest: current
+
+ 2. <ts>  implementation:started
+    role: seam-implementer       source: agent-session:slot-implementer
+    artifact digest: current
+
+ 3. <ts>  implementation:verified
+    role: seam-verifier          source: verifier-session:legacy
+    artifact digest: current
