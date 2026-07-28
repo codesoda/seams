@@ -21,7 +21,7 @@ The reviewer reads:
 The reviewer reads:
 1. The seam report file.
 2. The corresponding seam plan (to understand what was intended).
-3. The staged diff (`git diff --cached`).
+3. The seam's reviewed diff — the staged diff (`git diff --cached`); on a multi-slot seam, the cumulative diff: every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state).
 4. The plan document.
 5. Prior seam plans and reports in sequence.
 
@@ -71,6 +71,7 @@ These apply to all reviews regardless of tier:
 - **Tier classification** -- is the tier correct for what this seam does?
 - **Deferred cleanup** -- are all `// TODO @agent: CH-XXX` markers present and valid?
 - **No fabrication** -- are verification results real, not guessed?
+- **Slot-evidence audit** (multi-slot seams) -- via `seams record --show` on the seam plan: every intermediate slot carries its two-phase `committing`/`committed` records, each `committed` binds `commit:<sha>` and a resolvable `seams verify` run-id as evidence, and each recorded `slot_row` snapshot still matches the plan's Planned Commits row.
 - **Bugatti coverage** -- did the seam consider bugatti? Were runs cited with run IDs and evidence paths?
 - **Ownership boundaries** -- responsibilities sit in the right layer (provider-specific derivations in backend/API read models not frontend; tenant scoping in repository/bootstrap primitives not ad hoc route SQL; identity semantics behind backend contracts not UI inference). Apply the repair-or-defer rule in the **Boundary Drift Rules**.
 

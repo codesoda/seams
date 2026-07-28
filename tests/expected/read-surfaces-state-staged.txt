@@ -1,0 +1,25 @@
+# SEAMS State
+
+## State
+phase:        seams_in_progress
+stage:        implementation_resume
+next_action:  Resume implementation, then run the seam verifier; the verifier records verified when checks pass.
+current_seam: 0001
+  title:   Slot plan 0001
+  tier:    1
+  status:  implementation_resume
+  plan:    .seams/<issue>/0001-CH-002-slot-plan.md
+  report:  (none yet)
+
+## Legal Records (the only mutations allowed right now)
+  seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome verified --source verifier-session:<verifier-session-id>
+      use when: verification passed for the implemented seam
+  seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome superseded --source agent-session:<coordinator-session-id>
+      use when: abandon this artifact (terminal)
+
+## Locations
+artifact_folder:  .seams/<issue>/
+master_plan:      docs/plans/master.md
+checkout:         <root>
+branch:           <branch>
+branch_prefix:    feat/<issue>-
