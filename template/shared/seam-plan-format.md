@@ -105,6 +105,8 @@ Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical
 cell form.
 
+Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded its row is **immutable**: the record persists a canonical `slot_row` snapshot and the CLI rejects further plan-side records while the current row disagrees with it -- restore the row verbatim or supersede the seam. A mid-loop amendment may reword only **unrecorded** slots, and `commit_slots` may not drop below recorded intermediate slots + 1; the edit stales approval and routes back to review, while recorded slot records survive re-approval.
+
 ### Proposed Plan Changes
 
 If this seam modifies the plan document itself:

@@ -97,6 +97,12 @@ the plan may raise a tier but never lower it without re-approval. If the
 eventual plan contradicts your boundary, the coordinator supersedes this scope
 and re-carves; never stretch a scope to fit a plan.
 
+If the outcome can land only as an ordered commit sequence, flag that shape in
+the scope body or `known_unknowns` and expect the plan to consider
+`commit_slots`; slot slicing is the planner's call. An outcome that
+needs more than 5 commits is too big for one seam, so carve it smaller — the cap bounds
+seams, not `CH-NNN` items.
+
 # Reference Material
 
 ## Context commands
