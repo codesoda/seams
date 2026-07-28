@@ -48,8 +48,10 @@ pre-define seams. Your top-level questions:
    tracked deferral per the **Boundary Drift Rules** — don't treat
    existing drift as harmless because the feature works without the fix.
 4. Are **Scope Areas** expressed as **outcomes, not seams**? Flag any area that
-   prescribes step-by-step implementation or hard-codes a seam breakdown — that
-   over-constrains dynamic seam-carving. Each area should have **verifiable**
+   prescribes step-by-step implementation, hard-codes a seam breakdown, or puts
+   commit slots or slot tables inside a scope area — that over-constrains dynamic
+   seam-carving. The 5-slot cap bounds seams, not CH items. Each area should have
+   **verifiable**
    acceptance criteria (not "works correctly"), an affected-area hint, be ordered
    foundational-first, prefer additive/independently-shippable units, and be
    decomposable into small, independently reviewable seams. Scope areas should
@@ -247,7 +249,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions, progress notes. Once approved it is committed on the base branch and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
 
 ## The Execution Loop
 
@@ -293,7 +295,7 @@ Every session starts fresh. Catch up by reading in order:
 
 1. Your role prompt and shared process docs.
 2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions, status).
+3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
 4. Existing seam plans and reports in `.seams/{issue}/`, in order.
 5. `git log` -- what's committed.
 6. `git status` -- what's staged or in progress.
@@ -427,8 +429,8 @@ project-specific guardrails relevant to this work from `AGENTS.md` and
 
 ## Definition of Done (applies to every seam)
 
-Global quality gates each seam must satisfy before commit (per-seam reviewer
-enforces). Beyond the universal bars in **Quality Standards** and the commands in
+Global quality gates each seam must satisfy before the final commit and any
+publication (per-seam reviewer enforces). Beyond the universal bars in **Quality Standards** and the commands in
 **Verification Policy**, note plan-specific gates here, e.g.:
 
 - Acceptance criteria for the slice met.
@@ -453,6 +455,7 @@ Dependency-ordered **outcomes** with stable IDs for traceability (seam reports
 cite these in `checklist_ids`). Each: an outcome with verifiable acceptance
 criteria and an affected-area hint. Prefer additive/independently-shippable
 outcomes (each could in principle land without breaking the system).
+Scope areas stay outcome-level: no `commit_slots` or Planned Commits tables in a master plan — slot slicing is per-seam planner work, and the 5-slot cap bounds seams, not CH items.
 
 - [ ] **CH-001 — {outcome}.** Acceptance: {verifiable criteria}. Likely touches:
   {areas/crates/files}. (Refs: FR-1, FR-2)
