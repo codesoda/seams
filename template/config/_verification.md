@@ -1,6 +1,6 @@
 # Verification Policy
 
-**The implementer never runs verification commands directly.** It returns the exact commands and which verifier should run them to the coordinator (ordinary unit/integration/sqlx/lint/build → `seam-verifier`; Bugatti/e2e → `seam-e2e-verifier`). The coordinator launches that verifier and routes its results back; the results go into the seam report.
+**The verifier owns gate-feeding verification.** The implementer returns the exact commands and which verifier runs them to the coordinator (ordinary unit/integration/sqlx/lint/build → `seam-verifier`; Bugatti/e2e → `seam-e2e-verifier`); the coordinator launches that verifier and routes the results back into the seam report. One carve-out on a multi-slot seam (`commit_slots: N > 1`): the implementer runs each intermediate slot's reviewed check itself with `seams verify --seam <id> --slot c<k>` — the CLI executes that slot's Planned Commits row command verbatim (`--slot` rejects a caller-supplied command), and the captured run-id is the required `--evidence` on the slot's `committed` record, validated at record time. Slot checks are commit-local smoke gates: they never satisfy the verifier-owned extended pass, whose `verified` on a multi-slot seam becomes legal only once all `N-1` intermediate slots are recorded (see the SEAMS Process slot lifecycle).
 
 Default to the smallest verification loop giving meaningful confidence for the seam.
 
@@ -82,6 +82,10 @@ cd agent-tests && bugatti test manager-invites-collaborators.test.toml
 - Integration tests for every code change (Rust `#[cfg(test)]` and `crates/*/tests/`).
 - Every non-trivial branch in new code must have at least one test exercising it. Untested defensive branches are untested behavior.
 - Bugatti E2E assertions for DB state after each user flow (canonical user rows, user_identities, user_orgs with user_identity_id, no duplicates).
+
+## Repair Re-Verification (FR-15)
+
+After a report-round implementation finding (`changes_requested --target implementation`), review outcomes are illegal until the verifier re-runs the extended pass and records a fresh digest-current `verified` with `--evidence <seams-verify-run-id>` on the seam report. The only progression record at that stage is that verifier-session `verified` (terminal `superseded` abandonment stays available, as at every pre-handoff stage); the fresh `verified` re-legalizes review (agent reviewer, then the Tier 3 human gate per **Approval Tiers**). Slot-level runs never substitute for this extended pass.
 
 ## Reporting
 

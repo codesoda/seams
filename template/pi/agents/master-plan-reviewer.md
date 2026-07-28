@@ -48,8 +48,10 @@ pre-define seams. Your top-level questions:
    tracked deferral per the **Boundary Drift Rules** — don't treat
    existing drift as harmless because the feature works without the fix.
 4. Are **Scope Areas** expressed as **outcomes, not seams**? Flag any area that
-   prescribes step-by-step implementation or hard-codes a seam breakdown — that
-   over-constrains dynamic seam-carving. Each area should have **verifiable**
+   prescribes step-by-step implementation, hard-codes a seam breakdown, or puts
+   commit slots or slot tables inside a scope area — that over-constrains dynamic
+   seam-carving. The 5-slot cap bounds seams, not CH items. Each area should have
+   **verifiable**
    acceptance criteria (not "works correctly"), an affected-area hint, be ordered
    foundational-first, prefer additive/independently-shippable units, and be
    decomposable into small, independently reviewable seams. Scope areas should

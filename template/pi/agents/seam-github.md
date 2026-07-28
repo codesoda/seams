@@ -47,18 +47,27 @@ for `<your-session-id>` use `$PI_SESSION_ID` if set, else
 
 1. `cd` to the worktree path the coordinator gave you (or current cwd).
 2. For an implementation seam, verify `git diff --cached --name-only` matches the
-   report's staged-files list. For `plan_only: true`, require no report and verify
-   the staged set contains only the configured master-plan document named by the
-   approved plan-only seam. Report any mismatch before committing.
+   report's staged-files list. On `commit_slots: N > 1`, that staged set is the
+   final slot only: verify it against the report's final-slot list and refuse to
+   commit while `seams state` shows unrecorded intermediate slots. Intermediate
+   slot commits belong to the implementer, never you. For `plan_only: true`,
+   require no report and verify the staged set contains only the configured
+   master-plan document named by the approved plan-only seam. Report any mismatch
+   before committing.
 3. Record commit intent (restart-safe, before creating the commit):
    `seams record <report-or-plan> --outcome committing --source agent-session:<your-session-id>`.
 4. Commit with the exact message from the body (explain the *why*).
-5. Capture the short SHA (`git rev-parse --short HEAD`) and record it immediately:
-   `seams record <report-or-plan> --outcome committed --source commit:<sha>`
-   (the CLI validates the SHA against the repository and HEAD). On a
-   reconcile after restart (`stage: commit_reconcile`), inspect HEAD/index first
-   and record the already-created commit instead of creating a duplicate.
+5. The approval commit is the final slot. Capture its short SHA (`git rev-parse
+   --short HEAD`) and record it immediately:
+   `seams record <report-or-plan> --outcome committed --source commit:<sha>`.
+   The CLI validates the SHA against the repository and HEAD and rejects the
+   record if any recorded slot SHA is not an ancestor of the final commit. If
+   slot history was rebased or dropped, stop and report it; do not repair history.
+   On a reconcile after restart (`stage: commit_reconcile`), inspect HEAD/index
+   first and record the already-created commit instead of creating a duplicate.
 6. Return `commit_done` with the SHA and branch.
+
+Nothing is pushed before report approval, regardless of recorded slot commits.
 
 ### Base PR (`base_pr_request`)
 
