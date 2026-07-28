@@ -207,6 +207,12 @@ ready_implementation_plan() {
   record "$repo" "$rel" --outcome verified --source verifier-session:ver-1
 }
 
+capture_repair() {
+  local repo="$1" id="${2:-0001}"
+  (cd "$repo" && "$SEAMS" verify --seam "$id" --label repair -- true 2>/dev/null) |
+    awk '/^run_id:/{print $2}'
+}
+
 scenario_verify_and_evidence() {
   local repo rel rid out code
   repo="$(make_repo verify-flow)"; approve_master "$repo"
@@ -651,10 +657,24 @@ scenario_report_flow() {
   record "$repo" "$rel" --outcome changes_requested --target implementation --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" implementation_revision "implementation target routes implementer"
   printf '\nUpdated after fix.\n' >>"$report"
-  assert_eq "$(state_field "$repo" stage)" report_review "revised report reopens review"
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "report edit alone no longer reopens review (FR-15)"
+  expect_record_fail "re-review blocked before repair verification" "$repo" "$rel" --outcome approved --source agent-session:rr-2
+  expect_record_fail "repair verified requires evidence" "$repo" "$rel" --outcome verified --source verifier-session:ver-2
+  local rid; rid="$(capture_repair "$repo")"
+  expect_record_fail "repair verified requires verifier source" "$repo" "$rel" --outcome verified --source agent-session:x --evidence "$rid"
+  record "$repo" "$rel" --outcome verified --source verifier-session:ver-2 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "fresh verified re-legalizes review"
+  out="$(tail -1 "$repo/.seams/report-flow/records/ledger.jsonl")"
+  assert_contains "$out" '"record":"implementation"' "repair verification ledger record"
+  assert_contains "$out" "\"evidence\":\".seams/report-flow/evidence/$rid.log\"" "repair verification evidence path"
+  assert_contains "$out" '"evidence_digest":"' "repair verification evidence digest"
+  assert_contains "$out" '"role":"seam-verifier"' "repair verification role"
   record "$repo" "$rel" --outcome changes_requested --target report --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" report_revision "report target routes reporter"
   printf '\nReport-only fix.\n' >>"$report"
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "in-round report edit re-stales the repair verification (FR-15)"
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:ver-3 --evidence "$rid"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" commit "approved report routes commit"
 
@@ -680,6 +700,10 @@ scenario_report_flow() {
   record "$repo" "$rel" --outcome changes_requested --target implementation --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" implementation_revision "post-commit review request wins"
   expect_record_fail "handoff with reopened review" "$repo" "$rel" --outcome complete --source pr:99
+  expect_record_fail "post-commit re-review blocked before verification" "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:ver-4 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "post-commit repair verified returns to review"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   expect_record_fail "handoff needs structured pr evidence" "$repo" "$rel" --outcome complete --source "all checks green"
   record "$repo" "$rel" --outcome complete --source pr:https://github.com/acme/x/pull/99
@@ -693,13 +717,17 @@ scenario_report_flow() {
   out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "progress marks post-handoff rework"
   out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
   assert_contains "$out" 'reopened:' "info surfaces the post-handoff reopen"
+  expect_record_fail "shipped re-review blocked before verification" "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:ver-5 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "shipped repair verified returns to review"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   record "$repo" "$rel" --outcome complete --source pr:99
 
   # Post-handoff HUMAN rework: a gh:-sourced PR review reopens the shipped seam
   # as a post_handoff_review record attributed to a human — previously this
   # rework had no record type and was invisible to progress.
-  out="$(record_out "$repo" "$rel" --outcome verified --source agent-session:x || true)"
+  out="$(record_out "$repo" "$rel" --outcome started --source agent-session:x || true)"
   assert_contains "$out" 'gh:<pr-review-url>' "complete stage offers the human post-handoff record"
   record "$repo" "$rel" --outcome changes_requested --target implementation \
     --source gh:https://github.com/acme/x/pull/99#pullrequestreview-7 --details 'human: retry loop drops the last attempt'
@@ -708,6 +736,10 @@ scenario_report_flow() {
   assert_contains "$out" '"record":"post_handoff_review"' "ledger stores the post-handoff record type"
   assert_contains "$out" '"role":"human"' "post-handoff review is attributed to the human"
   out="$(progress "$repo")"; assert_contains "$out" '(reopened post-handoff)' "human rework is visible in progress"
+  expect_record_fail "human post-handoff re-review blocked before verification" "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:ver-6 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "human post-handoff repair verified returns to review"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   record "$repo" "$rel" --outcome complete --source pr:99
   (cd "$repo" && "$SEAMS" set done true >/dev/null)
@@ -728,6 +760,153 @@ scenario_report_flow() {
   record "$repo" "$rel" --outcome approved --source agent-session:rr-3
   record "$repo" "$rel" --outcome approved --source discuss-session:disc-10
   assert_eq "$(state_field "$repo" stage)" commit "T3 human approval unlocks commit"
+}
+
+scenario_fr15_repair_reverification() {
+  local repo plan report rel prel out rid rid2 ledger n before after commit_sha
+
+  # Tier 1: the blocked stage advertises only fresh verified (+ evidence) and supersede.
+  repo="$(make_repo fr15-gate)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1)"; prel=".seams/fr15-gate/0001-CH-001-scenario-plan.md"
+  ready_implementation_plan "$repo" "$prel" 1
+  report="$(write_report "$repo" 0001 1)"; rel=".seams/fr15-gate/0001-CH-001-scenario-report.md"
+  ledger="$repo/.seams/fr15-gate/records/ledger.jsonl"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source agent-session:rr-1 --details 'impl finding r1'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "FR-15 round 1 blocks review"
+  expect_record_fail "blocked approved" "$repo" "$rel" --outcome approved --source agent-session:rr-2
+  expect_record_fail "blocked approved_with_notes" "$repo" "$rel" --outcome approved_with_notes \
+    --source agent-session:rr-2 --details 'notes for the next stage'
+  expect_record_fail "blocked implementation finding retry" "$repo" "$rel" --outcome changes_requested \
+    --target implementation --source agent-session:rr-2 --details 'second impl finding while blocked'
+  expect_record_fail "blocked report finding" "$repo" "$rel" --outcome changes_requested \
+    --target report --source agent-session:rr-2 --details 'report wording nit'
+  out="$(record_out "$repo" "$rel" --outcome approved --source agent-session:rr-2 || true)"
+  assert_eq "$(grep -c '^  seams record ' <<<"$out")" 2 "blocked stage exact legal record count"
+  grep -Fxq "  seams record $rel --outcome verified --source verifier-session:<verifier-session-id> --evidence <seams-verify-run-id>" <<<"$out" \
+    || fail "blocked stage missing exact repair verification command"
+  grep -Fxq "  seams record $rel --outcome superseded --source agent-session:<coordinator-session-id>" <<<"$out" \
+    || fail "blocked stage missing exact supersede command"
+  assert_contains "$(state_out "$repo")" 'records a fresh verified with --evidence on the report' "FR-15 next action"
+
+  # Round 2 must append both a new finding and a new verified fact even though
+  # the round-1 report digest and implementation fact remain current.
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:v1 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "round 1 fresh verification opens review"
+  n="$(wc -l <"$ledger" | tr -d ' ')"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source agent-session:rr-3 --details 'impl finding r2'
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$((n + 1))" "round 2 finding appends"
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "round 2 reopens verification gate"
+  n="$(wc -l <"$ledger" | tr -d ' ')"; rid2="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:v2 --evidence "$rid2"
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$((n + 1))" "round 2 verification appends"
+  assert_eq "$(state_field "$repo" stage)" report_review "round 2 verification returns to review"
+
+  # A genuinely new report finding appends during the fresh phase; its exact
+  # retry remains the ordinary restart-safe no-op because no replay fact changes.
+  n="$(wc -l <"$ledger" | tr -d ' ')"
+  record "$repo" "$rel" --outcome changes_requested --target report \
+    --source agent-session:rr-nop --details 'wording nit'
+  assert_eq "$(state_field "$repo" stage)" report_revision "fresh-phase report finding routes reporter"
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$((n + 1))" "new fresh-phase report finding appends"
+  n="$(wc -l <"$ledger" | tr -d ' ')"
+  out="$(record_out "$repo" "$rel" --outcome changes_requested --target report \
+    --source agent-session:rr-nop --details 'wording nit')"
+  assert_contains "$out" 'already recorded' "fresh-phase exact report finding retry no-ops"
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$n" "fresh-phase exact retry leaves ledger unchanged"
+
+  # Tier 3 human-triggered repair always restarts the full reviewer→human chain.
+  repo="$(make_repo fr15-tier-three)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 3)"; prel=".seams/fr15-tier-three/0001-CH-001-scenario-plan.md"
+  ready_implementation_plan "$repo" "$prel" 3
+  report="$(write_report "$repo" 0001 3)"; rel=".seams/fr15-tier-three/0001-CH-001-scenario-report.md"
+  ledger="$repo/.seams/fr15-tier-three/records/ledger.jsonl"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-t3
+  assert_eq "$(state_field "$repo" stage)" report_human_review "Tier 3 reaches initial human gate"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source discuss-session:d1 --details 'human impl finding'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "human implementation finding blocks review"
+  expect_record_fail "stale prior reviewer approval cannot bypass repair gate" "$repo" "$rel" \
+    --outcome approved --source agent-session:rr-t3
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:t3-v1 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "human-triggered repair returns to fresh reviewer"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-t4
+  assert_eq "$(state_field "$repo" stage)" report_human_review "fresh reviewer retirement re-gates human"
+  n="$(wc -l <"$ledger" | tr -d ' ')"
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source discuss-session:d2 --details 'human finding r2'
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$((n + 1))" "second human implementation finding appends"
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "second human finding reopens gate"
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:t3-v2 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "second human repair returns to reviewer"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-t5
+  assert_eq "$(state_field "$repo" stage)" report_human_review "second fresh reviewer approval reaches human"
+  record "$repo" "$rel" --outcome approved --source discuss-session:d3
+  assert_eq "$(state_field "$repo" stage)" commit "second fresh human approval reaches commit"
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-t3
+  commit_sha="$(checkpoint_commit "$repo" 'fr15 tier 3')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  assert_eq "$(state_field "$repo" stage)" handoff "Tier 3 repair commit reaches handoff"
+
+  # Retirement prevents later report-only edits from spuriously re-firing FR-15.
+  record "$repo" "$rel" --outcome changes_requested --target report \
+    --source agent-session:rr-t6 --details 'report wording only'
+  assert_eq "$(state_field "$repo" stage)" report_revision "retired repair permits report-only revision"
+  printf '\nLater report wording fix.\n' >>"$report"
+  assert_eq "$(state_field "$repo" stage)" report_review "retired repair ignores stale verification"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-t7
+  assert_eq "$(state_field "$repo" stage)" report_human_review "later report edit re-gates human"
+  record "$repo" "$rel" --outcome approved --source discuss-session:d4
+  assert_eq "$(state_field "$repo" stage)" handoff "later report-only round returns to handoff"
+
+  # Reviewer-triggered repair after a prior human approval must clear that old
+  # human fact when the fresh reviewer approval retires the repair round.
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source agent-session:rr-t8 --details 'reviewer impl finding after human approval'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "reviewer repair after human approval blocks"
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:t3-v3 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "reviewer-triggered repair returns to reviewer"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-t9
+  assert_eq "$(state_field "$repo" stage)" report_human_review "fresh retirement invalidates prior human approval"
+  n="$(wc -l <"$ledger" | tr -d ' ')"
+  record "$repo" "$rel" --outcome approved --source discuss-session:d5
+  assert_eq "$(wc -l <"$ledger" | tr -d ' ')" "$((n + 1))" "fresh human approval appends after reset"
+  assert_eq "$(state_field "$repo" stage)" handoff "fresh human approval returns repaired seam to handoff"
+
+  # Both reviewer approval outcomes retire an open fresh round.
+  repo="$TMP_ROOT/fr15-gate"; rel=".seams/fr15-gate/0001-CH-001-scenario-report.md"
+  report="$repo/$rel"; ledger="$repo/.seams/fr15-gate/records/ledger.jsonl"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-1
+  assert_eq "$(state_field "$repo" stage)" commit "approved retires repair round"
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  commit_sha="$(checkpoint_commit "$repo" 'fr15 tier 1')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  assert_eq "$(state_field "$repo" stage)" handoff "approved retirement commits before report follow-up"
+  record "$repo" "$rel" --outcome changes_requested --target report \
+    --source agent-session:rr-4 --details 'report wording'
+  assert_eq "$(state_field "$repo" stage)" report_revision "approved retirement keeps report follow-up out of FR-15"
+  printf '\nRetired-round report fix.\n' >>"$report"
+  assert_eq "$(state_field "$repo" stage)" report_review "retired-round edit returns to review"
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-4
+  assert_eq "$(state_field "$repo" stage)" handoff "post-commit report approval returns to handoff"
+
+  record "$repo" "$rel" --outcome changes_requested --target implementation \
+    --source agent-session:rr-5 --details 'post-commit impl finding'
+  assert_eq "$(state_field "$repo" stage)" implementation_revision "approved_with_notes path opens FR-15"
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$rel" --outcome verified --source verifier-session:v3 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "approved_with_notes path reaches review"
+  record "$repo" "$rel" --outcome approved_with_notes --source agent-session:rr-5 \
+    --details 'notes bind the github stage'
+  assert_eq "$(state_field "$repo" stage)" handoff "approved_with_notes retires repair round"
+  record "$repo" "$rel" --outcome changes_requested --target report \
+    --source agent-session:rr-6 --details 'more wording'
+  assert_eq "$(state_field "$repo" stage)" report_revision "approved_with_notes retirement keeps report follow-up out of FR-15"
 }
 
 scenario_plan_only() {
@@ -1042,6 +1221,7 @@ scenario_invalid_inputs
 scenario_set_plan_ordering
 scenario_plan_gates_and_implementation
 scenario_report_flow
+scenario_fr15_repair_reverification
 scenario_plan_only
 scenario_matter_check
 scenario_handoff_pr_binding

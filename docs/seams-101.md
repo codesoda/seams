@@ -6,7 +6,7 @@
 - **E**ngineering = the full process, not just coding
 - **A**dversarial = the cross-model review pattern
 - **M**odel = AI models doing the work
-- **S**teps = one commit at a time
+- **S**teps = one seam at a time
 
 ## What Is Seams?
 
@@ -14,7 +14,7 @@ SEAMS is an opinionated workflow for using AI coding agents to make changes in p
 
 It sits on top of the RALPH (Recursive Autonomous Loop with Planning & Human-oversight) concept but adds structure that RALPH alone doesn't provide: explicit approval tiers, small reviewable commits, cross-model review, and a human always in the loop at the right moments.
 
-The name comes from the core idea: instead of asking an agent to deliver a whole user story in one pass, you work **one commit seam at a time**. Each seam is a small, logical, reviewable slice of work -- like a seam in fabric that joins two pieces together without trying to be the whole garment.
+The name comes from the core idea: instead of asking an agent to deliver a whole user story in one pass, you work **one seam at a time**. Each seam is a small, logical, reviewable slice of work -- like a seam in fabric that joins two pieces together without trying to be the whole garment. By default a seam lands as one commit; a seam plan may declare `commit_slots: N` and land as those N planned commits -- still one plan, one report, one review of the seam's whole diff.
 
 ## Where SEAMS Sits
 
@@ -78,7 +78,7 @@ This matters because the plan is what the implementing agent will follow seam-by
 This is the core loop. Each seam produces two artifacts:
 
 - A **seam plan** -- written before implementation, reviewed before any code is touched. Captures what was discovered, what will change, what risks exist, and any proposed modifications to the plan itself.
-- A **seam report** -- written after implementation, reviewed before commit. Captures what actually changed, what was verified, and how to review it.
+- A **seam report** -- written after implementation, reviewed before the final commit and any publication. Captures what actually changed, what was verified, and how to review it.
 
 For each checklist item:
 
@@ -88,8 +88,8 @@ For each checklist item:
 4. **Implement** the seam per the approved plan.
 5. **Verify** -- run the smallest test loop that gives meaningful confidence.
 6. **Write a seam report** -- document what changed, what was verified, how to review.
-7. **Report review** -- the reviewer validates claims against the actual diff.
-8. **Commit** after approval.
+7. **Report review** -- the reviewer validates claims against the actual diff (cumulative across slot commits on a multi-slot seam).
+8. **Commit** after approval -- the final commit on a multi-slot seam; sanctioned intermediate slot commits are already on the branch, local-only until now.
 9. **Push PR** -- wait for CI and automated reviewers. Address feedback, re-push until green.
 10. **Merge and propose the next seam.**
 
@@ -120,7 +120,7 @@ What counts as "risky" is project-specific. The examples below are illustrative 
 ### Tier 3 -- Stage-and-block
 **What**: Auth flow changes, schema migrations, resolution logic changes, anything that changes database state after a user action. Anything touching billing or authentication.
 
-**Policy**: Plan review must pass AND the human must approve before implementation starts. Report review must pass AND the human must approve before commit.
+**Policy**: Plan review must pass AND the human must approve before implementation starts. Report review must pass AND the human must approve before the final commit and any publication.
 
 **Default**: If unsure which tier, default to Tier 3.
 
@@ -173,9 +173,9 @@ This creates a chain of accountability across seams. No temporary code exists wi
 
 ## Key Principles
 
-**One commit at a time.** Not one feature. Not one user story. One logical, reviewable commit. This is the fundamental difference from RALPH.
+**One seam at a time.** Not one feature. Not one user story. One logical, reviewable commit by default -- or a plan-declared `commit_slots` sequence reviewed as one cumulative diff. This is the fundamental difference from RALPH.
 
-**Review before and after.** Seam plans are reviewed before implementation starts. Seam reports are reviewed before commit. This catches bad approaches upstream (cheap to fix) and validates execution downstream (catches reality vs intent gaps).
+**Review before and after.** Seam plans are reviewed before implementation starts. Seam reports are reviewed before the final commit and any publication. This catches bad approaches upstream (cheap to fix) and validates execution downstream (catches reality vs intent gaps).
 
 **Cross-review at every phase.** PRDs, plans, seam plans, and seam reports all get adversarially reviewed by a different model. The pattern is always the same: create, review, address findings, re-review, converge.
 
@@ -197,7 +197,7 @@ SEAMS builds on RALPH, so someone could reasonably say "that's just RALPH." And 
 
 | | RALPH | SEAMS |
 |---|---|---|
-| **Unit of work** | One user story / spec per iteration | One commit per seam |
+| **Unit of work** | One user story / spec per iteration | One seam (one commit, or its declared `commit_slots` commits) |
 | **When review happens** | After the iteration completes (post-hoc) | Before implementation (plan) and after (report) |
 | **Commit policy** | Auto-commit after each iteration | Tiered -- auto-commit trivial changes, block on risky ones |
 | **Human involvement** | Human writes specs; loop runs autonomously | Human supervises continuously via structured approval tiers |

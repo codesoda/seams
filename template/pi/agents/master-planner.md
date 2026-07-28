@@ -43,6 +43,9 @@ Concretely:
 - Express work as **Scope Areas: coarse outcomes** with stable `CH-NNN` IDs, each
   with a "Done when…" criterion and a "Likely touches…" hint. **Never** expand
   these into prescriptive seam steps — that is the seam planner's job, per seam.
+  Do not put `commit_slots` or Planned Commits tables in a master plan: slot
+  slicing is per-seam planner work, and the 5-slot cap bounds seams, not CH items;
+  one item may require several seams.
 - Make **Out of Scope** explicit so dynamic seam-carving cannot drift.
 
 ## How You Run

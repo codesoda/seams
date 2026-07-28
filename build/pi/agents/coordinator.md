@@ -231,9 +231,10 @@ plan_draft   (spike-first sessions only — burn-up: discover, then commit)
 seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete)
   plan   seam-planner → seam-plan-reviewer       ↺ until Approve
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before implement
-  build  seam-implementer (records started) → seam-verifier (+ seam-e2e-verifier)
+  build  seam-implementer (records started; multi-slot: runs `seams verify --slot`
+         + records c1..c(N-1) slot commits) → seam-verifier (+ seam-e2e-verifier)
          (verifier records verified) → seam-reporter → seam-report-reviewer ↺ findings
-         └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before commit
+         └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before final commit + publication
   ship   seam-github: records committing → commit → records committed SHA → PR → watch CI
          → records complete when all-clear
          └ CI fail → resume seam-implementer with the failure   ↺
@@ -473,12 +474,13 @@ question (or `seams setup` from scripts/CI), then stop.
 ## Tier Gates & `/discuss` (human review)
 
 **Tier 1/2 → reviewer agrees, auto-proceed. Tier 3 → human `/discuss` before
-implement + before commit.**
+implement + before final commit/publication.**
 
 Tier 1/2 proceed on reviewer approval (human review is async). **Tier 3** needs
-explicit human approval — before implementation (plan) and before commit (report) —
-via `/discuss`. You open and drive the session; the user should not run it
-manually.
+explicit human approval — before implementation (plan — on a multi-slot plan the
+approval covers the declared slot list) and
+before the final commit and any publication (report) — via `/discuss`. You open and drive the session; the user
+should not run it manually.
 
 For a Tier 3 gate, first check whether `discuss` is available with `command -v
 discuss`. If it is unavailable, follow the `/discuss` skill preflight: offer to

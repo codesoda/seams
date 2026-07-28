@@ -1139,7 +1139,7 @@ artifact_lifecycle() {
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
   LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
-  LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST=""
+  LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST="" LC_REPAIR=0 LC_REPAIR_FRESH=0
   if [[ -f "$root/$rel" ]]; then
     if [[ "$_DIG_PATH" == "$root/$rel" && -n "$_DIG_VAL" ]]; then LC_CUR_DIGEST="$_DIG_VAL"
     else
@@ -1158,20 +1158,28 @@ artifact_lifecycle() {
       approved|approved_with_notes)
         case "$record" in
           *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
-          *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="" ;;
+          *)
+            if [[ "$LC_REPAIR" == 1 && "$LC_REPAIR_FRESH" == 1 ]]; then
+              LC_HUMAN=""; LC_HUMAN_DIGEST=""; LC_HUMAN_TARGET=""
+            fi
+            LC_REPAIR=0
+            LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="" ;;
         esac ;;
       changes_requested)
         case "$record" in
           *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target" ;;
           *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target" ;;
         esac
+        [[ "$target" == "implementation" ]] && { LC_REPAIR=1; LC_REPAIR_FRESH=0; }
         # A change requested against a completed handoff reopens a SHIPPED seam
         # — remember that durably so progress/info can show the rework as
         # post-handoff instead of silently re-listing the seam as in flight.
         [[ "$LC_HANDOFF" == "complete" ]] && LC_REOPENED=1
         LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
       failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
-      started|verified|recorded) LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest" ;;
+      started|verified|recorded)
+        LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest"
+        [[ "$outcome" == verified ]] && LC_REPAIR_FRESH=1 ;;
       committing)
         if [[ -n "$slot" ]]; then LC_SLOT_INTENT="$slot"; LC_SLOT_INTENT_DIGEST="$digest"
         else LC_COMMITTING_DIGEST="$digest"; fi ;;
@@ -1197,6 +1205,7 @@ lc_human_changes_current()   { [[ "$LC_HUMAN" == changes_requested ]] && lc_curr
 lc_human_blocked_current()   { [[ "$LC_HUMAN" == failed || "$LC_HUMAN" == cancelled ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
 lc_impl_started_current()    { [[ "$LC_IMPL" == started ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
 lc_impl_verified_current()   { [[ "$LC_IMPL" == verified ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
+lc_repair_blocked()          { [[ "$LC_REPAIR" == 1 ]] || return 1; [[ "$LC_REPAIR_FRESH" == 0 ]] || ! lc_impl_verified_current; }
 lc_committing_current()      { lc_current "x" "$LC_COMMITTING_DIGEST"; }
 lc_slot_count() { local entry n=0; for entry in $LC_SLOTS; do n=$((n + 1)); done; printf '%s' "$n"; }
 lc_slot_recorded() { local wanted="$1" entry; for entry in $LC_SLOTS; do [[ "$entry" == "$wanted="* ]] && return 0; done; return 1; }
@@ -1361,6 +1370,33 @@ slot_committed_rows() {
   return 0
 }
 
+# Display label for the slot loop stages; empty otherwise (legacy surfaces
+# then render exactly the raw stage token — byte-compat by construction).
+slot_stage_label() {
+  case "$STAGE" in
+    slot_commit)           printf 'implementing (c%s/c%s committed)' "$SLOT_DONE" "$SLOT_TOTAL" ;;
+    slot_commit_reconcile) printf 'implementing (c%s/c%s committed; %s intent pending)' "$SLOT_DONE" "$SLOT_TOTAL" "$SLOT_NEXT" ;;
+    implementation_resume)
+      if [[ -n "$SLOT_TOTAL" ]]; then printf 'implementing (c%s/c%s committed; final slot %s pending)' "$SLOT_DONE" "$SLOT_TOTAL" "$SLOT_NEXT"; fi ;;
+  esac
+}
+
+# Evidence path from a slot's committed record ('' if none). Display-only and
+# deliberately independent of lifecycle reduction.
+slot_evidence_ref() {
+  local root="$1" rel="$2" slot="$3" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  ART="$rel" SLOT="$slot" yq ea -p json -oy -r \
+    '[.] | map(select(.artifact == strenv(ART) and .outcome == "committed" and (.slot // "") == strenv(SLOT))) | (.[0].evidence // "")' \
+    "$lf" 2>/dev/null || true
+}
+
+# slot_row_print <indent> <canonical row TSV>: labeled snapshot sublines.
+slot_row_print() {
+  printf '%s' "$2" | awk -F '\t' -v ind="$1" \
+    '{ printf "%sscope:        %s\n%sfiles:        %s\n%sverification: %s\n", ind, $2, ind, $3, ind, $4 }'
+}
+
 slot_snapshot_findings() {
   local root="$1" rel="$2" plan_file="$3" slots_n="$4" table="" slot sha current snapshot count=0
   if table="$(plan_slot_table "$plan_file")"; then :; else table=""; fi
@@ -1432,6 +1468,38 @@ slot_evidence_findings() {
   return 0
 }
 
+verified_evidence_findings() {
+  local snapshot="$1" expected_seam="$2"
+  local prefix first raw good exit_value seam_value malformed=0
+  if grep -Eq '^# (slot|slot_row_hash):' "$snapshot" 2>/dev/null; then
+    printf 'evidence carries slot provenance (made with --slot) — slot smoke runs never satisfy the verifier-owned extended pass; re-run seams verify --seam %s -- <command>\n' "$expected_seam"
+    return 0
+  fi
+
+  first="$(sed -n '1p' "$snapshot" 2>/dev/null || true)"
+  [[ "$first" == '# seams verify' ]] || return 0
+  if ! grep -q '^# ---$' "$snapshot" 2>/dev/null; then
+    printf "%s\n" "evidence claims capture form but is truncated (no '# ---' delimiter)"
+    return 0
+  fi
+  prefix="$(awk '/^# ---$/{found=1; exit} {print} END{exit !found}' "$snapshot" 2>/dev/null || true)"
+
+  raw="$(grep -Ec '^# exit:' <<<"$prefix" || true)"
+  good="$(grep -Ec '^# exit:[[:space:]]+[0-9]+ \([0-9]+s\)$' <<<"$prefix" || true)"
+  if [[ "$raw" != 1 || "$good" != 1 ]]; then printf "%s\n" "evidence capture header is malformed (expected exactly one well-formed '# exit:' line)"; malformed=1
+  else exit_value="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' <<<"$prefix")"; fi
+
+  raw="$(grep -Ec '^# seam:' <<<"$prefix" || true)"
+  good="$(grep -Ec '^# seam:[[:space:]]+[0-9]{4}$' <<<"$prefix" || true)"
+  if [[ "$raw" != 1 || "$good" != 1 ]]; then printf "%s\n" "evidence capture header is malformed (expected exactly one well-formed '# seam:' line)"; malformed=1
+  else seam_value="$(sed -n 's/^# seam:[[:space:]]*\([0-9][0-9][0-9][0-9]\)$/\1/p' <<<"$prefix")"; fi
+
+  [[ "$malformed" == 0 ]] || return 0
+  [[ "$exit_value" == 0 ]] || printf 'evidence capture records exit %s, not 0\n' "$exit_value"
+  [[ "$seam_value" == "$expected_seam" ]] || printf 'evidence capture is for seam %s, not %s\n' "$seam_value" "$expected_seam"
+  return 0
+}
+
 EV_ABS="" EV_SNAP="" EV_SNAP_DIGEST=""
 slot_evidence_pin() {
   local root="$1" token="$2"
@@ -1453,7 +1521,7 @@ slot_evidence_adopt() {
     cp "$EV_SNAP" "$evdir/$adopted" || return 1
     EV_ABS="$canon_evdir/$adopted"
   elif [[ "$(sha256_file "$EV_ABS" 2>/dev/null || true)" != "$EV_SNAP_DIGEST" ]]; then
-    printf 'evidence file changed between validation and recording — re-run seams verify --slot %s\n' "${slot_opt:-c?}"
+    printf 'evidence file changed between validation and recording — re-run seams verify%s\n' "${slot_opt:+ --slot $slot_opt}"
     return 1
   fi
   evidence="${EV_ABS#"$canonical_root"/}"
@@ -1611,7 +1679,7 @@ artifact_stage() {
   ART_REQ_HUMAN=0
   if [[ "$ART_KIND" == "master_plan" ]]; then ART_REQ_HUMAN=1
   elif [[ "$ART_TIER" == "3" || "$FM_requires_human_approval" == "true" ]]; then ART_REQ_HUMAN=1; fi
-  RELATED_PLAN_REL=""; RELATED_REPORT_REL=""; SLOT_NEXT=""; SLOT_BLOCK_FINDINGS=""
+  RELATED_PLAN_REL=""; RELATED_REPORT_REL=""; SLOT_NEXT=""; SLOT_DONE=""; SLOT_TOTAL=""; SLOT_BLOCK_FINDINGS=""
   if [[ "$ART_KIND" == "seam_plan" && -n "$seam_id" && -n "$dir" ]]; then
     rfile="$(seam_report_file "$dir" "$seam_id")"
     if [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}"; then RELATED_REPORT_REL="${rfile#"$root"/}"; fi
@@ -1661,9 +1729,13 @@ artifact_stage() {
         if lc_impl_verified_current; then STAGE=report_write
         elif lc_impl_started_current; then
           if (( slots_n > 1 )) && (( $(lc_slot_count) < slots_n - 1 )); then
+            SLOT_DONE="$(lc_slot_count)"; SLOT_TOTAL="$slots_n"
             if lc_slot_intent_current; then STAGE=slot_commit_reconcile; SLOT_NEXT="$LC_SLOT_INTENT"
             else STAGE=slot_commit; SLOT_NEXT="c$(( $(lc_slot_count) + 1 ))"; fi
-          else STAGE=implementation_resume; fi
+          else
+            if (( slots_n > 1 )); then SLOT_DONE="$(lc_slot_count)"; SLOT_TOTAL="$slots_n"; SLOT_NEXT="c$slots_n"; fi
+            STAGE=implementation_resume
+          fi
         else STAGE=implementation; fi
       fi ;;
     seam_report)
@@ -1677,14 +1749,13 @@ artifact_stage() {
         else STAGE=research_open; fi
       elif [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
       elif [[ "$report_ok" != 1 ]]; then STAGE=report_blocked
-      elif ! lc_review_approved_current; then
-        if lc_review_changes_current; then
-          if [[ "$LC_REVIEW_TARGET" == "implementation" ]]; then STAGE=implementation_revision; else STAGE=report_revision; fi
+      elif lc_repair_blocked; then STAGE=implementation_revision
+      elif [[ "$LC_REPAIR" == 1 ]] || ! lc_review_approved_current; then
+        if lc_review_changes_current && [[ "$LC_REVIEW_TARGET" != "implementation" ]]; then STAGE=report_revision
         else STAGE=report_review; fi
       elif [[ "$ART_REQ_HUMAN" == 1 ]] && ! lc_human_approved_current; then
         if lc_human_blocked_current; then STAGE=report_human_blocked
-        elif lc_human_changes_current; then
-          if [[ "$LC_HUMAN_TARGET" == "implementation" ]]; then STAGE=implementation_revision; else STAGE=report_revision; fi
+        elif lc_human_changes_current && [[ "$LC_HUMAN_TARGET" != "implementation" ]]; then STAGE=report_revision
         else STAGE=report_human_review; fi
       elif [[ -z "$LC_COMMIT_SHA" ]]; then
         if lc_committing_current; then STAGE=commit_reconcile; else STAGE=commit; fi
@@ -1718,11 +1789,14 @@ legal_records() {
       printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested||agent-session:<reviewer-session-id>|the reviewer requires another revision\n' "$rev_rec"
       ;;
-    report_review|report_revision|implementation_revision)
+    report_review|report_revision)
       printf '%s|approved||agent-session:<reviewer-session-id>|the report reviewer approves the report as-is\n' "$rev_rec"
       printf '%s|approved_with_notes||agent-session:<reviewer-session-id>|approves; the notes bind the NEXT stage, never edits to this artifact (artifact edits need changes_requested)\n' "$rev_rec"
       printf '%s|changes_requested|implementation|agent-session:<reviewer-session-id>|a code/test/behavior fix is required; reopens implementation\n' "$rev_rec"
       printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|only the report document needs revision\n' "$rev_rec"
+      ;;
+    implementation_revision)
+      printf 'implementation|verified||verifier-session:<verifier-session-id>|the repair is re-verified: a fresh digest-current verified on the report re-legalizes review (requires --evidence <seams-verify-run-id>) (FR-15)\n'
       ;;
     master_plan_human_review|master_plan_human_blocked|plan_human_review|plan_human_blocked)
       printf '%s|approved||discuss-session:<completed-session-id>|the completed /discuss session verdict is approved\n' "$hum_rec"
@@ -1753,7 +1827,11 @@ legal_records() {
       printf 'slot_commit|committed||commit:<sha>|slot %s intent is pending: inspect HEAD and record the already-created slot commit (requires --evidence <seams-verify-run-id>)\n' "${SLOT_NEXT:-c?}"
       ;;
     implementation_resume)
-      printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
+      if [[ -n "$SLOT_TOTAL" ]]; then
+        printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed; bind the non-slot extended-pass run-id with --evidence (slot smoke captures are rejected)\n'
+      else
+        printf 'implementation|verified||verifier-session:<verifier-session-id>|verification passed for the implemented seam\n'
+      fi
       ;;
     apply_plan_update)
       printf 'implementation|verified||agent-session:<planner-session-id>|the reviewed plan-only update has been applied and checked\n'
@@ -1834,8 +1912,9 @@ print_legal_records() {
         "$rel" "$outcome" "${SLOT_NEXT:-c?}" "${target:+ --target $target}" "$src" \
         "$([[ "$outcome" == committed ]] && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
     else
-      printf '  seams record %s --outcome %s%s --source %s%s\n      use when: %s\n' \
-        "$rel" "$outcome" "${target:+ --target $target}" "$src" "$det" "$use"
+      printf '  seams record %s --outcome %s%s --source %s%s%s\n      use when: %s\n' \
+        "$rel" "$outcome" "${target:+ --target $target}" "$src" \
+        "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
     fi
   done < <(legal_records "$stage" "$kind")
   [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
@@ -1891,7 +1970,7 @@ cmd_record_show() {
   n="$(printf '%s' "$recs" | yq -p json 'length' 2>/dev/null || printf 0)"
   printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
   [[ "$n" -eq 0 ]] && return 0
-  local ts record role outcome target source sha digest evidence evdigest details dstate estate dl
+  local ts record role outcome target source sha digest evidence evdigest details slot slot_row dstate estate
   for ((i=0; i<n; i++)); do
     ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
     record="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].record // \"\"")"
@@ -1904,9 +1983,11 @@ cmd_record_show() {
     evidence="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence // \"\"")"
     evdigest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence_digest // \"\"")"
     details="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].details // \"\" | length")"
+    slot="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].slot // \"\"")"
+    slot_row="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].slot_row // \"\"")"
     dstate="stale (artifact edited since)"
     [[ -n "$digest" && "$digest" == "$cur" ]] && dstate="current"
-    printf '\n%2d. %s  %s:%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}"
+    printf '\n%2d. %s  %s:%s%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}" "${slot:+ (slot: $slot)}"
     printf '    role: %-22s source: %s\n' "$role" "$source"
     printf '    artifact digest: %s\n' "$dstate"
     [[ -n "$sha" && "$sha" != "null" ]] && printf '    bound sha: %s\n' "$sha"
@@ -1917,6 +1998,10 @@ cmd_record_show() {
       printf '    evidence: %s — %s\n' "$evidence" "$estate"
     fi
     [[ -n "$details" && "$details" != "0" ]] && printf '    details: %s chars (read them with: seams feedback %s)\n' "$details" "$rel"
+    if [[ -n "$slot_row" && "$slot_row" != "null" ]]; then
+      printf '    slot_row (reviewed row snapshot):\n'
+      slot_row_print '      ' "$slot_row"
+    fi
   done
   return 0
 }
@@ -2096,13 +2181,26 @@ cmd_record() {
   local noop=0
   case "$outcome" in
     approved|approved_with_notes|changes_requested)
-      case "$source" in
-        discuss-session:*)
-          [[ "$LC_HUMAN" == "$outcome" && "$LC_HUMAN_TARGET" == "$target" ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST" && noop=1 ;;
-        agent-session:*)
-          [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST" && noop=1 ;;
-      esac ;;
-    started|verified|recorded) [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1 ;;
+      if [[ "$ART_KIND" == "seam_report" ]] && { \
+           [[ "$outcome" == "changes_requested" && "$target" == "implementation" ]] || \
+           [[ "$LC_REPAIR" == 1 && "$LC_REPAIR_FRESH" == 0 ]] || \
+           [[ "$LC_REPAIR" == 1 && "$outcome" != "changes_requested" ]]; }; then
+        : # FR-15: findings that open a round, blocked review outcomes, and
+          # fresh-round approvals must reach legality or append replay facts.
+      else
+        case "$source" in
+          discuss-session:*)
+            [[ "$LC_HUMAN" == "$outcome" && "$LC_HUMAN_TARGET" == "$target" ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST" && noop=1 ;;
+          agent-session:*)
+            [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST" && noop=1 ;;
+        esac
+      fi ;;
+    started|verified|recorded)
+      if [[ "$outcome" == "verified" && "$LC_REPAIR" == 1 && "$LC_REPAIR_FRESH" == 0 ]]; then
+        : # Round-N verification appends instead of no-op'ing on round N-1.
+      else
+        [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1
+      fi ;;
     committing) lc_committing_current && noop=1 ;;
     complete) [[ "$LC_HANDOFF" == "complete" ]] && noop=1 ;;
     superseded) [[ "$LC_SUPERSEDED" == 1 ]] && noop=1 ;;
@@ -2137,6 +2235,31 @@ cmd_record() {
   local prefix="${src_hint%%:*}" value="${source#*:}"
   [[ "$source" == "$prefix":* ]] || die "outcome '$outcome' at stage '$STAGE' requires --source $src_hint (got '$source')"
   [[ "$value" =~ ^[A-Za-z0-9][A-Za-z0-9._/:@#?=-]{0,199}$ ]] || die "source evidence must be a structured identifier (1-200 chars, no spaces or free text): $source"
+  if [[ "$rtype" == "implementation" && "$outcome" == "verified" ]]; then
+    if [[ "$ART_KIND" == "seam_report" && -z "$evidence" ]]; then
+      slot_record_reject "repair verified requires --evidence <seams-verify-run-id> — the fresh extended-pass capture (FR-15)"
+    fi
+    if [[ "$ART_KIND" == "seam_plan" && "$STAGE" == "implementation_resume" && -n "$SLOT_TOTAL" && -z "$evidence" ]]; then
+      slot_record_reject "multi-slot verified requires --evidence <seams-verify-run-id> — the verifier's non-slot extended-pass capture (or authorized e2e report path)"
+    fi
+    if [[ -n "$evidence" && ( "$ART_KIND" == "seam_report" || "$STAGE" == "implementation_resume" ) ]]; then
+      local vev_findings vev_adopt_tmp
+      if ! slot_evidence_pin "$root" "$evidence"; then
+        [[ -n "$EV_SNAP" ]] && rm -f "$EV_SNAP"
+        slot_record_reject "--evidence must resolve to a regular file (a 'seams verify' run-id or a path): $evidence"
+      fi
+      vev_findings="$(verified_evidence_findings "$EV_SNAP" "$(fm_get "$file" '.seam_id')")"
+      if [[ -n "$vev_findings" ]]; then rm -f "$EV_SNAP"; EV_SNAP=""; slot_record_reject "$vev_findings"; fi
+      vev_adopt_tmp="$(mktemp "${TMPDIR:-/tmp}/seams-verifiedadopt.XXXXXX")" || { rm -f "$EV_SNAP"; die "failed to create evidence adoption buffer"; }
+      if slot_evidence_adopt "$root" >"$vev_adopt_tmp"; then
+        rm -f "$vev_adopt_tmp"
+      else
+        vev_findings="$(cat "$vev_adopt_tmp")"; rm -f "$vev_adopt_tmp" "$EV_SNAP"; EV_SNAP=""
+        slot_record_reject "${vev_findings:-failed to adopt validated verified evidence}"
+      fi
+      rm -f "$EV_SNAP"; EV_SNAP=""; slot_ev_done=1
+    fi
+  fi
   [[ "$outcome" == "committed" ]] && resolve_commit_source
   [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] && resolve_pr_source
 
@@ -2514,9 +2637,21 @@ cmd_verify() {
     fi
   else
     if [[ -n "$slot" ]]; then
-      printf 'close the slot: record committing --slot %s, create the commit, then seams record <plan-rel> --outcome committed --slot %s --source commit:<sha> --evidence %s\n' "$slot" "$slot" "$run_id"
+      local lint_out="" lint_rc=0 declared_n plan_rel
+      plan_rel="${plan_abs#"$canonical_root"/}"
+      if lint_out="$(slot_lint_findings "$plan_abs")"; then :; else lint_rc=$?; fi
+      if [[ "$lint_rc" != 0 || -n "$lint_out" ]]; then
+        printf 'plan slot contract is invalid (run: seams matter --check %s) — fix the plan before acting on any closing hint\n' "$plan_rel"
+      else
+        declared_n="$(slots_declared_n "$(fm_get "$plan_abs" '.commit_slots')")"
+        if (( ${slot#c} == declared_n )); then
+          printf 'final slot %s: no slot record — this row check is a verifier-side smoke step only; verified binds evidence from a separate non-slot run (seams verify --seam %s -- <command>), never from this capture\n' "$slot" "$seam"
+        else
+          printf 'close the slot: record committing --slot %s, create the commit, then seams record <plan-rel> --outcome committed --slot %s --source commit:<sha> --evidence %s\n' "$slot" "$slot" "$run_id"
+        fi
+      fi
     else
-      printf 'record it: seams record <report> --outcome verified --source verifier-session:<id> --evidence %s\n' "$run_id"
+      printf 'record it: copy the verified legal command from seams state — first pass targets the seam plan; FR-15 repair targets the seam report — and bind --evidence %s\n' "$run_id"
     fi
   fi
   rm -f "$tmp_out"
@@ -3363,7 +3498,7 @@ run_state() {
     fi
   fi
 
-  local cur="" cur_plan="" cur_report="" active_plan="" active_report="" tier="" title="" status="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
+  local cur="" cur_plan="" cur_report="" active_plan="" active_report="" tier="" title="" status="" slot_label="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
   if [[ ( "$phase" == "seams_in_progress" || "$phase" == "plan_draft" ) && -n "$dir" && -d "$dir" ]]; then
     cur="$(latest_incomplete_seam_id "$root" "$dir")"
     if [[ -n "$cur" ]]; then
@@ -3374,7 +3509,7 @@ run_state() {
       fm_load "$src"; title="$FM_title"; tier="$FM_tier"
       focus_rel="${src#"$root"/}"
       artifact_stage "$root" "$focus_rel"
-      stage="$STAGE"; status="$STAGE"; focus_kind="$ART_KIND"; legal_stage=""
+      stage="$STAGE"; status="$STAGE"; slot_label="$(slot_stage_label)"; focus_kind="$ART_KIND"; legal_stage=""
       [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
       case "$STAGE" in
         plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
@@ -3385,13 +3520,15 @@ run_state() {
         slot_commit) next_action="Run seams verify --seam $cur --slot $SLOT_NEXT, record the slot intent, create its commit, then record the SHA with the captured evidence." ;;
         slot_commit_reconcile) next_action="Inspect HEAD and record the already-created $SLOT_NEXT commit with its seams verify evidence." ;;
         slot_blocked) next_action="Restore the recorded slot contract bytes exactly or record the seam superseded." ;;
-        implementation_resume) next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass." ;;
+        implementation_resume)
+          if [[ -n "$SLOT_TOTAL" ]]; then next_action="Finish and stage final slot $SLOT_NEXT (no slot record for the final slot), then launch the seam verifier — it owns both checks below: smoke is an optional commit-local row check, extended is the gate-feeding pass whose run-id is the required verified evidence."
+          else next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass."; fi ;;
         apply_plan_update) next_action="Apply the reviewed plan-only update to the master plan, then record verified." ;;
         report_write) next_action="Write the seam report for the verified implementation." ;;
         report_blocked) next_action="Repair or complete the matching approved, verified seam plan before this report can advance." ;;
         report_review) next_action="Launch the seam-report reviewer for $focus_rel; the reviewer records its own verdict (changes always carry --target)." ;;
         report_revision) next_action="Revise the seam report per the recorded findings; editing the report automatically reopens review." ;;
-        implementation_revision) next_action="Route the recorded findings to the implementer; re-verify, update the report, and re-run report review." ;;
+        implementation_revision) next_action="Route the recorded findings to the implementer; after the fix, the verifier re-runs the extended pass and records a fresh verified with --evidence on the report — review outcomes stay illegal until then (FR-15)." ;;
         report_human_review) next_action="Open /discuss for the Tier 3 seam report, then record the completed session verdict." ;;
         report_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
         commit) next_action="Record commit intent, create the seam commit, then record its SHA." ;;
@@ -3428,7 +3565,13 @@ EOF
     printf 'current_seam: %s\n' "$cur"
     printf '  %-8s %s\n' 'title:' "${title:-(untitled)}"
     printf '  %-8s %s\n' 'tier:' "${tier:-?}"
-    printf '  %-8s %s\n' 'status:' "${status:-?}"
+    printf '  %-8s %s\n' 'status:' "${slot_label:-${status:-?}}"
+    if [[ "$stage" == "implementation_resume" && -n "$slot_label" ]]; then
+      printf '  %-8s %s\n' 'smoke:' "seams verify --seam $cur --slot $SLOT_NEXT"
+      printf '  %-8s %s\n' 'extended:' "seams verify --seam $cur -- <command>"
+    elif [[ -n "$slot_label" ]]; then
+      printf '  %-8s %s\n' 'verify:' "seams verify --seam $cur --slot $SLOT_NEXT"
+    fi
     [[ -n "$commit_disp" ]] && printf '  %-8s %s\n' 'commit:' "$commit_disp"
     printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"
@@ -3488,7 +3631,7 @@ cmd_progress() {
   done
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
   local research_done="" n_res=0 kind
-  local pf rf commit tier title ch stg ns plrel rprel
+  local pf rf commit tier title ch stg slot_label ns plrel rprel
   for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
     if [[ -z "$src" ]]; then superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1)); continue; fi
@@ -3512,6 +3655,7 @@ cmd_progress() {
     else
       stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
       [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
+      slot_label="$(slot_stage_label)"; [[ -n "$slot_label" ]] && stg="$slot_label"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
     fi
   done
@@ -3542,14 +3686,15 @@ cmd_info() {
   local pf rf; pf="$(seam_plan_file "$dir" "$seam")"; rf="$(seam_report_file "$dir" "$seam")"
   [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
   local src; src="$(seam_effective_source "$root" "$dir" "$seam")"; src="${src:-${rf:-$pf}}"
-  local title tier status ch depends commit review verif nextseam handoff disposition plrel rprel cflist
-  fm_load "${pf:-$src}"; depends="${FM_depends_on//$'\n'/, }"
+  local title tier status slot_label ch depends commit review verif nextseam handoff disposition plrel rprel cflist plan_slots
+  local plan_rel srows first_slot_sha miss
+  fm_load "${pf:-$src}"; depends="${FM_depends_on//$'\n'/, }"; plan_slots="$FM_commit_slots"
   fm_load "$src"   # capture before artifact_stage re-parses other files
   title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids//$'\n'/, }"
   verif="$FM_verification_summary"; nextseam="$FM_next_seam"; cflist="$FM_changed_files"
   # Lifecycle facts come from the records ledger, never from front matter.
   artifact_stage "$root" "${src#"$root"/}"
-  status="$STAGE"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
+  status="$STAGE"; slot_label="$(slot_stage_label)"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
   # Digest is the same sha256 the ledger binds records to, so it doubles as a
   # context-cache token: an agent that read this artifact at digest X can skip a
   # re-read while the digest is unchanged. unchanged_since_review compares the
@@ -3567,7 +3712,7 @@ cmd_info() {
   printf '%-13s %s\n' 'title:'     "${title:-(none)}"
   printf '%-13s %s\n' 'checklist:' "${ch:-(none)}"
   printf '%-13s %s\n' 'tier:'      "${tier:-?}"
-  printf '%-13s %s\n' 'status:'    "${status:-?}"
+  printf '%-13s %s\n' 'status:'    "${slot_label:-${status:-?}}"
   printf '%-13s %s\n' 'disposition:' "$disposition"
   [[ -n "$depends"  && "$depends"  != "null" ]] && printf '%-13s %s\n' 'depends_on:'   "$depends"
   [[ -n "$review"   && "$review"   != "null" ]] && printf '%-13s %s\n' 'review:'       "$review"
@@ -3580,21 +3725,64 @@ cmd_info() {
   [[ "$LC_REOPENED" == 1 && "$handoff" != "complete" ]] && printf '%-13s %s\n' 'reopened:' 'post-handoff rework in progress (a change was requested after handoff:complete)'
   [[ -n "$verif"    && "$verif"    != "null" ]] && printf '%-13s %s\n' 'verification:' "$verif"
   [[ -n "$nextseam" && "$nextseam" != "null" ]] && printf '%-13s %s\n' 'next_seam:'    "$nextseam"
+  plan_rel=""; [[ -n "$pf" ]] && plan_rel="${pf#"$root"/}"
+  srows=""; [[ -n "$plan_rel" ]] && srows="$(slot_committed_rows "$root" "$plan_rel")"
+  first_slot_sha=""; [[ -n "$srows" ]] && first_slot_sha="$(head -n1 <<<"$srows" | cut -f2)"
   plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
   rprel="(none yet)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
   printf '\n## Files\n%-9s %s\n%-9s %s\n' 'plan:' "$plrel" 'report:' "$rprel"
+  if [[ -n "$srows" ]]; then
+    local k nslots ktot slot sha evidence snapshot
+    k="$(grep -c . <<<"$srows")"; nslots="$(slots_declared_n "$plan_slots")"; ktot="$k"
+    [[ -n "$LC_COMMIT_SHA" ]] && ktot=$((k + 1))
+    printf '\n## Slots (c%s/c%s committed)\n' "$ktot" "$nslots"
+    while IFS=$'\t' read -r slot sha; do
+      [[ -n "$slot" ]] || continue
+      evidence="$(slot_evidence_ref "$root" "$plan_rel" "$slot")"
+      printf '%s  sha: %s' "$slot" "${sha:0:9}"
+      [[ -n "$evidence" ]] && printf '  evidence: %s' "$evidence"
+      printf '\n'
+      snapshot="$(slot_row_snapshot "$root" "$plan_rel" "$slot")"
+      [[ -n "$snapshot" ]] && slot_row_print '      ' "$snapshot"
+    done <<<"$srows"
+    [[ -n "$LC_COMMIT_SHA" ]] && printf 'c%s  sha: %s  (final commit — report-owned; no slot record)\n' "$nslots" "${LC_COMMIT_SHA:0:9}"
+  fi
   local feedback; feedback="$(latest_record_details "$root" "${src#"$root"/}")"
   [[ -n "$feedback" ]] && { printf '\n## Recorded Feedback (most recent review)\n'; printf '%s\n' "$feedback" | sed 's/^/  /'; }
   printf '\n## Diff\n'
   if [[ -n "$commit" && "$commit" != "null" ]]; then
-    git -C "$root" show "$commit" --stat --date=iso \
-      --format='commit %H%nAuthor:     %an <%ae>%nAuthorDate: %ad%nCommit:     %cn <%ce>%nCommitDate: %cd%n%n%w(0,2,2)%B' \
-      2>/dev/null || echo "(commit $commit not found locally)"
+    if [[ -n "$first_slot_sha" ]]; then
+      printf 'cumulative diff %s^..%s (recorded slots + final commit):\n' "${first_slot_sha:0:9}" "${LC_COMMIT_SHA:0:9}"
+      miss=""
+      git -C "$root" rev-parse --verify --quiet "${first_slot_sha}^" >/dev/null 2>&1 \
+        || miss="first slot commit ${first_slot_sha:0:9}^"
+      git -C "$root" rev-parse --verify --quiet "${LC_COMMIT_SHA}^{commit}" >/dev/null 2>&1 \
+        || miss="${miss:+$miss and }final commit ${LC_COMMIT_SHA:0:9}"
+      if [[ -z "$miss" ]]; then
+        git -C "$root" diff --stat "$first_slot_sha^" "$LC_COMMIT_SHA"
+      else
+        printf '(cumulative diff %s^..%s unavailable: %s not resolvable locally — per-slot SHAs above; seams diff %s fails loudly)\n' \
+          "${first_slot_sha:0:9}" "${LC_COMMIT_SHA:0:9}" "$miss" "$seam"
+      fi
+    else
+      git -C "$root" show "$commit" --stat --date=iso \
+        --format='commit %H%nAuthor:     %an <%ae>%nAuthorDate: %ad%nCommit:     %cn <%ce>%nCommitDate: %cd%n%n%w(0,2,2)%B' \
+        2>/dev/null || echo "(commit $commit not found locally)"
+    fi
     printf '\nfull diff: seams diff %s\n' "$seam"
   else
     [[ -n "$cflist" && "$cflist" != "null" ]] && { printf 'expected files (front matter):\n'; printf '%s\n' "$cflist" | sed 's/^/  /'; }
-    printf '\nuncommitted — live staged diff:\n'
-    git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
+    if [[ -n "$first_slot_sha" ]]; then
+      printf '\nmid-loop — cumulative diff (recorded slots + staged):\n'
+      if git -C "$root" rev-parse --verify --quiet "${first_slot_sha}^" >/dev/null 2>&1; then
+        git -C "$root" diff --cached --stat "$first_slot_sha^" | tail -25
+      else
+        printf '(cumulative diff unavailable: slot commit %s^ is not resolvable locally — per-slot SHAs above; seams diff %s fails loudly)\n' "${first_slot_sha:0:9}" "$seam"
+      fi
+    else
+      printf '\nuncommitted — live staged diff:\n'
+      git -C "$root" diff --cached --stat 2>/dev/null | tail -25 || true
+    fi
     printf '(full: seams diff %s)\n' "$seam"
   fi
   print_seam_sessions "$root" "$dir" "$seam"
@@ -3614,11 +3802,29 @@ cmd_diff() {
     [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
     local diff_src; diff_src="${rf:-$pf}"
     commit="$(artifact_commit_sha "$root" "${diff_src#"$root"/}")"
+    local srows="" first="" k=0 nslots=0
+    if [[ -n "$pf" ]]; then
+      srows="$(slot_committed_rows "$root" "${pf#"$root"/}")"
+      if [[ -n "$srows" ]]; then
+        first="$(head -n1 <<<"$srows" | cut -f2)"; k="$(grep -c . <<<"$srows")"
+        fm_load "$pf"; nslots="$(slots_declared_n "$FM_commit_slots")"
+      fi
+    fi
     if [[ -n "$commit" && "$commit" != "null" ]]; then
-      git -C "$root" show "$commit"
+      if [[ -n "$first" ]]; then
+        printf '# seam %s — cumulative diff %s^..%s (%s recorded slots + final commit)\n\n' "$seam" "${first:0:9}" "${commit:0:9}" "$k"
+        git -C "$root" diff "$first^" "$commit"
+      else
+        git -C "$root" show "$commit"
+      fi
     else
-      printf '# seam %s — not committed; staged diff:\n\n' "$seam"
-      git -C "$root" diff --cached
+      if [[ -n "$first" ]]; then
+        printf '# seam %s — mid-loop (c%s/c%s committed); cumulative diff (recorded slots + staged):\n\n' "$seam" "$k" "$nslots"
+        git -C "$root" diff --cached "$first^"
+      else
+        printf '# seam %s — not committed; staged diff:\n\n' "$seam"
+        git -C "$root" diff --cached
+      fi
     fi
   else
     git -C "$root" show "$ref"
