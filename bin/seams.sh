@@ -348,7 +348,11 @@ Usage:
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
-  seams info <seam_id>  One seam: plan+report meta, file links, diffstat
+  seams info <seam_id> [--mermaid]
+                        One seam: plan+report meta, file links, diffstat.
+                        --mermaid emits a fenced flowchart of the slot chain
+                        with ledger state (committed SHAs, review, handoff) —
+                        derived, never stored; paste into /discuss or a PR body
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams summary <id>    One-line factual summary of a seam (for handoffs)
   seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow)
@@ -3720,9 +3724,118 @@ EOF
 }
 
 # seams info <seam_id> — one seam: plan+report meta, file links, diffstat.
+# Render one seam as a fenced mermaid flowchart, derived entirely from what
+# the repo already knows: slot structure from the plan's Planned Commits table
+# (via the byte-exact slot parser) and state from the records ledger. Nothing
+# is stored in the artifact, so the diagram cannot go stale, costs zero plan
+# bytes against the length gate, and needs no LLM — node labels are truncated
+# cell prefixes, not summaries. Intended surface: the coordinator inlines the
+# output into a /discuss payload or PR body at gate time, where mermaid renders.
+# Uses the caller's (cmd_info) locals via dynamic scope, same as slot_stage_label.
+info_mermaid() {
+  local table=""
+  [[ -n "$pf" ]] && table="$(plan_slot_table "$pf" 2>/dev/null || true)"
+  {
+    [[ -n "$srows" ]] && sed 's/^/SHA\t/' <<<"$srows"
+    [[ -n "$table" ]] && sed 's/^/ROW\t/' <<<"$table"
+    [[ -n "${depends_nl:-}" && "$depends_nl" != "null" ]] && sed 's/^/DEP\t/' <<<"$depends_nl"
+    :
+  } | awk -F '\t' \
+      -v seam="$seam" -v tier="${tier:-?}" -v title="${title:-?}" \
+      -v finalsha="${LC_COMMIT_SHA:0:9}" \
+      -v hasreport="$([[ -n "$rf" ]] && printf 1 || printf 0)" \
+      -v review="${review:-}" -v handoff="${handoff:-}" '
+    # lab(): mermaid-safe node label — drop backticks, double→single quotes,
+    # neutralize mermaid-active chars, collapse whitespace, truncate. A label
+    # is a pointer into the plan, not a summary of it.
+    function lab(s, max,   t) {
+      t = s
+      gsub(/`/, "", t)
+      gsub(/"/, "\047", t)
+      gsub(/[<>&|#;]/, " ", t)
+      gsub(/[[:space:]]+/, " ", t)
+      sub(/^ /, "", t); sub(/ $/, "", t)
+      if (length(t) > max) t = substr(t, 1, max - 3) "..."
+      return t
+    }
+    $1 == "SHA" { sha[$2] = $3; next }
+    $1 == "ROW" { n++; slot[n] = $2; scope[n] = $3; files[n] = $4; next }
+    # depends_on entries are free text in the wild ("0004 (merged e5a4b26 ...)");
+    # render an upstream node only for entries with a leading numeric seam id,
+    # deduped. Prose-only entries stay in the plan / plain `seams info` view.
+    $1 == "DEP" {
+      entry = substr($0, 5)
+      if (match(entry, /^[0-9]+/)) {
+        id = substr(entry, RSTART, RLENGTH)
+        if (!(id in deps)) { deps[id] = 1; depn++; depid[depn] = id }
+      }
+      next
+    }
+    END {
+      printf "```mermaid\n"
+      printf "flowchart TD\n"
+      for (i = 1; i <= depn; i++)
+        printf "    dep%s[\"seam %s\"] --> s%s\n", depid[i], depid[i], seam
+      printf "    subgraph s%s[\"Seam %s \xc2\xb7 T%s \xc2\xb7 %s\"]\n", seam, seam, tier, lab(title, 70)
+      if (n == 0) {
+        # No Planned Commits table: legacy/one-commit seam.
+        if (finalsha != "") { printf "        c1[\"seam commit \xc2\xb7 \xe2\x9c\x93 %s\"]\n", finalsha; dlist[++dn] = "c1" }
+        else                { printf "        c1([\"seam commit \xc2\xb7 pending\"])\n";           plist[++pn] = "c1" }
+      }
+      for (i = 1; i <= n; i++) {
+        node = slot[i]
+        label = sprintf("%s \xc2\xb7 %s<br/><i>%s</i>", node, lab(scope[i], 60), lab(files[i], 50))
+        if (i == n) {
+          # Final slot: committed via the report record, never a slot record.
+          if (finalsha != "") { printf "        %s([\"%s<br/>\xe2\x9c\x93 %s (final)\"])\n", node, label, finalsha; dlist[++dn] = node }
+          else                { printf "        %s([\"%s<br/>final \xe2\x80\x94 held for review\"])\n", node, label;   plist[++pn] = node }
+        } else if (node in sha) {
+          printf "        %s[\"%s\"]\n", node, label; dlist[++dn] = node
+        } else {
+          printf "        %s[\"%s\"]\n", node, label; plist[++pn] = node
+        }
+      }
+      for (i = 2; i <= n; i++) {
+        if (slot[i-1] in sha && sha[slot[i-1]] != "")
+          printf "        %s -->|\"\xe2\x9c\x93 %s\"| %s\n", slot[i-1], substr(sha[slot[i-1]], 1, 9), slot[i]
+        else
+          printf "        %s --> %s\n", slot[i-1], slot[i]
+      }
+      printf "    end\n"
+      if (hasreport == 1) {
+        rlab = (review != "" && review != "null") ? review : "pending review"
+        printf "    report[\"report \xc2\xb7 %s\"]\n", lab(rlab, 40)
+        printf "    s%s --> report\n", seam
+        if (rlab == "approved") dlist[++dn] = "report"; else plist[++pn] = "report"
+        if (handoff != "" && handoff != "null") {
+          printf "    handoff([\"handoff \xc2\xb7 %s\"])\n", lab(handoff, 30)
+          printf "    report --> handoff\n"
+          if (handoff == "complete") dlist[++dn] = "handoff"; else plist[++pn] = "handoff"
+        }
+      }
+      printf "    classDef done fill:#d4edda,stroke:#28a745,color:#1e4620\n"
+      printf "    classDef pending fill:#fff3cd,stroke:#b8860b,color:#5c4400\n"
+      out = ""
+      for (i = 1; i <= dn; i++) out = out (out == "" ? "" : ",") dlist[i]
+      if (out != "") printf "    class %s done\n", out
+      out = ""
+      for (i = 1; i <= pn; i++) out = out (out == "" ? "" : ",") plist[i]
+      if (out != "") printf "    class %s pending\n", out
+      printf "```\n"
+    }
+  '
+}
+
 cmd_info() {
-  local seam="${1:-}"
-  [[ -n "$seam" ]] || die "usage: seams info <seam_id>"
+  local seam="" mermaid=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --mermaid) mermaid=1 ;;
+      -*) die "unknown info option: $arg" ;;
+      *) [[ -n "$seam" ]] && die "usage: seams info <seam_id> [--mermaid]"; seam="$arg" ;;
+    esac
+  done
+  [[ -n "$seam" ]] || die "usage: seams info <seam_id> [--mermaid]"
   local root dir issue; root="$(project_root)"; cd "$root"
   dir="$(artifact_dir "$root")"; issue="$(seams_issue "$root")"
   [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
@@ -3733,6 +3846,7 @@ cmd_info() {
   local title tier status slot_label ch depends commit review verif nextseam handoff disposition plrel rprel cflist plan_slots
   local plan_rel srows first_slot_sha miss
   fm_load "${pf:-$src}"; depends="${FM_depends_on//$'\n'/, }"; plan_slots="$FM_commit_slots"
+  local depends_nl="$FM_depends_on"   # entry-per-line for info_mermaid (entries may contain commas)
   fm_load "$src"   # capture before artifact_stage re-parses other files
   title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids//$'\n'/, }"
   verif="$FM_verification_summary"; nextseam="$FM_next_seam"; cflist="$FM_changed_files"
@@ -3752,6 +3866,12 @@ cmd_info() {
   fi
   commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
   if artifact_superseded_rel "$root" "${src#"$root"/}"; then disposition="superseded"; elif seam_is_complete "$root" "$dir" "$seam"; then disposition="shipped"; else disposition="in_flight"; fi
+  if [[ "$mermaid" == 1 ]]; then
+    plan_rel=""; [[ -n "$pf" ]] && plan_rel="${pf#"$root"/}"
+    srows=""; [[ -n "$plan_rel" ]] && srows="$(slot_committed_rows "$root" "$plan_rel")"
+    info_mermaid
+    return 0
+  fi
   printf '# Seam %s — %s\n\n## Meta\n' "$seam" "${issue:-?}"
   printf '%-13s %s\n' 'title:'     "${title:-(none)}"
   printf '%-13s %s\n' 'checklist:' "${ch:-(none)}"

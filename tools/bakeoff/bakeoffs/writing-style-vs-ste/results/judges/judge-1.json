@@ -1,0 +1,39 @@
+{
+  "judge": 1,
+  "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 4,
+        "slop": 5
+      },
+      "notes": "Everything pinned: numeric exit codes, cell grammar, finding order, named tests, verification commands. Density deduction: key_points (legacy short-circuit, one findings function, canonical TSV) restated nearly verbatim in Human Summary and Design Decisions. Clarity deduction: compressed sentences need re-reading, e.g. 'the natural second consumer for a findings-per-line lint function' and the parenthetical-heavy Discovery bullets."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "Completeness deduction: 'returns distinct exit codes for an absent section, bad framing, and a control byte' leaves the code values open, a contract callers map to findings. Density deduction: 'Tier 3 detail' paragraph restates tier_rationale, and Human Summary repeats all three key_points. Claims are well anchored (fm_load whitelist, _mc reporter, yq tag probing); prose reads cleanly cold."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "Tightest of the three: numbered lint rules 1-8, exact skeleton row text, error message shape, numeric exit codes. Completeness deduction: front-matter expected_files omits build/, manifest.txt, checksums.txt that the body commits ('Build outputs' section), an internal inconsistency on files touched. 'This is the only reasonable approach' is assertive but is followed by a concrete justification, so no slop deduction."
+    }
+  ]
+}

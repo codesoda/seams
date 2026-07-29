@@ -544,6 +544,19 @@ scenario_slot_happy_routing_and_separation() {
   assert_contains "$state" '--outcome verified --source verifier-session:<verifier-session-id> --evidence <seams-verify-run-id>' "verified template binds evidence"
   assert_contains "$(run "$repo" progress)" 'status:  implementing (c2/c3 committed; final slot c3 pending)' "progress final-slot label"
   assert_contains "$(run "$repo" info 0001)" 'status:       implementing (c2/c3 committed; final slot c3 pending)' "info final-slot label"
+
+  # Mermaid render, mid-loop: derived from the plan table + ledger, never stored.
+  out="$(run "$repo" info 0001 --mermaid)" || fail "mermaid mid-loop" "$out"
+  assert_contains "$out" '```mermaid' "mermaid fence"
+  assert_contains "$out" 'subgraph s0001["Seam 0001 · T1 · Lifecycle 0001"]' "mermaid subgraph header"
+  assert_contains "$out" "c1 -->|\"✓ ${c1:0:7}" "mermaid c1→c2 edge carries recorded sha"
+  assert_contains "$out" "c2 -->|\"✓ ${c2:0:7}" "mermaid c2→c3 edge carries recorded sha"
+  assert_contains "$out" 'final — held for review' "mermaid final slot held"
+  assert_contains "$out" 'class c1,c2 done' "mermaid committed slots classed done"
+  assert_contains "$out" 'class c3 pending' "mermaid final slot classed pending"
+  if grep -Fq 'report[' <<<"$out"; then fail "mermaid mid-loop should have no report node" "$out"; fi
+  if out="$(run "$repo" info 0001 --mermaid --bogus)"; then fail "unknown info option should reject" "$out"; fi
+  assert_contains "$out" 'unknown info option' "info option diagnostic"
   if out="$(run "$repo" record "$rel" --outcome committing --slot c3 --source agent-session:slot-implementer)"; then fail "final slot is report" "$out"; fi
   assert_contains "$out" "not a legal option" "final slot rejected"
 
@@ -593,7 +606,17 @@ scenario_slot_happy_routing_and_separation() {
   assert_eq "${artifact_sha:0:${#final}}" "$final" "final SHA is canonical report commit"
   run "$repo" record "$rrel" --outcome complete --source pr:1 >/dev/null || fail "handoff completion"
 
+  # Mermaid render, post-handoff: final slot carries the report-owned commit,
+  # report/handoff nodes appear with their recorded outcomes.
+  out="$(run "$repo" info 0001 --mermaid)" || fail "mermaid post-handoff" "$out"
+  assert_contains "$out" "✓ ${final:0:7}" "mermaid final slot shows report-owned commit"
+  assert_contains "$out" '(final)' "mermaid final slot labeled final"
+  assert_contains "$out" 'report["report · approved"]' "mermaid report node"
+  assert_contains "$out" 'handoff(["handoff · complete"])' "mermaid handoff node"
+  assert_contains "$out" 's0001 --> report' "mermaid seam→report edge"
+
   help="$($SEAMS help --full 2>&1)"; assert_contains "$help" '[--slot c<k>]' "slot help"
+  assert_contains "$help" '--mermaid' "mermaid help"
   echo "ok: ordered slot happy path, restart reconcile, FR-6/FR-7, final report, and help"
 }
 
