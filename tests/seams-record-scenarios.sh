@@ -351,6 +351,24 @@ BODY
   assert_contains "$out" 'warning: body is 261 nonblank lines; Tier 3 guideline is ~250' "over-guideline body warns with count and guideline"
   assert_contains "$out" 'overwritten' "length warning does not block the write"
 
+  # Hard cap at 2x the guideline: over 500 nonblank lines (Tier 3) is refused
+  # without --allow-long, and the existing artifact is left untouched.
+  local before_digest; before_digest="$(shasum -a 256 "$repo/$plan_rel" | awk '{print $1}')"
+  out="$( (cd "$repo" && { printf '## Huge\n'; for i in $(seq 1 520); do printf 'line %d\n' "$i"; done; } | \
+      "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite 2>&1) || true)"
+  assert_contains "$out" 'more than 2x the Tier 3 guideline' "over-hard-cap body is refused"
+  assert_contains "$out" '--allow-long' "refusal names the --allow-long escape hatch"
+  assert_eq "$(shasum -a 256 "$repo/$plan_rel" | awk '{print $1}')" "$before_digest" "refused write leaves the existing artifact untouched"
+  # --allow-long with a reason accepts it, warns, and records the waiver.
+  out="$( (cd "$repo" && { printf '## Huge\n'; for i in $(seq 1 520); do printf 'line %d\n' "$i"; done; } | \
+      "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite --allow-long 'risk matrix spans 14 endpoints' 2>&1) || true)"
+  assert_contains "$out" 'overwritten' "--allow-long permits the over-cap write"
+  assert_contains "$out" 'length_waiver recorded' "over-cap accept still warns and names the waiver"
+  assert_contains "$(cat "$repo/$plan_rel")" 'length_waiver: risk matrix spans 14 endpoints' "waiver reason lands in front matter"
+  # An empty --allow-long reason is rejected.
+  out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite --allow-long '  ' 2>&1) || true)"
+  assert_contains "$out" 'non-empty reason' "blank --allow-long reason is refused"
+
   # Stale authoring drafts are surfaced by `seams state` and disappear when
   # cleaned up.
   : > "$repo/.seams/author-flow/.draft-0010-plan.md"

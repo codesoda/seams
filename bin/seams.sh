@@ -337,11 +337,14 @@ Usage:
                         and evidence-file integrity (resolvable / tampered)
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
                     --title <t> [--seam-kind ..] [--commit-slots <N> (plan only)]
-                    [--set k=v] [--list k=v] [--overwrite]
+                    [--set k=v] [--list k=v] [--overwrite] [--allow-long <reason>]
                         Author a seam plan/report in one pass: front matter from
                         args (validated), markdown body from stdin — redirect
                         a section-by-section draft (... < draft.md), then
-                        delete the draft. Existing file needs --overwrite
+                        delete the draft. Existing file needs --overwrite.
+                        Bodies over 2x the tier length guideline are refused
+                        unless --allow-long gives a reason (recorded as
+                        length_waiver in front matter for reviewers)
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
@@ -2383,7 +2386,7 @@ cmd_record() {
 # re-authoring reopens review via the digest binding).
 cmd_author() {
   local artifact_kind="$1"; shift
-  local suffix seam="" slug="" tier="" title="" seam_kind="" commit_slots="" commit_slots_set=0 overwrite=0 req_human=0
+  local suffix seam="" slug="" tier="" title="" seam_kind="" commit_slots="" commit_slots_set=0 overwrite=0 req_human=0 allow_long=""
   local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=()
   case "$artifact_kind" in
     seam_plan)   suffix=plan ;;
@@ -2402,6 +2405,9 @@ cmd_author() {
         commit_slots="${2:-}"; commit_slots_set=1
         if [[ "$#" -ge 2 ]]; then shift 2; else shift; fi ;;
       --requires-human) req_human=1; shift ;;
+      --allow-long)
+        allow_long="${2:-}"; shift 2
+        [[ "$allow_long" == *[![:space:]]* ]] || die "--allow-long requires a non-empty reason explaining why this artifact must exceed 2x the tier length guideline" ;;
       --overwrite)  overwrite=1; shift ;;
       --set)
         local pair="${2:-}"; shift 2
@@ -2476,6 +2482,24 @@ cmd_author() {
     done
   fi
 
+  # Length gate (issue #34, hardened after corpus data): bodies over the tier
+  # guideline warn; bodies over 2x the guideline are refused unless the author
+  # passes --allow-long "<reason>" (recorded in front matter as length_waiver so
+  # reviewers see it). Data basis: a 1,806-line seam plan (7x the Tier 3
+  # guideline) alone consumed 47% of all implementer context across a project —
+  # the warn-only gate did not bend length. The refusal is cheap: the draft file
+  # survives (`seams plan ... < draft && rm draft` only removes it on success).
+  local guideline hard_cap body_lines
+  case "$tier" in 1) guideline=60 ;; 2) guideline=150 ;; *) guideline=250 ;; esac
+  hard_cap=$(( guideline * 2 ))
+  body_lines="$(printf '%s\n' "$body" | grep -cv '^[[:space:]]*$' || true)"
+  if (( body_lines > hard_cap )); then
+    if [[ -z "$allow_long" ]]; then
+      die "body is $body_lines nonblank lines — more than 2x the Tier $tier guideline (~$guideline, hard cap $hard_cap). Cut non-load-bearing detail (pin decisions, not instructions) or, if the risk-carrying sections genuinely demand the length, re-run with --allow-long \"<reason>\". Your draft file is untouched."
+    fi
+    set_keys+=("length_waiver"); set_vals+=("$allow_long")
+  fi
+
   # Compose validated front matter with yq (guarantees valid, closed YAML).
   # Optional boilerplate fields are defaulted per artifact kind so a reviewer
   # never bounces an artifact for a missing `risk_flags: []`-style field;
@@ -2530,15 +2554,13 @@ cmd_author() {
   local digest; digest="$(sha256_file "$path" 2>/dev/null || true)"
   artifact_stage "$root" "$rel"
   printf 'wrote %s (%s)\n' "$rel" "$([[ "$overwrite" == 1 && -n "$existing" ]] && printf 'overwritten' || printf 'created')"
-  # Soft length gate (issue #34): warn when the body exceeds the tier guideline
-  # from Writing Style (T1 ~60 / T2 ~150 / T3 ~250 nonblank lines). Warn-only —
-  # Tier 3 length is legitimately risk-dependent and a hard reject would cause
-  # re-stream churn — but the warning lands in the author's context at the
-  # moment it can still act, instead of costing a review round.
-  local guideline body_lines
-  case "$tier" in 1) guideline=60 ;; 2) guideline=150 ;; *) guideline=250 ;; esac
-  body_lines="$(printf '%s\n' "$body" | grep -cv '^[[:space:]]*$' || true)"
-  if (( body_lines > guideline )); then
+  # Soft band of the length gate: between the guideline and the 2x hard cap the
+  # write succeeds with a warning that lands in the author's context at the
+  # moment it can still act. (Over the hard cap was refused above unless
+  # --allow-long was given, in which case front matter carries length_waiver.)
+  if (( body_lines > hard_cap )); then
+    printf 'warning: body is %d nonblank lines — over the %d-line hard cap for Tier %s; accepted only because of --allow-long (length_waiver recorded for reviewers)\n' "$body_lines" "$hard_cap" "$tier"
+  elif (( body_lines > guideline )); then
     printf 'warning: body is %d nonblank lines; Tier %s guideline is ~%d (Writing Style) — cut non-load-bearing detail before review\n' "$body_lines" "$tier" "$guideline"
   fi
   [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"

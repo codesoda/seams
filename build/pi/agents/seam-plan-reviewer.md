@@ -745,7 +745,11 @@ to say are one line ("None" / "Unchanged from plan").
 Reviewers flag artifacts whose length is disproportionate to their tier.
 Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
 lines; Tier 2 ≤ ~150 lines; Tier 3 ≤ ~250 lines — exceed it only where the
-risk-carrying sections demand it, never spread evenly.
+risk-carrying sections demand it, never spread evenly. The CLI enforces a hard
+cap at 2× the guideline: `seams plan|report` refuses a body over the cap unless
+the author passes `--allow-long "<reason>"`, which records a `length_waiver` in
+front matter. Reviewers treat a waiver as a claim to verify — if the extra
+length is not carried by risk, bounce the artifact for cutting, not the cap.
 
 # Boundary Drift Rules
 
