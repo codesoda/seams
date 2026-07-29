@@ -338,8 +338,9 @@ Usage:
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
                     --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]
                         Author a seam plan/report in one pass: front matter from
-                        args (validated), markdown body from stdin (heredoc).
-                        Existing file needs --overwrite
+                        args (validated), markdown body from stdin — redirect
+                        a section-by-section draft (... < draft.md), then
+                        delete the draft. Existing file needs --overwrite
   seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
   seams info <seam_id>  One seam: plan+report meta, file links, diffstat
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
@@ -1882,7 +1883,7 @@ cmd_author() {
   fi
 
   # Read the markdown body from stdin (validate args first, then stream).
-  [[ -t 0 ]] && die "the markdown body comes from stdin — pipe it or use a heredoc (e.g. seams $suffix ... <<'BODY' ... BODY)"
+  [[ -t 0 ]] && die "the markdown body comes from stdin — author it section-by-section into a draft file, then redirect it (e.g. seams $suffix ... < .seams/{issue}/.draft-NNNN-$suffix.md && rm <draft>)"
   local body; body="$(cat)"
   [[ -n "${body//[[:space:]]/}" ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
 
@@ -2936,6 +2937,16 @@ EOF
   if [[ -n "$focus_rel" && -n "$focus_kind" ]]; then
     printf '\n## Legal Records (the only mutations allowed right now)\n'
     print_legal_records "$focus_rel" "${legal_stage:-$stage}" "$focus_kind"
+  fi
+  # Surface stale authoring drafts (a crashed section-by-section authoring run
+  # leaves .draft-*.md behind; the coordinator sees this on its next state read).
+  if [[ -n "$dir" && -d "$dir" ]]; then
+    local _draft; local -a _drafts=()
+    for _draft in "$dir"/.draft-*.md; do [[ -e "$_draft" ]] && _drafts+=("${_draft#"$root"/}"); done
+    if (( ${#_drafts[@]} > 0 )); then
+      printf '\n## Stale Drafts\n'
+      printf '%s — unregistered authoring draft; resume and register it (seams plan|report ... < draft, then rm) or delete it\n' "${_drafts[@]}"
+    fi
   fi
   local af="(none)"; [[ -n "$dir" ]] && af="${dir#$root/}/"
   cat <<EOF

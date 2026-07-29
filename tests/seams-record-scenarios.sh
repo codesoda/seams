@@ -345,6 +345,16 @@ BODY
   assert_contains "$out" 'warning: body is 261 nonblank lines; Tier 3 guideline is ~250' "over-guideline body warns with count and guideline"
   assert_contains "$out" 'overwritten' "length warning does not block the write"
 
+  # Stale authoring drafts are surfaced by `seams state` and disappear when
+  # cleaned up.
+  : > "$repo/.seams/author-flow/.draft-0010-plan.md"
+  out="$(cd "$repo" && "$SEAMS" state 2>&1)"
+  assert_contains "$out" 'Stale Drafts' "stale draft section appears in state"
+  assert_contains "$out" '.draft-0010-plan.md' "stale draft path listed"
+  rm "$repo/.seams/author-flow/.draft-0010-plan.md"
+  out="$(cd "$repo" && "$SEAMS" state 2>&1)"
+  assert_not_contains "$out" 'Stale Drafts' "no stale-draft section when clean"
+
   # Forking a second differently-named plan for the same seam is refused.
   out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug other --tier 3 --title T --overwrite 2>&1) || true)"
   assert_contains "$out" 'already has a plan' "second differently-named plan refused"
