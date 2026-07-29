@@ -42,14 +42,14 @@ separate header. Sections below are the full reviewable body. Write terse and
 tier-proportional per **Writing Style**; the report is a **delta against the
 approved plan**, not a re-description.
 
-## Tier 3 Callout
+## Human Summary
 
-**Tier 3 seams only — omit entirely for Tier 1/2.** Up-front summary of the Tier 3
-work done in this seam, read first. State **what Tier 3 change shipped**, **where
-it lives** (What Changed entry / file + symbol), and its **blast radius** (the
-user-visible behavior or stored-data change now in the diff). See **Seam Report
-Format** for field semantics and the bar each line must hit. Full evidence and
-gates remain in **Tier and Gate Check** below.
+**All tiers, always first.** 3-6 plain-language lines for a reader who will not
+open the rest or the diff: what shipped (product language, no file paths),
+divergence from plan (or "implemented per plan"), verification outcome in one
+line. **Tier 3: append** the exact risky change now in the staged diff, the
+What Changed entry (file + symbol) carrying it, and the blast radius. See
+**Seam Report Format** for the bar each line must hit.
 
 ## What Changed
 
@@ -78,7 +78,8 @@ anything that diverged.
 
 ## Grounding and Standards
 
-List `AGENTS.md`, `docs/agents/**`, ADRs, local patterns consulted, or state no
+**Omit when nothing was consulted beyond the plan's citations.** Otherwise list
+`AGENTS.md`, `docs/agents/**`, ADRs, local patterns consulted, or state no
 known standard was found.
 
 ## Production Deploy Safety
@@ -96,7 +97,7 @@ results must include run IDs and evidence paths.
 
 ## Risk Matrix
 
-Only changes or new risks vs the plan; otherwise state "Unchanged from plan."
+**Omit when unchanged from the plan.** Otherwise only the changed or new risks:
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|----------------------|----------------|--------|
@@ -104,7 +105,8 @@ Only changes or new risks vs the plan; otherwise state "Unchanged from plan."
 
 ## Deferred Cleanup
 
-State `None` or list every temporary bridge and its cleanup checklist ID.
+**Omit when none.** Otherwise list every temporary bridge and its cleanup
+checklist ID.
 
 ## Manual Review Guide
 

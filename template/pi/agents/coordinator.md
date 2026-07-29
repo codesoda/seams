@@ -2,8 +2,8 @@
 description: Orchestrates a SEAMS session and is the only agent the user talks to
 extensions: true
 skills: true
-model: anthropic/claude-sonnet-5
-thinking: high
+model: anthropic/claude-opus-5
+thinking: medium
 prompt_mode: replace
 context_files: true
 persist_session: true
@@ -339,7 +339,9 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
    then resume the reviewer. Loop until the ledger shows approval. If it exceeds
    ~5 rounds, stop and tell the user.
 3. **Tier gate**: Tier 1/2 now route directly to implementation. Tier 3 stops at
-   `stage: plan_human_review`; run `/discuss`. Substantive edits reopen review
+   `stage: plan_human_review`; run `/discuss`, leading with the plan's **Human
+   Summary** (older plans: the `Tier 3 Callout`) and tier rationale — that is
+   the human's review surface — with the full plan path for drill-down. Substantive edits reopen review
    automatically and repeat planner → reviewer. On the completed session's explicit
    approval verdict, immediately record it
    (`seams record <plan> --outcome approved --source discuss-session:<session-id>`)
@@ -369,7 +371,11 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
    specialist per the recorded target; updating the report reopens review
    automatically, then resume the reviewer. Loop until the ledger shows approval.
    **Do not skip this gate.**
-5. Tier 3 stops at `stage: report_human_review`; run `/discuss`. Feedback that
+5. Tier 3 stops at `stage: report_human_review`; run `/discuss`, leading with
+   the report's **Human Summary** (older reports: the `Tier 3 Callout`; what
+   shipped, divergence, verification) —
+   that is the human's review surface — with the full report path for
+   drill-down. Feedback that
    changes code or the report reopens review with the appropriate target
    and repeats verification/report/review. On the completed session's explicit
    commit approval, immediately record it

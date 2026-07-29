@@ -337,6 +337,14 @@ BODY
   out="$( (cd "$repo" && printf '## New\nrevised\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite 2>&1) || true)"
   assert_contains "$out" 'overwritten' "--overwrite replaces the artifact"
 
+  # Length gate: a body over the tier guideline warns (soft — file still
+  # written); a body within it stays silent.
+  assert_not_contains "$out" 'warning: body is' "short body gets no length warning"
+  out="$( (cd "$repo" && { printf '## Long\n'; for i in $(seq 1 260); do printf 'line %d of load-bearing detail\n' "$i"; done; } | \
+      "$SEAMS" plan --seam 9 --checklist CH-006 --slug decommission --tier 3 --title T --overwrite 2>&1) || true)"
+  assert_contains "$out" 'warning: body is 261 nonblank lines; Tier 3 guideline is ~250' "over-guideline body warns with count and guideline"
+  assert_contains "$out" 'overwritten' "length warning does not block the write"
+
   # Forking a second differently-named plan for the same seam is refused.
   out="$( (cd "$repo" && printf 'x\n' | "$SEAMS" plan --seam 9 --checklist CH-006 --slug other --tier 3 --title T --overwrite 2>&1) || true)"
   assert_contains "$out" 'already has a plan' "second differently-named plan refused"

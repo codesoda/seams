@@ -38,15 +38,15 @@ created_at: "YYYY-MM-DD"
 Front matter above is the skim index — issue, branch, tier, checklist IDs,
 PR/merge strategy, and plan doc all live there, so no separate header. Sections
 below are the full reviewable body. Write terse and tier-proportional per
-**Writing Style**; keep all implementer-facing detail.
+**Writing Style**; pin decisions, not instructions.
 
-## Tier 3 Callout
+## Human Summary
 
-**Tier 3 seams only — omit entirely for Tier 1/2.** Up-front summary of the risky
-surface, read first. State **what makes this Tier 3**, **where it lives**
-(Proposed Code Change entry), and its **blast radius**. See **Seam Plan Format**
-for field semantics and the bar each line must hit. Full evidence and gates remain
-in **Tier Rationale and Gates** below.
+**All tiers, always first.** 3-6 plain-language lines for a reader who will not
+open the rest: what this seam does (product language, no file paths), why now,
+what changes observably. **Tier 3: append** the exact risky change, the one
+Proposed Code Changes entry (file + symbol) carrying it, and the blast radius.
+See **Seam Plan Format** for the bar each line must hit.
 
 ## Discovery Summary
 
@@ -83,9 +83,10 @@ acceptable). *(Tier 1/2: only real choices; skip when one approach is obvious.)*
 ## Proposed Code Changes
 
 Group by file or domain. Pin the contract — exact symbols, signatures, data
-shapes, invariants — without transcribing full implementations (verbatim code
-only where exactness is the safety mechanism). A complete plan leaves zero
-architecture decisions for the implementer.
+shapes, invariants — without transcribing full implementations. Code fences
+carry contracts only (signatures, schemas, migration SQL), never function
+bodies. A complete plan leaves zero *decisions* for the implementer; mechanics
+stay the implementer's.
 
 ## Production Deploy Safety
 
@@ -93,12 +94,13 @@ State the deploy/merge safety required by **Branching Strategy**.
 
 ## Proposed Plan Changes
 
-State `None` when there are no plan-document changes.
+**Omit this section when there are none** (absence reads as None).
 
 ## Test Plan
 
-List tests to add/update and the exact verification commands to run (per
-**Verification Policy**).
+List tests to add/update — names and expected outcomes, never transcribed test
+bodies — and the exact verification commands to run (per **Verification
+Policy**).
 
 ## Identified Risks
 
@@ -110,10 +112,11 @@ List tests to add/update and the exact verification commands to run (per
 
 ## Deferred Cleanup
 
-State `None` or list every temporary bridge with the `// TODO @agent: CH-XXX`
-checklist ID that removes it.
+**Omit when none.** Otherwise list every temporary bridge with the
+`// TODO @agent: CH-XXX` checklist ID that removes it.
 
 ## Dependencies
 
-State `None` or list required prior seams, migrations, services, or approvals.
+**Omit when none beyond plan ordering.** Otherwise list required prior seams,
+migrations, services, or approvals.
 ```

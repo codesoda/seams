@@ -3,8 +3,8 @@ description: Writes SEAMS seam reports from implementation and verification evid
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-sonnet-5
-thinking: medium
+model: anthropic/claude-opus-5
+thinking: low
 prompt_mode: replace
 persist_session: true
 ---
@@ -41,20 +41,23 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
 1. **Verify the diff matches the approved slice** — `git status --short` and
    `git diff`. If the diff includes separable work outside the slice, report the
    scope problem instead of papering over it.
-2. **Write the report** in one pass with `seams report` — front matter comes from
-   validated flags (the CLI composes closed YAML, so you never hand-write it) and
-   the markdown body streams from stdin as a heredoc:
+2. **Author the report section-by-section into a draft file** — never as one
+   monolithic generation. `write` a skeleton (headings only) to
+   `.seams/{issue}/.draft-NNNN-report.md`, then fill **one section per `edit`
+   call** (Human Summary first). Each section is a checkpoint and visible
+   progress. When complete, register it with `seams report` — front matter
+   comes from validated flags (the CLI composes closed YAML, so you never
+   hand-write it) and the body streams from the draft:
    ```bash
    seams report --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
-     --tier 3 --title "…" [--seam-kind research] [--set key=value] [--list key=value] <<'BODY'
-   ## What changed
-   …the report body…
-   BODY
+     --tier 3 --title "…" [--seam-kind research] [--set key=value] [--list key=value] \
+     < .seams/{issue}/.draft-0009-report.md && rm .seams/{issue}/.draft-0009-report.md
    ```
    It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-report.md`,
-   validates the artifact, and prints the resulting stage. A revision round
-   re-runs the same command with `--overwrite` (the digest change reopens
-   review); use the `edit` tool only for a surgical in-place fix. Use `--set` for
+   validates the artifact, and prints the resulting stage. **Revision rounds
+   edit the registered report in place** — one targeted `edit` per numbered
+   finding (the digest change reopens review); never re-stream the whole body.
+   Reserve a fresh draft + `--overwrite` for a structural rewrite. Use `--set` for
    scalar fields and repeat `--list key=value` to build array fields
    (`changed_files`, extra `checklist_ids`). Include every verification command
    and its exact result **by reference** — cite each `seams verify` run-id and its

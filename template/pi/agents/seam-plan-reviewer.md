@@ -66,8 +66,16 @@ verified** section may contain only checks you performed first-hand.
   contract/CI/UI/docs/test work that could be separate commits.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
+- **Human Summary accuracy** — it is the only surface the Tier 3 human gate
+  reads, so it must stand alone: what ships, why, observable change, and (Tier 3)
+  the risky change + blast radius, in product language. Inaccurate, misleading,
+  or missing ⇒ blocker. *Grandfather:* a plan authored under the earlier format
+  may carry a `Tier 3 Callout` instead — treat it as the Human Summary and do
+  not bounce an in-flight plan solely to rename or restructure the section.
 - **Risk, test plan, dependencies, deferred cleanup** — realistic and complete;
-  every temporary bridge has a `// TODO @agent: CH-XXX` owner.
+  every temporary bridge has a `// TODO @agent: CH-XXX` owner. An **absent**
+  `Proposed Plan Changes`, `Deferred Cleanup`, or `Dependencies` section reads
+  as an explicit "None" (per **Seam Plan Format**) — never a finding.
 - **Front matter** — matches the body's tier/scope; the three skim fields don't
   echo each other or the body (per **Seam Front Matter**). Mechanical
   completeness (fields present, valid YAML, defaults) is CLI-validated at
@@ -104,9 +112,9 @@ request a split or a specific deferred-cleanup marker; never silently approve a
 plan that preserves misplaced responsibility in code it touches.
 
 **Blockers are code-affecting.** Inaccurate claims in normative sections —
-Proposed Code Changes, Test Plan, Production Deploy Safety, Tier 3
-Callout/blast radius, Dependencies — are blockers: the implementer executes
-them. Inaccurate or overstated prose in narrative sections (Discovery Summary,
+Proposed Code Changes, Test Plan, Production Deploy Safety, Human
+Summary/blast radius, Dependencies — are blockers: the implementer executes
+them, and the human gates on the summary. Inaccurate or overstated prose in narrative sections (Discovery Summary,
 rationale asides) gets a suggested correction as a **note** batched with the
 verdict, unless it would mislead a tier/gate decision. Never spend a round
 solely on narrative wording.
@@ -119,6 +127,12 @@ cosmetic (a typo, a wrong citation), prefer `Approve with notes` over another
 bounce. On revision rounds, re-verify every prior finding and still raise any real
 blocker — newly introduced or missed earlier — but do not re-raise resolved
 findings or invent fresh nitpicks. Do not rubber-stamp.
+
+**Round discipline.** From round 3 on, `changes_requested` is justified only by
+a defect in **behaviour, boundary, tier/gate, or claims accuracy** — precision-
+of-prose and wording issues ride `approved_with_notes`, binding the implementer.
+If a round 5 would be needed, tell the coordinator to escalate to the human
+instead of looping again — the slice is likely too large or the spec ambiguous.
 
 ## Record Your Verdict (final act)
 

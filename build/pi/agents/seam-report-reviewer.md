@@ -3,8 +3,8 @@ description: Adversarially reviews SEAMS seam reports and evidence
 tools: read, grep, find, bash
 extensions: false
 skills: true
-model: openai-codex/gpt-5.5
-thinking: medium
+model: openai-codex/gpt-5.6-sol
+thinking: high
 prompt_mode: replace
 persist_session: true
 ---
@@ -56,8 +56,19 @@ ones, never re-litigating settled rounds.
 ## Review Checks
 
 - **Staged files match the report** exactly.
+- **Human Summary accuracy** — it is the only surface the Tier 3 human gate
+  reads before commit, so it must stand alone and match the staged diff: what
+  shipped, divergence, verification outcome, and (Tier 3) the risky change +
+  blast radius, in product language. Inaccurate, misleading, or missing ⇒
+  blocker. *Grandfather:* a report whose seam plan predates this format may
+  carry a `Tier 3 Callout` instead — treat it as the Human Summary and do not
+  bounce solely to rename or restructure the section.
 - **Claims vs reality** — each "What Changed" bullet is true in the actual diff;
-  files claimed untouched are absent; behavior claimed unchanged really is.
+  files claimed untouched are absent; behavior claimed unchanged really is. An
+  **absent** `Grounding and Standards`, `Risk Matrix`, or `Deferred Cleanup`
+  section reads as "per plan / unchanged / none" (per **Seam Report Format**) —
+  verify that claim against the diff like any other, but absence itself is
+  never a finding.
 - **Scope / overscope** — the staged diff stays inside the approved slice; request
   changes if it implements separable work, silently finishes extra parts of a
   scope area, or bundles independently commit-sized concerns.
@@ -180,7 +191,9 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 Written **after implementation**, reviewed by the seam report reviewer before commit. Documents what actually changed, what was verified, how to review it.
 
-**Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 Callout.
+**Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 lines of the Human Summary.
+
+**The diff is the evidence.** The reviewer reads `git diff --cached` alongside the report — never paste hunks or re-narrate code the diff already shows. Cite `file:symbol` and state the effect; verification is cited by run-id/evidence path, not pasted output.
 
 **A no-divergence report is short.** When the diff matched the plan: What Changed is one line per file ending "per plan"; Grounding and Standards is "Per plan Discovery — no new sources"; Risk Matrix, Deferred Cleanup, and Production Deploy Safety are one line each. Spend prose only on divergences, surprises, and verification evidence — those are the only things the plan doesn't already say.
 
@@ -207,17 +220,31 @@ No separate header section in the body. Seam plan path (`plan_path`), issue, bra
 
 ## Required Sections
 
-### Tier 3 Callout (Tier 3 only)
+**Omission means None.** `Grounding and Standards` (when nothing was consulted
+beyond the plan's citations), `Risk Matrix` (when unchanged from the plan), and
+`Deferred Cleanup` (when none) may be **omitted entirely** — an absent section
+reads as "per plan / unchanged / none" and is never a review finding. Don't
+write ceremony to say nothing.
 
-**Tier 3 seams only.** Short callout at the top of the body — before What Changed — so the high-risk work that shipped is seen first. Omit for Tier 1/2.
+### Human Summary
 
-State in a few lines:
+**All tiers. First section of the body.** 3-6 plain-language lines — this is
+the surface the human reads at the Tier 3 pre-commit gate, so write it for a
+reader who will **not** open the rest of the document or the diff:
 
-- **What Tier 3 change shipped** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change in the staged diff, not the general area. "Migration added non-null `users.tier` column" is useful; "touched auth" is not.
-- **Where it lives** — the What Changed entry (file + symbol) carrying the risky change.
-- **Blast radius** — user-visible behavior or stored data that changes after this seam, and what is out of scope.
+- **What shipped** — one sentence in product language, no file paths.
+- **Divergence from plan** — one line, or "implemented per plan".
+- **Verification** — one line: what ran and the outcome.
+- **Tier 3 only, appended:** the exact behavior/schema/auth/billing/webhook/
+  Temporal/data-state change in the staged diff ("migration added non-null
+  `users.tier` column", not "touched auth"), the What Changed entry (file +
+  symbol) carrying it, and the blast radius — user-visible behavior or stored
+  data that changes, and what is out of scope.
 
-Describe what the diff *actually* did, not what the plan intended. If implementation changed the tier or introduced a new tier-driving surface, that belongs in `Tier and Gate Check` as a stop-and-route-back, not glossed here. Full tier evidence and gate status live in `Tier and Gate Check` below.
+Describe what the diff *actually* did, not what the plan intended. If
+implementation changed the tier or introduced a new tier-driving surface, that
+belongs in `Tier and Gate Check` as a stop-and-route-back, not glossed here.
+Full tier evidence and gate status live in `Tier and Gate Check` below.
 
 ### What Changed
 
@@ -248,6 +275,9 @@ If no existing standard was found:
 No known practices or standards; best intent used: {one-line intent statement}
 ```
 
+Omit the whole section when nothing was consulted beyond the plan's citations
+(absence reads as "per plan Discovery — no new sources").
+
 ### Staged Files
 
 Every file staged for this seam, relative to repo root.
@@ -267,7 +297,8 @@ If verification was scoped rather than full, state exactly what was and was not 
 
 ### Risk Matrix
 
-Only changes or new risks vs the plan's matrix; if nothing changed, state "Unchanged from plan."
+Only changes or new risks vs the plan's matrix; **omit the section when nothing
+changed** (absence reads as "Unchanged from plan").
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|---------------------|---------------|--------|
@@ -287,7 +318,7 @@ If this seam leaves temporary, transitional, or legacy code inline, list every i
 - Why it still exists in this seam.
 - Which checklist item removes it.
 
-Every instance needs a `// TODO @agent: CH-XXX will remove this` comment in the code. If none, state "None".
+Every instance needs a `// TODO @agent: CH-XXX will remove this` comment in the code. Omit the section when there are none.
 
 ### Manual Review Guide
 
@@ -476,12 +507,13 @@ pleasantries. Fragments fine. Short synonyms (big not extensive, fix not
 "implement a solution for"). Say each thing once. Never drop a technical rule,
 exact path, command, flag, field name, or tier semantic to save words.
 
-For seam plans and reports, add **tier-proportional depth**. Write the body so the
-implementer can follow it closely with zero architecture decisions left open —
-keep every exact file, symbol, signature, data shape, error mapping, and
-verification command. Cut everything that is not load-bearing: no decorative
-restating, no re-explaining what front matter already says, no narrating intent
-the code makes obvious.
+For seam plans and reports, add **tier-proportional depth**. Write the body so
+the implementer has zero *decisions* left open — keep every exact file, symbol,
+signature, data shape, error mapping, and verification command — while leaving
+the *mechanics* (function bodies, test scaffolding, line-level detail) to the
+implementer. Cut everything that is not load-bearing: no decorative restating,
+no re-explaining what front matter already says, no narrating intent the code
+makes obvious.
 
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
@@ -504,12 +536,12 @@ to say are one line ("None" / "Unchanged from plan").
 - **Tier 2** — mechanical/no-behavior-change. Short Discovery; Design Decisions
   only for the one real choice.
 - **Tier 3** — behavior/schema. Full rigor: complete Discovery, options-considered
-  Design Decisions, full risk matrix, and the Tier 3 Callout.
+  Design Decisions, full risk matrix, and the Tier 3 lines of the Human Summary.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
 Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
-lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
-length belongs in the sections carrying the risk, not spread evenly.
+lines; Tier 2 ≤ ~150 lines; Tier 3 ≤ ~250 lines — exceed it only where the
+risk-carrying sections demand it, never spread evenly.
 
 # Boundary Drift Rules
 

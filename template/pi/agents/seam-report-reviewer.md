@@ -3,8 +3,8 @@ description: Adversarially reviews SEAMS seam reports and evidence
 tools: read, grep, find, bash
 extensions: false
 skills: true
-model: openai-codex/gpt-5.5
-thinking: medium
+model: openai-codex/gpt-5.6-sol
+thinking: high
 prompt_mode: replace
 persist_session: true
 ---
@@ -45,8 +45,19 @@ ones, never re-litigating settled rounds.
 ## Review Checks
 
 - **Staged files match the report** exactly.
+- **Human Summary accuracy** — it is the only surface the Tier 3 human gate
+  reads before commit, so it must stand alone and match the staged diff: what
+  shipped, divergence, verification outcome, and (Tier 3) the risky change +
+  blast radius, in product language. Inaccurate, misleading, or missing ⇒
+  blocker. *Grandfather:* a report whose seam plan predates this format may
+  carry a `Tier 3 Callout` instead — treat it as the Human Summary and do not
+  bounce solely to rename or restructure the section.
 - **Claims vs reality** — each "What Changed" bullet is true in the actual diff;
-  files claimed untouched are absent; behavior claimed unchanged really is.
+  files claimed untouched are absent; behavior claimed unchanged really is. An
+  **absent** `Grounding and Standards`, `Risk Matrix`, or `Deferred Cleanup`
+  section reads as "per plan / unchanged / none" (per **Seam Report Format**) —
+  verify that claim against the diff like any other, but absence itself is
+  never a finding.
 - **Scope / overscope** — the staged diff stays inside the approved slice; request
   changes if it implements separable work, silently finishes extra parts of a
   scope area, or bundles independently commit-sized concerns.

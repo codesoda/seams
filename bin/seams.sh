@@ -1933,6 +1933,17 @@ cmd_author() {
   local digest; digest="$(sha256_file "$path" 2>/dev/null || true)"
   artifact_stage "$root" "$rel"
   printf 'wrote %s (%s)\n' "$rel" "$([[ "$overwrite" == 1 && -n "$existing" ]] && printf 'overwritten' || printf 'created')"
+  # Soft length gate (issue #34): warn when the body exceeds the tier guideline
+  # from Writing Style (T1 ~60 / T2 ~150 / T3 ~250 nonblank lines). Warn-only —
+  # Tier 3 length is legitimately risk-dependent and a hard reject would cause
+  # re-stream churn — but the warning lands in the author's context at the
+  # moment it can still act, instead of costing a review round.
+  local guideline body_lines
+  case "$tier" in 1) guideline=60 ;; 2) guideline=150 ;; *) guideline=250 ;; esac
+  body_lines="$(printf '%s\n' "$body" | grep -cv '^[[:space:]]*$' || true)"
+  if (( body_lines > guideline )); then
+    printf 'warning: body is %d nonblank lines; Tier %s guideline is ~%d (Writing Style) — cut non-load-bearing detail before review\n' "$body_lines" "$tier" "$guideline"
+  fi
   [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
   printf 'stage: %s\n' "$STAGE"
   return 0

@@ -3,8 +3,8 @@ description: Carves the next seam's scope (seam_scope artifact) before planning
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-fable-5
-thinking: high
+model: anthropic/claude-opus-5
+thinking: medium
 prompt_mode: replace
 persist_session: true
 allow_subagents: true

@@ -5,12 +5,13 @@ pleasantries. Fragments fine. Short synonyms (big not extensive, fix not
 "implement a solution for"). Say each thing once. Never drop a technical rule,
 exact path, command, flag, field name, or tier semantic to save words.
 
-For seam plans and reports, add **tier-proportional depth**. Write the body so the
-implementer can follow it closely with zero architecture decisions left open —
-keep every exact file, symbol, signature, data shape, error mapping, and
-verification command. Cut everything that is not load-bearing: no decorative
-restating, no re-explaining what front matter already says, no narrating intent
-the code makes obvious.
+For seam plans and reports, add **tier-proportional depth**. Write the body so
+the implementer has zero *decisions* left open — keep every exact file, symbol,
+signature, data shape, error mapping, and verification command — while leaving
+the *mechanics* (function bodies, test scaffolding, line-level detail) to the
+implementer. Cut everything that is not load-bearing: no decorative restating,
+no re-explaining what front matter already says, no narrating intent the code
+makes obvious.
 
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
@@ -33,9 +34,9 @@ to say are one line ("None" / "Unchanged from plan").
 - **Tier 2** — mechanical/no-behavior-change. Short Discovery; Design Decisions
   only for the one real choice.
 - **Tier 3** — behavior/schema. Full rigor: complete Discovery, options-considered
-  Design Decisions, full risk matrix, and the Tier 3 Callout.
+  Design Decisions, full risk matrix, and the Tier 3 lines of the Human Summary.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
 Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
-lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
-length belongs in the sections carrying the risk, not spread evenly.
+lines; Tier 2 ≤ ~150 lines; Tier 3 ≤ ~250 lines — exceed it only where the
+risk-carrying sections demand it, never spread evenly.

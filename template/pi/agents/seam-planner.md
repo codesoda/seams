@@ -3,7 +3,7 @@ description: Cuts the next smallest reviewable SEAMS seam plan
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-fable-5
+model: anthropic/claude-opus-5
 thinking: high
 prompt_mode: replace
 persist_session: true
@@ -84,27 +84,37 @@ tier/gate expectation):
    coordinator for human direction **before** writing full plan detail. A
    fully-detailed Tier 3 plan superseded at the human gate is the expensive
    failure mode — direction first, detail second.
-6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
-   validated flags (the CLI composes closed YAML, so you never hand-write it) and
-   the body streams from stdin as a heredoc:
+6. **Author the plan section-by-section into a draft file** — never as one
+   monolithic generation. `write` a skeleton (headings only) to
+   `.seams/{issue}/.draft-NNNN-plan.md`, then fill **one section per `edit`
+   call**: Human Summary first, then Seam Boundary, Tier Rationale, Design
+   Decisions, Code Changes, Test Plan, Risks. Each section is a checkpoint — a
+   failure loses one section, not the document, and each call is visible
+   progress to the coordinator. When the draft is complete, register it with
+   `seams plan` — front matter comes from validated flags (the CLI composes
+   closed YAML, so you never hand-write it) and the body streams from the draft:
    ```bash
    seams plan --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
      --tier 3 --title "…" [--seam-kind plan_only] [--requires-human] \
-     [--set key=value] [--list changed_files=path] <<'BODY'
-   ## Discovery
-   …the plan body…
-   BODY
+     [--set key=value] [--list changed_files=path] < .seams/{issue}/.draft-0009-plan.md \
+     && rm .seams/{issue}/.draft-0009-plan.md
    ```
    It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`,
    validates the artifact, and prints the resulting stage. Pass `--requires-human`
    for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
-   lifecycle lives in the records ledger, never in front matter. A revision round
-   re-runs the same command with `--overwrite` (its digest change reopens review);
-   use `edit` only for a surgical in-place fix. The body must leave zero architecture
-   decisions for the implementer (exact files, symbols, signatures, data shape,
-   error mapping, tests, verification commands, explicit non-scope). Write it per
+   lifecycle lives in the records ledger, never in front matter.
+
+   **Revision rounds edit the registered plan in place** — one targeted `edit`
+   per numbered finding (the digest change reopens review automatically); never
+   re-stream the whole body. Reserve a fresh draft + `--overwrite` for a
+   structural rewrite (the reviewer asked for a split, or the design changed).
+
+   The body must **pin decisions, not instructions**: every contestable choice
+   fixed (exact files, symbols, signatures, data shape, error mapping,
+   verification commands, explicit non-scope); mechanics the implementer would
+   derive identically (function bodies, test scaffolding) left out. Write it per
    **Writing Style** — terse, depth proportional to tier (Tier 1/2 short
-   Discovery/Design; Tier 3 full).
+   Discovery/Design; Tier 3 full, ≤ ~250 lines guideline).
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 
@@ -115,9 +125,12 @@ reviews on its own — can anything be deferred to a later seam? Is the tier rig
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
 Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
 matter consistent with the body (the CLI owns field completeness), leaving zero
-architecture decisions for the implementer? Is the body free of transcribed
-implementations, reading-list discovery, and rationale stated more than once
-(per **Writing Style** / **Seam Plan Format**)? Fix any gap before the first send.
+*decisions* for the implementer? Can a human read the **Human Summary** alone
+and understand what ships and why it is (or is not) risky? Is every code fence
+a contract (signature, schema, migration SQL) and never a function body? Is the
+body within the tier length guideline, free of transcribed implementations,
+reading-list discovery, and rationale stated more than once (per **Writing
+Style** / **Seam Plan Format**)? Fix any gap before the first send.
 
 When the coordinator re-invokes you with a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): address every numbered finding, re-scan

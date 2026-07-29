@@ -3,7 +3,7 @@ description: Cuts the next smallest reviewable SEAMS seam plan
 tools: read, grep, find, bash, write, edit
 extensions: false
 skills: true
-model: anthropic/claude-fable-5
+model: anthropic/claude-opus-5
 thinking: high
 prompt_mode: replace
 persist_session: true
@@ -114,27 +114,37 @@ tier/gate expectation):
    coordinator for human direction **before** writing full plan detail. A
    fully-detailed Tier 3 plan superseded at the human gate is the expensive
    failure mode — direction first, detail second.
-6. **Write the seam plan** in one pass with `seams plan` — front matter comes from
-   validated flags (the CLI composes closed YAML, so you never hand-write it) and
-   the body streams from stdin as a heredoc:
+6. **Author the plan section-by-section into a draft file** — never as one
+   monolithic generation. `write` a skeleton (headings only) to
+   `.seams/{issue}/.draft-NNNN-plan.md`, then fill **one section per `edit`
+   call**: Human Summary first, then Seam Boundary, Tier Rationale, Design
+   Decisions, Code Changes, Test Plan, Risks. Each section is a checkpoint — a
+   failure loses one section, not the document, and each call is visible
+   progress to the coordinator. When the draft is complete, register it with
+   `seams plan` — front matter comes from validated flags (the CLI composes
+   closed YAML, so you never hand-write it) and the body streams from the draft:
    ```bash
    seams plan --seam 0009 --checklist CH-006 --slug prod-readonly-decommission \
      --tier 3 --title "…" [--seam-kind plan_only] [--requires-human] \
-     [--set key=value] [--list changed_files=path] <<'BODY'
-   ## Discovery
-   …the plan body…
-   BODY
+     [--set key=value] [--list changed_files=path] < .seams/{issue}/.draft-0009-plan.md \
+     && rm .seams/{issue}/.draft-0009-plan.md
    ```
    It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`,
    validates the artifact, and prints the resulting stage. Pass `--requires-human`
    for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
-   lifecycle lives in the records ledger, never in front matter. A revision round
-   re-runs the same command with `--overwrite` (its digest change reopens review);
-   use `edit` only for a surgical in-place fix. The body must leave zero architecture
-   decisions for the implementer (exact files, symbols, signatures, data shape,
-   error mapping, tests, verification commands, explicit non-scope). Write it per
+   lifecycle lives in the records ledger, never in front matter.
+
+   **Revision rounds edit the registered plan in place** — one targeted `edit`
+   per numbered finding (the digest change reopens review automatically); never
+   re-stream the whole body. Reserve a fresh draft + `--overwrite` for a
+   structural rewrite (the reviewer asked for a split, or the design changed).
+
+   The body must **pin decisions, not instructions**: every contestable choice
+   fixed (exact files, symbols, signatures, data shape, error mapping,
+   verification commands, explicit non-scope); mechanics the implementer would
+   derive identically (function bodies, test scaffolding) left out. Write it per
    **Writing Style** — terse, depth proportional to tier (Tier 1/2 short
-   Discovery/Design; Tier 3 full).
+   Discovery/Design; Tier 3 full, ≤ ~250 lines guideline).
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 
@@ -145,9 +155,12 @@ reviews on its own — can anything be deferred to a later seam? Is the tier rig
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
 Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
 matter consistent with the body (the CLI owns field completeness), leaving zero
-architecture decisions for the implementer? Is the body free of transcribed
-implementations, reading-list discovery, and rationale stated more than once
-(per **Writing Style** / **Seam Plan Format**)? Fix any gap before the first send.
+*decisions* for the implementer? Can a human read the **Human Summary** alone
+and understand what ships and why it is (or is not) risky? Is every code fence
+a contract (signature, schema, migration SQL) and never a function body? Is the
+body within the tier length guideline, free of transcribed implementations,
+reading-list discovery, and rationale stated more than once (per **Writing
+Style** / **Seam Plan Format**)? Fix any gap before the first send.
 
 When the coordinator re-invokes you with a `plan_revision_request` (reviewer
 findings or human `/discuss` feedback): address every numbered finding, re-scan
@@ -332,7 +345,7 @@ A checklist item is complete only when:
 Written **before implementation**, reviewed by the seam plan reviewer (and the human for Tier 3) before any code is touched.
 
 **Write per Writing Style:** terse, depth proportional to tier.
-Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered when one approach is obvious, risk matrix may be "None material." Tier 2 — short Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus the Tier 3 Callout. All tiers: leave **zero architecture decisions for the implementer** — keep every exact file, symbol, signature, data shape, error mapping, and verification command.
+Tier 1 — Discovery and Design Decisions 1-3 lines each, skip options-considered when one approach is obvious, risk matrix may be "None material." Tier 2 — short Discovery, Design Decisions only for the one real choice. Tier 3 — full rigor plus the Tier 3 lines of the Human Summary. All tiers: **pin decisions, not instructions** — every contestable choice is fixed here (files touched, public symbols and signatures, data shapes, error mapping, invariants, verification commands); mechanics any implementer would derive identically from those decisions (function bodies, test scaffolding, line-level detail) are the implementer's job, not plan content.
 
 State each thing once. Scope lives in **Seam Boundary** (slice + non-scope); tier evidence and gates live in **Tier Rationale and Gates**. Don't re-state scope in the tier section or front-matter fields in the body.
 
@@ -363,17 +376,31 @@ Reviewer validates the merge strategy against **Branching Strategy** and the pla
 
 ## Required Sections
 
-### Tier 3 Callout (Tier 3 only)
+**Omission means None.** `Proposed Plan Changes`, `Deferred Cleanup`, and
+`Dependencies` may be **omitted entirely** when the answer is None — an absent
+section reads as an explicit "None" and is never a review finding. Don't write
+ceremony to say nothing.
 
-**Tier 3 seams only.** Short callout at the top of the body — before Discovery Summary — so the high-risk element is seen first. Omit for Tier 1/2.
+### Human Summary
 
-State in a few lines:
+**All tiers. First section of the body.** 3-6 plain-language lines — this is
+the surface the human reads at the Tier 3 gate, so write it for a reader who
+will **not** open the rest of the document:
 
-- **What makes this Tier 3** — the exact behavior/schema/auth/billing/webhook/Temporal/data-state change driving the tier, not the general area. "Migration adds non-null `users.tier` column" is useful; "touches auth" is not.
-- **Where it lives** — the Proposed Code Changes entry (file + symbol) carrying the risky change.
-- **Blast radius** — what user-visible behavior or stored data changes after this seam, and what is out of scope.
+- **What this seam does** — one sentence in product language, no file paths.
+  "Adds the regex parsing engine to the ingestion process", not a list of files.
+- **Why now** — what it unblocks or which checklist item it advances.
+- **What changes observably** — what a user or operator would notice after it
+  ships (or "nothing user-visible").
+- **Tier 3 only, appended:** the exact behavior/schema/auth/billing/webhook/
+  Temporal/data-state change driving the tier ("migration adds non-null
+  `users.tier` column", not "touches auth"), the one Proposed Code Changes
+  entry (file + symbol) carrying it, and the blast radius — what behavior or
+  stored data changes, and what is out of scope.
 
-Full tier evidence and gate requirements live in `Tier Rationale and Gates` below; this is the up-front summary.
+Full tier evidence and gate requirements live in `Tier Rationale and Gates`;
+deep detail lives in the sections below. The summary cites both, never restates
+them.
 
 ### Discovery Summary
 
@@ -413,7 +440,7 @@ For each file or module that changes:
 
 Group by domain (schema, auth, API routes, tests) when a seam spans areas.
 
-**Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
+**Pin the contract, don't transcribe the implementation.** Exact files, symbols, signatures, data shapes, error mappings, and invariants — yes. Full function bodies the implementer will retype — no. **Code fences carry contracts only** — a signature, a schema, migration SQL, a subtle invariant — never function bodies. Verbatim code belongs in a plan only where exactness *is* the safety mechanism (migrations, SQL run against production, one-shot scripts, subtle invariants) or where a short snippet is clearer than the prose describing it.
 
 ### Proposed Plan Changes
 
@@ -423,13 +450,14 @@ If this seam modifies the plan document itself:
 - Supporting evidence (e.g., "PR1A-011 already satisfied — runtime already uses canonical lookups").
 - Impact on other checklist items.
 
-If no plan changes, state "None".
+Omit the section when there are none.
 
 ### Test Plan
 
-- Tests to write or update.
+- Tests to write or update — **name and expected outcome only**, never
+  transcribed test bodies; the assertion targets are the contract, the test
+  code is implementation.
 - Verification to run (per **Verification Policy**).
-- Expected outcomes.
 - Whether slow-path verification is recommended and why.
 
 ### Identified Risks
@@ -454,7 +482,7 @@ If this seam introduces temporary or transitional code:
 - Why needed now.
 - Which checklist item removes it.
 
-Every deferred cleanup point needs a `// TODO @agent: CH-XXX will remove this` comment in the code. If none, state "None".
+Every deferred cleanup point needs a `// TODO @agent: CH-XXX will remove this` comment in the code. Omit the section when there are none.
 
 ### Dependencies
 
@@ -464,7 +492,7 @@ What must be true before this seam can start:
 - External conditions (e.g., "migration X must have run").
 - Files or state depended on.
 
-If none beyond plan ordering, state "None".
+Omit the section when there are none beyond plan ordering.
 
 # Seam Scope Format
 
@@ -565,15 +593,15 @@ created_at: "YYYY-MM-DD"
 Front matter above is the skim index — issue, branch, tier, checklist IDs,
 PR/merge strategy, and plan doc all live there, so no separate header. Sections
 below are the full reviewable body. Write terse and tier-proportional per
-**Writing Style**; keep all implementer-facing detail.
+**Writing Style**; pin decisions, not instructions.
 
-## Tier 3 Callout
+## Human Summary
 
-**Tier 3 seams only — omit entirely for Tier 1/2.** Up-front summary of the risky
-surface, read first. State **what makes this Tier 3**, **where it lives**
-(Proposed Code Change entry), and its **blast radius**. See **Seam Plan Format**
-for field semantics and the bar each line must hit. Full evidence and gates remain
-in **Tier Rationale and Gates** below.
+**All tiers, always first.** 3-6 plain-language lines for a reader who will not
+open the rest: what this seam does (product language, no file paths), why now,
+what changes observably. **Tier 3: append** the exact risky change, the one
+Proposed Code Changes entry (file + symbol) carrying it, and the blast radius.
+See **Seam Plan Format** for the bar each line must hit.
 
 ## Discovery Summary
 
@@ -610,9 +638,10 @@ acceptable). *(Tier 1/2: only real choices; skip when one approach is obvious.)*
 ## Proposed Code Changes
 
 Group by file or domain. Pin the contract — exact symbols, signatures, data
-shapes, invariants — without transcribing full implementations (verbatim code
-only where exactness is the safety mechanism). A complete plan leaves zero
-architecture decisions for the implementer.
+shapes, invariants — without transcribing full implementations. Code fences
+carry contracts only (signatures, schemas, migration SQL), never function
+bodies. A complete plan leaves zero *decisions* for the implementer; mechanics
+stay the implementer's.
 
 ## Production Deploy Safety
 
@@ -620,12 +649,13 @@ State the deploy/merge safety required by **Branching Strategy**.
 
 ## Proposed Plan Changes
 
-State `None` when there are no plan-document changes.
+**Omit this section when there are none** (absence reads as None).
 
 ## Test Plan
 
-List tests to add/update and the exact verification commands to run (per
-**Verification Policy**).
+List tests to add/update — names and expected outcomes, never transcribed test
+bodies — and the exact verification commands to run (per **Verification
+Policy**).
 
 ## Identified Risks
 
@@ -637,12 +667,13 @@ List tests to add/update and the exact verification commands to run (per
 
 ## Deferred Cleanup
 
-State `None` or list every temporary bridge with the `// TODO @agent: CH-XXX`
-checklist ID that removes it.
+**Omit when none.** Otherwise list every temporary bridge with the
+`// TODO @agent: CH-XXX` checklist ID that removes it.
 
 ## Dependencies
 
-State `None` or list required prior seams, migrations, services, or approvals.
+**Omit when none beyond plan ordering.** Otherwise list required prior seams,
+migrations, services, or approvals.
 ```
 
 # Seam Front Matter
@@ -896,12 +927,13 @@ pleasantries. Fragments fine. Short synonyms (big not extensive, fix not
 "implement a solution for"). Say each thing once. Never drop a technical rule,
 exact path, command, flag, field name, or tier semantic to save words.
 
-For seam plans and reports, add **tier-proportional depth**. Write the body so the
-implementer can follow it closely with zero architecture decisions left open —
-keep every exact file, symbol, signature, data shape, error mapping, and
-verification command. Cut everything that is not load-bearing: no decorative
-restating, no re-explaining what front matter already says, no narrating intent
-the code makes obvious.
+For seam plans and reports, add **tier-proportional depth**. Write the body so
+the implementer has zero *decisions* left open — keep every exact file, symbol,
+signature, data shape, error mapping, and verification command — while leaving
+the *mechanics* (function bodies, test scaffolding, line-level detail) to the
+implementer. Cut everything that is not load-bearing: no decorative restating,
+no re-explaining what front matter already says, no narrating intent the code
+makes obvious.
 
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.
@@ -924,12 +956,12 @@ to say are one line ("None" / "Unchanged from plan").
 - **Tier 2** — mechanical/no-behavior-change. Short Discovery; Design Decisions
   only for the one real choice.
 - **Tier 3** — behavior/schema. Full rigor: complete Discovery, options-considered
-  Design Decisions, full risk matrix, and the Tier 3 Callout.
+  Design Decisions, full risk matrix, and the Tier 3 lines of the Human Summary.
 
 Reviewers flag artifacts whose length is disproportionate to their tier.
 Guideline body lengths (excluding front matter): Tier 1 plan or report ≤ ~60
-lines; Tier 2 ≤ ~150 lines; Tier 3 as long as the risk demands — but the extra
-length belongs in the sections carrying the risk, not spread evenly.
+lines; Tier 2 ≤ ~150 lines; Tier 3 ≤ ~250 lines — exceed it only where the
+risk-carrying sections demand it, never spread evenly.
 
 {{@config/_tiers.md}}
 
