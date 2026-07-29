@@ -1,10 +1,12 @@
 # Seam Report Format
 
-Written **after implementation**, reviewed by the seam report reviewer before commit. Documents what actually changed, what was verified, how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved slot list; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
+
+On a multi-slot seam with a recorded intermediate slot the report covers the **cumulative diff** -- every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state). A `commit_slots: 1` seam records no intermediate slot, so its reviewed diff degrades to the ordinary staged diff -- identical to a legacy single-commit seam. One report for the whole seam; never a report per slot.
 
 **Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 lines of the Human Summary.
 
-**The diff is the evidence.** The reviewer reads `git diff --cached` alongside the report — never paste hunks or re-narrate code the diff already shows. Cite `file:symbol` and state the effect; verification is cited by run-id/evidence path, not pasted output.
+**The diff is the evidence.** The reviewer reads the reviewed diff (staged; multi-slot: cumulative via `seams diff <seam-id>`) alongside the report — never paste hunks or re-narrate code the diff already shows. Cite `file:symbol` and state the effect; verification is cited by run-id/evidence path, not pasted output.
 
 **A no-divergence report is short.** When the diff matched the plan: What Changed is one line per file ending "per plan"; Grounding and Standards is "Per plan Discovery — no new sources"; Risk Matrix, Deferred Cleanup, and Production Deploy Safety are one line each. Spend prose only on divergences, surprises, and verification evidence — those are the only things the plan doesn't already say.
 
@@ -47,10 +49,11 @@ reader who will **not** open the rest of the document or the diff:
 - **Divergence from plan** — one line, or "implemented per plan".
 - **Verification** — one line: what ran and the outcome.
 - **Tier 3 only, appended:** the exact behavior/schema/auth/billing/webhook/
-  Temporal/data-state change in the staged diff ("migration added non-null
-  `users.tier` column", not "touched auth"), the What Changed entry (file +
-  symbol) carrying it, and the blast radius — user-visible behavior or stored
-  data that changes, and what is out of scope.
+  Temporal/data-state change in the reviewed diff (staged diff; multi-slot:
+  cumulative diff) — "migration added non-null `users.tier` column", not
+  "touched auth" — the What Changed entry (file + symbol) carrying it, and the
+  blast radius — user-visible behavior or stored data that changes, and what
+  is out of scope.
 
 Describe what the diff *actually* did, not what the plan intended. If
 implementation changed the tier or introduced a new tier-driving surface, that
@@ -93,6 +96,8 @@ Omit the whole section when nothing was consulted beyond the plan's citations
 
 Every file staged for this seam, relative to repo root.
 
+Multi-slot seams: list the final slot's staged files; earlier slots are already committed -- the review scope is still the cumulative diff.
+
 ### Verification Completed
 
 Every command or test run and its result:
@@ -105,6 +110,8 @@ Every command or test run and its result:
 ```
 
 If verification was scoped rather than full, state exactly what was and was not covered. If something could not run, explain why. Never claim a command ran without running it.
+
+Multi-slot seams: cite each recorded slot's evidence run-id (bound to its `committed --slot` record) alongside the extended verification run -- per-slot evidence is auditable from the ledger, not re-run.
 
 ### Risk Matrix
 

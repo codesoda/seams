@@ -1,0 +1,14 @@
+# SEAMS State
+
+## State
+phase:        seams_in_progress
+stage:        fresh_seam
+next_action:  Carve the next narrow seam from the approved master plan.
+current_seam: none in progress — last seam 0001 is shipped or superseded; next is a fresh seam
+
+## Locations
+artifact_folder:  .seams/<issue>/
+master_plan:      docs/plans/master.md
+checkout:         <root>
+branch:           <branch>
+branch_prefix:    feat/<issue>-

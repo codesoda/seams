@@ -1,0 +1,19 @@
+# SEAMS Progress  —  <issue>
+
+## Shipped (0 committed)
+seam   item      tier  commit      title
+(none yet)
+
+## In flight (1)
+0001  CH-002  "Slot plan 0001"
+      tier:    1
+      status:  implementation_resume
+      plan:    .seams/<issue>/0001-CH-002-slot-plan.md
+      report:  (none)
+
+## Next
+(no next_seam recorded — carve from the master plan)
+
+## Where to look
+master_plan:      docs/plans/master.md
+artifact_folder:  .seams/<issue>/

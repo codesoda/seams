@@ -38,9 +38,14 @@ approved.
 When the coordinator asks you to write the report (it provides the approved plan
 path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
 
-1. **Verify the diff matches the approved slice** — `git status --short` and
-   `git diff`. If the diff includes separable work outside the slice, report the
-   scope problem instead of papering over it.
+1. **Verify the diff matches the approved slice** — start with `git status
+   --short`. For a single-commit seam inspect `git diff`; for a multi-slot seam
+   inspect the cumulative diff with `seams diff <seam-id>` —
+   recorded slot commits plus the staged final slot, not `git diff` alone. If the diff includes
+   separable work outside the slice, report the scope problem instead of papering
+   over it. Per **Seam Report Format**, cite every slot's `seams verify` run-id;
+   its `committed` record binds the evidence, and `seams record --show <plan>`
+   lists those records.
 2. **Author the report section-by-section into a draft file** — never as one
    monolithic generation. `write` a skeleton (headings only) to
    `.seams/{issue}/.draft-NNNN-report.md`, then fill **one section per `edit`

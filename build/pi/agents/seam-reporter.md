@@ -49,9 +49,14 @@ approved.
 When the coordinator asks you to write the report (it provides the approved plan
 path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
 
-1. **Verify the diff matches the approved slice** — `git status --short` and
-   `git diff`. If the diff includes separable work outside the slice, report the
-   scope problem instead of papering over it.
+1. **Verify the diff matches the approved slice** — start with `git status
+   --short`. For a single-commit seam inspect `git diff`; for a multi-slot seam
+   inspect the cumulative diff with `seams diff <seam-id>` —
+   recorded slot commits plus the staged final slot, not `git diff` alone. If the diff includes
+   separable work outside the slice, report the scope problem instead of papering
+   over it. Per **Seam Report Format**, cite every slot's `seams verify` run-id;
+   its `committed` record binds the evidence, and `seams record --show <plan>`
+   lists those records.
 2. **Author the report section-by-section into a draft file** — never as one
    monolithic generation. `write` a skeleton (headings only) to
    `.seams/{issue}/.draft-NNNN-report.md`, then fill **one section per `edit`
@@ -153,11 +158,13 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 # Seam Report Format
 
-Written **after implementation**, reviewed by the seam report reviewer before commit. Documents what actually changed, what was verified, how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved slot list; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
+
+On a multi-slot seam with a recorded intermediate slot the report covers the **cumulative diff** -- every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state). A `commit_slots: 1` seam records no intermediate slot, so its reviewed diff degrades to the ordinary staged diff -- identical to a legacy single-commit seam. One report for the whole seam; never a report per slot.
 
 **Write per Writing Style:** terse, depth proportional to tier. The report is a **delta against the approved plan**, not a re-description. State what the diff did and anything that diverged; for unchanged rationale, reference the plan path instead of repeating it. Tier 1/2 stay short; Tier 3 keeps full verification detail plus the Tier 3 lines of the Human Summary.
 
-**The diff is the evidence.** The reviewer reads `git diff --cached` alongside the report — never paste hunks or re-narrate code the diff already shows. Cite `file:symbol` and state the effect; verification is cited by run-id/evidence path, not pasted output.
+**The diff is the evidence.** The reviewer reads the reviewed diff (staged; multi-slot: cumulative via `seams diff <seam-id>`) alongside the report — never paste hunks or re-narrate code the diff already shows. Cite `file:symbol` and state the effect; verification is cited by run-id/evidence path, not pasted output.
 
 **A no-divergence report is short.** When the diff matched the plan: What Changed is one line per file ending "per plan"; Grounding and Standards is "Per plan Discovery — no new sources"; Risk Matrix, Deferred Cleanup, and Production Deploy Safety are one line each. Spend prose only on divergences, surprises, and verification evidence — those are the only things the plan doesn't already say.
 
@@ -200,10 +207,11 @@ reader who will **not** open the rest of the document or the diff:
 - **Divergence from plan** — one line, or "implemented per plan".
 - **Verification** — one line: what ran and the outcome.
 - **Tier 3 only, appended:** the exact behavior/schema/auth/billing/webhook/
-  Temporal/data-state change in the staged diff ("migration added non-null
-  `users.tier` column", not "touched auth"), the What Changed entry (file +
-  symbol) carrying it, and the blast radius — user-visible behavior or stored
-  data that changes, and what is out of scope.
+  Temporal/data-state change in the reviewed diff (staged diff; multi-slot:
+  cumulative diff) — "migration added non-null `users.tier` column", not
+  "touched auth" — the What Changed entry (file + symbol) carrying it, and the
+  blast radius — user-visible behavior or stored data that changes, and what
+  is out of scope.
 
 Describe what the diff *actually* did, not what the plan intended. If
 implementation changed the tier or introduced a new tier-driving surface, that
@@ -246,6 +254,8 @@ Omit the whole section when nothing was consulted beyond the plan's citations
 
 Every file staged for this seam, relative to repo root.
 
+Multi-slot seams: list the final slot's staged files; earlier slots are already committed -- the review scope is still the cumulative diff.
+
 ### Verification Completed
 
 Every command or test run and its result:
@@ -258,6 +268,8 @@ Every command or test run and its result:
 ```
 
 If verification was scoped rather than full, state exactly what was and was not covered. If something could not run, explain why. Never claim a command ran without running it.
+
+Multi-slot seams: cite each recorded slot's evidence run-id (bound to its `committed --slot` record) alongside the extended verification run -- per-slot evidence is auditable from the ledger, not re-run.
 
 ### Risk Matrix
 
@@ -365,8 +377,8 @@ anything that diverged.
 
 ## Seam Boundary Check
 
-- **Approved slice**: the commit-sized slice from the approved plan.
-- **Implemented slice**: whether the staged diff stays inside it.
+- **Approved slice**: the slice from the approved plan (single commit, or its declared Planned Commits).
+- **Implemented slice**: whether the reviewed diff (staged; multi-slot: cumulative) stays inside it.
 - **Checklist remainder**: parts of the checklist IDs left for later seams.
 - **Overscope check**: `Pass`, or explain separable work that should be split
   before approval.
@@ -374,12 +386,12 @@ anything that diverged.
 ## Tier and Gate Check
 
 - **Approved tier**: the plan's tier and exact category from **Approval Tiers**.
-- **Actual diff tier**: whether the staged diff still matches it. If the diff
+- **Actual diff tier**: whether the reviewed diff (staged; multi-slot: cumulative) still matches it. If the diff
   changes the tier or adds a new tier-driving surface, stop and route back to the
   coordinator instead of broadening the report.
 - **Gate status**: which plan/report gates apply. Tier 3: plan already required
   reviewer plus `/discuss` human approval before implementation; report still
-  requires report-reviewer approval plus `/discuss` human approval before commit.
+  requires report-reviewer approval plus `/discuss` human approval before the final commit and any publication.
 - **Risk alignment**: tie the implemented risk matrix to the tier/gate decision.
 
 ## Grounding and Standards
@@ -394,12 +406,12 @@ State the deploy/merge safety required by **Branching Strategy**.
 
 ## Staged Files
 
-List every staged file relative to repo root.
+List every staged file relative to repo root (multi-slot: final slot's files; review scope is the cumulative diff).
 
 ## Verification Completed
 
 Every command with its exact result. State what was not covered. Bugatti/e2e
-results must include run IDs and evidence paths.
+results must include run IDs and evidence paths. Multi-slot seams: cite each recorded slot's evidence run-id.
 
 ## Risk Matrix
 
@@ -500,7 +512,12 @@ created_at: "YYYY-MM-DD"
 
 Agents never hand-write this block: `seams plan` / `seams report` compose it from flags and **default the boilerplate fields** (`seam_pr_shape: null`, `depends_on: []`, `expected_files: []`, `risk_flags: []`, `requires_human_approval` — auto-`true` for Tier 3 — `seam_kind: implementation`, `created_by`, `created_at`; reports: `changed_files: []`, `followups: []`, `next_seam: null`). A missing optional field is a CLI concern, never a review finding.
 
-`checklist_ids` are traceability tags back to the master plan document. They do **not** mean the seam implements the whole checklist item. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
+For slot-declaring plans, `commit_slots` is optional static identity: an
+unquoted integer ≥ 1 written by `seams plan --commit-slots N`. Declaring it
+requires the matching Planned Commits table defined by **Seam Plan Format**.
+When absent, the artifact is a legacy single-commit seam. For `commit_slots: N > 1`, intermediate slots `c1..c(N-1)` are recorded on the **plan** during implementation with the two-phase pair `committing --slot c<k> --source agent-session:<id>` then `committed --slot c<k> --source commit:<sha> --evidence <run-id>` -- the evidence is the run-id from `seams verify --seam <id> --slot c<k>` and is validated at record time. Each `committed --slot` persists the reviewed table row as a `slot_row` snapshot -- shown by `seams record --show` and `seams info`, immutable thereafter. The final slot `cN` is the ordinary report-owned commit. Copy slot commands from `seams state`; exactly one slot record is legal at a time.
+
+`checklist_ids` are traceability tags back to the master plan document. Tagging an ID does not by itself mean the seam implements the whole item -- a multi-slot seam commonly covers a full checklist item, and partial coverage stays legal. `seams progress` derives the checklist rollup from these IDs plus the ledger's committed/complete records.
 
 ## Report fields
 
@@ -565,7 +582,7 @@ seams state                                          # durable route + the exact
 seams record <artifact> --outcome <value> --source <structured-evidence>
 ```
 
-Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
+Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository; per intermediate slot with `--slot c<k>` and required evidence on multi-slot plans), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
 
 Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
 

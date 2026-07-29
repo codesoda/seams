@@ -59,8 +59,8 @@ anything that diverged.
 
 ## Seam Boundary Check
 
-- **Approved slice**: the commit-sized slice from the approved plan.
-- **Implemented slice**: whether the staged diff stays inside it.
+- **Approved slice**: the slice from the approved plan (single commit, or its declared Planned Commits).
+- **Implemented slice**: whether the reviewed diff (staged; multi-slot: cumulative) stays inside it.
 - **Checklist remainder**: parts of the checklist IDs left for later seams.
 - **Overscope check**: `Pass`, or explain separable work that should be split
   before approval.
@@ -68,12 +68,12 @@ anything that diverged.
 ## Tier and Gate Check
 
 - **Approved tier**: the plan's tier and exact category from **Approval Tiers**.
-- **Actual diff tier**: whether the staged diff still matches it. If the diff
+- **Actual diff tier**: whether the reviewed diff (staged; multi-slot: cumulative) still matches it. If the diff
   changes the tier or adds a new tier-driving surface, stop and route back to the
   coordinator instead of broadening the report.
 - **Gate status**: which plan/report gates apply. Tier 3: plan already required
   reviewer plus `/discuss` human approval before implementation; report still
-  requires report-reviewer approval plus `/discuss` human approval before commit.
+  requires report-reviewer approval plus `/discuss` human approval before the final commit and any publication.
 - **Risk alignment**: tie the implemented risk matrix to the tier/gate decision.
 
 ## Grounding and Standards
@@ -88,12 +88,12 @@ State the deploy/merge safety required by **Branching Strategy**.
 
 ## Staged Files
 
-List every staged file relative to repo root.
+List every staged file relative to repo root (multi-slot: final slot's files; review scope is the cumulative diff).
 
 ## Verification Completed
 
 Every command with its exact result. State what was not covered. Bugatti/e2e
-results must include run IDs and evidence paths.
+results must include run IDs and evidence paths. Multi-slot seams: cite each recorded slot's evidence run-id.
 
 ## Risk Matrix
 

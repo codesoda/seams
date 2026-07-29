@@ -12,6 +12,7 @@ seam_id: "0001"
 title: "Short title"
 tier: 1
 tier_rationale: "Tier 1 because this is docs/config/test-only per **Approval Tiers**."
+# commit_slots: 2  — slot-declaring plans; composed by seams plan --commit-slots N
 checklist_ids: ["CH-001"]
 branch: "branch-name"
 pr_strategy: "{per **Branching Strategy**}"
@@ -56,7 +57,7 @@ plan assumptions. Not a reading list of files or instruction docs consulted.
 
 ## Seam Boundary
 
-- **Smallest slice now**: the exact commit-sized change this seam makes.
+- **Smallest slice now**: the exact change this seam makes — one commit by default, or the declared Planned Commits sequence on a `commit_slots` plan.
 - **Checklist coverage**: checklist IDs this seam contributes to — traceability
   tags, not permission to finish the full item.
 - **Explicit non-scope**: remaining parts of those IDs left for later seams.
@@ -68,9 +69,10 @@ plan assumptions. Not a reading list of files or instruction docs consulted.
 - **Tier evidence**: cite the matching category from **Approval Tiers**. State
   which surface makes the seam Tier 1, 2, or 3.
 - **Gate impact**: name the plan and report gates that tier requires. Tier 3:
-  reviewer approval plus a `/discuss` human plan approval before implementation,
-  and report-reviewer approval plus a `/discuss` human approval before commit
-  (see **Review Process**).
+  reviewer approval plus a `/discuss` human plan approval before implementation
+  (on a multi-slot plan that approval covers the declared slot list), and
+  report-reviewer approval plus a `/discuss` human approval before the
+  final commit and any publication (see **Review Process**).
 - **Risk alignment**: how the risk matrix below supports the tier. If high only
   because independent concerns were bundled, split the seam.
 
@@ -87,6 +89,16 @@ shapes, invariants — without transcribing full implementations. Code fences
 carry contracts only (signatures, schemas, migration SQL), never function
 bodies. A complete plan leaves zero *decisions* for the implementer; mechanics
 stay the implementer's.
+
+## Planned Commits
+
+Required whenever `commit_slots` is declared (any N, including 1); omit only
+for legacy plans with no `commit_slots` field.
+
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | One-line commit scope | Files/symbols | Minimal verification command |
+| c2 | One-line commit scope | Files/symbols | Minimal verification command |
 
 ## Production Deploy Safety
 
