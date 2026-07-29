@@ -47,6 +47,8 @@ will **not** open the rest of the document:
 
 - **What this seam does** — one sentence in product language, no file paths.
   "Adds the regex parsing engine to the ingestion process", not a list of files.
+  Start from the scope artifact's `accomplishes` sentence — refine it, don't
+  reinvent it; the carve and the plan must describe the seam the same way.
 - **Why now** — what it unblocks or which checklist item it advances.
 - **What changes observably** — what a user or operator would notice after it
   ships (or "nothing user-visible").

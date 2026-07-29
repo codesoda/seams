@@ -176,6 +176,8 @@ task_kind_hint: localized_implementation
 Field rules:
 
 - **`accomplishes`** — one sentence, outcome-shaped, no implementation detail.
+  It seeds the plan's **Human Summary** first line (the surface the human gate
+  reads), so write it in product language a non-implementer understands.
 - **`boundary`** — what the seam owns; phrased so a reviewer can detect a plan that exceeds it.
 - **`non_scope`** — the adjacent things this seam explicitly does *not* touch.
 - **`provisional_tier`** — best-effort tier per **Approval Tiers**; the plan may raise it, never lower it without re-approval.
