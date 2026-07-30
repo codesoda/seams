@@ -1,0 +1,43 @@
+{
+  "bakeoff": "writing-style-vs-ste",
+  "description": "Existing terse seams writing style (A) vs pure ASD-STE100 STE-flavored style (B) for authoring a Tier 3 seam plan",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "file": "tools/bakeoff/bakeoffs/writing-style-vs-ste/results/blind/candidate-1.md",
+      "variant": "A",
+      "variantLabel": "current-terse",
+      "task": "task-1",
+      "sample": 1,
+      "judged": true
+    },
+    {
+      "candidate": "candidate-2",
+      "file": "tools/bakeoff/bakeoffs/writing-style-vs-ste/results/blind/candidate-2.md",
+      "variant": "B",
+      "variantLabel": "pure-ste",
+      "task": "task-1",
+      "sample": 1,
+      "judged": true
+    },
+    {
+      "candidate": "candidate-3",
+      "file": "tools/bakeoff/bakeoffs/writing-style-vs-ste/results/blind/candidate-3.md",
+      "variant": "A",
+      "variantLabel": "current-terse",
+      "task": "task-1",
+      "sample": 2,
+      "judged": false,
+      "note": "No judge returned scores for this candidate; variant A means rest on candidate-1 only."
+    },
+    {
+      "candidate": "candidate-4",
+      "file": "tools/bakeoff/bakeoffs/writing-style-vs-ste/results/blind/candidate-4.md",
+      "variant": "B",
+      "variantLabel": "pure-ste",
+      "task": "task-1",
+      "sample": 2,
+      "judged": true
+    }
+  ]
+}

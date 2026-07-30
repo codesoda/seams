@@ -181,6 +181,8 @@ may record your verdict for you. Then return your structured result as usual.
 
 {{@../../shared/boundary-drift.md}}
 
+{{@../../shared/writing-style.md}}
+
 {{@config/_branching.md}}
 
 {{@config/_review.md}}

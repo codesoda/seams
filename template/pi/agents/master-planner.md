@@ -196,6 +196,8 @@ The only file you write is the master plan markdown.
 
 {{@../../shared/master-plan-template.md}}
 
+{{@../../shared/writing-style.md}}
+
 {{@config/_branching.md}}
 
 {{@config/_tiers.md}}

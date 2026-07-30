@@ -13,11 +13,13 @@ implementer. Cut everything that is not load-bearing: no decorative restating,
 no re-explaining what front matter already says, no narrating intent the code
 makes obvious.
 
-**STE discipline.** If the `ste-writing` skill is available, apply its
-STE-flavored mode: active voice, one instruction per sentence, one name per
-thing, plain verbs (no "perform an analysis", no "spin up"), no semicolons,
-no marketing adjectives. Where it conflicts with this file (articles,
-fragments, terseness caps), this file wins.
+**Sentence discipline** (per the `ste-writing` skill, STE-flavored mode, when
+available): one claim per sentence. Active voice. No load-bearing
+parentheticals — promote them to their own sentence. Plain verbs ("analyze
+the log", not "perform an analysis of the log"; "start", not "spin up").
+Never satisfy these rules by dropping a pinned detail (exit code, finding
+text, exact path, flag, field name) — add a sentence instead. On conflict
+(articles, fragments, terseness), this file wins.
 
 Reference shared rules and project config **by name** — **Approval Tiers**,
 **Verification Policy**, **Branching Strategy**, **Boundary Drift Rules**, etc.

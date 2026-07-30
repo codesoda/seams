@@ -7,22 +7,33 @@
       "scores": {
         "decision_completeness": 5,
         "verifiability": 5,
-        "density": 4,
+        "density": 5,
         "clarity": 4,
         "slop": 5
       },
-      "notes": "Everything pinned: numeric exit codes, cell grammar, finding order, named tests, verification commands. Density deduction: key_points (legacy short-circuit, one findings function, canonical TSV) restated nearly verbatim in Human Summary and Design Decisions. Clarity deduction: compressed sentences need re-reading, e.g. 'the natural second consumer for a findings-per-line lint function' and the parenthetical-heavy Discovery bullets."
+      "notes": "Pins everything: function signatures, exit codes (1/2/3), canonical TSV form, sentinel handling, full verification commands. Every claim anchored (_mc, cmd_author, yq !!int). Clarity deduction: over-compressed passages need re-reading — 'the entire cost a legacy plan pays (with the field-presence check)' and 'it ships the contract it cannot yet use'."
     },
     {
       "candidate": "candidate-2",
       "scores": {
         "decision_completeness": 4,
         "verifiability": 5,
-        "density": 4,
+        "density": 5,
         "clarity": 5,
         "slop": 5
       },
-      "notes": "Completeness deduction: 'returns distinct exit codes for an absent section, bad framing, and a control byte' leaves the code values open, a contract callers map to findings. Density deduction: 'Tier 3 detail' paragraph restates tier_rationale, and Human Summary repeats all three key_points. Claims are well anchored (fm_load whitelist, _mc reporter, yq tag probing); prose reads cleanly cold."
+      "notes": "Exact finding messages and named test scenarios are exemplary. Deduction: plan_slot_table 'skips the header and separator rows' without validating them, and no decision on escaped-pipe sentinel collision or malformed framing — an implementer must invent those. Prose is plain and cold-readable; no hedging or filler."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 4,
+        "slop": 5
+      },
+      "notes": "Most complete: exit contract, fm_load whitelist, POSIX-awk portability risk, buffered output rule. Density deduction: fm_load groundwork 'no consumer this seam' and telegraphic compression in risk-carrying sections (DD3). Clarity deduction: split routing (validate_record_artifact lints non-plans, cmd_record lints plans) plus 'unreviewable against nothing' forces re-reading."
     },
     {
       "candidate": "candidate-4",
@@ -33,7 +44,7 @@
         "clarity": 5,
         "slop": 5
       },
-      "notes": "Tightest of the three: numbered lint rules 1-8, exact skeleton row text, error message shape, numeric exit codes. Completeness deduction: front-matter expected_files omits build/, manifest.txt, checksums.txt that the body commits ('Build outputs' section), an internal inconsistency on files touched. 'This is the only reasonable approach' is assertive but is followed by a concrete justification, so no slop deduction."
+      "notes": "Rules and exit codes pinned; clean short sentences a cold reader can execute. Deductions: test plan omits record-time rejection and the exit-3 control-byte path it defines; finding message texts and out-of-order-row scenario unspecified. Verification commands present; slow-path rationale concrete. No slop."
     }
   ]
 }

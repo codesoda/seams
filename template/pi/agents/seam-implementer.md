@@ -107,6 +107,8 @@ self-checking, requesting verification, fixing finding k).
 
 {{@../../shared/context-commands.md}}
 
+{{@../../shared/writing-style.md}}
+
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/quality-standards.md}}

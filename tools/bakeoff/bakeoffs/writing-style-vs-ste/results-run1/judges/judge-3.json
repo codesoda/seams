@@ -1,0 +1,39 @@
+{
+  "judge": 3,
+  "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 4,
+        "slop": 5
+      },
+      "notes": "Everything pinned: exit codes 0-3, cell grammar, findings order, test names, verification commands. Tier driver stated three times (front matter, Human Summary, Tier Rationale) and key_points restated in body — density deduction. Proposed Code Changes bullets are compressed em-dash chains ('separator cells not `:?-+:?`... Output is buffered') that force re-reading — clarity deduction."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 5,
+        "slop": 4
+      },
+      "notes": "plan_slot_table 'returns distinct exit codes' without numbering them, and the record-time die message shape is unspecified — completeness deductions. Claims well anchored (fm_load scalar list, _mc reporter, tests/expected/). 'natural insertion point', 'the honest FR-11 net', and 'Slow-path verification is recommended' (a hedged decision) — slop deduction. Human Summary restates front matter key_points — density."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 4,
+        "slop": 5
+      },
+      "notes": "Most pinned of the three: numbered lint rules 1-8, exact die message 'slot contract violation(s) in <file>:', skeleton row literals, exit codes 0-3. But expected_files omits build/, manifest.txt, checksums.txt while the body commits them — front matter/body inconsistency confuses a cold reader; clarity deduction. Key_points restated in Human Summary — density. 'This is the only reasonable approach' is assertive but justified."
+    }
+  ]
+}

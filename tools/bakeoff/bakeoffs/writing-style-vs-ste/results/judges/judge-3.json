@@ -1,5 +1,5 @@
 {
-  "judge": 3,
+  "judge": "judge-3",
   "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
   "candidates": [
     {
@@ -11,7 +11,7 @@
         "clarity": 4,
         "slop": 5
       },
-      "notes": "Everything pinned: exit codes 0-3, cell grammar, findings order, test names, verification commands. Tier driver stated three times (front matter, Human Summary, Tier Rationale) and key_points restated in body — density deduction. Proposed Code Changes bullets are compressed em-dash chains ('separator cells not `:?-+:?`... Output is buffered') that force re-reading — clarity deduction."
+      "notes": "Every contestable point pinned: tokenizer sentinel, exit codes, !!int check, per-rule finding list, verification commands. Claims anchored (_mc, cmd_author, yq tags). Density deduction: byte-compat argument restated in Human Summary, Tier Rationale, DD2, and risks. Clarity deduction: compressed parentheticals need re-reading, e.g. 'the entire cost a legacy plan pays (with the field-presence check)'."
     },
     {
       "candidate": "candidate-2",
@@ -20,12 +20,12 @@
         "verifiability": 5,
         "density": 4,
         "clarity": 5,
-        "slop": 4
+        "slop": 5
       },
-      "notes": "plan_slot_table 'returns distinct exit codes' without numbering them, and the record-time die message shape is unspecified — completeness deductions. Claims well anchored (fm_load scalar list, _mc reporter, tests/expected/). 'natural insertion point', 'the honest FR-11 net', and 'Slow-path verification is recommended' (a hedged decision) — slop deduction. Human Summary restates front matter key_points — density."
+      "notes": "Exact finding messages and named scenarios are strong, but escaping is under-pinned: 'unescapes \\| to |' with no tokenizer/collision rule leaves the implementer a real decision, and 'stops at the first non-table line' underspecifies framing errors. Verifiability excellent ('exactly the file path line and one ok line'). Density: legacy-probe fact repeated across summary, discovery, DD2, and risks."
     },
     {
-      "candidate": "candidate-4",
+      "candidate": "candidate-3",
       "scores": {
         "decision_completeness": 5,
         "verifiability": 5,
@@ -33,7 +33,18 @@
         "clarity": 4,
         "slop": 5
       },
-      "notes": "Most pinned of the three: numbered lint rules 1-8, exact die message 'slot contract violation(s) in <file>:', skeleton row literals, exit codes 0-3. But expected_files omits build/, manifest.txt, checksums.txt while the body commits them — front matter/body inconsistency confuses a cold reader; clarity deduction. Key_points restated in Human Summary — density. 'This is the only reasonable approach' is assertive but justified."
+      "notes": "Most complete: fm_load whitelist, awk portability, buffered output, full exit contract, byte-assert net. Strong anchors (fm_block | yq, tests/expected). Clarity deduction: Design Decision 3 and 5 are long run-on constructions dense with em-dashes and inline lists a cold reader must re-parse. Density deduction: FR-11/serialization rationale restated in key_points, Human Summary, decisions, and risks."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "Clearest prose; short checkable sentences. Completeness deductions: DD3 declares exit codes 1/2/3 but the lint rules never map them to findings; no 0x01/escaping test scenario; skeleton row content ('TODO table') and finding message texts left to the implementer. Density: byte-compat repeated in Human Summary, Tier Evidence, DD2, and the risk table."
     }
   ]
 }

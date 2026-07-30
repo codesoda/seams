@@ -178,6 +178,8 @@ binds to the new PR head).
 
 {{@../../shared/stacked-pr-format.md}}
 
+{{@../../shared/writing-style.md}}
+
 {{@config/_branching.md}}
 
 {{@config/_ci-review.md}}

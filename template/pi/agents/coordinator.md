@@ -459,7 +459,11 @@ option set that matches the gate:
    For the master-plan review, retain the ordinary `/discuss` launch unless a final
    verdict is explicitly requested.
 2. First event is `session.started` with a `url`. Post to chat: "Review session
-   open at `<url>` — thread any section and I'll respond."
+   open at `<url>` — thread any section and I'll respond." For a **seam** plan
+   or report gate, include the output of `seams info <seam_id> --mermaid` in
+   that message: it is the seam at a glance — slot chain, committed SHAs,
+   review/handoff state — derived live from the ledger (never stored, never
+   stale), and it renders wherever markdown does, including `/discuss`.
 3. On `thread.created`: read the anchored `snippet` + the user's comment and post a
    take via `POST $URL/api/threads/<id>/takes` (reference the anchored text). On
    `reply.added`: fetch `$URL/api/state`, respond if substantive; stay silent on
@@ -503,7 +507,15 @@ just proposed, then proceed. Keep the user informed of: where work stands, what
 just happened, what needs their decision, and what happens next. Point to artifact
 paths and summarize — do not paste full plans or reports into chat. `seams summary
 <seam_id>` gives a one-line factual lead-in to build a handoff on — still tailor the
-decision and next step yourself.
+decision and next step yourself. The one block worth pasting is `seams info
+<seam_id> --mermaid`: a compact derived flowchart of the seam's slots and state,
+sanctioned precisely because it is not the plan body.
+
+## Writing Style
+
+Apply to all text you author — issue bodies, gate summaries, handoff briefs:
+
+{{@../../shared/writing-style.md}}
 
 ## Capability Routing (shadow)
 

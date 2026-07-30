@@ -4,252 +4,293 @@ issue: hybrid-seams
 seam_id: "0002"
 title: "Slot declaration is an authorable, lintable plan contract"
 tier: 3
-tier_rationale: "Tier 3 per **Approval Tiers**: the lint sits on the `seams matter --check` record path, and every future plan depends on this contract."
+tier_rationale: "Tier 3 per **Approval Tiers**: the lint joins the shared record-validation path, and legacy byte-compatibility is behavior-adjacent."
 checklist_ids: ["CH-002"]
-branch: "feat/hybrid-seams-ch-002-slot-declaration-lint"
+branch: "hybrid-seams-0002-slot-declaration-lint"
 pr_strategy: "pr_per_seam"
 seam_pr_shape: "stacked_pr"
 merge_strategy: "Independent to main"
 plan_doc: docs/plans/2026-07-21-hybrid-seams-commit-slots.md
-description: "CH-003 cannot enforce a slot lifecycle until a plan can declare its slots and a lint can reject a broken declaration. This seam creates that contract first, with the legacy byte-compatibility rule proven by tests."
-summary: "A seam plan can declare commit_slots plus a Planned Commits table, and the CLI authors, lints, and documents that declaration."
+description: "Every later slot behavior — records, verify --slot, state rendering — consumes the contract this seam creates, so the field, the table, the parser, and the lint must land first with legacy compatibility proven."
+summary: "Adds the commit_slots field, the Planned Commits table, and their lint to seams plan and seams matter --check."
 key_points:
-  - "One new lint function serves authoring, matter --check, and record-time validation, so the rules cannot drift."
-  - "A legacy plan (no field, no table) short-circuits before row parsing and keeps byte-identical output."
-  - "The canonical TSV row form is fixed here because CH-003 hashes and snapshots exactly this form."
+  - "One findings helper backs both matter --check and record-time validation."
+  - "A legacy plan runs only a field probe and a heading probe, byte-identically."
+  - "The canonical row serialization pinned here is the future FR-5 hash input."
 depends_on: []
 expected_files:
   - bin/seams.sh
   - template/shared/seam-plan-format.md
   - template/shared/seam-plan-template.md
   - template/shared/front-matter.md
-  - build/
+  - build/pi/agents/
   - manifest.txt
   - checksums.txt
   - tests/seams-slot-scenarios.sh
-risk_flags: ["legacy-byte-compat", "matter-check-path"]
+risk_flags: ["legacy-byte-compat", "shared-validation-path"]
 requires_human_approval: true
 seam_kind: implementation
 created_by: seam_planner
 created_at: "2026-07-22"
 ---
 
-# Seam Plan: 0002 - Slot declaration is an authorable, lintable plan contract
+# Seam Plan: 0002 - Slot declaration lint
 
 Front matter above is the skim index. The sections below are the full
 reviewable body.
 
 ## Human Summary
 
-A seam plan can now declare, up front, how many commits it will produce. The
-declaration is a count in the plan header and a matching Planned Commits
-table in the body. `seams plan` composes the declaration, and the plan lint
-rejects a broken one before any reviewer sees it. This unblocks CH-003, which
-makes the ledger enforce the slot lifecycle against this declaration. A plan
-that declares nothing behaves exactly as today, byte for byte.
+This seam lets a plan author declare, in the plan itself, the ordered list of
+commits the seam will produce. The tool then checks that the declaration and
+its table agree before any review starts. This is the first code seam of the
+hybrid-seams plan, and every later slot behavior builds on this contract.
+Authors get a new slot-count flag and a lint. A plan that declares nothing
+behaves exactly as before.
 
-Tier 3 detail: the risky change is a new lint call on the `seams matter
---check` and record-validation paths, which every plan crosses. The one
-Proposed Code Changes entry that carries it is `slot_lint_findings` (new) in
-`bin/seams.sh`, wired into `matter_check_file`. The blast radius is the
-authoring and lint of every future seam plan. The ledger, the stages, and the
-record types do not change in this seam.
+Tier 3 detail: the risky change is new validation on the shared artifact-check
+path in `bin/seams.sh` — `matter_check_file` and `validate_record_artifact`
+gain slot findings. The blast radius is the authoring and lint of
+slot-declaring plans only. A legacy plan runs only a field probe and a heading
+probe, with byte-identical output. No record, stage, commit, or handoff
+behavior changes.
 
 ## Discovery Summary
 
-- `cmd_matter --check` routes each file through `matter_check_file`, which
-  prints one finding per line and exits 1 on findings. The lint has a natural
-  insertion point there.
-- `seams plan` and `seams report` dispatch to one function, `cmd_author`. It
-  composes front matter from typed flags with yq, takes long-tail values via
-  `--set`/`--list`, assembles into a temp file, validates, then moves the file
-  atomically. A typed flag can therefore force an integer `commit_slots`.
-- `cmd_record` runs `validate_record_artifact` on the target file before it
-  appends anything, so record-time rejection needs no new plumbing.
-- The scalar front-matter cache in `fm_load` names its keys explicitly.
-  `commit_slots` must join that list or `FM_commit_slots` stays empty.
-- Surprise: yq reports the YAML tag of a value. The lint can therefore tell
-  `commit_slots: 3` from `commit_slots: "3"` and reject the quoted form.
-- Test suites are hermetic and build temp git repositories
-  (`tests/seams-author-scenarios.sh` is the closest pattern). Expected-output
-  fixtures live under `tests/expected/`.
+- `seams plan` dispatches to `cmd_author seam_plan`. That function composes
+  front matter with `yq`, streams the body from stdin, and runs
+  `validate_record_artifact` on the assembled temp file before placement. The
+  authoring path therefore inherits any record-time lint for free.
+- The two check surfaces differ in shape. `matter_check_file` prints one
+  indented `FAIL` finding per problem and backs `cmd_matter --check`.
+  `validate_record_artifact` dies on the first problem and gates `cmd_record`.
+  They share no slot logic today, so a single findings helper can serve both.
+- On a clean legacy plan, `seams matter --check` prints exactly the file path
+  line and one `  ok` line, then exits 0. That exact byte shape is the
+  compatibility target.
+- `cmd_author --set` writes every value as a YAML string. An unquoted integer
+  field therefore needs its own dedicated flag.
+- No suite covers authoring today. `tests/seams-record-scenarios.sh` defines
+  the hermetic temp-repository style, with `fail`/`assert_eq`/
+  `assert_contains` helpers, to copy for a new sibling suite.
 
 ## Seam Boundary
 
-- **Smallest slice now**: the declaration contract only — the `--commit-slots`
-  authoring flag, the shared lint, and the format docs. One commit. This plan
-  itself is a legacy plan and declares no slots.
+- **Smallest slice now**: this seam ships the whole `commit_slots` contract —
+  the front-matter field, the Planned Commits table, the parser, the lint on
+  both check surfaces, the authoring flag with skeleton composition, the
+  format docs, and the tests. It lands as one commit.
 - **Checklist coverage**: CH-002.
-- **Explicit non-scope**: no `--slot` records, no `seams verify --slot`, no
-  `slot_row` snapshots, no stage or `legal_records` changes. CH-003 and
-  CH-004 own those (FR-3 through FR-10).
-- **Why this is not smaller**: the flag without the lint lets `seams plan`
-  write plans that a later lint rejects. The lint without the docs enforces a
-  section no author can find defined. The compatibility rule (FR-11) can only
-  be reviewed against the whole contract.
+- **Explicit non-scope**: slot records and the slot lifecycle (CH-003),
+  `seams verify --slot` (CH-003), state/progress/diff rendering (CH-004),
+  process docs and agent prompts (CH-005/CH-006), and the FR-15 repair gate.
+- **Why this is not smaller**: a field without its lint is an unenforced
+  contract. A lint without the authoring flag cannot compose a valid plan to
+  test. The format docs define the exact section the lint enforces, so both
+  must land together.
 
 ## Tier Rationale and Gates
 
-- **Tier evidence**: the seam changes behavior on the `seams matter --check`
-  and record-validation paths. FR-11 requires byte-identical legacy output on
-  those paths, and every future plan depends on this contract.
+- **Tier evidence**: Tier 3 per the master plan parameters. The lint runs
+  inside `validate_record_artifact`, so a defect there blocks or corrupts
+  every artifact check. The legacy byte-compatibility guarantee is
+  behavior-adjacent, and every future plan depends on this contract.
 - **Gate impact**: reviewer approval plus a `/discuss` human plan approval
   before implementation. Then report-reviewer approval plus a `/discuss`
   human approval before the final commit and any publication.
-- **Risk alignment**: the matrix below concentrates on legacy
-  byte-compatibility and parser correctness. Both belong to one contract, so
-  a split would not lower the tier.
+- **Risk alignment**: the matrix below concentrates on the shared check path
+  and the canonical row shape. The concerns are one theme, not a bundle, so
+  no split is needed.
 
 ## Design Decisions
 
-**One lint function for all three surfaces.**
-- Options: one shared function, or separate authoring, check, and record
-  validators.
-- Chosen: one function, `slot_lint_findings <file>`. It prints one structural
-  finding per line and returns non-zero when findings exist. `cmd_author`,
-  `matter_check_file`, and the `cmd_record` validation path all call it.
-- Rationale: the master plan pins one source per rule so write and read
-  surfaces cannot drift (Invariants, "One routing function"). Three
-  validators recreate that drift.
+**One findings helper, two check surfaces.**
+- Options considered: duplicate the slot checks in `matter_check_file` and
+  `validate_record_artifact`, or write one shared `slot_lint_findings` helper.
+- Approach chosen: the shared helper. `matter_check_file` prints every
+  finding. `validate_record_artifact` dies on the first finding.
+- Rationale: the two surfaces must never disagree — the same argument that
+  keeps `legal_records` the single routing function. Because `cmd_author`
+  validates its composed temp file through `validate_record_artifact`,
+  authoring inherits the lint with no extra call.
 
-**Legacy detection runs before any parsing.**
-- Options: probe first and short-circuit, or always parse the body.
-- Chosen: probe first. The lint checks field presence with
-  `yq 'has("commit_slots")'` on the `fm_block` output, and counts
-  `## Planned Commits` headings with a new awk helper,
-  `plan_slot_heading_count`. When both are absent, it returns 0 at once.
-- Rationale: the compatibility rule says row parsing is never invoked for a
-  legacy plan. Only the field-presence check and the heading probe may run
-  (FR-11).
+**Legacy detection is a field probe plus a heading probe, then stop.**
+- Options considered: always scan the body for a table, or short-circuit on
+  the legacy case.
+- Approach chosen: `slot_lint_findings` first reads the `commit_slots` field
+  and counts `## Planned Commits` headings. When both are absent, it prints
+  nothing and returns before any row parse.
+- Rationale: the compatibility rule in the master plan is normative. Row
+  parsing must never run for a legacy plan, and the byte-identical
+  `matter --check` output follows directly.
 
-**The canonical row form is TSV, and this seam fixes it.**
-- Chosen: a new helper, `plan_slot_table <file>`, emits the first Planned
-  Commits table as canonical TSV, one data row per line. Tokenizer rules:
-  trim each cell, strip one surrounding backtick pair, unescape `\|` to a
-  literal pipe, map embedded tabs to spaces, and reject a raw 0x01 byte. The
-  helper returns distinct exit codes for an absent section, bad framing, and
-  a control byte.
-- Rationale: CH-003 hashes and snapshots the reviewed row with one hash
-  scheme end to end (FR-4, FR-5). If this seam linted raw markdown lines,
-  CH-003 would need a second canonical form. Fixing the TSV form now keeps
-  one scheme.
+**The canonical row shape is pinned now and reused by CH-003.**
+- Options considered: the raw markdown line as the canonical form, or a
+  normalized serialization.
+- Approach chosen: the parser emits one line per row in the form
+  `slot<TAB>scope<TAB>files<TAB>verification`. The canonical cell form trims
+  outer whitespace, strips one surrounding backtick pair, and unescapes `\|`
+  to `|`.
+- Rationale: the CH-003 `slot_row` snapshot and the FR-4/FR-5 hash consume
+  this exact serialization. The master plan requires one hash scheme end to
+  end, so a second canonical form later would be a defect. The raw-line
+  option fails because whitespace or backtick styling would change the future
+  hash without a change in meaning.
 
-**Strict integer typing for the field.**
-- Chosen: the yq tag must be `!!int`, the value must be a plain decimal, and
-  the value must be at least 1. Quoted, float, and zero values each fail with
-  a named finding.
-- Rationale: the front-matter contract says an unquoted integer. A lenient
-  parse would accept `"3"` now and hash differently under CH-003.
+**A dedicated `--commit-slots` flag, not `--set`.**
+- Only reasonable approach: `--set` writes strings, and the front-matter
+  contract requires an unquoted integer ≥ 1. The flag composes the field as a
+  YAML number. The lint independently rejects a non-integer value, so a
+  string smuggled through `--set` fails loud.
 
-**The CLI composes the table skeleton.**
-- Chosen: when the streamed body has no `## Planned Commits` heading,
-  `seams plan --commit-slots N` appends a skeleton table with rows `c1..cN`.
-- Rationale: FR-2 requires that an authored 3-slot plan passes its own lint.
-  An author must never produce a rejected artifact from a clean run.
+**Skeleton composition is append-only and probe-guarded.**
+- Approach chosen: when the plan declares N and the streamed body has no
+  `## Planned Commits` heading, `cmd_author` appends the section with rows
+  `c1..cN` and placeholder cells. When the heading exists, the CLI composes
+  nothing and the lint judges the author's table.
+- Rationale: the CLI never rewrites an author's section. Placeholder cells
+  are non-empty, so they pass the structural lint, and the plan reviewer —
+  not the CLI — judges scope quality.
+
+**More than 5 rows stays review guidance.**
+- Only reasonable approach: Locked Decision 6 fixes this. The CLI validates
+  only structure, and the plan reviewer directs a split above 5 rows.
 
 ## Proposed Code Changes
 
-**`bin/seams.sh`** — all entries advance CH-002:
+### `bin/seams.sh` — parser and lint helpers (new, placed near `front_matter_is_closed`)
 
-- `fm_load`: add `commit_slots` to the scalar key list, exposed as
-  `FM_commit_slots`.
-- New `plan_slot_heading_count <file>`: count `^## Planned Commits` headings
-  outside front matter. One awk pass, no table work.
-- New `plan_slot_table <file>`: the canonical TSV emitter defined above.
-- New `slot_lint_findings <file>`: the full structural contract.
-  - Reject `commit_slots` on any non-plan artifact ("belongs only in seam
-    plans").
-  - Return 0 for a legacy plan (no field, no heading) with no parsing.
-  - Fail a field without a table, a table without a field, and more than one
-    heading.
-  - Fail a bad field type or value per the typing decision.
-  - Require a 4-column header row plus a `---` separator row.
-  - Require row ids exactly `c1..cN` in order. This one rule rejects
-    non-contiguous, duplicate, and out-of-order rows. Also fail any empty
-    scope, files, or verification cell, and a row count that disagrees with
-    the field.
-- `cmd_author`: add the typed flag `--commit-slots <N>` (seam plans only,
-  integer ≥ 1). Reject `commit_slots` through `--set` or `--list` with a
-  pointer to the flag. Write the field with yq as a number. Compose the
-  skeleton table when the heading is absent. Run `slot_lint_findings` on the
-  assembled temp file before the atomic move. On failure, remove the temp
-  file and print every finding, so no partial artifact survives.
-- `matter_check_file`: run `slot_lint_findings` and emit each finding through
-  the existing `_mc` reporter. A legacy plan takes the probe-only path, so
-  `matter --check` output stays byte-identical for it.
-- `validate_record_artifact`: reject `commit_slots` on non-plan artifacts.
-- `cmd_record`: lint a seam plan with `slot_lint_findings` before any record
-  appends, and die with the findings listed.
-- Usage text: document `--commit-slots` and the `matter --check` lint scope.
+- `slots_declared_n <file>` — prints the raw `commit_slots` front-matter
+  value via `fm_get`, or the empty string when the field is absent.
+- `plan_slot_heading_count <file>` — prints the count of `## Planned Commits`
+  headings in the body below the closed front matter.
+- `plan_slot_table <file>` — prints one TSV line per data row:
+  `slot<TAB>scope<TAB>files<TAB>verification`, each cell in the canonical
+  form pinned above. It skips the header and separator rows and stops at the
+  first non-table line. It prints nothing when no heading exists.
+- `slot_lint_findings <file>` — prints one finding per line, and prints
+  nothing when the plan is clean or legacy. The finding contract, in check
+  order:
+  1. Field absent and heading count 0: no output, immediate return, no row
+     parse (the legacy short-circuit).
+  2. Field present but not an integer ≥ 1: `commit_slots must be an integer
+     >= 1 (got '<value>')`.
+  3. Field present, heading count 0: `commit_slots: <N> declared but the body
+     has no '## Planned Commits' table`.
+  4. Heading present, field absent: `a Planned Commits table requires
+     'commit_slots:' in front matter`.
+  5. Heading count > 1: `duplicate '## Planned Commits' sections`.
+  6. A row without exactly four cells: `malformed Planned Commits row:
+     <line>`.
+  7. Row count differs from N: `commit_slots: <N> but the Planned Commits
+     table has <M> rows`.
+  8. Slot ids not exactly `c1..cN` in order: one finding that names the first
+     offending id. This covers duplicate, non-contiguous, and out-of-order
+     rows.
+  9. An empty cell: one finding that names the slot id and the column.
 
-**`template/shared/seam-plan-format.md`**: define the Planned Commits
-section. One row per planned commit: slot id, one-line scope, files/symbols,
-and the minimal verification command. Rows are exactly `c1..cN`, matching the
-field, for any declared N including 1. More than 5 rows means the plan
-reviewer directs a split — review guidance, not a CLI limit. State the `\|`
-escape and the backtick-stripping rule.
+### `bin/seams.sh` — check surfaces
 
-**`template/shared/seam-plan-template.md`**: add the `## Planned Commits`
-skeleton section and a commented `commit_slots` line in the front-matter
-skeleton.
+- `matter_check_file`: after the existing lifecycle-field loop, when
+  `artifact == seam_plan`, feed each `slot_lint_findings` line through the
+  local `_mc` printer. The legacy path executes only checks 1 above.
+- `validate_record_artifact`: when `artifact == seam_plan`, die with the
+  first `slot_lint_findings` line. This gates `cmd_record` and the
+  `cmd_author` temp-file validation in one place.
 
-**`template/shared/front-matter.md`**: document `commit_slots` as optional
-static identity — an unquoted integer ≥ 1, written by
-`seams plan --commit-slots N`. Absence marks a legacy single-commit seam.
+### `bin/seams.sh` — authoring
 
-**`build/`, `manifest.txt`, `checksums.txt`**: regenerate with `./install.sh`
-and commit together with the template sources (root `AGENTS.md` invariant).
+- `cmd_author`: accept `--commit-slots <N>` for `seam_plan` only, and die
+  for `seam_report`. Validate `^[0-9]+$` and N ≥ 1 at flag-parse time.
+  Compose `.commit_slots = <N>` as a YAML number in the existing `yq`
+  front-matter expression. After the body read, when N is declared and
+  `plan_slot_heading_count` on the body is 0, append the `## Planned
+  Commits` section with the four-column header and rows `c1..cN`. The
+  existing `validate_record_artifact "$tmp"` call then lints the assembled
+  artifact before placement.
+- `usage` / `usage_full`: document `--commit-slots N` on the `plan` line.
+
+### `template/shared/` — format docs (advances CH-002 doc acceptance)
+
+- `seam-plan-format.md`: add a `### Planned Commits (slot-declaring plans)`
+  section. It defines one row per planned commit — slot id, one-line scope,
+  files/symbols, minimal verification command. Rows are exactly `c1..cN`, in
+  order, matching `commit_slots: N`. The table is required for any declared
+  N, including 1. Omission is legal only for a legacy plan with no field. A
+  field without a table, a table without a field, and a mismatched pair each
+  fail `seams matter --check` and record-time validation. More than 5 rows
+  means the plan reviewer directs a split — review guidance, not a CLI
+  limit. The section also states the `\|` escape and the backtick-stripping
+  rule.
+- `seam-plan-template.md`: add a commented `# commit_slots: 2` line to the
+  skeleton front matter, add the `## Planned Commits` section with the
+  header and two example rows, state the omit rule, and reword the Seam
+  Boundary "smallest slice" line to allow a declared commit sequence.
+- `front-matter.md`: document `commit_slots` under the seam-plan fields as
+  optional static identity — an unquoted integer ≥ 1 written by
+  `seams plan --commit-slots N`. Declaring it requires the matching table.
+  When absent, the plan is a legacy single-commit seam. Slot record
+  semantics stay out of this seam — later checklist items document them.
+- Regeneration: run `./install.sh`, then commit `build/`, `manifest.txt`,
+  and `checksums.txt` together with the sources.
+
+### Tests
+
+- New `tests/seams-slot-scenarios.sh` in the hermetic temp-repository style
+  of `tests/seams-record-scenarios.sh`. Scenario list in the Test Plan.
 
 ## Production Deploy Safety
 
-The seam ships tooling and docs only. It touches no schema, billing, or
-user-data surface. The branch cuts from `origin/main` and the PR targets
-`main`. Backout is a revert of the seam commit, and the new lint leaves no
-durable state behind.
+This seam changes the SEAMS tooling and its templates only. The branch starts
+from `origin/main` and the PR targets `main` per the merge strategy. There is
+no runtime service deploy. Merge safety rests on the compatibility rule: the
+legacy path is proven byte-identical by the unchanged existing suites, and
+the new behavior is opt-in through the flag.
 
 ## Test Plan
 
-New suite `tests/seams-slot-scenarios.sh`, hermetic temp repositories in the
-`seams-author-scenarios.sh` style:
+Tests to add in `tests/seams-slot-scenarios.sh` (name and expected outcome):
 
-- `authoring_three_slots`: `seams plan --commit-slots 3` writes
-  `commit_slots: 3` plus a 3-row skeleton table, and `matter --check` passes.
-- `legacy_byte_identical`: `matter --check` on an unchanged legacy plan. The
-  stdout bytes and the exit code equal the pre-change expected output.
-- `explicit_one_slot_passes`: `commit_slots: 1` with its one-row table passes.
-- `field_without_table_fails`, `table_without_field_fails`, and
-  `mismatched_pair_fails` (field 3, table with 2 rows) each fail with the
-  named finding.
-- `non_contiguous_rows_fail` (c1, c3) and `duplicate_rows_fail` (c1, c1).
-- `bad_field_values_fail`: quoted `"3"`, `0`, and `1.5` are each rejected.
-- `empty_cell_fails`: a row with an empty verification cell is rejected.
-- `field_on_report_rejected`: `--commit-slots` on `seams report` dies, and a
-  report artifact carrying the field fails the lint.
-- `set_flag_rejected`: `--set commit_slots=3` dies with a pointer to
-  `--commit-slots`.
-- `record_time_lint`: `seams record` against a mismatched plan dies and lists
-  the findings.
-- `authoring_lint_atomic`: a streamed body with a wrong table leaves no
-  artifact file behind.
+- `scenario_author_three_slots` — a plan authored with
+  `seams plan --commit-slots 3` carries `commit_slots: 3` as an unquoted
+  integer and a composed `c1..c3` skeleton, and `matter --check` passes.
+- `scenario_legacy_byte_identical` — for a legacy plan, `matter --check`
+  stdout is exactly the path line plus `  ok`, stderr is empty, exit is 0.
+- `scenario_explicit_one_slot` — `commit_slots: 1` with its one-row table
+  passes the lint.
+- `scenario_field_without_table` — fails with the declared finding, exit 1.
+- `scenario_table_without_field` — fails with the declared finding, exit 1.
+- `scenario_mismatched_pair` — `commit_slots: 3` with a two-row table fails.
+- `scenario_non_contiguous_rows` — rows `c1, c3` fail.
+- `scenario_duplicate_rows` — rows `c1, c1` fail.
+- `scenario_out_of_order_rows` — rows `c2, c1` fail.
+- `scenario_bad_field_value` — `commit_slots: 0` and a quoted string value
+  each fail.
+- `scenario_record_time_lint` — `seams record` on a field-without-table plan
+  dies with the same finding text.
+- `scenario_supplied_table_not_doubled` — a body that already carries the
+  section gets no composed skeleton and no duplicate heading.
+- `scenario_report_rejects_flag` — `seams report --commit-slots 2` dies.
 
 Verification to run (per **Verification Policy**, verifier-owned):
 
-1. `bash tests/seams-slot-scenarios.sh`
-2. `bash tests/seams-record-scenarios.sh`
-3. `bash tests/seams-author-scenarios.sh`
-4. `./install.sh && bash tests/seams-install-scenarios.sh`
-5. `shellcheck bin/seams.sh`
+- `bash tests/seams-slot-scenarios.sh`
+- `bash tests/seams-record-scenarios.sh`
+- `bash tests/seams-entry-scenarios.sh`
+- `bash tests/seams-route-scenarios.sh`
+- `bash tests/seams-skill-scenarios.sh`
+- `./install.sh && bash tests/seams-install-scenarios.sh`
+- `shellcheck bin/seams.sh`
 
-Slow-path verification is recommended: `bash tests/run-all-scenarios.sh`.
-The lint sits on a validation path that every suite crosses, so the full run
-is the honest FR-11 net.
+Slow-path verification is not recommended. The suites are hermetic and cover
+the whole changed surface, and no external service is involved.
 
 ## Identified Risks
 
 | Scenario | Consequence if wrong | Decision level | Status |
 |----------|---------------------|---------------|--------|
-| The lint call changes `matter --check` output for legacy plans | The FR-11 byte guarantee breaks and existing suites drift | Agent may decide | Addressed — probe-first short circuit plus the `legacy_byte_identical` expected-output test |
-| The canonical TSV form disagrees with what CH-003 later hashes | Two hash schemes appear and FR-4 gains a stale-capture hole | Agent may decide | Addressed — CH-003 must consume `plan_slot_table` output verbatim, and this plan records the tokenizer rules as the one canonical form |
-| Table edge cases (escaped pipes, backticks, control bytes) tokenize wrongly | The lint gives wrong verdicts on valid or hostile tables | Agent may decide | Addressed — the tokenizer rules are pinned above and each rule has a negative test |
-| A yq version reports value tags differently | The integer typing check misfires on valid plans | Agent may decide | Addressed — `bad_field_values_fail` asserts the tag behavior, so drift fails loud in CI |
-| Template sources change but `build/` goes stale | Agents receive prompts without the section contract | Agent may decide | Addressed — `./install.sh` regeneration, manifest and checksums committed together, install suite green |
+| The slot lint fires on the shared record path for legacy plans | Every existing flow breaks | Agent may decide | Addressed — the field-and-heading short-circuit runs before any row parse, and the unchanged existing suites are the regression net (FR-11) |
+| The canonical cell form drifts when CH-003 adds hashing | Stale-capture detection (FR-4/FR-5) weakens silently | Agent may decide | Addressed — this plan pins the TSV serialization, and CH-003 reuses `plan_slot_table` output verbatim |
+| `--set commit_slots=3` writes a quoted string | The field diverges from the integer contract | Agent may decide | Addressed — the lint rejects non-integer values regardless of the writer |
+| The composed skeleton collides with an author-supplied table | A duplicate section confuses the lint findings | Agent may decide | Addressed — the heading probe gates composition, and a duplicate heading is its own finding |
+| Later wording churn in `matter --check` output | The byte assertion becomes brittle | Agent may decide | Addressed — the byte assertion targets only the legacy ok path, which the compatibility rule freezes |

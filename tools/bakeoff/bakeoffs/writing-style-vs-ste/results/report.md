@@ -1,97 +1,141 @@
 # Bake-off Report: writing-style-vs-ste
 
-**Question:** Existing terse seams writing style (**A**, `current-terse`) vs pure ASD-STE100 STE-flavored style (**B**, `pure-ste`) for authoring a Tier 3 seam plan.
+**Question:** Existing terse SEAMS writing style (A, `current-terse`) vs pure ASD-STE100
+STE-flavored style (B, `pure-ste`) for authoring a Tier 3 seam plan.
 
-**Setup:** 4 blind candidates (2 per variant, same task), 3 independent judges, 5 criteria scored 1–5: decision_completeness, verifiability, density, clarity, slop (higher = less slop).
+**Setup:** 1 task × 2 samples per variant × 3 blind judges. Criteria:
+decision_completeness, verifiability, density, clarity, slop (1–5, higher better).
 
-## Data caveat (read first)
+## Candidate → variant mapping (unblinded)
 
-**Candidate-3 (variant A, sample 2) was not scored by any judge.** All three judges returned scores for candidates 1, 2, and 4 only. Variant A's means therefore rest on a single sample (candidate-1, 3 judge-scores), while variant B has two samples (candidates 2 and 4, 6 judge-scores). Within-variant variance for A cannot be estimated.
-
-## 1. Per-variant means
-
-| Criterion | A (current-terse) | B (pure-ste) | Δ (A − B) |
+| Candidate | Variant | Label | Sample |
 |---|---|---|---|
-| decision_completeness | **5.00** | 4.17 | +0.83 |
+| candidate-1 | A | current-terse | 1 |
+| candidate-2 | B | pure-ste | 1 |
+| candidate-3 | A | current-terse | 2 |
+| candidate-4 | B | pure-ste | 2 |
+
+## 1. Scores
+
+### Per-candidate means (across 3 judges)
+
+| Candidate | Variant | completeness | verifiability | density | clarity | slop | Overall |
+|---|---|---|---|---|---|---|---|
+| candidate-1 | A | 5.00 | 5.00 | 4.33 | 4.00 | 5.00 | 4.67 |
+| candidate-3 | A | 5.00 | 5.00 | 4.33 | 4.00 | 5.00 | 4.67 |
+| candidate-2 | B | 4.33 | 5.00 | 4.33 | 5.00 | 5.00 | 4.73 |
+| candidate-4 | B | 4.00 | 5.00 | 4.67 | 5.00 | 5.00 | 4.73 |
+
+### Per-variant means
+
+| Criterion | A (current-terse) | B (pure-ste) | Δ (B − A) |
+|---|---|---|---|
+| decision_completeness | **5.00** | 4.17 | −0.83 |
 | verifiability | 5.00 | 5.00 | 0.00 |
-| density | 4.33 | **4.50** | −0.17 |
-| clarity | 4.00 | **4.83** | −0.83 |
-| slop | **5.00** | 4.50 | +0.50 |
-| **Overall** | **4.67** | 4.60 | +0.07 |
+| density | 4.33 | 4.50 | +0.17 |
+| clarity | 4.00 | **5.00** | +1.00 |
+| slop | 5.00 | 5.00 | 0.00 |
+| **Overall** | 4.667 | **4.733** | +0.067 |
 
-Per-candidate overall means:
+## 2. Judge disagreement
 
-| Candidate | Variant | Overall |
-|---|---|---|
-| candidate-1 | A | 4.67 |
-| candidate-4 | B | 4.67 |
-| candidate-2 | B | 4.53 |
-| candidate-3 | A | not judged |
+No criterion on any candidate has a judge spread ≥ 2 points. Largest spreads are
+1 point (candidate-1 density 5/4/4; candidate-2 decision_completeness 4/5/4;
+candidate-2 density 5/4/4; candidate-3 density 4/5/4; candidate-4 density 5/5/4).
+Judge agreement is high; the pattern of deductions is near-unanimous:
 
-## 2. Judge disagreement (≥2 points on same candidate)
+- **All 3 judges** docked A on clarity for over-compressed constructions, quoting the
+  same passages independently.
+- **All 3 judges** docked B on decision_completeness for leaving real decisions to the
+  implementer (finding message texts in c4, escaping/framing rules in c2).
 
-**None.** Maximum spread on any candidate × criterion was 1 point (e.g. candidate-1 density 4/5/4; candidate-2 slop 5/4/4; candidate-4 completeness 4/4/5). Judge agreement was high, which strengthens the criterion-level pattern below despite the small sample.
+## 3. Exemplifying passages
 
-## 3. Exemplar passages
+### Variant A — current-terse (candidates 1, 3)
 
-### Variant A — candidate-1 (top-tied, 4.67)
+**Strength: decisions pinned to the byte.** Candidate-3, Design Decision 3:
 
-Maximally pinned but syntactically compressed. Judges praised the completeness and docked clarity for em-dash chains that force re-reading:
+> Exit contract: 0 ok / 1 no section / 2 framing failure (header ≠ 4 columns,
+> separator cells not `:?-+:?`, fewer than 2 pipe rows) / 3 raw 0x01 byte in the
+> section (sentinel collision — refuse, never mangle).
 
-> "`matter --check` is `matter_check_file`, printing `  FAIL <finding>` lines via its `_mc` helper and returning non-zero on any finding — the natural second consumer for a findings-per-line lint function."
+Nothing is left to invent — this is exactly why A sweeps decision_completeness at 5.00.
 
-> "Exit codes: `0` rows emitted; `1` no section; `2` malformed framing (header or separator row missing or not 4 columns, separator cells not `:?-+:?`); `3` raw `0x01` byte in the section (it is the tokenizer's escape sentinel)."
+**Weakness: compression that taxes a cold reader.** Candidate-1, quoted independently
+by all three judges:
 
-Everything is decided — numeric exit codes, cell grammar, finding order, test names — but the reader pays for it in parse effort. All three judges deducted clarity (4/4/4), the only criterion where A trails.
+> awk, no row parsing — the entire cost a legacy plan pays (with the field-presence check).
 
-### Variant B — candidate-4 (top-tied, 4.67)
+> This plan itself is legacy (no `commit_slots`): it ships the contract it cannot yet use.
 
-STE-style short declarative sentences with equal mechanical precision (numbered lint rules 1–8, exact skeleton row text, exit codes 0–3):
+And candidate-3's Seam Boundary:
 
-> "Surprise: no current code reads a plan body below the front matter. The table parser is the first body reader and must skip the front-matter block itself."
+> splitting either off leaves the other unreviewable against nothing.
 
-> "This is the only reasonable approach: a set-based check needs three rules and produces worse messages."
+Each is correct but requires a re-read to unpack; this is the whole 1-point clarity gap.
 
-The second quote is B's characteristic slop failure: assertion in place of justification (two judges accepted it, one docked slop). B's characteristic completeness failure was internal contradiction — `expected_files` omits `build/`, `manifest.txt`, `checksums.txt` while the body's "Build outputs" section commits them (all three judges caught it).
+### Variant B — pure-ste (candidates 2, 4)
 
-### Variant B — candidate-2 (bottom, 4.53)
+**Strength: short, checkable sentences a cold reader can execute.** Candidate-2,
+Discovery Summary:
 
-Read cleanly cold (clarity 5/5/5) but left contract values open and hedged a decision:
+> On a clean legacy plan, `seams matter --check` prints exactly the file path line and
+> one `  ok` line, then exits 0. That exact byte shape is the compatibility target.
 
-> "The helper returns distinct exit codes for an absent section, bad framing, and a control byte."
-> — promises "distinct exit codes" without assigning the numbers callers must map to; all three judges deducted completeness.
+Candidate-2 also pins exact finding messages in check order (exemplary per all judges):
 
-> "Slow-path verification is recommended: `bash tests/run-all-scenarios.sh`."
-> — a hedge where a decision was needed; two judges deducted slop for it.
+> Field present, heading count 0: `commit_slots: <N> declared but the body has no
+> '## Planned Commits' table`.
+
+**Weakness: under-pinned edges leave implementer decisions.** Candidate-2's parser:
+
+> It skips the header and separator rows and stops at the first non-table line.
+
+— no framing validation, no sentinel-collision rule, no malformed-framing decision
+(judges 1 and 3 both flagged this). Candidate-4 declares exit codes 1/2/3 but never
+maps lint rules to them, omits finding message texts, and its test plan misses the
+exit-3 control-byte path it defines.
 
 ## 4. Verdict
 
-**Statistical tie on overall score; a real, consistent trade-off at the criterion level.**
+**Split decision; B (pure-ste) wins overall by a hair, but each variant decisively
+wins one criterion.**
 
-- **Overall:** A leads by 0.07 (4.67 vs 4.60). The between-variant gap is smaller than B's within-variant spread (0.13 between candidates 2 and 4), and A's within-variant spread is unknowable (one judged sample). **The overall margin does not exceed sample variance — neither variant wins outright.**
-- **Criterion-level, judge-unanimous pattern:**
-  - **A wins decision_completeness (+0.83) and slop (+0.50).** Both B candidates left something open (unnumbered exit codes; front-matter/body file-list contradiction) and both drew a slop deduction from at least one judge (hedged decision; bare assertion). A's single candidate scored perfect 5s on both from all judges.
-  - **B wins clarity (+0.83) and edges density (+0.17).** All three judges docked A for compressed clauses that force re-reading; both B candidates read cleanly cold (clarity 4.83).
-  - **Verifiability is saturated at 5.00 for every judged candidate** — both styles anchor claims equally well; this criterion does not discriminate.
-- **Interpretation:** the terse house style buys airtight decisions at a readability cost; pure STE buys readability at a small risk of under-specified contracts and hedging. For a Tier 3 seam plan — where an unpinned contract value or an internal contradiction is a downstream implementer's problem — the completeness/slop edge is the more consequential one, which mildly favors **A**, but this run cannot support a confident style switch or retention decision on overall quality alone.
+- **B wins clarity, +1.00.** A scores 4.00 on both samples, B scores 5.00 on both;
+  within-variant spread is 0 on this criterion for both variants. The margin is
+  maximally robust: every judge, every sample, same direction.
+- **A wins decision_completeness, +0.83.** A scores 5.00 on both samples (spread 0);
+  B scores 4.33 and 4.00 (spread 0.33). The gap far exceeds within-variant spread —
+  also robust.
+- **Density +0.17 to B** is within sample variance (B's own samples differ by 0.33) —
+  no call.
+- **Verifiability and slop are saturated at 5.00 for both** — neither style costs
+  anchoring or invites filler.
+- **Overall margin (+0.067) does exceed within-variant spread on the overall metric**
+  (both variants' two samples land on identical overall means, spread 0.00), but it is
+  one judge-point out of 30 total scores — too thin to treat as a style mandate on its
+  own. The per-criterion signals are the real finding.
 
-## 5. Recommendations
+**Interpretation:** the styles trade off exactly where you'd predict. STE's short-sentence
+discipline reliably buys a full clarity point, but its samples consistently stopped one
+level of specification short (finding texts, escaping rules, exit-code mapping) — the
+terse style's compressed parentheticals are where the extra decisions live. Since
+decision_completeness gaps cost implementer/review rounds while clarity gaps cost
+re-reads, neither deficit is free.
 
-1. **Re-run with candidate-3 judged** (or a fresh A sample). Variant A's means rest on one sample; a weak second A sample could flip the overall ordering.
-2. If a hybrid is on the table, the data points at: **A's pin-everything discipline + B's sentence length.** Candidate-4 (STE with numbered rules and exact literals) tied for top — precision and STE clarity are not in conflict; hedging and unpinned values are the avoidable B failure modes, and compression is the avoidable A failure mode.
-3. Drop or sharpen the verifiability criterion in future runs — it saturated and carried no signal.
+**Recommendation:** adopt a hybrid rather than pure B — keep the current style's
+exhaustive decision pinning (exact messages, exit-code maps, canonical-form rules) and
+apply STE's sentence discipline to the prose: one claim per sentence, no load-bearing
+parentheticals, no compressed asides. That targets A's only deduction without importing
+B's completeness regressions.
 
-## Appendix: raw per-judge scores
+## Caveats
 
-| Candidate | Variant | Judge | dc | ver | den | cla | slop |
-|---|---|---|---|---|---|---|---|
-| candidate-1 | A | 1 | 5 | 5 | 4 | 4 | 5 |
-| candidate-1 | A | 2 | 5 | 5 | 5 | 4 | 5 |
-| candidate-1 | A | 3 | 5 | 5 | 4 | 4 | 5 |
-| candidate-2 | B | 1 | 4 | 5 | 4 | 5 | 5 |
-| candidate-2 | B | 2 | 4 | 5 | 5 | 5 | 4 |
-| candidate-2 | B | 3 | 4 | 5 | 4 | 5 | 4 |
-| candidate-4 | B | 1 | 4 | 5 | 5 | 5 | 5 |
-| candidate-4 | B | 2 | 4 | 5 | 5 | 5 | 4 |
-| candidate-4 | B | 3 | 5 | 5 | 4 | 4 | 5 |
-| candidate-3 | A | — | not judged | | | | |
+- n = 2 samples per variant, 1 task — clarity and completeness effects are consistent
+  but the study cannot rule out task-specific interaction.
+- Both variants may share a generation-model bias; results measure style prompts, not
+  human authorship.
+- Verifiability and slop saturated (all 5s), so those criteria discriminate nothing here.
+- The completeness gap may partly reflect sample effort rather than style ceiling: an
+  STE-style plan could in principle pin exact finding messages (candidate-2 partially
+  did) — the style itself doesn't forbid completeness, but it didn't induce it either.

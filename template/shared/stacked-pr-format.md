@@ -111,7 +111,10 @@ The base PR carries the stack-wide context (its own diff is the plan document):
 ## Sections — every seam PR
 
 1. **What this seam contains** — the concrete change, 1–3 sentences. Link the
-   seam plan/report.
+   seam plan/report. On a multi-slot seam, follow with the output of
+   `seams info <seam_id> --mermaid` — a derived flowchart of the slot chain
+   with recorded commit SHAs that GitHub renders inline; paste it verbatim
+   (it is already fenced) and never hand-edit it.
 2. **Why this piece was done** — why it's its own seam and what it unblocks,
    1–2 sentences.
 3. **What it changes** — short bullets: areas touched, schema/API changes,

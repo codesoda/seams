@@ -7,22 +7,33 @@
       "scores": {
         "decision_completeness": 5,
         "verifiability": 5,
+        "density": 4,
+        "clarity": 4,
+        "slop": 5
+      },
+      "notes": "Everything pinned: tokenizer sentinel, exit codes 1/2/3, flag regex, --set block, byte-compat fixtures, full verification list. Density deduction: key_points/summary facts (one findings function, probe-first, TSV pinning) restated in Decisions and Risks. Clarity deduction: compressed asides need re-reading, e.g. 'the entire cost a legacy plan pays (with the field-presence check)' and 'it ships the contract it cannot yet use'."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
+        "density": 4,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "Strongest on executable precision: exact finding messages in check order, named scenarios with expected outcomes, byte target defined ('path line plus one ok line, exit 0'). Discovery anchored to matter_check_file/validate_record_artifact/fm_get. Density deduction: Human Summary and Tier Rationale repeat the same shared-path/byte-compat facts already in front matter, and the 'wording churn' risk row is thin."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 5,
         "density": 5,
         "clarity": 4,
         "slop": 5
       },
-      "notes": "Everything is pinned: exit codes 0-3, cell grammar, finding order, test names, verifier commands. Claims are anchored (cmd_author, matter_check_file, fm_load, FR refs). Clarity deduction: heavily compressed clauses force re-reading, e.g. the single-sentence slot_lint_findings findings list and 'the probe is one awk pass with no output' style asides. No hedging or filler detected."
-      },
-    {
-      "candidate": "candidate-2",
-      "scores": {
-        "decision_completeness": 4,
-        "verifiability": 5,
-        "density": 5,
-        "clarity": 5,
-        "slop": 4
-      },
-      "notes": "Clear, well-anchored, readable cold. Deductions: plan_slot_table promises 'distinct exit codes' without assigning them, leaving a contract value open; 'Slow-path verification is recommended' leaves the full-suite run soft rather than decided — that hedge costs both completeness and slop. Otherwise decisions, tests, and rationale are checkable and proportional."
+      "notes": "Most technically complete: fm_load whitelist addition, yq tonumber, POSIX awk + sprintf sentinel, buffered parser output, separator regex. Every claim file/symbol-anchored; options rejected with real reasons. Clarity deduction: heavy compression taxes a cold reader ('FR-2's composes half', 'byte-identity an empirical accident of the parser'), and the validate_record_artifact vs cmd_record hook split takes a re-read to reconcile."
     },
     {
       "candidate": "candidate-4",
@@ -31,9 +42,9 @@
         "verifiability": 5,
         "density": 5,
         "clarity": 5,
-        "slop": 4
+        "slop": 5
       },
-      "notes": "Most mechanical precision: numbered lint rules, exit codes 0-3, fm_load reset lines, exact skeleton row text. Completeness deduction: expected_files omits build/, manifest.txt, checksums.txt though the body mandates committing them — an internal contradiction an implementer must resolve. Slop deduction: 'This is the only reasonable approach' is assertion, not justification. Everything else anchored and checkable."
+      "notes": "Cleanest prose; short checkable sentences, no repetition, numbered verification commands. Completeness deduction: finding message texts unspecified, plan_slot_table framing rules ('malformed framing') and skeleton cell contents less pinned than the exit-code list implies, and the 0x01 rejection has no escape-mechanism decision behind it. Everything else — probes, flag regex, --set rejection, byte-compare test — is pinned."
     }
   ]
 }
