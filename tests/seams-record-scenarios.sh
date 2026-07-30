@@ -1147,6 +1147,40 @@ scenario_ledger_derivation_and_expect() {
   expect_fail "no public checkpoint command" bash -c 'cd "$1" && "$2" checkpoint x' _ "$repo" "$SEAMS"
 }
 
+scenario_rebuild_setting_and_state_bake() {
+  local repo out
+  repo="$(make_repo rebuild-flow)"
+  # Key round-trip + validation.
+  out="$(cd "$repo" && "$SEAMS" set rebuild true 2>&1)" || fail "set rebuild true" "$out"
+  assert_contains "$out" 'rebuild = true' "set rebuild logs the value"
+  assert_eq "$(cd "$repo" && "$SEAMS" get rebuild)" 'true' "get rebuild reads back true"
+  out="$( (cd "$repo" && "$SEAMS" set rebuild sideways 2>&1) || true)"
+  assert_contains "$out" 'rebuild must be true/false' "bad rebuild value rejected"
+  # rebuild=true + a config dir: `seams state` re-bakes project agent prompts
+  # from the installed build (SEAMS_HOME resolves to this checkout in tests).
+  mkdir -p "$repo/.seams/config"
+  cp "$ROOT"/template/config/*.md "$repo/.seams/config/" 2>/dev/null || true
+  out="$(cd "$repo" && "$SEAMS" state 2>&1)" || fail "state with rebuild=true" "$out"
+  assert_contains "$out" 'baked agents/coordinator.md' "state re-bakes stale prompts when rebuild=true"
+  [[ -f "$repo/.pi/agents/coordinator.md" ]] || fail "baked coordinator prompt exists"
+  # Second run: nothing stale, no bake lines.
+  out="$(cd "$repo" && "$SEAMS" state 2>&1)" || fail "second state" "$out"
+  if grep -q 'baked agents/' <<<"$out"; then fail "idempotent state should not re-bake" "$out"; fi
+  # rebuild=false: no baking even with a config dir present.
+  rm -rf "$repo/.pi/agents"
+  out="$(cd "$repo" && "$SEAMS" set rebuild false 2>&1)" || fail "set rebuild false" "$out"
+  out="$(cd "$repo" && "$SEAMS" state 2>&1)" || fail "state with rebuild=false" "$out"
+  [[ -d "$repo/.pi/agents" ]] && fail "rebuild=false must not bake" "$out"
+  # --ifset <key>: falsy/absent key skips the command with exit 0; truthy runs it.
+  out="$(cd "$repo" && "$SEAMS" --ifset rebuild get issue 2>&1)" || fail "--ifset falsy must exit 0" "$out"
+  assert_contains "$out" "--ifset rebuild: not set — skipping 'get'" "--ifset falsy skips with a log line"
+  (cd "$repo" && "$SEAMS" set rebuild true >/dev/null 2>&1) || fail "re-enable rebuild"
+  assert_eq "$(cd "$repo" && "$SEAMS" --ifset rebuild get issue 2>/dev/null)" 'rebuild-flow' "--ifset truthy runs the command"
+  out="$( (cd "$repo" && "$SEAMS" --ifset 'x;y' get issue 2>&1) || true)"
+  assert_contains "$out" 'bare identifier' "--ifset rejects non-identifier keys"
+  echo "ok: rebuild key round-trips, gates the seams-state prompt re-bake, and --ifset guards commands"
+}
+
 scenario_prompts_have_no_obsolete_commands() {
   local dir f
   for dir in "$ROOT/template/pi/agents" "$ROOT/build/pi/agents"; do
@@ -1265,6 +1299,7 @@ scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
 scenario_spike_first_burn_up
 scenario_plan_first_unchanged_by_spike_work
+scenario_rebuild_setting_and_state_bake
 scenario_prompts_have_no_obsolete_commands
 
 echo "seams-record-scenarios: OK"

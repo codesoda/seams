@@ -557,6 +557,11 @@ scenario_slot_happy_routing_and_separation() {
   if grep -Fq 'report[' <<<"$out"; then fail "mermaid mid-loop should have no report node" "$out"; fi
   if out="$(run "$repo" info 0001 --mermaid --bogus)"; then fail "unknown info option should reject" "$out"; fi
   assert_contains "$out" 'unknown info option' "info option diagnostic"
+  out="$(run "$repo" progress --mermaid)" || fail "progress mermaid mid-loop" "$out"
+  assert_contains "$out" 's0001["0001 · T1 · Lifecycle 0001<br/><i>implementing (c2/c3 committed' "progress mermaid pending node with slot label"
+  assert_contains "$out" 'class s0001 pending' "progress mermaid pending class"
+  if out="$(run "$repo" progress --bogus)"; then fail "unknown progress option should reject" "$out"; fi
+  assert_contains "$out" 'unknown progress option' "progress option diagnostic"
   if out="$(run "$repo" record "$rel" --outcome committing --slot c3 --source agent-session:slot-implementer)"; then fail "final slot is report" "$out"; fi
   assert_contains "$out" "not a legal option" "final slot rejected"
 
@@ -614,6 +619,9 @@ scenario_slot_happy_routing_and_separation() {
   assert_contains "$out" 'report["report · approved"]' "mermaid report node"
   assert_contains "$out" 'handoff(["handoff · complete"])' "mermaid handoff node"
   assert_contains "$out" 's0001 --> report' "mermaid seam→report edge"
+  out="$(run "$repo" progress --mermaid)" || fail "progress mermaid post-handoff" "$out"
+  assert_contains "$out" "✓ ${final:0:7}" "progress mermaid done node carries final sha"
+  assert_contains "$out" 'class s0001 done' "progress mermaid done class"
 
   help="$($SEAMS help --full 2>&1)"; assert_contains "$help" '[--slot c<k>]' "slot help"
   assert_contains "$help" '--mermaid' "mermaid help"

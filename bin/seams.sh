@@ -288,14 +288,14 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
   summary   one-line seam summary
-  set       write a seams.toml key (plan|done|issue|branch_prefix|workflow)
+  set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild)
   get       read a seams.toml key
   hint      append or manage session hints
   ask       log a context request; prints where to look
   state     durable stage + legal record commands [--expect]
   status    basic setup/session status
   cleanup   archive artifacts, remove scaffolding [--force] [-y]
-Flags (any command): --agent <type>  --no-log  --version
+Flags (any command): --agent <type>  --no-log  --version  --ifset <key>
 Full prose: seams help --full    Per-command: seams <cmd> --help
 USAGE
 }
@@ -347,7 +347,10 @@ Usage:
                         length_waiver in front matter for reviewers)
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
-  seams progress        Cross-seam rollup: shipped / in flight / anomalies / next
+  seams progress [--mermaid]
+                        Cross-seam rollup: shipped / in flight / anomalies /
+                        next. --mermaid emits a fenced status-board flowchart
+                        (one node per seam, depends_on edges, state classes)
   seams info <seam_id> [--mermaid]
                         One seam: plan+report meta, file links, diffstat.
                         --mermaid emits a fenced flowchart of the slot chain
@@ -355,7 +358,10 @@ Usage:
                         derived, never stored; paste into /discuss or a PR body
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams summary <id>    One-line factual summary of a seam (for handoffs)
-  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow)
+  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow|rebuild;
+                        rebuild=true re-bakes project agent prompts on every
+                        'seams state', so installed prompt upgrades reach the
+                        next specialist launch mid-session)
   seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
   seams state           Print phase + durable restart stage + legal records
@@ -367,6 +373,9 @@ Usage:
   seams --version       Print the seams version (+ clone SHA when available)
 
 Global flags (any command):
+  --ifset <key>         Run the command only if seams.toml has a truthy <key>
+                        (else exit 0 quietly) — safe to hard-code conditional
+                        steps, e.g. 'seams --ifset rebuild build'
   --agent <type>        Tag the caller in .seams/commands.jsonl (optional;
                         falls back to the SEAMS_AGENT environment variable)
   --no-log              Mark an internal/nested call; skip usage logging
@@ -944,10 +953,10 @@ fm_load() {
 
 # ── Single-read seams.toml loader ─────────────────────────────────────────────
 # One yq -p toml call fills all TOML_* fields (vs one yq per field).
-TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW=""
+TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD=""
 load_toml() {
   local cf="$1/.seams/seams.toml"
-  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW=""
+  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD=""
   [[ -f "$cf" ]] || return 1
   {
     read -r TOML_ISSUE || true
@@ -955,8 +964,9 @@ load_toml() {
     read -r TOML_PREFIX || true
     read -r TOML_DONE || true
     read -r TOML_WORKFLOW || true
+    read -r TOML_REBUILD || true
   } < <(yq -p toml -oy -r \
-    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // ""), (.seams.workflow // "")' \
+    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // ""), (.seams.workflow // ""), (.seams.rebuild // "")' \
     "$cf" 2>/dev/null) || true
   return 0
 }
@@ -3465,6 +3475,18 @@ run_state() {
     load_toml "$root" || true
     issue="$TOML_ISSUE"; plan="$TOML_PLAN"; branch_prefix="$TOML_PREFIX"; done_value="$TOML_DONE"
     [[ "$TOML_WORKFLOW" == "spike-first" ]] && spike=1
+    # Live prompt pickup (rebuild = true): re-bake project agent prompts from
+    # the installed build before reporting state. The coordinator consults
+    # `seams state` between every step, so a CLI/prompt upgrade installed
+    # mid-session reaches the *next* specialist launch without anyone having
+    # to remember to run `seams build`. Quiet when nothing is stale; skipped
+    # silently when this checkout is not set up for baking.
+    case "$(printf '%s' "$TOML_REBUILD" | tr '[:upper:]' '[:lower:]')" in
+      1|true|yes)
+        if [[ -d "$root/.seams/config" && -d "$SEAMS_HOME/build/pi/agents" ]]; then
+          bake_agents "$SEAMS_HOME/build/pi/agents" "$root/.pi/agents" "$root/.seams/config" 0 || true
+        fi ;;
+    esac
   fi
   case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in 1|true|yes|done) done_truthy=1 ;; esac
   dir=""; [[ -n "$issue" ]] && dir="$root/.seams/$issue"
@@ -3656,7 +3678,65 @@ EOF
 }
 
 # seams progress — cross-seam rollup (shipped / in flight / where to look)
+# Render the whole session as a fenced mermaid status board: one node per seam
+# (id · tier · title, with commit/stage as the sub-line), depends_on edges
+# between seams that both exist, classes by disposition. Derived from the same
+# per-seam facts cmd_progress already computes — nothing stored, nothing stale.
+# Input: one TSV row per seam on stdin (id, class, tier, title, status, deps).
+progress_mermaid() {
+  awk -F '\t' '
+    function lab(s, max,   t) {
+      t = s
+      gsub(/`/, "", t)
+      gsub(/"/, "\047", t)
+      gsub(/[<>&|#;]/, " ", t)
+      gsub(/[[:space:]]+/, " ", t)
+      sub(/^ /, "", t); sub(/ $/, "", t)
+      if (length(t) > max) t = substr(t, 1, max - 3) "..."
+      return t
+    }
+    { n++; id[n] = $1; cls[n] = $2; tier[n] = $3; ttl[n] = $4; stat[n] = $5; deps[n] = $6 }
+    END {
+      printf "```mermaid\n"
+      printf "flowchart TD\n"
+      for (i = 1; i <= n; i++) exists[id[i]] = 1
+      for (i = 1; i <= n; i++) {
+        if (ttl[i] == "") label = sprintf("%s<br/><i>%s</i>", id[i], lab(stat[i], 40))
+        else label = sprintf("%s \xc2\xb7 T%s \xc2\xb7 %s<br/><i>%s</i>", id[i], tier[i], lab(ttl[i], 50), lab(stat[i], 40))
+        printf "    s%s[\"%s\"]\n", id[i], label
+      }
+      for (i = 1; i <= n; i++) {
+        m = split(deps[i], d, / +/)
+        for (j = 1; j <= m; j++) {
+          if (d[j] == "" || !(d[j] in exists)) continue
+          key = d[j] "->" id[i]
+          if (key in seen) continue
+          seen[key] = 1
+          printf "    s%s --> s%s\n", d[j], id[i]
+        }
+      }
+      printf "    classDef done fill:#d4edda,stroke:#28a745,color:#1e4620\n"
+      printf "    classDef pending fill:#fff3cd,stroke:#b8860b,color:#5c4400\n"
+      printf "    classDef anomaly fill:#f8d7da,stroke:#dc3545,color:#58151c\n"
+      printf "    classDef superseded fill:#e2e3e5,stroke:#6c757d,color:#343a40\n"
+      for (i = 1; i <= n; i++) bucket[cls[i]] = bucket[cls[i]] (bucket[cls[i]] == "" ? "" : ",") "s" id[i]
+      if (bucket["done"] != "")       printf "    class %s done\n", bucket["done"]
+      if (bucket["pending"] != "")    printf "    class %s pending\n", bucket["pending"]
+      if (bucket["anomaly"] != "")    printf "    class %s anomaly\n", bucket["anomaly"]
+      if (bucket["superseded"] != "") printf "    class %s superseded\n", bucket["superseded"]
+      printf "```\n"
+    }
+  '
+}
+
 cmd_progress() {
+  local mermaid=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --mermaid) mermaid=1 ;;
+      *) die "unknown progress option: $arg" ;;
+    esac
+  done
   local root dir issue plan; root="$(project_root)"; cd "$root"
   load_toml "$root" || true
   issue="$TOML_ISSUE"; plan="$TOML_PLAN"
@@ -3680,9 +3760,23 @@ cmd_progress() {
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
   local research_done="" n_res=0 kind
   local pf rf commit tier title ch stg slot_label ns plrel rprel
+  local mm="" deps dline mm_cls mm_stat
   for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
-    if [[ -z "$src" ]]; then superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1)); continue; fi
+    if [[ -z "$src" ]]; then
+      superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1))
+      [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"superseded"$'\t'"?"$'\t'$'\t'"superseded"$'\t'$'\n'
+      continue
+    fi
+    # depends_on lives in plan front matter (the effective source may be the
+    # report); numeric-prefixed entries only, same rule as info_mermaid.
+    deps=""
+    if [[ "$mermaid" == 1 && -n "$pf" ]]; then
+      fm_load "$pf"
+      while IFS= read -r dline; do
+        [[ "$dline" =~ ^([0-9]+) ]] && deps+="${deps:+ }${BASH_REMATCH[1]}"
+      done <<<"$FM_depends_on"
+    fi
     fm_load "$src"   # one parse; capture before artifact_stage re-parses
     title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids%%$'\n'*}"; kind="$FM_seam_kind"
     ns="$FM_next_seam"
@@ -3692,21 +3786,32 @@ cmd_progress() {
     commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
+    mm_cls=""; mm_stat=""
     if seam_is_complete "$root" "$dir" "$id"; then
       if [[ "$kind" == "research" ]]; then
         research_done+="${research_done:+, }$id \"$title\""; n_res=$((n_res+1))
+        mm_cls=done; mm_stat="research ✓"
       else
         shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
+        mm_cls=done; mm_stat="✓ $commit"
       fi
     elif [[ "$kind" != "research" && -n "$max_shipped" && "$id" < "$max_shipped" ]]; then
       anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
+      mm_cls=anomaly; mm_stat="incomplete — later seam shipped"
     else
       stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
       [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
       slot_label="$(slot_stage_label)"; [[ -n "$slot_label" ]] && stg="$slot_label"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
+      mm_cls=pending; mm_stat="$stg"
     fi
+    [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"$mm_cls"$'\t'"${tier:-?}"$'\t'"$title"$'\t'"$mm_stat"$'\t'"$deps"$'\n'
   done
+  if [[ "$mermaid" == 1 ]]; then
+    [[ -n "$mm" ]] || die "no seams to render yet"
+    printf '%s' "$mm" | progress_mermaid
+    return 0
+  fi
   [[ -n "$shipped" ]] || shipped=$'(none yet)\n'; [[ -n "$inflight" ]] || inflight=$'(none)\n'
   printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
   printf '## Shipped (%s committed)\n' "$n_ship"
@@ -4012,7 +4117,7 @@ all_non_superseded_seams_complete() {
 # touch toml structure. Keys: plan|done|issue|branch_prefix.
 cmd_set() {
   local key="${1:-}" val="${2:-}"
-  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix|workflow)"
+  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix|workflow|rebuild)"
   local root cf; root="$(project_root)"; cf="$root/.seams/seams.toml"
   [[ -f "$cf" ]] || die "no .seams/seams.toml (run 'seams setup' first)"
   case "$key" in
@@ -4050,7 +4155,15 @@ cmd_set() {
       [[ -n "$val" ]] || die "usage: seams set workflow <value>"
       case "$val" in spike-first|master-plan-first|existing-plan) ;; *) die "workflow must be spike-first|master-plan-first|existing-plan (got: $val)" ;; esac
       val="$val" yq -p toml -o toml -i '.seams.workflow = strenv(val)' "$cf"; log "workflow = $val" ;;
-    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix, workflow)" ;;
+    rebuild)
+      local rb
+      case "$(printf '%s' "${val:-true}" | tr '[:upper:]' '[:lower:]')" in
+        true|1|yes) rb=true ;;
+        false|0|no) rb=false ;;
+        *) die "rebuild must be true/false (got: $val)" ;;
+      esac
+      yq -p toml -o toml -i ".seams.rebuild = $rb" "$cf"; log "rebuild = $rb (agent prompts re-bake automatically on every 'seams state' while true)" ;;
+    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix, workflow, rebuild)" ;;
   esac
 }
 
@@ -4819,18 +4932,37 @@ route_entry() {
 if [[ -n "${SEAMS_SOURCE_ONLY:-}" ]]; then return 0 2>/dev/null || exit 0; fi
 NOLOG=0
 AGENT="${SEAMS_AGENT:-}"
+IFSET_KEY=""
 _argv=()
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --no-log)  NOLOG=1; shift ;;
     --agent)   AGENT="${2:-}"; shift 2 ;;
     --agent=*) AGENT="${1#--agent=}"; shift ;;
+    --ifset)   IFSET_KEY="${2:-}"; shift 2 ;;
+    --ifset=*) IFSET_KEY="${1#--ifset=}"; shift ;;
     *)         _argv+=("$1"); shift ;;
   esac
 done
 set -- ${_argv[@]+"${_argv[@]}"}
 cmd="${1:-}"
 [[ "$NOLOG" == 1 ]] || log_invocation "$@"
+# --ifset <key>: run the command only when .seams/seams.toml carries a truthy
+# value for <key>; otherwise exit 0 quietly. This makes conditional steps safe
+# to hard-code in prompts and scripts — `seams --ifset rebuild build` costs
+# nothing in a project where the setting is off, absent, or not yet set up.
+if [[ -n "$IFSET_KEY" ]]; then
+  [[ "$IFSET_KEY" =~ ^[a-z_][a-z0-9_]*$ ]] || die "--ifset key must be a bare identifier (got '$IFSET_KEY')"
+  _ifset_val=""
+  _ifset_root="$(project_root)"
+  if [[ -f "$_ifset_root/.seams/seams.toml" ]]; then
+    _ifset_val="$(K="$IFSET_KEY" yq -p toml -oy -r '.seams[strenv(K)] // ""' "$_ifset_root/.seams/seams.toml" 2>/dev/null || true)"
+  fi
+  case "$(printf '%s' "$_ifset_val" | tr '[:upper:]' '[:lower:]')" in
+    1|true|yes) ;;
+    *) [[ "$NOLOG" == 1 ]] || log "--ifset $IFSET_KEY: not set — skipping '${cmd:-}'"; exit 0 ;;
+  esac
+fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in

@@ -138,6 +138,14 @@ shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
 new ledger record, a commit, or a user-requested checkpoint — not before each
 subagent launch.
 
+**Live prompt pickup.** When `seams.toml` has `rebuild = true`, every `seams
+state` run automatically re-bakes the project's agent prompts from the installed
+seams build (`[seams] baked …` lines on stderr when something changed), so a
+seams upgrade installed mid-session reaches the **next** specialist you launch
+— no manual `seams build`. Already-running agents (including you) keep the
+prompt they started with. If the user asks for live prompt pickup, set it with
+`seams set rebuild true`; do not set it unprompted.
+
 - **Recorded Feedback survives restarts.** When the most recent review is
   `changes_requested` or `approved_with_notes`, the reviewer's findings are stored
   inline in the ledger record and `seams state` / `seams info <id>` print them
