@@ -284,6 +284,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
   evidence  peek captured evidence by run-id [--tail|--head N|A-B]
+  ci-watch  wait for PR CI; one CI_RESULT line
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
@@ -347,6 +348,9 @@ Usage:
                         length_waiver in front matter for reviewers)
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
+  seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
+                        Block until PR CI is terminal; print one CI_RESULT line
+                        (exit 0 green, 1 failing, 2 timeout, 3 error)
   seams progress [--mermaid]
                         Cross-seam rollup: shipped / in flight / anomalies /
                         next. --mermaid emits a fenced status-board flowchart
@@ -2706,6 +2710,108 @@ cmd_verify() {
   return "$code"
 }
 
+# seams ci-watch <pr> — block until the PR's CI reaches a terminal state, then
+# print exactly ONE machine-parseable CI_RESULT line and exit. Built for agents:
+# a single blocking call replaces sleep/poll loops (no tokens burn while a tool
+# call runs). Deadline-bounded so it can never hang a session.
+#   exit 0 = green, 1 = failing, 2 = timeout, 3 = error/usage
+cmd_ci_watch() {
+  local pr="" interval=60 timeout_s=2400 repo="" required=0 grace=300
+  local -a await_logins=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --interval) interval="${2:-}"; shift 2 ;;
+      --timeout)  timeout_s="${2:-}"; shift 2 ;;
+      --repo)     repo="${2:-}"; shift 2 ;;
+      --required) required=1; shift ;;
+      --await-review) [[ -n "${2:-}" ]] || die "--await-review takes a login"; await_logins+=("$2"); shift 2 ;;
+      --agent) shift 2 ;;
+      -h|--help)
+        cat <<'EOF'
+Usage: seams ci-watch <pr-number> [--interval N] [--timeout N] [--repo owner/repo] [--required] [--await-review <login>]...
+
+Blocks until the PR's CI checks reach a terminal state (all pass, any fail, or
+deadline), then prints exactly one line and exits:
+
+  CI_RESULT pr=<n> status=<green|failing|timeout|error> elapsed=<s>s [failed="name1; name2"] [pending="..."] [pending_reviews="..."]
+
+--await-review <login> (repeatable) additionally requires each named login
+(e.g. an automated review bot) to have submitted a PR review or comment before
+reporting green. NOTE: review bots do not run on draft PRs — `gh pr ready <pr>`
+first, or this will wait until the deadline.
+
+Exit codes: 0 green, 1 failing, 2 timeout, 3 error.
+Defaults: --interval 60s, --timeout 2400s (40 min). --required watches only
+required checks. Checks not yet registered right after a push count as pending
+for the first 300s, then as an error.
+EOF
+        return 0 ;;
+      -*) die "unknown ci-watch option: $1" ;;
+      *) [[ -z "$pr" ]] || die "ci-watch takes one PR number"; pr="$1"; shift ;;
+    esac
+  done
+  [[ "$pr" =~ ^[0-9]+$ ]] || { printf 'CI_RESULT pr=%s status=error elapsed=0s detail="usage: seams ci-watch <pr-number>"\n' "${pr:-?}"; return 3; }
+  [[ "$interval" =~ ^[0-9]+$ && "$interval" -ge 5 ]] || die "--interval must be an integer >= 5"
+  [[ "$timeout_s" =~ ^[0-9]+$ && "$timeout_s" -ge "$interval" ]] || die "--timeout must be an integer >= interval"
+  command -v gh >/dev/null 2>&1 || { printf 'CI_RESULT pr=%s status=error elapsed=0s detail="gh CLI not found"\n' "$pr"; return 3; }
+
+  local -a gh_args=(pr checks "$pr")
+  [[ -n "$repo" ]] && gh_args+=(--repo "$repo")
+  [[ "$required" == 1 ]] && gh_args+=(--required)
+
+  local start now elapsed out rc failed pending seen missing l
+  start="$(date +%s)"
+  while :; do
+    if out="$(gh "${gh_args[@]}" 2>&1)"; then rc=0; else rc=$?; fi
+    now="$(date +%s)"; elapsed=$((now - start))
+    # gh pr checks TSV: name<TAB>state<TAB>elapsed<TAB>url  (state: pass|fail|pending|skipping)
+    failed="$(awk -F'\t' 'tolower($2)=="fail"{printf "%s%s", sep, $1; sep="; "}' <<<"$out")"
+    pending="$(awk -F'\t' 'tolower($2)=="pending"||tolower($2)=="queued"{printf "%s%s", sep, $1; sep="; "}' <<<"$out")"
+    if [[ "$rc" -eq 0 && -z "$pending" ]]; then
+      missing=""
+      if [[ "${#await_logins[@]}" -gt 0 ]]; then
+        # Checks are green; also require each awaited login to have reported
+        # via a PR review or comment. Draft PRs suppress review bots — the
+        # caller must `gh pr ready` first.
+        seen="$(gh pr view "$pr" ${repo:+--repo "$repo"} \
+          --json reviews,comments \
+          --jq '[(.reviews // [])[].author.login, (.comments // [])[].author.login] | unique | .[]' 2>/dev/null || true)"
+        for l in "${await_logins[@]}"; do
+          grep -qxF "$l" <<<"$seen" || missing="${missing:+$missing; }$l"
+        done
+      fi
+      if [[ -z "$missing" ]]; then
+        printf 'CI_RESULT pr=%s status=green elapsed=%ss\n' "$pr" "$elapsed"
+        return 0
+      fi
+      if [[ $((elapsed + interval)) -gt "$timeout_s" ]]; then
+        printf 'CI_RESULT pr=%s status=timeout elapsed=%ss pending_reviews="%s"\n' "$pr" "$elapsed" "$missing"
+        return 2
+      fi
+      sleep "$interval"
+      continue
+    fi
+    if [[ -n "$failed" ]]; then
+      printf 'CI_RESULT pr=%s status=failing elapsed=%ss failed="%s"\n' "$pr" "$elapsed" "$failed"
+      return 1
+    fi
+    if [[ "$rc" -ne 0 && "$rc" -ne 8 && -z "$pending" ]]; then
+      # rc 8 = checks still pending. Anything else with no parsed pending rows:
+      # right after a push, checks may not be registered yet — tolerate inside
+      # the grace window, otherwise surface the gh error.
+      if [[ "$elapsed" -ge "$grace" ]]; then
+        printf 'CI_RESULT pr=%s status=error elapsed=%ss detail="%s"\n' "$pr" "$elapsed" "$(head -1 <<<"$out" | tr '\t"' ' -')"
+        return 3
+      fi
+    fi
+    if [[ $((elapsed + interval)) -gt "$timeout_s" ]]; then
+      printf 'CI_RESULT pr=%s status=timeout elapsed=%ss pending="%s"\n' "$pr" "$elapsed" "${pending:-unknown}"
+      return 2
+    fi
+    sleep "$interval"
+  done
+}
+
 # seams evidence <run-id|path> [--tail N|A-B] [--head N|A-B] — locate/peek
 # captured evidence by reference without re-ingesting the whole transcript.
 # Windows operate on OUTPUT lines (the provenance header is excluded) so the
@@ -4966,7 +5072,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -4986,6 +5092,7 @@ case "$cmd" in
   report) shift; cmd_author seam_report "$@" ;;
   verify) shift; cmd_verify "$@" ;;
   evidence) shift; cmd_evidence "$@" ;;
+  ci-watch) shift; cmd_ci_watch "$@" ;;
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;

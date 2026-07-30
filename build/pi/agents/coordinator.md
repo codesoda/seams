@@ -89,7 +89,9 @@ through you**. The model is request/response over the `Agent` tool:
    `get_subagent_result({ agent_id })`. Launch independent work **in parallel by
    default**: disjoint planning/review checks, read-only checklist items, and
    independent verification can overlap (e.g. keep the implementer alive while a
-   single-shot verifier runs). Serialize only genuine dependencies. Do not run two
+   single-shot verifier runs), and the `seam-github` ship/CI-watch arc **always**
+   runs in the background — CI takes ~15–20 min and you have the next seam to
+   carve. Serialize only genuine dependencies. Do not run two
    state-mutating seam implementation/report/commit pipelines concurrently in one
    checkout: staging, tests, review diffs, and commit order require stable git
    state. Parallel mutating seams require isolated worktrees/branches plus explicit
@@ -243,9 +245,13 @@ seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete
          + records c1..c(N-1) slot commits) → seam-verifier (+ seam-e2e-verifier)
          (verifier records verified) → seam-reporter → seam-report-reviewer ↺ findings
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before final commit + publication
-  ship   seam-github: records committing → commit → records committed SHA → PR → watch CI
-         → records complete when all-clear
-         └ CI fail → resume seam-implementer with the failure   ↺
+  ship   seam-github (background): records committing → commit → records committed
+         SHA → PR → one blocking `seams ci-watch` → records complete when all-clear
+         → returns ship_complete | ci_failed (with classification)
+         └ while it waits, YOU carve/plan/build the next seam (ship is not a stop)
+         └ ci_failed → route by classification: infra → re-run · mechanical/logic →
+           seam-fixer → fixup_commit · cross-seam or fixer escalates → resume
+           seam-implementer   ↺
 
 finished   seams.done = true
 ```
@@ -453,24 +459,54 @@ Pass `plan_only: true` to
    both inside its own session. On `commit_reconcile` after a restart, make
    the GitHub agent inspect HEAD/index and recover an already-created commit rather
    than blindly creating a duplicate, then record the recovered SHA.
-2. After `commit_done`, resume `seam-github` for PR creation and CI/review
-   monitoring. On a cold start at `stage: handoff`, recover the PR
-   deterministically from the artifact branch (`gh pr list --head <branch>`) and
-   current GitHub checks if the prior GitHub-agent session cannot be resumed; do
-   not create a duplicate PR.
-3. If CI or review requires code/report changes, record `changes_requested` with
-   the right report target before routing fixes (this is your evidence to record:
-   copy the command from `seams state`); re-verify, update, and re-run report
-   review (plus Tier 3 human approval). Then resume `seam-github` with
-   `fixup_commit` to commit/push the staged fix without recording `committed`
-   again. The seam's committed SHA remains its first SHA; follow-up SHAs live in
-   Git/GitHub while the artifact remains at `stage: handoff`.
-4. Only after required CI and automated reviews are all-clear does `seam-github`
-   record `complete --source pr:<pr-url>`. Until then, a recorded commit is
-   still in flight and a restart must resume `stage: handoff`.
+2. After `commit_done`, resume `seam-github` **with `run_in_background: true`**
+   for PR creation and the CI watch. It waits on CI with one blocking
+   `seams ci-watch <pr>` call (~15–20 min of wall clock, zero tokens) and
+   returns one structured result: `ship_complete` (handoff recorded) or
+   `ci_failed` (failed checks, classification, bounded log excerpt). **Do not
+   block on it and never poll CI yourself** — no `sleep`, no repeated
+   `gh pr checks`. On a cold start at `stage: handoff`, recover the PR
+   deterministically from the artifact branch (`gh pr list --head <branch>`),
+   then relaunch `seam-github` in resume-watch mode (skip commit/PR, run
+   `seams ci-watch` — or record `complete` directly if checks are already
+   green); do not create a duplicate PR.
+3. **Optimistic continuation.** While the ship agent waits on CI, assume green
+   and keep working: carve, plan, implement, and verify the next seam. The only
+   thing gated on seam N's CI is **seam N+1's final commit** — hold N+1 at
+   `stage: commit` while N's handoff is still in flight, since N+1's code
+   builds on N's. Every earlier stage proceeds. When the background ship
+   agent's result arrives, handle it, then release the hold.
+4. On `ci_failed`, route by the returned classification — this is the CI
+   analogue of revision-vs-re-plan, so reach for the smallest sufficient agent:
+   - **infra/flake** (runner death, timeout, known-flaky): re-run the failed
+     check (`gh run rerun <run-id> --failed`) and have `seam-github` re-watch.
+     No code agent.
+   - **mechanical** (fmt, lint, codegen/cache drift, snapshots) or **logic
+     contained in seam files**: launch `seam-fixer` with the failure payload
+     and the seam report path. It returns `fix_ready` (staged, with local
+     evidence) or `fix_escalate`.
+   - **cross-seam**, or `seam-fixer` escalates: resume `seam-implementer` with
+     the failure as a routed fix round.
+   Before routing any code fix, record `changes_requested` with the right
+   report target (copy the command from `seams state`); for implementer-level
+   fixes re-verify, update, and re-run report review (plus Tier 3 human
+   approval) per the normal loop — a `seam-fixer` mechanical fix carries its
+   own `seams verify` evidence and needs no new report round. Then resume
+   `seam-github` with `fixup_commit` to commit/push the staged fix without
+   recording `committed` again, and re-watch. The seam's committed SHA remains
+   its first SHA; follow-up SHAs live in Git/GitHub while the artifact remains
+   at `stage: handoff`.
+5. Only after required CI and automated reviews are all-clear does `seam-github`
+   record `complete --source pr:<pr-url>`. **All-clear requires the review bots
+   to have actually reported** — draft PRs suppress them, so the ship agent
+   publishes (`gh pr ready`) after CI green and waits for the bot logins via
+   `seams ci-watch --await-review`; a `pending_review` return is not complete.
+   Until then, a recorded commit is still in flight and a restart must resume
+   `stage: handoff`.
 
-**After each seam.** Tell the user what shipped, then **immediately carve the next
-seam**. If every scope item is complete and every non-superseded artifact has a
+**After each seam.** Tell the user what shipped (or that the ship is in flight
+on CI, when the watch is still running in the background), then **immediately
+carve the next seam**. If every scope item is complete and every non-superseded artifact has a
 complete handoff, run `seams set done true`, tell the user what shipped, and stop.
 
 ### phase: finished

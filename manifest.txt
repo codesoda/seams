@@ -20,6 +20,7 @@ build/pi/agents/coordinator.md
 build/pi/agents/master-plan-reviewer.md
 build/pi/agents/master-planner.md
 build/pi/agents/seam-e2e-verifier.md
+build/pi/agents/seam-fixer.md
 build/pi/agents/seam-github.md
 build/pi/agents/seam-implementer.md
 build/pi/agents/seam-plan-reviewer.md
@@ -45,6 +46,7 @@ template/pi/agents/coordinator.md
 template/pi/agents/master-plan-reviewer.md
 template/pi/agents/master-planner.md
 template/pi/agents/seam-e2e-verifier.md
+template/pi/agents/seam-fixer.md
 template/pi/agents/seam-github.md
 template/pi/agents/seam-implementer.md
 template/pi/agents/seam-plan-reviewer.md
