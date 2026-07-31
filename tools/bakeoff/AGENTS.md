@@ -1,0 +1,116 @@
+# Agent Instructions: Bake-offs
+
+You are in the bake-off harness. Read `README.md` for mechanics (layout,
+config schema, how to run) and `BAKEOFFS.md` for the backlog and every prior
+run's stats and decisions. This file is about **judgment**: how to design,
+run, and interpret a bake-off without fooling yourself or the user.
+
+## Before designing anything
+
+1. **Check BAKEOFFS.md first.** The question may already have a run, a
+   decision, or a listed blocker (e.g. "needs harder fixtures"). Never re-run
+   a settled question without new cause (price change, new model, new task
+   domain) — and if there is new cause, say what it is in the run entry.
+2. **State the decision the run will inform.** A bake-off exists to change a
+   specific pin: a model line in `template/pi/agents/*.md`, a prompt block, a
+   thinking level. If no template change would follow from either outcome,
+   don't run it.
+3. **Pick the right instrument.** This harness measures *artifact quality*
+   for promptable, single-artifact tasks. It is the wrong tool for:
+   end-to-end implementation ability (use the Pier/deep-swe track), browser
+   driving (Bugatti A/B), or anything whose quality only shows over multiple
+   interacting sessions.
+
+## Design rules (beyond README's fairness rules)
+
+- **One variable.** Prompt bake-off: identical models, only variant files
+  differ. Model bake-off: byte-identical variant briefings, only
+  `model`/`thinking` differ. If you catch yourself changing two things,
+  split the experiment.
+- **Prefer answer keys to taste.** Rubric-only scoring saturates (see
+  writing-style run: two criteria at 5.0 discriminated nothing). Seeded-defect
+  fixtures with a hidden key turn judges into graders. Keys: 8 defects,
+  exactly 2 blockers, severities assigned, and a strictness note ("counts only
+  if the actual problem is identified, not vague unease near it").
+- **Seed defects across classes**: false claims about real code (cite symbols
+  that exist vs invented ones), acceptance-criteria violations, contradictions
+  with the requirements text, missing obligations (docs, tests, files), wrong
+  constants/thresholds, and process-rule violations. One class per fixture
+  measures one skill; mixed classes measure the job.
+- **Multiple task domains.** One fixture = one defect distribution. Run 1 of
+  plan-review (single fixture) pointed the opposite direction from run 2
+  (three fixtures). Three tasks is the working minimum for a decision.
+- **Statistical minimum for a decision** (hard floor, learned from
+  plan-review runs 1 vs 2 pointing in opposite directions): **>=3 task
+  domains x >=5 samples per cell x 3 judges** before any template pin
+  changes. Below that, results are directional only — record them in the
+  ledger as "hold", never as a decision. Additionally, a variant only *wins*
+  a criterion when the between-variant gap exceeds the larger within-variant
+  sd; otherwise report parity. >=3 samples per cell is the floor merely to
+  *see* variance. High-variance models (big pass@1/pass@4 spread) need the
+  upper end — their median and their best are different animals.
+- **Cost/speed facets**: set `weights` and per-variant `unitPrice` when the
+  question is economic (it usually is). Weight quality >=0.6; for tier-3
+  gate roles, reason with quality >=0.8 before letting a composite verdict
+  overturn a quality verdict.
+
+## Running
+
+- Launch via the pi workflow tool: `script` = `workflow.js` contents, `args` =
+  parsed `config.json`. Cap concurrency (~8) on big runs.
+- Archive before re-running: `mv results results-runN`. Never overwrite a
+  run that produced a decision.
+- Budget expectation from history: ~0.35M tokens per candidate + judge
+  overhead that scales with candidate count (run 2: 30 candidates, 34 agents,
+  ~14M tokens). Say the estimate out loud before launching a big run.
+
+## Interpreting results — the flags that matter
+
+- **Gap vs spread.** A between-variant gap smaller than within-variant sd is
+  a tie, whatever the means say. Report it as "parity, directional edge to X"
+  and do not change a pin on it alone.
+- **Ceiling compression.** Any criterion where a variant sits at 5.0 across
+  all samples cannot show superiority — only the other variant's failures.
+  If the incumbent is at ceiling, the fixtures are too easy to justify
+  *replacing* it (they can still justify keeping it).
+- **Read the failure modes, not just the means.** Run 2's means said "luna
+  parity"; the per-sample detail said "luna misses subtle omission-class
+  defects 4/5 times" — which is disqualifying for plan review and irrelevant
+  for report review. The caveats section of the synthesis is where decisions
+  actually live.
+- **Quality-only vs composite disagreement** is a signal, not a problem: it
+  means the decision depends on the role's stakes. Split the decision by role
+  (as run 2 did) rather than averaging it away.
+- **One-off anomalies** (a fabricated symbol, a timing outlier): note them,
+  weight them by recurrence at higher n, and never silently drop them.
+- **Judge disagreement >=2** on any cell: read those candidates yourself
+  before trusting the aggregate.
+
+## After the run — mandatory bookkeeping
+
+1. Append a dated entry to `BAKEOFFS.md` run history: setup, headline stats
+   (means, sd, composite, tokens/duration), decisions with **exact files
+   changed**, and caveats. Update the backlog row status.
+2. If a decision changes templates: edit `template/pi/agents/*.md` (never
+   `.pi/agents/**` — installed artifacts), run `./install.sh`, commit
+   template + `build/` + `manifest.txt` + `checksums.txt` together.
+3. If the run exposed a harness weakness (saturated rubric, briefing gap,
+   too-easy fixtures), add a backlog row for the fix — that's how
+   severity-calibration-prompt got queued.
+4. A "no decision" outcome is a valid result. Record it with why (n too
+   small, wrong fixtures) and what would resolve it.
+
+## Anti-patterns
+
+- Running a bake-off to confirm a decision already made. Design so the
+  incumbent can lose.
+- Fixtures the generator can pattern-match from repo history (a real
+  committed plan with its real review) — generators must not be able to look
+  up the answers. Check the forbidden-paths list actually covers the key,
+  prior results, and any ground-truth twins.
+- Editing a fixture or key after any candidate has been generated: that run
+  is void; archive and restart.
+- Trusting self-reported timing sidecars as absolute numbers. They are
+  relative, same-run comparisons only.
+- Silent scope creep in variants: a "briefing tweak" in a model bake-off
+  makes it a two-variable experiment.

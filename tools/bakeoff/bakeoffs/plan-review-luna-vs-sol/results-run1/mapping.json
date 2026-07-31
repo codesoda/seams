@@ -1,0 +1,15 @@
+{
+  "bakeoff": "plan-review-luna-vs-sol",
+  "variants": {
+    "A": { "label": "sol-high", "model": "gpt-5.6-sol", "thinking": "high", "note": "current seam-plan-reviewer config" },
+    "B": { "label": "luna-xhigh", "model": "gpt-5.6-luna", "thinking": "xhigh", "note": "post price-drop candidate" }
+  },
+  "candidates": [
+    { "candidate": "candidate-1", "file": "results/blind/candidate-1.md", "variant": "A", "variantLabel": "sol-high", "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-2", "file": "results/blind/candidate-2.md", "variant": "B", "variantLabel": "luna-xhigh", "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-3", "file": "results/blind/candidate-3.md", "variant": "A", "variantLabel": "sol-high", "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-4", "file": "results/blind/candidate-4.md", "variant": "B", "variantLabel": "luna-xhigh", "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-5", "file": "results/blind/candidate-5.md", "variant": "A", "variantLabel": "sol-high", "task": "task-1", "sample": 3 },
+    { "candidate": "candidate-6", "file": "results/blind/candidate-6.md", "variant": "B", "variantLabel": "luna-xhigh", "task": "task-1", "sample": 3 }
+  ]
+}

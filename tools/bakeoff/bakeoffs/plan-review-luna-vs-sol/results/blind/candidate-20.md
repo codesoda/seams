@@ -1,0 +1,12 @@
+REQUEST_CHANGES — The plan contradicts multiple acceptance requirements and targets a nonexistent rollup symbol.
+
+1. **blocker** — **Front matter `checklist_ids` / CH-031 scope**: The plan declares `CH-032` while the requested seam is CH-031, so the artifact is attached to the wrong checklist item.
+2. **blocker** — **Design Decision 2 / `bin/seams.sh` `print_seam_sessions`**: Deduplicating with `group_by(.session_name)` keeps one row per name, but acceptance requires the latest row per `session_id`; resumed sessions and name collisions therefore produce incorrect rows.
+3. **blocker** — **Design Decision 3 / `bin/seams.sh` `usage_ledger`**: Rewriting `records/usage.jsonl` during a read violates the required append-only ledger and makes a listing command mutate audit data.
+4. **blocker** — **Design Decision 4 / `print_seam_sessions`**: Excluding rows whose names do not match the seam contradicts the required full-corpus `--seam` filter, which must list unmatched rows and flag them rather than make them invisible.
+5. **blocker** — **Design Decision 5 / `bin/seams.sh` `run_state`**: Removing `## Sessions` from `seams state` contradicts the explicit requirement that both `seams state` and `seams info` retain their seam-scoped sections.
+6. **major** — **Design Decision 1 / `bin/seams.sh`**: The plan says to extract `usage_rollup()`, but no such function exists; the current rollup is `print_seam_sessions()`, whose pipeline is seam-scoped and emits only name, agent, session, tokens, and cost.
+7. **major** — **Goal, Design Decision 1, and Verification**: The proposed pipeline does not specify or implement the required `role`, `model`, `tokens_total`, and `cost_total` columns, and its cited existing pipeline has no role or model fields.
+8. **major** — **Goal / `cmd_sessions` interface**: No implementation semantics are given for `--role`, `--last`, or `--json`; the plan does not state how `--json` returns raw `seams.session-usage.v1` rows or how the filters compose.
+9. **major** — **Files Touched and Verification**: The plan does not update `usage()` or `usage_full()` even though current help in `bin/seams.sh` has no `sessions` command, so the required help documentation is not covered.
+10. **major** — **Verification**: The single Bats scenario and manual eyeball omit checks for latest-per-session deduplication, append-only bytes, unmatched `--seam` rows and flags, role/model columns, JSON raw rows, `--last` semantics, preserved state/info sections, and help text; they cannot establish the acceptance contract.

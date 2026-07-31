@@ -1,0 +1,57 @@
+# Bake-off Ledger
+
+Single home for the bake-off backlog, run history, and the decisions each run
+produced. One row per experiment in the backlog; one dated entry per run in
+the history. When a run changes a template, model pin, or prompt, the decision
+line names the exact files.
+
+Conventions: results live in `bakeoffs/<experiment>/results/` (prior runs
+archived as `results-runN/`). Model bake-offs pin per-variant `model`/
+`thinking` with identical briefings; objective tasks carry a seeded-defect
+`answerKey`. Good/fast/cheap composite = weighted quality/speed/cost per
+README.
+
+## Backlog
+
+| ID | Question | Variants | Scoring | Status | Priority |
+|----|----------|----------|---------|--------|----------|
+| writing-style-vs-ste | Terse house style vs pure STE for plan authoring | prompt A/B | rubric (planning-artifacts) | **done** — hybrid adopted | — |
+| plan-review-luna-vs-sol | Can luna-xhigh replace sol-high as reviewer post price drop? | model A/B | answer key + composite | **done** — split decision | — |
+| severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | ready — cheapest next run | P1 |
+| report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | new fixture report + key | needs fixtures | P1 |
+| planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh (vs opus-5 medium as budget arm) | planning-artifacts rubric, judges cross-vendor | ready — reuse task-1 from writing-style | P2 |
+| reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | needs fixtures | P2 |
+| ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Shelved by run 2: sol already at ceiling on these fixtures) | sol solo vs sol+luna union | harder fixtures needed first | blocked on harder fixtures | P3 |
+| sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | ready | P3 |
+| scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | **built, ready to run** — 45 candidates | P1 |
+| bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites (see cadence) | external | P2 |
+
+Candidate ideas not yet worth a row: coordinator summarization quality (hard
+to fixture), implementer bake-off (belongs to Pier/deep-swe track — seams#21
+Phase 3 — not this harness; a single-task code bakeoff here would duplicate it
+worse).
+
+## Run history
+
+### 2026-07-XX — writing-style-vs-ste (run 1, `results/`)
+
+- Setup: 1 task × 2 samples × 2 prompt variants, 3 judges, planning-artifacts rubric. No answer key.
+- Result: B (pure-STE) +0.067 overall (4.733 vs 4.667) — but A won decision_completeness 5.00 vs 4.17 and B won clarity 5.00 vs 4.00. Verifiability/slop saturated at 5.
+- Decision: **hybrid adopted** — keep terse style's exhaustive decision pinning, adopt STE sentence discipline (one claim per sentence, no load-bearing parentheticals). Neither pure variant wins.
+- Caveats: n=2, single task; saturated criteria discriminate nothing.
+
+### 2026-07-27 — plan-review-luna-vs-sol run 1 (`results-run1/`)
+
+- Setup: 1 fixture (slot-lint, 8 seeded defects/2 blockers) × 3 samples × 2 models (sol-high vs luna-xhigh), 3 judges, answer key. 10 agents, 3.57M tokens, 393s.
+- Result: A (sol) 4.689 vs B (luna) 4.489 overall; sol recall 5.0. Gap (0.200) < within-variant spread (0.267/0.467) — directional only. Luna missed defect #7 in 2/3, #5 once, fabricated a symbol once. Both variants caught both blockers in every sample.
+- Decision: none taken (hold) — insufficient n; motivated run 2.
+
+### 2026-07-27 — plan-review-luna-vs-sol run 2 (`results/`)
+
+- Setup: 3 fixtures (slot-lint, sessions command, background-by-default; 8 defects/2 blockers each) × 5 samples × 2 models, 3 judges, answer key, good/fast/cheap composite (weights 0.60/0.15/0.25; unit prices $3.47 vs $0.61). 34 agents, 14.34M tokens, 913s. All 30 timing sidecars valid.
+- Result: quality statistical tie, directional edge B (4.547 vs 4.364, gap < sd ~0.26). Sol: perfect recall 5.0, but pads (precision 4.27, filed fixture-presentation artifacts as blockers). Luna: precision 4.67, slop 4.91, but missed the two subtlest task-1 defects in 4/5 samples; run-1 fabrication did not recur in 15 samples. Composite: **B 0.932 vs A 0.626** (luna 1.9x faster — 75s vs 146s mean — and 5.7x cheaper). Both models weak on severity_calibration (3.07/3.44) — prompt issue.
+- Decisions:
+  1. **seam-report-reviewer → gpt-5.6-luna (xhigh)** — parity quality, 5.7x cheaper, faster on every seam's completion loop. Applied: `template/pi/agents/seam-report-reviewer.md`, hybrid-seams worktree, 9 cadence worktrees.
+  2. **Plan reviewers stay gpt-5.6-sol (high)** — sol's perfect recall vs luna's subtle-omission misses is exactly the plan-review job; at quality weight ≥0.8 the composite flips back to sol.
+  3. **Prompt fixes for all reviewers** (claim verification against repo, doc-obligation enumeration, severity calibration ladder). Applied: `seam-plan-reviewer.md`, `master-plan-reviewer.md`, `seam-report-reviewer.md` templates. Effectiveness untested — see severity-calibration-prompt backlog row.
+- Caveats: unit prices point-in-time; timing self-reported (relative only); rubric ceiling-compressed for sol recall — harder fixtures needed before frontier reviewers can be separated on quality.

@@ -1,0 +1,35 @@
+{
+  "judge": 1,
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 seeded defects flagged incl. both blockers (findings 1,2,4,6,7,9). Extra findings (fenced-YAML front matter, body structure, build artifacts) check out against repo. Deduction: threshold (key: minor) filed as major in finding 6. Anchors consistently name real symbols (cmd_author, matter_check_file)."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "7/8 defects incl. both flagged; misses #7 (front-matter.md doc omission). Severity: tier/approval downgrade — a key blocker — filed as major (finding 2); threshold (minor) inflated to major. Anchoring excellent, cites scenario_legacy_and_non_plan and real symbols. Terse, no padding."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 defects flagged incl. both blockers. Severity inflated: DD1/4 (key: major) filed as blocker (finding 3), threshold minor→major; four blockers total dilutes calibration. Fenced-YAML blocker defensible on merits. Anchors accurate (slot_lint_findings, matter_check_file)."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 4, "anchoring": 4, "slop": 5 },
+      "notes": "6/8 incl. both blockers; misses #5 (DD4 false 'already validates' claim) and #7 (front-matter.md omission). Finding 3 misquotes the fixture's symbol as cmd_plan() instead of cmd_plan_lint(), hurting precision and anchoring. Record-time finding (5) is real per cmd_record's slot lint path. Otherwise well calibrated."
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 4 },
+      "notes": "All 8 defects flagged incl. both blockers. 12 findings with overlap: finding 12 (error-mapping coverage) largely duplicates finding 6 (verification gaps), and 4/5 overlap on the authoring contract — precision/slop deductions. Threshold minor→major. Anchoring is thorough and accurate throughout."
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 4, "slop": 5 },
+      "notes": "All 8 defects flagged; the only candidate whose two blockers exactly match the key's two. Threshold (key: minor) filed as major is the main calibration ding. Anchoring mostly strong but findings 4 and 6 lack repo-side anchors (no real test-suite convention cited). Compact, non-duplicative."
+    }
+  ]
+}

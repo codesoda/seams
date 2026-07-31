@@ -4,6 +4,10 @@ A/B evaluation harness for prompt/style/policy variants. Generators produce the
 same artifact under different variants; blinded judges score against a rubric;
 a synthesis agent aggregates per-variant results.
 
+Agents: read `AGENTS.md` (design judgment, interpretation flags, mandatory
+bookkeeping) before designing or running a bake-off. `BAKEOFFS.md` is the
+backlog + run-history ledger.
+
 ## Layout
 
 ```
@@ -33,7 +37,9 @@ tools/bakeoff/
   "generatorTier": "medium",
   "judgeTier": "big",
   "criteria": ["decision_completeness", "verifiability", "density", "clarity", "slop"],
-  "variants": [{ "id": "A", "label": "...", "file": "..." }],
+  "answerKey": "tools/bakeoff/bakeoffs/<experiment>/tasks/answer-key.md",
+  "weights": { "quality": 0.6, "speed": 0.15, "cost": 0.25 },
+  "variants": [{ "id": "A", "label": "...", "file": "...", "model": "provider/id", "thinking": "high" }],
   "tasks": [{ "id": "task-1", "file": "..." }]
 }
 ```
@@ -56,6 +62,33 @@ with `args` set to the parsed contents of the experiment's `config.json`.
    mapping stays inside the workflow until synthesis.
 6. `samplesPerCell >= 2` — single samples measure generation variance, not the
    variant.
+
+## Model bake-offs
+
+A variant may pin `model` (and `thinking`); when set, the model overrides
+`generatorTier` for that variant's generators. For a fair model bake-off the
+variant briefing files must be **identical** — the model is the only variable
+(fairness rule 1, inverted). For objectively scorable tasks (e.g. reviewing a
+fixture with seeded defects), set `answerKey`: judges read it as ground truth;
+task files must list it as a forbidden path for generators.
+
+## Good/fast/cheap composite
+
+Set `weights` ({quality, speed, cost}, summing to 1) and per-variant
+`unitPrice` ($/artifact). Generators self-record wall time (`date -u +%s` at
+start/finish) into `candidate-N.meta.json` sidecars. Synthesis normalizes each
+facet to 0..1 across variants — quality = (overallMean-1)/4, speed =
+fastestMean/variantMean, cost = cheapestPrice/variantPrice — and reports both
+the quality-only verdict and the weighted composite verdict, flagging any
+disagreement. Timing is self-reported by the generator agents; treat it as
+relative, not absolute.
+
+## Backlog & run history
+
+`BAKEOFFS.md` (this directory) is the single ledger: experiment backlog with
+priorities, and one dated entry per run recording setup, final stats, and the
+decisions taken (with the exact files changed). Update it whenever a run
+finishes or a decision lands.
 
 ## Adding a new bake-off
 

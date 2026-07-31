@@ -1,0 +1,35 @@
+{
+  "judge": 2,
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Flags all 8 seeded defects incl. both blockers (F1 byte-compat, F2 tier/dep, F4 cmd_plan_lint+false DD4 claim, F6 threshold, F7 tests, F9 front-matter doc). Extra findings (fenced YAML F3, build artifacts F8, body structure F10) verified real. Deduct severity: threshold (#6, key: minor) filed major. Anchors (fm_block, slot_lint_findings) all check out."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "7/8 seeded incl. both blockers-as-defects; misses #7 (front-matter.md doc omission). Severity: tier/approval downgrade (#1, a seeded blocker gate-bypass) filed only major in F2; threshold minor→major. Extra findings (record-time lint F6, build artifacts F8) real; cited scenario_legacy_and_non_plan verified. Terse, no slop."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 seeded flagged incl. both blockers. Extras (fenced YAML F1, build artifacts F8, body structure F9) real and verified. Severity: DD1/4 (key: major) inflated to blocker in F3; threshold minor→major in F5. F8's claim that git diff fails on expected diffs is slightly loose. Anchors accurate throughout."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 4, "anchoring": 4, "slop": 5 },
+      "notes": "6/8 incl. both blockers; misses #5 (DD4 false 'already validates' claim) and #7 (front-matter.md doc). F3 misquotes the fixture symbol as 'cmd_plan()' (fixture says cmd_plan_lint) — precision/anchoring ding. F8's reading of git diff --exit-code is loose. Threshold minor→major. Record-time (F5) and title (F6) extras verified real."
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 seeded flagged incl. both blockers (F2, F3, F4, F6, F8, F9, F10). Precision: F12 (error-mapping/verification gaps) partially double-counts F6's verification coverage. Threshold minor→major in F8, though it correctly notes reviewer-guidance nuance. Dense but every line load-bearing; anchors verified."
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 4, "slop": 5 },
+      "notes": "All 8 seeded flagged incl. both blockers; #5 covered via F3's 'complete validation already exists' vs DD4, #7 via F7. Findings real. Threshold minor→major in F4. Anchoring weaker in F5 ('body structure and Files Touched' with no format-doc citation) and F6 ('Verification' only); others cite real symbols."
+    }
+  ]
+}

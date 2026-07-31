@@ -44,20 +44,33 @@ const gens = await parallel(
   mapping.map((m, i) => () =>
     agent(
       [
-        'You are generating one candidate artifact for a blind writing evaluation.',
+        'You are generating one candidate artifact for a blind evaluation.',
         '',
         '1. Read the task file: ' + cells[i].task.file,
-        '2. Read your writing style guide: ' + cells[i].variant.file,
-        '   This style guide is your ONLY writing style authority.',
+        '2. Read your variant briefing file: ' + cells[i].variant.file,
+        '   This briefing is your ONLY authority for style and approach.',
         '3. Do the task exactly as the task file specifies, following every rule in it.',
         '4. Write the complete artifact to: ' + m.file,
         '   (create parent directories if needed)',
         '',
+        'Timing protocol (do these exactly):',
+        '- FIRST action, before reading anything: run `date -u +%s` via bash and remember the value as STARTED.',
+        '- LAST action, after writing the artifact: run `date -u +%s` again as FINISHED, then write',
+        '  {"started_epoch": STARTED, "finished_epoch": FINISHED} as JSON to ' + m.file.replace(/\.md$/, '.meta.json'),
+        '',
         'Do not read other files under ' + blindDir + '.',
-        'Do not mention or hint at the style guide in the artifact.',
+        'Do not mention or hint at the briefing in the artifact.',
         'When done, reply with exactly: WROTE ' + m.file,
       ].join('\n'),
-      { label: 'gen ' + m.candidate + ' (' + m.variant + m.sample + ')', tier: cfg.generatorTier }
+      {
+        label: 'gen ' + m.candidate + ' (' + m.variant + m.sample + ')',
+        tier: cfg.generatorTier,
+        // Model bake-offs: a variant may pin its own model/thinking. When set,
+        // model overrides tier (see workflow tool contract); thinking is passed
+        // through when the runtime supports it.
+        ...(cells[i].variant.model ? { model: cells[i].variant.model } : {}),
+        ...(cells[i].variant.thinking ? { thinking: cells[i].variant.thinking } : {}),
+      }
     )
   )
 );
@@ -96,9 +109,15 @@ const judgeResults = await parallel(
   Array.from({ length: cfg.judges }, (_, j) => () =>
     agent(
       [
-        'You are judge ' + (j + 1) + ' of ' + cfg.judges + ' in a blind writing evaluation.',
+        'You are judge ' + (j + 1) + ' of ' + cfg.judges + ' in a blind evaluation.',
         '',
         'Read the rubric: ' + cfg.rubric,
+        ...(cfg.answerKey
+          ? [
+              'Read the answer key (ground truth the candidates could NOT see): ' + cfg.answerKey,
+              'Score objective criteria (e.g. defect recall/precision) strictly against it.',
+            ]
+          : []),
         'Then read each candidate file and score it 1-5 on every rubric criterion:',
         ...written.map((m) => '- ' + m.candidate + ': ' + m.file),
         '',
@@ -134,9 +153,22 @@ const verdict = await agent(
     '1. Compute per-variant mean score per criterion and overall (across judges and samples).',
     '2. Flag criteria where judges disagree by >=2 points on the same candidate.',
     '3. Skim the top- and bottom-scored candidate files under ' + blindDir + ' and quote 2-3 short passages that exemplify each variant.',
-    '4. State a verdict: which variant wins, on which criteria, and whether the margin exceeds sample variance (compare within-variant spread to between-variant gap).',
-    '5. Write the full report to ' + cfg.resultsDir + '/report.md and the mapping to ' + cfg.resultsDir + '/mapping.json.',
-    'Return JSON: { verdict, winner, perVariantMeans, caveats }.',
+    ...(cfg.weights
+      ? [
+          '4. Good/fast/cheap composite. Read each candidate\'s sidecar timing file',
+          '   (candidate-N.meta.json next to candidate-N.md; duration = finished_epoch - started_epoch;',
+          '   skip candidates with missing/corrupt sidecars and say so). Per-variant unit prices ($/artifact):',
+          '   ' + JSON.stringify(Object.fromEntries(cfg.variants.map((v) => [v.id, v.unitPrice ?? null]))),
+          '   Normalize each facet to 0..1 across variants: quality = (overallMean - 1) / 4;',
+          '   speed = fastestMeanDuration / variantMeanDuration; cost = cheapestUnitPrice / variantUnitPrice.',
+          '   composite = wq*quality + ws*speed + wc*cost with weights ' + JSON.stringify(cfg.weights) + '.',
+          '   Report per-variant mean duration, unit price, all three normalized facets, and the composite.',
+        ]
+      : []),
+    (cfg.weights ? '5' : '4') + '. State a verdict: which variant wins, on which criteria, and whether the margin exceeds sample variance (compare within-variant spread to between-variant gap).' +
+      (cfg.weights ? ' State BOTH the quality-only verdict and the weighted composite verdict; if they disagree, say so explicitly.' : ''),
+    (cfg.weights ? '6' : '5') + '. Write the full report to ' + cfg.resultsDir + '/report.md and the mapping to ' + cfg.resultsDir + '/mapping.json.',
+    'Return JSON: { verdict, winner, perVariantMeans' + (cfg.weights ? ', composite: { perVariant: { durationMeanSec, unitPrice, quality, speed, cost, composite } }, compositeWinner' : '') + ', caveats }.',
   ].join('\n'),
   { label: 'synthesis verdict', tier: 'big' }
 );

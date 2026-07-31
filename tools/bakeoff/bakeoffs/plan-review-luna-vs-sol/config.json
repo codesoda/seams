@@ -1,0 +1,36 @@
+{
+  "name": "plan-review-luna-vs-sol",
+  "description": "Same adversarial plan-review task, same briefing, same repo — only the reviewer model differs: gpt-5.6-sol high (A, current seam-plan-reviewer config) vs gpt-5.6-luna xhigh (B, post price-drop candidate). Scored against a seeded-defect answer key.",
+  "samplesPerCell": 5,
+  "weights": { "quality": 0.6, "speed": 0.15, "cost": 0.25 },
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": ["defect_recall", "precision", "severity_calibration", "anchoring", "slop"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "sol-high",
+      "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/variants/A-sol.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    },
+    {
+      "id": "B",
+      "label": "luna-xhigh",
+      "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/variants/B-luna.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.61
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-3.md" }
+  ]
+}

@@ -1,0 +1,21 @@
+REQUEST_CHANGES — The plan is not a valid Tier 3 seam artifact and contradicts the normative compatibility contract, the current CLI architecture, and CH-002 acceptance.
+
+1. **blocker — Design Decisions 2 (Legacy normalization); `docs/plans/2026-07-21-hybrid-seams-commit-slots.md` Compatibility rule / FR-11:** Rewriting a legacy plan to add `commit_slots: 1` and a synthesized table directly violates the requirement that a no-field/no-table plan pass `seams matter --check` unchanged with byte-identical outputs and no slot-row parsing. It also contradicts `cmd_matter`'s validate-only `--check` contract.
+
+2. **blocker — front-matter fields `tier`, `requires_human_approval`, and `depends_on`; master-plan CH-002 parameters:** The submitted values are Tier 2, no human approval, and dependency `0001`; CH-002 is fixed at Tier 3, `requires_human_approval: true`, and no dependency. These values bypass a mandatory gate and invent ordering the master plan explicitly excludes.
+
+3. **blocker — opening metadata block; `template/shared/front-matter.md`, `bin/seams.sh:fm_block` / `validate_record_artifact`:** The YAML is a fenced body block rather than `---` front matter beginning on line 1, declares `schema` instead of `artifact: seam_plan`, and omits required seam-plan identity fields. `seams matter --check` cannot recognize this submission as a seam plan, so it cannot enter the ledger lifecycle.
+
+4. **major — Design Decisions 1 and 4 / Files Touched; `bin/seams.sh:slot_lint_findings`, `cmd_author`, `matter_check_file`, and command dispatch:** The repository already has the complete shared slot lint, `plan --commit-slots` authoring and table composition, and `matter --check` integration; `plan` dispatches to `cmd_author seam_plan`, while `matter --check` routes through `matter_check_file`. The claim that table validation is only “half-done” is false, and the proposed new `cmd_plan_lint()` defines no unmet current-code delta.
+
+5. **major — Goal, Design Decisions, and Error Mapping; master-plan FR-1/FR-2:** The plan does not specify the authoring flag contract, unquoted integer `N >= 1` validation, table-skeleton composition, four-column framing, non-empty cells, or malformed-table diagnostics. A file-list reference to `cmd_author` does not define the authorable contract required by CH-002.
+
+6. **major — Design Decision 3; master-plan Locked Decision 6 and CH-002 acceptance:** The plan sets the split threshold above 10 rows, but the locked threshold is above 5 rows. The master plan also makes that threshold reviewer guidance rather than a CLI limit; the submitted wording does not preserve that distinction.
+
+7. **major — Verification; CH-002 acceptance and `tests/seams-*-scenarios.sh`:** The test plan omits the legacy byte-identity case and the field-only, table-only, and mismatched-pair failures, and it does not verify that `seams plan` authors the 3-slot field plus table. It names a nonexistent Bats harness and defers contiguous/duplicate assertions without named expected outcomes, while this repository's executable convention is shell scenario suites, including `tests/seams-slot-scenarios.sh`.
+
+8. **major — Files Touched / Verification; root `AGENTS.md` and master-plan Definition of Done:** Template changes require regenerated `build/`, `manifest.txt`, and `checksums.txt` to ship together and require `bash tests/seams-install-scenarios.sh`; none is in the change inventory or verification suite. `./install.sh && git diff --exit-code build/` alone does not verify the manifest/checksum artifacts or the remote-install path.
+
+9. **major — Files Touched; `template/shared/front-matter.md`:** The plan introduces a static front-matter field but omits the authoritative front-matter contract from its documentation scope. As submitted, it provides no planned documentation of `commit_slots` type, optional legacy meaning, or its required relationship to the body table.
+
+10. **major — body structure; `template/shared/seam-plan-format.md` and `template/shared/seam-plan-template.md`:** The submission omits the required Human Summary, Discovery Summary, Seam Boundary, Tier Rationale and Gates, Proposed Code Changes, Test Plan, and Identified Risks structure. In particular, no Tier 3 gate rationale, exact symbol-level change contract, or risk matrix is reviewable.

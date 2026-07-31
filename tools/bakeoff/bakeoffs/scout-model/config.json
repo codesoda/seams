@@ -1,0 +1,44 @@
+{
+  "name": "scout-model",
+  "description": "Support-scout lookups: incumbent haiku-4-5 low (A) vs luna xhigh (B, viable-effort challenger) vs luna low (C, effort-cliff probe) on repo lookup tasks with a ground-truth answer key. Speed-weighted composite: scouts fan out in parallel, so latency and per-call cost multiply.",
+  "samplesPerCell": 5,
+  "weights": { "quality": 0.5, "speed": 0.3, "cost": 0.2 },
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/scout-artifacts.md",
+  "answerKey": "tools/bakeoff/bakeoffs/scout-model/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/scout-model/results",
+  "generatorTier": "small",
+  "judgeTier": "big",
+  "criteria": ["recall", "precision", "anchoring", "slop"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "haiku-low",
+      "file": "tools/bakeoff/bakeoffs/scout-model/variants/A-haiku-low.md",
+      "model": "anthropic/claude-haiku-4-5",
+      "thinking": "low",
+      "unitPrice": 0.02
+    },
+    {
+      "id": "B",
+      "label": "luna-xhigh",
+      "file": "tools/bakeoff/bakeoffs/scout-model/variants/B-luna-xhigh.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.12
+    },
+    {
+      "id": "C",
+      "label": "luna-low",
+      "file": "tools/bakeoff/bakeoffs/scout-model/variants/C-luna-low.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "low",
+      "unitPrice": 0.01
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/scout-model/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/scout-model/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/scout-model/tasks/task-3.md" }
+  ]
+}

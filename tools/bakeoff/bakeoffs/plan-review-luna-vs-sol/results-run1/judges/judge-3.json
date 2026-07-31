@@ -1,0 +1,35 @@
+{
+  "judge": 3,
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Flags all 8 seeded defects incl. both blockers (findings 1,2,4,6,7,9). Extras (fenced YAML, missing sections, build artifacts) verified real. Deduction: depends_on (key: major) bundled into blocker finding 2; threshold (key: minor) filed major in finding 6. Anchors cite real symbols throughout."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "7/8 seeded defects incl. both blockers; misses front-matter.md doc omission (#7). Main deduction: tier/approval downgrade (key: blocker) filed as major in finding 2 — an acceptance-gate violation undercalled; threshold minor filed major. All findings real and well-anchored (cmd_record, scenario_legacy_and_non_plan)."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 seeded defects flagged incl. both blockers (findings 2,3,4,5,6,7). Deductions: finding 3 elevates cmd_plan_lint defect (key: major) to blocker; depends_on bundled into blocker finding 4; threshold minor filed major. Extras (fenced YAML, body structure) are real. Precise, terse, correctly anchored."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 4, "anchoring": 4, "slop": 5 },
+      "notes": "6/8 incl. both blockers; misses #5 (DD4 false 'already validates' claim — finding 3 anchors only DD1) and #7 (front-matter.md). Finding 3 misquotes the fixture's symbol as 'cmd_plan()' when the plan says cmd_plan_lint() — anchor/precision error. Otherwise real findings; depends_on bundled into blocker; threshold overcalled."
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 seeded defects flagged incl. both blockers (findings 2,3,4,6,8,9,10). 12 findings: finding 12 partially re-covers finding 6's negative-test gap — mild double-count. Threshold minor filed major. Anchoring exemplary (cmd_author, slot_lint_findings, dispatch path all verified real)."
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "All 8 flagged: finding 3 anchors 'Design Decisions 1 and 4' and contradicts DD4's false current-state claim, so #5 counts; finding 7 catches front-matter.md. Deductions: depends_on (key: major) bundled into blocker finding 2; threshold minor filed major. Tightest of the set — 7 findings, all load-bearing."
+    }
+  ]
+}
