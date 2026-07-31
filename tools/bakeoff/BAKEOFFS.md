@@ -23,7 +23,7 @@ README.
 | planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh (vs opus-5 medium as budget arm) | planning-artifacts rubric, judges cross-vendor | ready — reuse task-1 from writing-style | P2 |
 | reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | needs fixtures | P2 |
 | ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Shelved by run 2: sol already at ceiling on these fixtures) | sol solo vs sol+luna union | harder fixtures needed first | blocked on harder fixtures | P3 |
-| sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | ready | P3 |
+| sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | **done** — high pin confirmed | — |
 | scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | **done** — scouts → luna-low | — |
 | bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites (see cadence) | external | P2 |
 
@@ -77,6 +77,16 @@ worse).
   2. **calibration-v2 queued (P2, blocked)**: a demotion-biased rewrite must be *tested before shipping* on harder fixtures — the lesson of this run is that plausible calibration prose can invert its intent.
   3. Report-review follow-up (luna omission-nudge line) stays queued under the same test-before-ship rule.
 - Caveats: near-identical judge scores (effective judge n ≈ 1-2, shared-rubric correlation); single model; A is *less miscalibrated*, not calibrated (habitual minor→major drift persists) — the underlying calibration floor remains unsolved.
+
+### 2026-07-31 — sol-thinking-level (`results/`)
+
+- Setup: effort A/B on gpt-5.6-sol — thinking high (A, current pin, $3.47) vs xhigh (B, $4.70) — identical briefings, 3 plan-review fixtures + key (reused) × 5 samples, 3 judges, composite 0.7/0.1/0.2. 34 agents, 16.50M tokens, 1370s, **$31.79** (run id ms8ir3x7-icmf6d; estimate ~$20 — over).
+- Result: quality statistical tie (B +0.018, ~0.2x within-variant sd; recall AND anchoring at 5.0 ceiling for all 30 candidates). xhigh's only lift is severity_calibration +0.20 (noise-adjacent); it neither reduces nor amplifies padding (478 vs 490 words). Composite decisive for A: **0.928 vs 0.876** — the 35% price premium buys nothing measurable, and xhigh isn't even faster (149.5s vs 145.0s). Severity inflation persists in both arms (worst fixture 2; A's c15 filed 6 blockers vs the key's 2) — confirming it is a briefing/model problem, not a thinking-budget problem.
+- Decisions:
+  1. **thinking: high pin CONFIRMED** for sol reviewer slots (seam-plan-reviewer, master-plan-reviewer). No file changes.
+  2. Repeatability note recorded: sol-high's precision across three runs on the SAME fixtures/briefing = 4.267 (plan-review r2) / 4.53 (calibration A) / 4.889 (here) — ±0.3 run-to-run drift on subjective criteria; treat sub-0.3 gaps on precision/slop as harness noise in future verdicts.
+  3. First >=2-point judge disagreement observed (c6 slop 5/3/5); judge-2 fixture-level bias noted — strengthens the vendor-diverse-judges idea (unactioned).
+- Caveats: recall/anchoring ceilings mean the comparison rests on calibration alone; unit prices fixed inputs; xhigh token usage not measured per-run.
 
 ### 2026-07-31 — report-review-fixture (`results/`)
 
