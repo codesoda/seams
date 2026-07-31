@@ -69,11 +69,6 @@ pre-define seams. Your top-level questions:
    enumerate every doc/template file the requirements obligate, confirming the
    plan accounts for each.
 
-Severity calibration: blocker = violates requirements or falsifies a
-load-bearing claim; major = wrong/missing content that would be executed
-incorrectly downstream; minor = contained spec contradictions and omissions.
-Do not inflate presentation artifacts or style issues to blockers.
-
 ## How You Run
 
 You are a **subagent** launched by the main SEAMS agent (the coordinator). Its

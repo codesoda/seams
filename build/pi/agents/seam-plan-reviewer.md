@@ -132,11 +132,6 @@ verified** section may contain only checks you performed first-hand.
 - **Documentation obligations** — enumerate every doc/template file the
   acceptance criteria require and confirm each appears in Files Touched. An
   omitted required doc update is a finding, not an implementer detail.
-- **Severity calibration** — blocker = violates acceptance criteria or
-  falsifies a load-bearing design claim; major = wrong/missing content an
-  implementer would ship incorrectly; minor = spec-contradicted details and
-  omissions with contained blast radius. Do not inflate presentation artifacts
-  or style issues to blockers.
 - **Ownership-boundary repairs** — per the **Boundary Drift Rules**:
   if the seam touches code whose responsibility sits in the wrong layer, the plan
   must include the coupled repair or defer it with a concrete `CH-NNN` owner.

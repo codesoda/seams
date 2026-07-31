@@ -17,7 +17,8 @@ README.
 |----|----------|----------|---------|--------|----------|
 | writing-style-vs-ste | Terse house style vs pure STE for plan authoring | prompt A/B | rubric (planning-artifacts) | **done** — hybrid adopted | — |
 | plan-review-luna-vs-sol | Can luna-xhigh replace sol-high as reviewer post price drop? | model A/B | answer key + composite | **done** — split decision | — |
-| severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | ready — cheapest next run | P1 |
+| severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | **done** — severity bullet BACKFIRED, removed | — |
+| calibration-v2 | Can a demotion-biased severity prompt ("default to major; blocker requires acceptance violation you can quote; when unsure, demote") fix the shared 3.0-3.4 calibration floor without the v1 inflation failure? | prompt A/B on sol-high | needs HARDER fixtures first (recall at ceiling blocks half the measurement) | blocked on harder fixtures | P2 |
 | report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | **done** — luna pin validated | — |
 | planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh (vs opus-5 medium as budget arm) | planning-artifacts rubric, judges cross-vendor | ready — reuse task-1 from writing-style | P2 |
 | reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | needs fixtures | P2 |
@@ -66,6 +67,16 @@ worse).
   2. **seam-verifier / seam-e2e-verifier / seam-github stay haiku-4-5** — vendor rule binds (Anthropic checking/staging OpenAI-built work) and this run tested lookups, not verbatim command execution.
   3. Prediction bookkeeping: both pre-run predictions (haiku wins composite; luna-low collapses) were **wrong** — recorded per the design-so-the-incumbent-can-lose rule.
 - Caveats: recall at ceiling for all variants (tasks under-stressed recall; a harder multi-hop set could re-separate); single repo; unit prices estimated, though the 12x B/C ratio is robust; durations at 1s resolution.
+
+### 2026-07-31 — severity-calibration-prompt (`results/`)
+
+- Setup: prompt A/B on gpt-5.6-sol high — baseline reviewer briefing (A) vs baseline + the three bullets shipped to reviewer templates on 2026-07-31 (B) — 3 plan-review fixtures + key (reused) × 5 samples, 3 judges. 34 agents, 15.49M tokens, 1339s, **$29.47** (run id ms8iq9gb-uq6mhw; estimate ~$20 — over).
+- Result: **the severity-ladder bullet backfired decisively.** B collapsed severity_calibration to 1.89 vs A's 3.09 (gap +1.20 ≈ 2.8x paired sd; all 15 pairs, all 3 judges) by inflating 6-9 findings per review to blocker, including answer-key minors — worst B samples labeled literally every finding blocker. Content quality symmetric: recall at 5.0 ceiling both arms (the recall-improvement claim is **untested, not refuted**); precision +0.11 and anchoring +0.07 for B are noise. Overall: A 4.48 vs B 4.25, 14/15 pairs.
+- Decisions:
+  1. **Severity-ladder bullet REMOVED** from all three reviewer templates (seam-plan-reviewer, master-plan-reviewer, seam-report-reviewer) — reverting to the proven-better baseline. Claim-verification and doc-obligation bullets RETAINED (no observed harm; benefit untestable at ceiling).
+  2. **calibration-v2 queued (P2, blocked)**: a demotion-biased rewrite must be *tested before shipping* on harder fixtures — the lesson of this run is that plausible calibration prose can invert its intent.
+  3. Report-review follow-up (luna omission-nudge line) stays queued under the same test-before-ship rule.
+- Caveats: near-identical judge scores (effective judge n ≈ 1-2, shared-rubric correlation); single model; A is *less miscalibrated*, not calibrated (habitual minor→major drift persists) — the underlying calibration floor remains unsolved.
 
 ### 2026-07-31 — report-review-fixture (`results/`)
 
