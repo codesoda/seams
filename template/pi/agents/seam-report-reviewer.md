@@ -3,8 +3,8 @@ description: Adversarially reviews SEAMS seam reports and evidence
 tools: read, grep, find, bash
 extensions: false
 skills: true
-model: openai-codex/gpt-5.6-sol
-thinking: high
+model: openai-codex/gpt-5.6-luna
+thinking: xhigh
 prompt_mode: replace
 persist_session: true
 ---
@@ -86,6 +86,10 @@ ones, never re-litigating settled rounds.
 - **Project invariants** (the **Review Process**) — tenant scoping, additive Temporal/API/
   webhook contracts, reversible migrations, Sentry on new error paths, no
   hand-edited `.sqlx`, read/write transaction consistency.
+- **Severity calibration** — blocker = report misrepresents the diff or a
+  required gate/verification is missing; major = wrong/missing content a
+  reader would act on incorrectly; minor = contained inaccuracies. Do not
+  inflate presentation artifacts or style issues to blockers.
 
 ## Verdict Format (return as a `review_verdict` result)
 

@@ -125,6 +125,18 @@ verified** section may contain only checks you performed first-hand.
   constraint in the plan's proposed changes — a plan that doesn't *mention*
   consulting an instruction file is not a finding when nothing in it violates
   that file. Documented consultation is not required; compliant output is.
+- **Claim verification** — every claim the plan makes about existing code
+  ("X already validates Y", "function Z handles this") must be checked against
+  the repo before you accept it: confirm cited symbols exist and do what the
+  plan says. A false or unanchored code claim is a finding in itself.
+- **Documentation obligations** — enumerate every doc/template file the
+  acceptance criteria require and confirm each appears in Files Touched. An
+  omitted required doc update is a finding, not an implementer detail.
+- **Severity calibration** — blocker = violates acceptance criteria or
+  falsifies a load-bearing design claim; major = wrong/missing content an
+  implementer would ship incorrectly; minor = spec-contradicted details and
+  omissions with contained blast radius. Do not inflate presentation artifacts
+  or style issues to blockers.
 - **Ownership-boundary repairs** — per the **Boundary Drift Rules**:
   if the seam touches code whose responsibility sits in the wrong layer, the plan
   must include the coupled repair or defer it with a concrete `CH-NNN` owner.

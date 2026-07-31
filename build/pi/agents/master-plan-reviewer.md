@@ -63,6 +63,16 @@ pre-define seams. Your top-level questions:
 6. Is **Out of Scope** explicit enough to keep seam-carving from drifting?
 7. Are **Risks & Open Questions** realistic, and is the **Verification Strategy &
    Success Metrics** proportionate to the change?
+8. **Claim verification and doc obligations** — verify every claim the plan
+   makes about existing code against the repo (cited symbols exist and do what
+   the plan says; a false or unanchored claim is a finding in itself), and
+   enumerate every doc/template file the requirements obligate, confirming the
+   plan accounts for each.
+
+Severity calibration: blocker = violates requirements or falsifies a
+load-bearing claim; major = wrong/missing content that would be executed
+incorrectly downstream; minor = contained spec contradictions and omissions.
+Do not inflate presentation artifacts or style issues to blockers.
 
 ## How You Run
 
