@@ -104,6 +104,10 @@ run, and interpret a bake-off without fooling yourself or the user.
    severity-calibration-prompt got queued.
 4. A "no decision" outcome is a valid result. Record it with why (n too
    small, wrong fixtures) and what would resolve it.
+5. Next steps too big for the current session become dated task files in
+   `tasks/` (see `tasks/README.md`): self-contained work orders a fresh
+   session can execute, with pre-registered predictions, closed out by
+   appending an `## Outcome` section.
 
 ## Anti-patterns
 
