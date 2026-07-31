@@ -83,3 +83,43 @@ Is opus-5 low the right reporter, or can haiku do it / is sonnet-class needed?
   was right); opus-5 medium within noise of fable-5 xhigh at 1/4 the price.
 - Reporter: haiku fabricates or over-claims in ≥1/15 samples (temperament);
   opus-low vs sonnet-4-6 quality gap < sd (the cheap pin holds).
+
+## Outcome (2026-07-31)
+
+Both runs executed same-session; full stats in `BAKEOFFS.md` (entries
+2026-07-31 planner-opus-vs-fable, run ms8ma168-ck2m2d; reporter-budget, run
+ms8mava8-r1i9t1). Both hit Anthropic 429 pauses (two 45-candidate
+all-Anthropic runs in parallel); journaled resumes completed them, but run
+records carry only post-resume cost ($2.30 / $2.10) — true totals est.
+$18–28 / $8–14 vs estimates $25–35 / $20–30.
+
+**Design deviations** (recorded in the ledger): writing-style task-1 was NOT
+reused — CH-002 has since been implemented in `bin/seams.sh`, so generators
+could read the answers off the repo; replaced with a third cadence-seeded
+task (RL-412 Cloudflare preflight decision gate). Decision traps went into a
+hidden judges-only key rather than the task files — visible traps would be
+enumerated by every model and recreate the rubric ceiling.
+
+**Part 1 — planner**: quality three-way tie (C opus-medium 4.737 / A
+opus-high 4.726 / B fable-xhigh 4.707; gaps ≪ sd). trap_coverage the only
+discriminator: A 4.07 > C 3.96 > B 3.71. Composite: C 0.943 decisive.
+Decisions: **fable→opus swap validated** (fable trails traps at 2–4× price;
+no restoration); **medium downgrade HELD** — pack-fed authoring removed the
+long-horizon discovery component where thinking depth is known to matter
+(DeepSWE, scout-model); no pin changes.
+
+**Part 2 — reporter**: A opus-low swept 5.000 on all criteria (sd 0.0); C
+sonnet 4.839 dominated on all three facets; B haiku 4.222 with 4-5/15
+samples fabricating or over-claiming (invented symbols, gap-softening at the
+gate). Composite favored haiku (0.903) on price alone; quality overrides per
+role stakes. Decision: **opus-5 low pin CONFIRMED**, no file changes.
+
+**Prediction scoring** (pre-registered above): all four right —
+(1) opus-high ≥ fable-xhigh on trap coverage: RIGHT (4.07 vs 3.71).
+(2) opus-medium within noise of fable-xhigh at 1/4 price: RIGHT (4.737 vs
+4.707, gap ≪ sd). (3) haiku fabricates/over-claims ≥1/15: RIGHT (4-5/15).
+(4) opus-low vs sonnet gap < sd: RIGHT (0.16 < 0.254).
+
+**Status**: closed. No template changes; no propagation needed. Follow-up
+candidate noted in the ledger: planner-thinking-discovery (discovery-
+inclusive test before any high→medium planner downgrade).
