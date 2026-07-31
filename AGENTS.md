@@ -54,3 +54,24 @@ If the doc you edited is a human-facing standard duplicated under `docs/` (e.g.
 `docs/naming-and-describing-stacked-prs.md` mirrors
 `template/shared/stacked-pr-format.md`), update both so the prose reviewers read
 matches the partial agents follow.
+
+## Versioning and releases
+
+The `VERSION` file is the single source of truth (`seams --version` reads it;
+the usage log stamps it). Tags are `vX.Y.Z` (annotated) — legacy tags `0.2`
+and `0.3` predate this convention; leave them as-is.
+
+Cutting a release is **one commit** that carries all of, together:
+
+1. Bump `VERSION` (semver: new user-facing capability → minor; fixes only →
+   patch).
+2. Move the `[Unreleased]` changelog content into a dated `[X.Y.Z]` section in
+   `CHANGELOG.md` and update the compare links at the bottom.
+3. Run `./install.sh` so `checksums.txt` reflects the new `VERSION` file
+   (VERSION ships in the install manifest — a stale checksum breaks remote
+   installs).
+
+Then tag that commit `vX.Y.Z` and push with the tag. Never tag without
+bumping `VERSION` + changelog in the same commit — tags 0.2/0.3 did exactly
+that, the file sat at 0.1.0, and a later release was mislabeled as a result
+(corrected in `6d5c2c5`).
