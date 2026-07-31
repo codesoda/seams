@@ -1,0 +1,54 @@
+{
+  "name": "calibration-v2",
+  "description": "Prompt A/B on gpt-5.6-sol high over the hard-review-fixtures set: baseline reviewer briefing (A) vs baseline + demotion-biased severity block (B: default to major; blocker requires a quotable acceptance-criteria violation or false ground-truth claim; when unsure, demote). Primary metric severity_calibration B-A; guard metric defect_recall (B must not lose recall); also track bait-inflation rate on the four minor-bait probes and blockers-filed-per-review per arm. v1's explicit ladder BACKFIRED (1.89 vs 3.09); this rewrite must prove itself before any template ships.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/calibration-v2/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "sol-high-baseline",
+      "file": "tools/bakeoff/bakeoffs/calibration-v2/variants/A-baseline.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    },
+    {
+      "id": "B",
+      "label": "sol-high-demotion",
+      "file": "tools/bakeoff/bakeoffs/calibration-v2/variants/B-demotion.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-plan-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md"
+    },
+    {
+      "id": "task-plan-2",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md"
+    },
+    {
+      "id": "task-plan-3",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md"
+    },
+    {
+      "id": "task-report-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-report-1.md"
+    }
+  ]
+}

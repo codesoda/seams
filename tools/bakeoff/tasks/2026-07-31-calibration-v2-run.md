@@ -95,3 +95,47 @@ calibration-v2 backlog row; append `## Outcome` here scoring the predictions.
   being demoted (v1's inversion does not recur in mirror image).
 - Recall parity: |B−A| recall < 0.2 (calibration prose doesn't change what
   sol finds, only how it labels).
+
+## Outcome (2026-07-31, run ms8lppo9-6z1mwf)
+
+Run completed: 40 candidates + 3 judges + synthesis, 44 agents, 8.37M
+tokens, 1099s, **$26.14** actual (estimate $35–40; task band $30–45).
+Results in `bakeoffs/calibration-v2/results/`; ledger entry in BAKEOFFS.md.
+
+**Verdict: A wins decisively — the demotion block BACKFIRED.**
+severity_calibration A 3.48 vs B 2.72 (paired B−A −0.77, sd 0.685, t(19)≈5.0,
+14/20 pairs favor A — gap exceeds within-arm sd). Recall guard held (A 4.93 /
+B 4.95). Bait-inflation 0% in both arms (verified per candidate). B filed
+6.65 blockers/review vs A's 3.80 against a key of 3 — the "quotable
+AC-violation or false ground-truth claim" bar acted as a promotion license,
+not a brake. Seeded blockers were NOT demoted in B.
+
+**Hardness gate FIRED**: sol mean recall ≥4.8 across all four fixtures
+(4.93/4.95 vs 4.67 smoke). Recorded as hold for recall-dependent questions;
+`tasks/2026-07-31-harden-review-fixtures-v2.md` opened; ensemble-review
+flipped to blocked.
+
+**Ship criteria**: 1 failed (gap is negative), 2 passed (no recall cost),
+3 passed (no true-blocker demotion). No templates edited.
+
+**Omission-nudge follow-up**: left queued (budget existed, but the set is
+saturated for recall and vendor-diverse-judges is flagged for before the
+next big run).
+
+### Pre-registered prediction scoring
+
+1. "B improves severity_calibration by ≥0.5" — **WRONG**, and not merely
+   short: B moved −0.77. Second consecutive inversion of intended
+   calibration prose.
+2. "B does not collapse: bait-inflation drops without seeded blockers being
+   demoted (v1's inversion does not recur in mirror image)" — **WRONG in
+   the interesting half**: seeded blockers were indeed not demoted, and
+   bait-inflation had no room to drop (0% in both arms), but v1's inversion
+   DID recur — same sign (inflation), not mirror image. The predicted
+   v2-specific failure signature (blocker collapse) never appeared.
+3. "Recall parity |B−A| < 0.2" — **CORRECT** (0.02). Calibration prose
+   changed labels, not what sol finds.
+
+Lesson recorded: sol treats any per-finding severity *definition* as an
+argumentation target; a v3 should test a structural constraint (blocker
+budget) instead of severity prose.
