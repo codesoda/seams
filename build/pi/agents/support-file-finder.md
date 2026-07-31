@@ -3,7 +3,7 @@ description: Locates candidate code paths and symbols for SEAMS specialists
 tools: grep, find
 extensions: false
 skills: false
-model: anthropic/claude-haiku-4-5
+model: openai-codex/gpt-5.6-luna
 thinking: low
 max_turns: 12
 prompt_mode: replace

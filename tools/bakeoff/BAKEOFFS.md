@@ -23,7 +23,7 @@ README.
 | reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | needs fixtures | P2 |
 | ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Shelved by run 2: sol already at ceiling on these fixtures) | sol solo vs sol+luna union | harder fixtures needed first | blocked on harder fixtures | P3 |
 | sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | ready | P3 |
-| scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | **built, ready to run** — 45 candidates | P1 |
+| scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | **done** — scouts → luna-low | — |
 | bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites (see cadence) | external | P2 |
 
 Candidate ideas not yet worth a row: coordinator summarization quality (hard
@@ -33,25 +33,36 @@ worse).
 
 ## Run history
 
-### 2026-07-XX — writing-style-vs-ste (run 1, `results/`)
+### 2026-07-29 — writing-style-vs-ste (runs 1+2, `results-run1/` + `results/`)
 
-- Setup: 1 task × 2 samples × 2 prompt variants, 3 judges, planning-artifacts rubric. No answer key.
+- Setup: 1 task × 2 samples × 2 prompt variants, 3 judges, planning-artifacts rubric. No answer key. Two runs (5.33M tok / **$18.15** + 3.80M tok / **$14.38**; run ids ms6ntkk5-tdiwtq, ms6pai5n-clh10n).
 - Result: B (pure-STE) +0.067 overall (4.733 vs 4.667) — but A won decision_completeness 5.00 vs 4.17 and B won clarity 5.00 vs 4.00. Verifiability/slop saturated at 5.
 - Decision: **hybrid adopted** — keep terse style's exhaustive decision pinning, adopt STE sentence discipline (one claim per sentence, no load-bearing parentheticals). Neither pure variant wins.
 - Caveats: n=2, single task; saturated criteria discriminate nothing.
 
 ### 2026-07-27 — plan-review-luna-vs-sol run 1 (`results-run1/`)
 
-- Setup: 1 fixture (slot-lint, 8 seeded defects/2 blockers) × 3 samples × 2 models (sol-high vs luna-xhigh), 3 judges, answer key. 10 agents, 3.57M tokens, 393s.
+- Setup: 1 fixture (slot-lint, 8 seeded defects/2 blockers) × 3 samples × 2 models (sol-high vs luna-xhigh), 3 judges, answer key. 10 agents, 3.57M tokens, 393s, **$6.83** (run id ms870tzg-zawmyn).
 - Result: A (sol) 4.689 vs B (luna) 4.489 overall; sol recall 5.0. Gap (0.200) < within-variant spread (0.267/0.467) — directional only. Luna missed defect #7 in 2/3, #5 once, fabricated a symbol once. Both variants caught both blockers in every sample.
 - Decision: none taken (hold) — insufficient n; motivated run 2.
 
 ### 2026-07-27 — plan-review-luna-vs-sol run 2 (`results/`)
 
-- Setup: 3 fixtures (slot-lint, sessions command, background-by-default; 8 defects/2 blockers each) × 5 samples × 2 models, 3 judges, answer key, good/fast/cheap composite (weights 0.60/0.15/0.25; unit prices $3.47 vs $0.61). 34 agents, 14.34M tokens, 913s. All 30 timing sidecars valid.
+- Setup: 3 fixtures (slot-lint, sessions command, background-by-default; 8 defects/2 blockers each) × 5 samples × 2 models, 3 judges, answer key, good/fast/cheap composite (weights 0.60/0.15/0.25; unit prices $3.47 vs $0.61). 34 agents, 14.34M tokens, 913s, **$21.70** (run id ms880jt9-fnec9x). All 30 timing sidecars valid.
+- Cost note: cumulative bakeoff spend to date **$61.06** across 4 runs; ~84% of run-2 tokens were judge-side input/cache-read — judge reading load is the cost driver.
 - Result: quality statistical tie, directional edge B (4.547 vs 4.364, gap < sd ~0.26). Sol: perfect recall 5.0, but pads (precision 4.27, filed fixture-presentation artifacts as blockers). Luna: precision 4.67, slop 4.91, but missed the two subtlest task-1 defects in 4/5 samples; run-1 fabrication did not recur in 15 samples. Composite: **B 0.932 vs A 0.626** (luna 1.9x faster — 75s vs 146s mean — and 5.7x cheaper). Both models weak on severity_calibration (3.07/3.44) — prompt issue.
 - Decisions:
   1. **seam-report-reviewer → gpt-5.6-luna (xhigh)** — parity quality, 5.7x cheaper, faster on every seam's completion loop. Applied: `template/pi/agents/seam-report-reviewer.md`, hybrid-seams worktree, 9 cadence worktrees.
   2. **Plan reviewers stay gpt-5.6-sol (high)** — sol's perfect recall vs luna's subtle-omission misses is exactly the plan-review job; at quality weight ≥0.8 the composite flips back to sol.
   3. **Prompt fixes for all reviewers** (claim verification against repo, doc-obligation enumeration, severity calibration ladder). Applied: `seam-plan-reviewer.md`, `master-plan-reviewer.md`, `seam-report-reviewer.md` templates. Effectiveness untested — see severity-calibration-prompt backlog row.
 - Caveats: unit prices point-in-time; timing self-reported (relative only); rubric ceiling-compressed for sol recall — harder fixtures needed before frontier reviewers can be separated on quality.
+
+### 2026-07-31 — scout-model (`results/`)
+
+- Setup: 3 lookup tasks (callsite trace, ledger-pattern + counterexample, test-coverage inventory) with ground-truth answer key and seeded precision traps × 5 samples × 3 variants (haiku-4-5 low incumbent / luna xhigh / luna low), 3 judges, speed-weighted composite (0.5/0.3/0.2; unit prices $0.02/$0.12/$0.01 est). 49 agents, 13.03M tokens, 706s, **$12.34** (run id ms8feyt7-z5nfop; estimate was $10–16). All 45 sidecars valid.
+- Result: **no effort cliff** — luna-low tied luna-xhigh exactly (4.989 overall, sd 0.029, identical deduction profiles); the DeepSWE cliff is a long-horizon effect, absent at lookup scale. Both luna arms beat haiku (4.872, sd 0.160) directionally (gap 0.117 < haiku sd — quality parity per the floor rule), but haiku was also *slower* (51.0s vs 44.4s) and was the **only variant to fabricate evidence** (misquoted lines, 2/15 samples) and to drop search-completeness claims. Composite: **C luna-low 0.9986** vs A haiku 0.8452 vs B luna-xhigh 0.8087 (12x price for zero quality gain).
+- Decisions:
+  1. **All five support scouts → gpt-5.6-luna (low)** — tied-best quality, fastest, cheapest, and the fabrication asymmetry (haiku invents evidence; luna omits extras) is disqualifying for a lookup role. Applied: `template/pi/agents/support-{file-finder,pattern-scout,test-scout,callsite-tracer,claim-challenger}.md`, hybrid-seams worktree, all cadence worktrees (45 files).
+  2. **seam-verifier / seam-e2e-verifier / seam-github stay haiku-4-5** — vendor rule binds (Anthropic checking/staging OpenAI-built work) and this run tested lookups, not verbatim command execution.
+  3. Prediction bookkeeping: both pre-run predictions (haiku wins composite; luna-low collapses) were **wrong** — recorded per the design-so-the-incumbent-can-lose rule.
+- Caveats: recall at ceiling for all variants (tasks under-stressed recall; a harder multi-hop set could re-separate); single repo; unit prices estimated, though the 12x B/C ratio is robust; durations at 1s resolution.

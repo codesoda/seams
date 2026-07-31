@@ -89,8 +89,13 @@ run, and interpret a bake-off without fooling yourself or the user.
 ## After the run — mandatory bookkeeping
 
 1. Append a dated entry to `BAKEOFFS.md` run history: setup, headline stats
-   (means, sd, composite, tokens/duration), decisions with **exact files
-   changed**, and caveats. Update the backlog row status.
+   (means, sd, composite, tokens/duration), **actual run cost in $** (read
+   `tokenUsage.cost` from the run record at
+   `~/.pi/workflows/projects/<project>/runs/<runId>.json`), decisions with
+   **exact files changed**, and caveats. Update the backlog row status.
+   State a cost estimate out loud before launching; compare against actuals
+   after (history: $6.83–$21.70 per run; judge reading load dominates, so
+   cost scales with candidates x artifact length, not generation).
 2. If a decision changes templates: edit `template/pi/agents/*.md` (never
    `.pi/agents/**` — installed artifacts), run `./install.sh`, commit
    template + `build/` + `manifest.txt` + `checksums.txt` together.

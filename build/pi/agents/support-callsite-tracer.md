@@ -3,8 +3,8 @@ description: Traces definitions, callers, and downstream assumptions for SEAMS s
 tools: read, grep, find
 extensions: false
 skills: false
-model: anthropic/claude-haiku-4-5
-thinking: medium
+model: openai-codex/gpt-5.6-luna
+thinking: low
 max_turns: 20
 prompt_mode: replace
 persist_session: true

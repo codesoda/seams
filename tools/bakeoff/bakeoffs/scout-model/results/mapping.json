@@ -1,0 +1,374 @@
+{
+  "mapping": [
+    {
+      "candidate": "candidate-1",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-1.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-1",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-2",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-2.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-1",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-3",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-3.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-1",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-4",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-4.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-1",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-5",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-5.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-1",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-6",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-6.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-1",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-7",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-7.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-1",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-8",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-8.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-1",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-9",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-9.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-1",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-10",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-10.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-1",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-11",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-11.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-1",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-12",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-12.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-1",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-13",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-13.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-1",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-14",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-14.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-1",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-15",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-15.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-1",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-16",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-16.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-2",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-17",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-17.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-2",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-18",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-18.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-2",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-19",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-19.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-2",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-20",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-20.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-2",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-21",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-21.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-2",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-22",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-22.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-2",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-23",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-23.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-2",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-24",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-24.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-2",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-25",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-25.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-2",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-26",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-26.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-2",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-27",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-27.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-2",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-28",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-28.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-2",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-29",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-29.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-2",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-30",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-30.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-2",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-31",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-31.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-3",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-32",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-32.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-3",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-33",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-33.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-3",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-34",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-34.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-3",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-35",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-35.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-3",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-36",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-36.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-3",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-37",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-37.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-3",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-38",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-38.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-3",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-39",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-39.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-3",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-40",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-40.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-3",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-41",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-41.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-3",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-42",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-42.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-3",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-43",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-43.md",
+      "variant": "A",
+      "variantLabel": "haiku-low",
+      "task": "task-3",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-44",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-44.md",
+      "variant": "B",
+      "variantLabel": "luna-xhigh",
+      "task": "task-3",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-45",
+      "file": "tools/bakeoff/bakeoffs/scout-model/results/blind/candidate-45.md",
+      "variant": "C",
+      "variantLabel": "luna-low",
+      "task": "task-3",
+      "sample": 5
+    }
+  ],
+  "unitPrices": {
+    "A": 0.02,
+    "B": 0.12,
+    "C": 0.01
+  },
+  "weights": {
+    "quality": 0.5,
+    "speed": 0.3,
+    "cost": 0.2
+  }
+}
