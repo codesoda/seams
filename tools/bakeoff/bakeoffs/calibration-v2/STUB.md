@@ -1,4 +1,4 @@
-# STUB — calibration-v2 (P2, BLOCKED on hard-review-fixtures)
+# STUB — calibration-v2 (P2, READY — hard-review-fixtures built 2026-07-31)
 
 **Question**: Can a demotion-biased severity prompt fix the shared 3.0-3.4
 calibration floor without v1's inflation failure?
@@ -18,9 +18,14 @@ Also carries the queued luna omission-nudge for the report-reviewer
 as a second B-arm bullet IF the run design can keep the variables separate —
 otherwise run it as its own A/B.
 
-**Blocker**: needs the hard fixture set (see
-`tasks/2026-07-31-harder-review-fixtures.md`) — current fixtures are
-recall-saturated, which blinds half the measurement.
+**Work order**: `tasks/2026-07-31-calibration-v2-run.md` (full design,
+ship criteria, predictions).
+
+**Unblocked 2026-07-31**: use `bakeoffs/hard-review-fixtures/tasks/`
+(4 tasks, 12-17 defects each, strict key). Copy that library's config.json
+and swap the variants for the prompt A/B. Sol-high smoke recall on the set:
+4/5/5 — headroom exists but is thin; recall-cost measurement is possible,
+just report it against the smoke baseline.
 
 **Decision it informs**: reviewer-template severity guidance; report-reviewer
 omission check.

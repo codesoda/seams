@@ -1,4 +1,7 @@
-# STUB — sol-thinking-level (P3)
+# STUB — sol-thinking-level (DONE 2026-07-31 — see BAKEOFFS.md ledger)
+
+> Run complete: thinking-high pin CONFIRMED for sol reviewer slots (xhigh
+> buys nothing measurable at +35% price). This stub is historical.
 
 **Question**: Is `thinking: high` right for sol reviewers, or does xhigh pay
 for itself on tier-3 plan gates? (DeepSWE: sol xhigh 70.7%/$4.70 vs high

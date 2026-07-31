@@ -15,7 +15,12 @@ run, and interpret a bake-off without fooling yourself or the user.
    specific pin: a model line in `template/pi/agents/*.md`, a prompt block, a
    thinking level. If no template change would follow from either outcome,
    don't run it.
-3. **Pick the right instrument.** This harness measures *artifact quality*
+3. **Every backlog row gets a task file.** A new experiment enters
+   `BAKEOFFS.md` with a dated work order in `tasks/` (per `tasks/README.md`)
+   named in the backlog's Task file column, and is only marked ready once
+   that file exists. STUB.md files in experiment dirs are design sketches;
+   the task file is the executable contract a cold session runs from.
+4. **Pick the right instrument.** This harness measures *artifact quality*
    for promptable, single-artifact tasks. It is the wrong tool for:
    end-to-end implementation ability (use the Pier/deep-swe track), browser
    driving (Bugatti A/B), or anything whose quality only shows over multiple

@@ -1,5 +1,7 @@
 # STUB — reporter-budget (P2)
 
+**Work order**: `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 2).
+
 **Question**: Is opus-5 low the right reporter? Report writing from fixed
 evidence is the lowest-smarts writing slot — can haiku do it, or does it
 need more than opus-low?

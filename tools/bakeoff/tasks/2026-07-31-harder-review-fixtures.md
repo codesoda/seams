@@ -90,3 +90,42 @@ cadence-confidential; rename services if in doubt.
   missed) — its temperament, not fixture luck.
 - Ensemble (sol+luna union) beats sol solo on recall by ≥0.3 but loses
   precision ≥0.2 to union noise.
+
+## Outcome (2026-07-31)
+
+**Delivered**: `bakeoffs/hard-review-fixtures/` — 3 plan fixtures + 1 report
+fixture (12–17 seeded defects each, 3 blockers each, one minor-bait probe
+each, ≥4 frontier-miss-class defects each), built by mutating real cadence
+seam artifacts (GH-1001 dispatch-failure-reset + selector-staleness, GH-1128
+ALB redirect-decouple) and anonymizing to a fictional "tempo" product. Fully
+self-contained: per-fixture ground-truth context packs, strict answer key
+with scaled scoring ladder, task files with forbidden paths, reference
+config.json (sol vs luna cell), identical A/B variant briefings.
+
+**Smoke validation** (task-plan-1 × 3 samples × sol-high, hand-scored, 3
+rounds, ~0.25M tokens, est. $2–4 actual vs $3–5/round estimated):
+
+- Round 1: 14/14 ×3 — sweep. Cause: context packs pre-chewed conclusions.
+  Archived (`smoke-run1/`); all packs rewritten to raw facts + multi-hop
+  inference + distractors.
+- Round 2: 14/15 ×3 — uniform miss of the same connection-omission defect.
+  Archived (`smoke-run2/`); P1 hardened (N=17).
+- Round 3 (final): **recall 4, 5, 5 (mean 4.67)**; all blockers caught.
+  Stable 0%-catch classes: quoted-artifact connection omissions (0/6),
+  low-salience near-miss line numbers (0/3).
+
+**Prediction scoring**:
+1. "sol-high recall lands 3.5–4.5, not 5.0" — **partially wrong**: recall is
+   off the ceiling (4/5/5) but the mean (4.67) sits above the band. Recorded
+   per the design-so-the-incumbent-can-lose rule.
+2. Luna omission-miss-rate prediction — **untested** (no luna cell this
+   session; the set's 0%-sol-catch omission classes make it testable).
+3. Ensemble ≥0.3 recall gain — **untested** (needs the pipeline variant).
+
+**Follow-through**: calibration-v2 and ensemble-review backlog rows flipped
+to ready; both STUBs updated to point at this set. Neither run launched this
+session (each is a ~$20–30 judged run; budget spent here went to fixture
+construction + three smoke rounds); spun off as dated work orders instead:
+`2026-07-31-calibration-v2-run.md` and `2026-07-31-ensemble-review-run.md`. Caveat carried into the ledger: if a
+full judged run shows sol mean recall ≥4.8 across all four fixtures, harden
+further before any template-pin decision rides on this set.

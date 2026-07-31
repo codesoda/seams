@@ -1,5 +1,7 @@
 # STUB — bugatti-driver (P2, EXTERNAL — not this harness)
 
+**Work order**: `tasks/2026-07-31-bugatti-driver-ab.md`.
+
 **Question**: sonnet-5 (incumbent) vs opus-5 medium as the Bugatti inner
 agent (`agent-tests/bugatti.config.toml` `agent_args` in cadence).
 

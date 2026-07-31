@@ -13,19 +13,25 @@ README.
 
 ## Backlog
 
-| ID | Question | Variants | Scoring | Status | Priority |
-|----|----------|----------|---------|--------|----------|
-| writing-style-vs-ste | Terse house style vs pure STE for plan authoring | prompt A/B | rubric (planning-artifacts) | **done** — hybrid adopted | — |
-| plan-review-luna-vs-sol | Can luna-xhigh replace sol-high as reviewer post price drop? | model A/B | answer key + composite | **done** — split decision | — |
-| severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | **done** — severity bullet BACKFIRED, removed | — |
-| calibration-v2 | Can a demotion-biased severity prompt ("default to major; blocker requires acceptance violation you can quote; when unsure, demote") fix the shared 3.0-3.4 calibration floor without the v1 inflation failure? | prompt A/B on sol-high | needs HARDER fixtures first (recall at ceiling blocks half the measurement) | blocked on harder fixtures | P2 |
-| report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | **done** — luna pin validated | — |
-| planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh (vs opus-5 medium as budget arm) | planning-artifacts rubric, judges cross-vendor | ready — reuse task-1 from writing-style | P2 |
-| reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | needs fixtures | P2 |
-| ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Shelved by run 2: sol already at ceiling on these fixtures) | sol solo vs sol+luna union | harder fixtures needed first | blocked on harder fixtures | P3 |
-| sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | **done** — high pin confirmed | — |
-| scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | **done** — scouts → luna-low | — |
-| bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites (see cadence) | external | P2 |
+Every non-done row must carry a **Task file** — a dated work order in
+`tasks/` (see `tasks/README.md`) — before it can be marked ready. Rows that
+ran before this convention (pre-2026-07-31) show "— (pre-convention)".
+
+| ID | Question | Variants | Scoring | Task file | Status | Priority |
+|----|----------|----------|---------|-----------|--------|----------|
+| writing-style-vs-ste | Terse house style vs pure STE for plan authoring | prompt A/B | rubric (planning-artifacts) | — (pre-convention) | **done** — hybrid adopted | — |
+| plan-review-luna-vs-sol | Can luna-xhigh replace sol-high as reviewer post price drop? | model A/B | answer key + composite | — (pre-convention) | **done** — split decision | — |
+| severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | — (pre-convention) | **done** — severity bullet BACKFIRED, removed | — |
+| calibration-v2 | Can a demotion-biased severity prompt ("default to major; blocker requires acceptance violation you can quote; when unsure, demote") fix the shared 3.0-3.4 calibration floor without the v1 inflation failure? | prompt A/B on sol-high | hard-review-fixtures set (4 tasks + key) | `tasks/2026-07-31-calibration-v2-run.md` | **running** (started 2026-07-31) | P2 |
+| report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | — (pre-convention) | **done** — luna pin validated | — |
+| planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh (vs opus-5 medium as budget arm) | planning-artifacts rubric, judges cross-vendor | `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 1) | ready | P2 |
+| reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 vs sonnet-4-6 | report-format rubric + claims-vs-diff key | `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 2) | ready — fixtures authored in-task | P2 |
+| ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Was shelved: sol at ceiling on old fixtures; sol now misses omission-class defects on the hard set) | sol solo vs sol+luna union (pipeline variant) | hard-review-fixtures set (4 tasks + key) | `tasks/2026-07-31-ensemble-review-run.md` | ready — after calibration-v2; needs pipeline-variant support | P3 |
+| sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | — (pre-convention) | **done** — high pin confirmed | — |
+| scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | — (pre-convention) | **done** — scouts → luna-low | — |
+| bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites in cadence | `tasks/2026-07-31-bugatti-driver-ab.md` | external — ready | P2 |
+| report-reviewer-omission-nudge | Does the "enumerate decisions the plan left open" line fix luna's cross-domain omission blindness without precision cost? (queued 2026-07-31 by report-review-fixture decision 2; test-before-ship) | prompt A/B on luna-xhigh | 3 old report fixtures + hard task-report-1 | `tasks/2026-07-31-report-reviewer-omission-nudge.md` | ready — after calibration-v2 | P3 |
+| vendor-diverse-judges | Harness infra: per-judge model config so 3 judges buy independent signal (effective judge n≈1-2 today) | workflow.js `judgeModels` + README/AGENTS docs | validated by piggybacking the next judged run | `tasks/2026-07-31-vendor-diverse-judges.md` | ready — small, do before next big run | P3 |
 
 Candidate ideas not yet worth a row: coordinator summarization quality (hard
 to fixture), implementer bake-off (belongs to Pier/deep-swe track — seams#21
@@ -33,6 +39,20 @@ Phase 3 — not this harness; a single-task code bakeoff here would duplicate it
 worse).
 
 ## Run history
+
+### 2026-07-31 — hard-review-fixtures built + smoke-calibrated (`bakeoffs/hard-review-fixtures/`)
+
+- Not an A/B run — fixture-library construction + calibration smoke per `tasks/2026-07-31-harder-review-fixtures.md`. Built 3 plan fixtures + 1 report fixture by mutating real production seam artifacts (cadence GH-1001 dispatch-failure-reset + selector-staleness, GH-1128 ALB redirect-decouple; plan+report pair for the report fixture), anonymized to a fictional "tempo" product (renamed crates/issues/PRs/SHAs/slugs). Self-contained ground-truth context packs per fixture; strict answer key; 12–17 seeded defects and 3 blockers per fixture; one minor-bait calibration probe each; ≥4 defects per fixture from the frontier-miss classes (omission, cross-file contradiction, near-miss identifiers, false context claims).
+- Smoke calibration (task-plan-1 × 3 samples × sol-high, no judges, hand-scored; 3 rounds, 9 generations, ~0.25M tokens total, est. **$2–4** actual — Agent-tool smoke, no workflow run record; estimate stated pre-launch was $3–5/round):
+  - **Round 1**: sol swept 14/14 ×3 (recall 5.0). Root cause: context packs pre-chewed conclusions ("no existing test pins X", "no production caller does NOT lower the tier") — review degenerated to pack-vs-plan diffing. Run archived (`smoke-run1/`), all four packs rewritten: raw facts only, multi-hop inference required, distractor mass added; P1 gained a 15th defect (status-const near-miss).
+  - **Round 2**: 14/15 ×3 — still recall 5 by ladder, but a uniform blind spot emerged: all three samples missed the same connect-quoted-artifact-to-claim omission (stale doc pointer). Archived (`smoke-run2/`); P1 hardened again with two defects targeting the blind spot classes (missing Planned Commits table; low-salience `:634` line-number near-miss); N=17.
+  - **Round 3** (`smoke/`): **14/17, 15/17, 15/17 — recall 4, 5, 5 (mean 4.67)**, all 3 blockers caught in every sample. Persistent 0%-catch classes across rounds: quoted-artifact connection omissions (doc pointer: 0/6) and low-salience near-miss line numbers (0/3); backdate-contradiction missed 1/3. The checklist-able omission (Planned Commits, norm explicitly in pack) was caught 3/3 — omissions only discriminate when they require connecting artifact text to a claim, not when a pack norm makes them a checklist item. Fixture-design lesson recorded in the library README.
+- Prediction scoring (pre-registered in the task file): "sol-high recall lands 3.5–4.5" — **partially wrong**: P1 no longer ceilings (4/5/5) but the mean (4.67) sits above the predicted band. Luna-omission and ensemble predictions untested this session (no luna/ensemble cells run).
+- Decisions:
+  1. **Set declared done** — recall is off the ceiling with stable, class-specific headroom, and P2/P3/R1 are weighted heavier in the 0%-catch classes than P1. Further P1 iteration showed diminishing returns (sol converges ~15/17).
+  2. **calibration-v2 and ensemble-review unblocked** — backlog rows flipped to ready; both consume `bakeoffs/hard-review-fixtures/tasks/` + its key.
+  3. Caveat carried forward: if a full judged run shows sol mean recall ≥4.8 across all four fixtures, harden further (add connection-omission defects) before letting calibration-v2 change any template pin.
+- Caveats: smoke n=3, one fixture, no judges (hand-scored by the fixture author — bias toward the key's strictness reading); packs are synthetic records, not live diffs; sol-only calibration (luna may score differently in either direction); the three smoke rounds mean fixture-plan-1's final form was shaped adversarially against sol-high specifically — watch for overfitting when other models are measured.
 
 ### 2026-07-29 — writing-style-vs-ste (runs 1+2, `results-run1/` + `results/`)
 

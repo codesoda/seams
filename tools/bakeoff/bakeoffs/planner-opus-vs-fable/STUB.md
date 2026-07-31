@@ -1,5 +1,7 @@
 # STUB — planner-opus-vs-fable (P2)
 
+**Work order**: `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 1).
+
 **Question**: Was the fable-5 → opus-5 planner swap (DeepSWE-motivated,
 2026-07-27) right for plan AUTHORING specifically? DeepSWE measured solo
 implementation; planning quality was extrapolated.

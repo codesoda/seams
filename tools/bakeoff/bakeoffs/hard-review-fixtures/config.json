@@ -1,0 +1,59 @@
+{
+  "name": "hard-review-fixtures",
+  "description": "Harder review-fixture library built by mutating real production seam artifacts (anonymized to the 'tempo' product). 3 plan fixtures + 1 report fixture, 12-14 seeded defects each, 3 blockers each, one minor-bait calibration probe each, weighted toward the defect classes frontier reviewers miss: omissions, cross-file contradictions, near-miss identifiers, false claims about context. This config is a reference cell (sol-high vs luna-xhigh); experiments consuming this library (calibration-v2, ensemble-review) supply their own configs pointing at these tasks.",
+  "samplesPerCell": 5,
+  "weights": {
+    "quality": 0.6,
+    "speed": 0.15,
+    "cost": 0.25
+  },
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/hard-review-fixtures/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "sol-high",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/variants/A-sol.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    },
+    {
+      "id": "B",
+      "label": "luna-xhigh",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/variants/B-luna.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.61
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-plan-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md"
+    },
+    {
+      "id": "task-plan-2",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md"
+    },
+    {
+      "id": "task-plan-3",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md"
+    },
+    {
+      "id": "task-report-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-report-1.md"
+    }
+  ]
+}

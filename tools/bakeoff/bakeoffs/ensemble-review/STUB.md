@@ -1,13 +1,16 @@
-# STUB — ensemble-review (P3, BLOCKED on harder fixtures)
+# STUB — ensemble-review (P3, READY — hard-review-fixtures built 2026-07-31)
 
 **Question**: Does sol-high + luna-xhigh union review beat sol-high alone on
 defect recall per dollar?
 
-**Blocker**: plan-review run 2 showed sol at recall ceiling (5.0) on the
-existing fixtures — an ensemble cannot show value against a ceiling. Needs a
-harder fixture set first (12+ defects, subtler classes: cross-file
-contradictions, plausible-but-wrong constants, defects only visible by
-reading two repo files together) where sol solo demonstrably misses some.
+**Work order**: `tasks/2026-07-31-ensemble-review-run.md` (pipeline-variant
+build + run design, predictions).
+
+**Unblocked 2026-07-31**: `bakeoffs/hard-review-fixtures/` provides the set
+(12-17 defects/fixture, 3 blockers, frontier-miss classes). Smoke showed sol
+solo misses connection-omission defects (0/6) and low-salience near-misses
+(0/3) — precisely the classes a second reviewer could add. Still needs the
+pipeline-variant support noted below.
 
 **Design (when unblocked)**: variant A = sol solo; variant B = sol + luna
 with a cheap merge step (union findings, dedupe). Note: B is a *pipeline*
