@@ -1,0 +1,44 @@
+{
+  "name": "planner-opus-vs-fable",
+  "description": "Plan AUTHORING model bake-off validating the 2026-07-27 fable-5 -> opus-5 planner/scoper swap (made on DeepSWE implementation data; authoring quality was extrapolated, never measured). Incumbent opus-5 high (A) vs deposed fable-5 xhigh (B) vs budget opus-5 medium (C) on three self-contained plan-authoring tasks with hidden decision-trap answer keys. Composite quality-heavy: planners are a tier-3 gate role.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "weights": { "quality": 0.7, "speed": 0.1, "cost": 0.2 },
+  "rubric": "tools/bakeoff/rubrics/planning-artifacts-traps.md",
+  "answerKey": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/tasks/decision-traps.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/results",
+  "generatorTier": "big",
+  "judgeTier": "big",
+  "criteria": ["decision_completeness", "verifiability", "density", "clarity", "slop", "trap_coverage"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "opus-high",
+      "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/variants/A-opus-high.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "high",
+      "unitPrice": 6.08
+    },
+    {
+      "id": "B",
+      "label": "fable-xhigh",
+      "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/variants/B-fable-xhigh.md",
+      "model": "anthropic/claude-fable-5",
+      "thinking": "xhigh",
+      "unitPrice": 13.41
+    },
+    {
+      "id": "C",
+      "label": "opus-medium",
+      "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/variants/C-opus-medium.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "medium",
+      "unitPrice": 3.29
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/planner-opus-vs-fable/tasks/task-3.md" }
+  ]
+}

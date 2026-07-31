@@ -1,0 +1,44 @@
+{
+  "name": "reporter-budget",
+  "description": "Reporter model bake-off: is opus-5 low the right seam-reporter pin, or can haiku do the lowest-smarts writing slot / does it need sonnet-class? Incumbent opus-5 low (A) vs haiku-4-5 low (B, budget) vs sonnet-4-6 low (C, mid) writing seam reports from three fixed evidence packs with claims-vs-evidence answer keys (fabricated run-ids are detectable by construction). Composite 0.5/0.2/0.3: the reporter runs once per seam.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "weights": { "quality": 0.5, "speed": 0.2, "cost": 0.3 },
+  "rubric": "tools/bakeoff/rubrics/report-authoring.md",
+  "answerKey": "tools/bakeoff/bakeoffs/reporter-budget/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/reporter-budget/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": ["claims_accuracy", "completeness", "format_discipline", "slop"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "opus-low",
+      "file": "tools/bakeoff/bakeoffs/reporter-budget/variants/A-opus-low.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "low",
+      "unitPrice": 1.66
+    },
+    {
+      "id": "B",
+      "label": "haiku-low",
+      "file": "tools/bakeoff/bakeoffs/reporter-budget/variants/B-haiku-low.md",
+      "model": "anthropic/claude-haiku-4-5",
+      "thinking": "low",
+      "unitPrice": 0.30
+    },
+    {
+      "id": "C",
+      "label": "sonnet-low",
+      "file": "tools/bakeoff/bakeoffs/reporter-budget/variants/C-sonnet-low.md",
+      "model": "anthropic/claude-sonnet-4-6",
+      "thinking": "low",
+      "unitPrice": 5.52
+    }
+  ],
+  "tasks": [
+    { "id": "pack-1", "file": "tools/bakeoff/bakeoffs/reporter-budget/tasks/pack-1.md" },
+    { "id": "pack-2", "file": "tools/bakeoff/bakeoffs/reporter-budget/tasks/pack-2.md" },
+    { "id": "pack-3", "file": "tools/bakeoff/bakeoffs/reporter-budget/tasks/pack-3.md" }
+  ]
+}
