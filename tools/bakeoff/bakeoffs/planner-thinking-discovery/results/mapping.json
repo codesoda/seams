@@ -1,0 +1,259 @@
+{
+  "bakeoff": "planner-thinking-discovery",
+  "variants": {
+    "A": {
+      "label": "opus-high",
+      "model": "opus-5",
+      "thinking": "high",
+      "unitPrice": 6.08
+    },
+    "B": {
+      "label": "opus-medium",
+      "model": "opus-5",
+      "thinking": "medium",
+      "unitPrice": 3.29
+    }
+  },
+  "mapping": [
+    {
+      "candidate": "candidate-1",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-1.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-1",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-2",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-2.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-1",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-3",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-3.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-1",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-4",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-4.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-1",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-5",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-5.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-1",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-6",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-6.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-1",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-7",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-7.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-1",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-8",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-8.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-1",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-9",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-9.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-1",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-10",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-10.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-1",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-11",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-11.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-2",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-12",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-12.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-2",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-13",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-13.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-2",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-14",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-14.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-2",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-15",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-15.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-2",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-16",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-16.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-2",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-17",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-17.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-2",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-18",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-18.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-2",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-19",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-19.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-2",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-20",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-20.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-2",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-21",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-21.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-3",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-22",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-22.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-3",
+      "sample": 1
+    },
+    {
+      "candidate": "candidate-23",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-23.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-3",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-24",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-24.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-3",
+      "sample": 2
+    },
+    {
+      "candidate": "candidate-25",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-25.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-3",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-26",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-26.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-3",
+      "sample": 3
+    },
+    {
+      "candidate": "candidate-27",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-27.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-3",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-28",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-28.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-3",
+      "sample": 4
+    },
+    {
+      "candidate": "candidate-29",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-29.md",
+      "variant": "A",
+      "variantLabel": "opus-high",
+      "task": "task-3",
+      "sample": 5
+    },
+    {
+      "candidate": "candidate-30",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results/blind/candidate-30.md",
+      "variant": "B",
+      "variantLabel": "opus-medium",
+      "task": "task-3",
+      "sample": 5
+    }
+  ]
+}

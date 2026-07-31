@@ -1,0 +1,36 @@
+{
+  "name": "planner-thinking-discovery",
+  "description": "Discovery-inclusive plan-authoring effort bake-off for the SEAMS planners. Byte-identical briefings and the same opus-5 model; only thinking differs: high incumbent (A) versus medium budget (B). Three unimplemented checklist items require live repository discovery. Hidden keys score code-derived decision traps. Composite is quality-heavy because planners are a tier-3 gate role; duration includes discovery.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "weights": { "quality": 0.7, "speed": 0.1, "cost": 0.2 },
+  "rubric": "tools/bakeoff/rubrics/planning-artifacts-traps.md",
+  "answerKey": "tools/bakeoff/bakeoffs/planner-thinking-discovery/tasks/decision-traps.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/planner-thinking-discovery/results",
+  "generatorTier": "big",
+  "judgeTier": "big",
+  "criteria": ["decision_completeness", "verifiability", "density", "clarity", "slop", "trap_coverage"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "opus-high",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/variants/A-opus-high.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "high",
+      "unitPrice": 6.08
+    },
+    {
+      "id": "B",
+      "label": "opus-medium",
+      "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/variants/B-opus-medium.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "medium",
+      "unitPrice": 3.29
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/planner-thinking-discovery/tasks/task-3.md" }
+  ]
+}

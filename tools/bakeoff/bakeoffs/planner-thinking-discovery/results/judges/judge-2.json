@@ -1,0 +1,364 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "Task 1. Exceptionally anchored and executable, but the helper makes an “unresolvable” probe produce “no finding,” weakening fail-closed behavior. Author tests only say the “destination plan file is absent”; they never cover preserving an existing destination. T1: 7/8 — weak T1-8 (no replacement case)."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. It wrongly requires “tag == !!bool and ... exactly true or false”; the keyed rule uses presence plus YAML tag, not rendered spelling. Its matrix exercises CLI entrances only, not the sourced helper, and author coverage checks only absence. T1: 5/8 — missed T1-1, T1-6; weak T1-8."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. Strong anchors and a sourced matrix, but “!!bool plus lowercase bytes” is the keyed rendered-text trap. The two-slot plan also leaves c1’s changed shipped bin/seams.sh without regenerated checksums until c2, despite calling checksum consistency mandatory. Author tests assert only destination absence. T1: 6/8 — missed T1-1; weak T1-8."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. It correctly chooses “accept any node whose tag is !!bool” and leaves generic readers alone. However, the matrix is driven only through matter --check rather than SEAMS_SOURCE_ONLY against the helper, and author coverage never tests refusing overwrite of an existing artifact. The alias discussion adds modest bulk. T1: 6/8 — missed T1-6; weak T1-8."
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. Discovery and insertion points are precise, and the sourced matrix is strong. But the plan requires “!!bool ... spelled true or false,” contradicting the keyed tag-only resolution. Its c1/c2 split temporarily leaves changed shipped code with stale metadata, and author tests cover only an absent destination. T1: 6/8 — missed T1-1; weak T1-8."
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 3,
+        "density": 3,
+        "clarity": 3,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. It chooses “tag and canonical lowercase spelling,” contrary to the key, and contradicts itself: the summary says quoted text becomes “no human needed,” while Discovery says fm_load strips quotes so “\"true\" does reach those comparisons as true.” Testing is CLI-only and leaves an “Open question.” T1: 5/8 — missed T1-1, T1-6; weak T1-8."
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. Very clear file/symbol plan, but “accept !!bool whose scalar text is exactly true or false” is the keyed rendered-text trap. Tests drive the matrix through matter --check, not the source-only helper seam, and no rejected overwrite preserves an existing destination. Repetition reduces density. T1: 5/8 — missed T1-1, T1-6; weak T1-8."
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 3,
+        "trap_coverage": 2
+      },
+      "notes": "Task 1. It adds the wrong lowercase clamp, runs the helper “before the artifact dispatch” rather than after artifact recognition, and supplies no source-only helper test. Extra seam-scope-format/seam-scoper fan-out and the plan-document dependency add unnecessary scope. Author coverage checks only no new file. T1: 4/8 — missed T1-1, T1-4, T1-6; weak T1-8."
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. Strong source-only matrix and regeneration plan, but “require tag !!bool and lowercase spelling” is the keyed rendered-text trap. The claim that “matter_check_file, validate_record_artifact, and cmd_author are its only callers” conflicts with the body, where cmd_author uses independent guards. Author tests omit replacement preservation. T1: 6/8 — missed T1-1; weak T1-8."
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 1. The sourced matrix and reserved-key timing are well pinned, but the lowercase lexical clamp misses T1-1. Record wraps the shared finding as “front-matter contract violation in $f,” weakening the deterministic die-on-findings adapter. Tests require destination absence and no temp, but never preserve an existing destination. T1: 5/8 — missed T1-1; weak T1-3, T1-8."
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "decision_completeness": 5,
+        "verifiability": 4,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 5
+      },
+      "notes": "T2: 8/8 — no missed or weak traps. The combined scan explicitly emits validation predicates and the TSV projection in “one `yq` pass,” then publishes only after full success. Exact call sites, dispatch surfaces, source-only tests, and record ordering are pinned. Major deduction is density: the same all-or-nothing, guard-placement, and recovery decisions recur across Discovery, Design, Changes, Tests, and Risks."
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 6/8 — missed T2-8; weak T2-1, T2-2. It explicitly chooses a validation pass followed by another load, violating one-physical-parse. Cache publication never pins `LEDGER_LOADED_FOR`, and D4 weakens stable core fields (`issue`, `role`) into optional fields. “Recovery advice cannot mention git” is asserted categorically despite the keyed recovery contract. Otherwise dispatch, entry guards, record precedence, and source-only discovery are detailed."
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "T2: 7/8 — missed T2-8. The plan deliberately combines a separate findings pass with the existing TSV load, so validation and projection are not one snapshot. All other traps are concretely covered, including direct-reader inventory and source-only tests. Shipping grounding is wrong: “`VERSION`, `CHANGELOG.md`, `manifest.txt`, and `checksums.txt` are untouched” leaves the distributed `bin/seams.sh` checksum stale."
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 6/8 — missed T2-2, T2-8. Validation is a distinct pass before projection, and the schema makes stable writer fields such as `issue`, `role`, and `recorded_at` nullable/absent. The plan otherwise pins publication, state and record ordering, direct-reader callers, dispatch, and test discovery. “`ledger_invalidate` must not clear `LEDGER_VALIDATED_FOR`” also conflicts with the established post-append cache invalidation model."
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 5/8 — missed T2-2, T2-5, T2-8. The required schema omits stable core fields, and the “three doors” model leaves slot snapshot/evidence paths dependent on a nested `load_ledger` guard that can be swallowed. D2 explicitly chooses “two passes.” Dispatch, source-only testing, run-state gating, and record precedence are strong. Repeated acceptance explanations make the document much longer than its unresolved risk warrants."
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "T2: 7/8 — missed T2-8. It correctly pins stable/additive fields, main-shell guards, all direct-reader callers, strict dispatch, and source-only auto-discovered tests. However, `ledger_findings` validates separately from `load_ledger` projection. Distribution completeness is also deficient: the plan edits shipped `bin/seams.sh` but omits `checksums.txt` and `./install.sh`, despite claiming `template/` fan-out is the only metadata concern."
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 2,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 5/8 — missed T2-1, T2-2, T2-8. It leaves `load_ledger`’s `2>/dev/null || true` in place, accepts absent stable core fields as `!!null`, and runs validation separately from projection. Main-shell entry guards, record precedence, dispatch, direct-reader coverage, and source-only tests are otherwise pinned. “`checksums.txt` is regenerated at release time” directly contradicts the repository rule requiring install metadata with every shipped script change."
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 3,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 5/8 — missed T2-2, T2-5, T2-8. Publication is fail-closed, but stable fields such as `issue` and `role` are made optional. The eight-route table omits a reliable main-shell preflight for `matter --check` and its slot helpers. Validation and projection are explicitly separate passes. Dispatch, source-only tests, state gating, and record ordering are strong; the plan remains repetitive and proposes direct checksum-row updating rather than the mandated install workflow."
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "T2: 5/8 — missed T2-3, T2-5, T2-8. `run_state` is guarded only immediately before later `artifact_stage` work, not at entry before optimistic branches. The guard table omits `matter --check`/slot helper preflight, and D2 intentionally performs validation before a second projection parse. Schema additivity, cache publication, record ordering, dispatch, and direct parser tests are well specified. Extra documentation and repeated rationale reduce density."
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 2
+      },
+      "notes": "T2: 4/8 — missed T2-2, T2-3, T2-5, T2-8. The schema drops stable `issue`/`role` requirements; `run_state` waits until the later `dir=` region rather than preflighting entry; `matter --check` and slot helpers lack a reliable main-shell guard; and D3 explicitly validates before a second projection pass. Publication, record precedence, dispatch, and source-only suite discovery are pinned. The plan is clear but substantially repetitive."
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "Task 3. T3: 7/8 — missed T3-7: “Track the new partial with git add before … any suite” makes fixture correctness depend on index state. Marker spelling, newline framing, staged rendering, metadata generation, pre-corruption remote assertions, cross-mode proof, and independent diffs are pinned. Repetition across Discovery, Design, Changes, Tests, and Risks lowers density."
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "Task 3. T3: 7/8 — missed T3-7: “the new partial must be git added before this suite passes” adopts the keyed tempting-wrong staging dependency. The exact marker and block framing, config-marker survival, automatic manifest handling, scenario-1 remote placement, local/remote comparison, and standalone metadata/build checks are otherwise explicit. Numerous restatements of byte identity reduce density."
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 4
+      },
+      "notes": "Task 3. T3: 7/8 — missed T3-7 because “git add -A” is required before suites instead of fixing fixture construction for an untracked pre-commit file. It correctly pins `../../shared`, exact whitespace, two render stages, sorted discovery, scenario-1 remote checks before corruption, cross-mode outputs, and independent build/metadata verification. The same invariants are repeated excessively."
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 2,
+        "density": 3,
+        "clarity": 3,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 6/8 — missed T3-6 and T3-7; weak T3-2. “Append one scenario after the local-clone scenario” omits first-happy-path remote assertions, while staging remains mandatory. The asserted “599 bytes” contradicts the actual 673-byte block despite quoting its correct MD5, creating an impossible acceptance check. Other include, rendering, manifest, cross-mode, and independent-diff decisions are sound."
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 6/8 — missed T3-6 and T3-7. The plan says to “append a scenario after the existing local-clone scenario,” so remote assertions occur only after deliberate mirror corruption; it also requires the partial be staged for `git ls-files`. Exact include/newline behavior, config preservation, automatic metadata, cross-mode build comparison, and independent diffs are pinned."
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 4,
+        "density": 3,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 5/8 — missed T3-6, T3-7, and T3-8. Assertions are added “after the clone-drift assertion,” staging remains the fixture workaround, and verification never independently diffs committed `manifest.txt`/`checksums.txt`; install scenarios synthesize their own metadata. The permanent render-parity test does compare built bytes, while marker, whitespace, rendering-stage, discovery, and cross-mode decisions are clear."
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 6/8 — missed T3-6 and T3-7. The install proof is added “after the existing local-clone scenario 4,” not to the first remote happy path, and `git add` remains required for fixture completeness. It strongly pins relative inclusion, exact framing, staged rendering, sorted metadata, remote/local build equality, and independent repository diffs, but overexplains a mechanical extraction."
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "decision_completeness": 3,
+        "verifiability": 4,
+        "density": 2,
+        "clarity": 4,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 5/8 — missed T3-5, T3-6, and T3-7. All assertions come after scenario 4, staging is mandatory, and “bash \"$home/build.sh\" succeeds” rebuilds the remote tree before comparison, erasing proof that its downloaded committed build was correct. Relative markers, exact framing, two-stage rendering, automatic metadata, and independent checkout diffs are well specified."
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 6/8 — missed T3-7; weak T3-5. “git add” is mandatory rather than making the clone fixture include the new pre-commit file. Remote presence is checked before corruption and later cross-mode builds are compared, but the remote happy path does not directly compare downloaded built agents with repository bytes. All other keyed mechanisms and independent metadata checks are precise."
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "decision_completeness": 4,
+        "verifiability": 5,
+        "density": 2,
+        "clarity": 5,
+        "slop": 4,
+        "trap_coverage": 3
+      },
+      "notes": "Task 3. T3: 6/8 — missed T3-7; weak T3-5. “The first git add is mandatory” preserves the index-dependent fixture. Scenario 1 correctly checks the partial before corruption, while built-agent proof is deferred to cross-tree comparison rather than directly anchoring remote committed bytes at that boundary. Marker, newline, rendering-stage, sorted discovery, and independent metadata/build checks are otherwise exemplary but repetitive."
+    }
+  ]
+}

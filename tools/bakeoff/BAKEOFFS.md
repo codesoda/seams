@@ -27,7 +27,7 @@ ran before this convention (pre-2026-07-31) show "— (pre-convention)".
 | report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | — (pre-convention) | **done** — luna pin validated | — |
 | planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh vs opus-5 medium | planning-artifacts-traps rubric + hidden decision-trap key | `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 1) | **done** — swap validated; medium-downgrade held | — |
 | reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 low vs sonnet-4-6 low | report-authoring rubric + claims-vs-evidence key | `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 2) | **done** — opus-low pin confirmed | — |
-| planner-thinking-discovery | Does the opus-high vs opus-medium planner tie survive when the generator does its own repo discovery? (planner-opus-vs-fable was pack-fed; thinking effects are long-horizon) | opus-5 high vs opus-5 medium | 3 discovery-inclusive authoring tasks in this repo + hidden trap keys, planning-artifacts-traps rubric | `tasks/2026-07-31-planner-thinking-discovery.md` | ready | P2 |
+| planner-thinking-discovery | Does the opus-high vs opus-medium planner tie survive when the generator does its own repo discovery? (planner-opus-vs-fable was pack-fed; thinking effects are long-horizon) | opus-5 high vs opus-5 medium | 3 discovery-inclusive authoring tasks in this repo + hidden trap keys, planning-artifacts-traps rubric | `tasks/2026-07-31-planner-thinking-discovery.md` | **done** — quality parity; planner pins → medium | — |
 | ensemble-review | Does sol+luna union review beat sol alone on recall per dollar? (Was shelved: sol at ceiling on old fixtures; sol now misses omission-class defects on the hard set) | sol solo vs sol+luna union (pipeline variant) | hard-review-fixtures set (4 tasks + key) | `tasks/2026-07-31-ensemble-review-run.md` | **blocked** — hard set saturated for sol recall (calibration-v2: 4.93 ≥ 4.8); needs harden-review-fixtures-v2 first + pipeline-variant support | P3 |
 | sol-thinking-level | Is high the right effort for sol reviewers, or does xhigh pay for itself on tier-3 gates? | sol high vs sol xhigh | reuse 3 fixtures + key | — (pre-convention) | **done** — high pin confirmed | — |
 | scout-model | Are haiku scouts optimal vs luna for terminal-type lookup steps? Tests the luna effort-cliff claim directly | haiku-4-5 low vs luna xhigh vs luna low | 3 lookup tasks + ground-truth key, speed-weighted composite (0.5/0.3/0.2) | — (pre-convention) | **done** — scouts → luna-low | — |
@@ -41,6 +41,25 @@ Phase 3 — not this harness; a single-task code bakeoff here would duplicate it
 worse).
 
 ## Run history
+
+### 2026-07-31 — planner-thinking-discovery (`bakeoffs/planner-thinking-discovery/results/`)
+
+- Setup: discovery-inclusive plan authoring against this repository, with three verified-unimplemented domains (typed approval-flag validation, fail-closed lifecycle-ledger parsing, shared prompt-partial/install refactor) × 5 samples × 2 arms = 30 candidates, 3 judges, hidden 8-trap/task key, unchanged `planning-artifacts-traps` rubric, and composite 0.7/0.1/0.2. Both arms used byte-identical briefings and `anthropic/claude-opus-5`; A = high incumbent, B = medium. 34 agents, 124.87M tokens, 3908s; run id `ms9hkss9-s81wvx`. **Actual cost $116.20** (`tokenUsage.cost`; estimate $15–25 — 4.6–7.7× over because repository discovery drove 119.53M cache-read tokens).
+- Headline stats (n=15 artifacts/arm; sample SD):
+  | criterion | A high | B medium | A−B |
+  |---|---:|---:|---:|
+  | overall | 3.589 (sd 0.336) | 3.437 (sd 0.255) | +0.152 |
+  | trap_coverage | 3.200 (sd 0.561) | 2.956 (sd 0.415) | +0.244 |
+  | verifiability | 4.044 | 3.756 | +0.289 |
+  | clarity | 4.333 | 4.089 | +0.244 |
+  | mean duration | 597.0s | **556.5s** | medium 6.8% faster |
+  | composite | 0.6545 | **0.7265** | +0.0720 B |
+- Result: **quality parity, directional edge to high; composite win for medium.** The overall gap 0.152 is below both the larger within-arm SD and the 0.3 subjective-noise floor. The decision criterion also stays parity: high's trap_coverage lead 0.244 is below high's 0.561 SD. High led task 1 and task 3, while task 2 slightly favored medium; no discovery-effort cliff appeared. All 30 timing sidecars were valid. Fourteen judge cells had spread ≥2; first-hand review found one substantive trap-scoring disagreement (`candidate-11`, where judge 2 over-counted T2-1/T2-2) and otherwise shared factual readings plus density/slop severity variation. Resolving that one cell cannot make the trap gap exceed SD.
+- Decisions:
+  1. **master-planner and seam-planner thinking high → medium.** This follows the pre-registered rule: trap gap below SD plus duration parity (medium was faster, not spinning). Applied to `template/pi/agents/{master-planner,seam-planner}.md`, regenerated `build/pi/agents/{master-planner,seam-planner}.md` and `checksums.txt` via `./install.sh`; `manifest.txt` remained byte-identical. Propagated to the hybrid-seams and cadence worktree installed agents. `seam-scoper` was re-examined and remains medium.
+  2. Predictions: (1) **right direction and magnitude, not significance** — high's +0.244 trap lead exceeded the pack-fed +0.11 but not SD; (2) **right** — medium duration was within 15% and 6.8% faster; (3) **right** — overall stayed within noise; (4) **right** — the registered decision rule selects medium.
+  3. Harness lesson: discovery is extraordinarily cache-read-heavy at this artifact length; the $15–25 estimate missed by 4.6–7.7×. Future live-repo planner runs need a stated ~$100+ band or tighter discovery/output bounds. Task 3 also compressed discrimination because all 10 candidates retained the tracked-only `git ls-files` fixture dependency instead of solving pre-commit visibility.
+- Caveats: effective quality n=15/arm, not 45; judges shared the same rubric and repo; 14 disagreement cells (7 density) show subjective judge variance; task mix matters; unit prices are DeepSWE point inputs rather than this run's measured per-artifact cost; self-reported timing is relative only.
 
 ### 2026-07-31 — calibration-v2 (`bakeoffs/calibration-v2/results/`)
 

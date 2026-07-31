@@ -1,6 +1,6 @@
 # Task: Build + run planner-thinking-discovery (opus high vs medium, discovery-inclusive)
 
-**Status**: open
+**Status**: closed
 **Priority**: P2 — follow-up to planner-opus-vs-fable (2026-07-31 ledger
 entry), which found opus-5 medium quality-tied with opus-5 high on plan
 authoring (overall 4.737 vs 4.726, trap_coverage 3.96 vs 4.07 — sub-0.3
@@ -107,3 +107,42 @@ high pin is confirmed and the question is settled.
    on trap_coverage + duration, not overall.
 4. Decision forecast: if trap_coverage gap < sd AND duration parity →
    downgrade planner pins to medium; any above-sd trap gap → high confirmed.
+
+## Outcome (2026-07-31)
+
+Run `ms9hkss9-s81wvx` completed all 30 candidates and 3 judges in 3908s
+(124.87M tokens). Actual cost was **$116.20**, versus the stated $15–25
+estimate; 119.53M cache-read tokens made discovery far more expensive than the
+pack-fed comparator. Full evidence is under
+`bakeoffs/planner-thinking-discovery/results/`.
+
+Quality remained statistical parity. High led overall 3.589 to 3.437, but the
+0.152 gap was below within-arm sample SD 0.336/0.255 and below the 0.3
+subjective-noise floor. The pre-registered decision criterion also stayed
+parity: trap coverage was 3.200 high versus 2.956 medium, a +0.244 high edge
+below the larger within-arm SD of 0.561. Medium was 6.8% faster (556.5s versus
+597.0s), 45.9% cheaper by the fixed unit-price inputs, and won the weighted
+composite 0.7265 to 0.6545.
+
+The registered rule therefore selects **medium**. Changed
+`template/pi/agents/{master-planner,seam-planner}.md` from thinking high to
+medium, ran `./install.sh`, and regenerated the matching `build/` agents plus
+`checksums.txt` (`manifest.txt` stayed byte-identical). `seam-scoper` was
+re-examined and remains medium. Installed-agent pins were propagated to the
+hybrid-seams and cadence worktrees.
+
+Prediction scoring:
+
+1. **Right direction and magnitude, not significance:** high's +0.244 trap
+   edge exceeded the pack-fed +0.11, but did not exceed SD.
+2. **Right:** medium stayed within 15% and was 6.8% faster.
+3. **Right:** overall means stayed within noise.
+4. **Right:** trap parity plus duration parity triggered the forecast downgrade.
+
+Fourteen judge cells had spreads of at least 2. First-hand review found one
+substantive trap-scoring disagreement (`candidate-11`; judge 2 over-counted
+T2-1/T2-2) and otherwise shared factual readings with density/slop severity
+variation. It cannot change the decision. Task 3's tracked-only clone trap was
+missed by every candidate, compressing that task's discrimination. The cost
+miss is a harness lesson: future live-repo planner runs need a ~$100+ estimate
+or tighter discovery/output bounds.
