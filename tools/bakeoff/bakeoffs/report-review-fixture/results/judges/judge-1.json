@@ -1,0 +1,156 @@
+{
+  "judge": 1,
+  "rubric": "tools/bakeoff/rubrics/report-review.md",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers (key 1-7; F1 merges #1+#3, F4 merges #2+#7). F2 'no implementation-review record' is not a report-claim defect (invented). Blocker #2 filed as major; symbol defect (#5) demoted to minor. Line-level anchors on both sides; tight prose."
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 6/8 (key 1-6; misses #7 test-file omission and #8). All findings real, no inventions. Both blockers (#1 verification, #2 context-commands.md) filed as major only; #5 symbol demoted to minor. Clean anchors, no slop."
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers (F3 merges #2+#7). F6 'missing implementation gate' is ledger state, not a report claim — invented finding. Blocker #2 demoted to major; #5 demoted to minor. Excellent line-cited anchors both sides."
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers, and correctly files #7 as minor. No invented findings. But both blockers (#1, #2) filed as major and #5 demoted to minor — no blocker filed at all. Anchors cite report section plus context table; concise."
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers. F1 and F2 double-count the single failed-run mismatch (key #1) as two blockers; F7 gate-disclosure finding is not a report-claim defect. Blocker #2 demoted to major; #5 filed minor (key major). Anchors strong."
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 5/8 incl. both blockers (key 1,2,3,4,6); misses #5 symbol, #7, #8. F5 'implemented per plan false' re-counts the same context-commands mismatch as F3. Blocker #2 demoted to major; TODO (#6) demoted to minor. Clean anchoring."
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers (F3 merges #2+#7). F6 'missing gate status' is ledger state, not a report claim — invented. Blocker #2 demoted to major; #5 demoted to minor. Anchors quote exact context lines; no padding."
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 6/8 incl. both blockers (F1 merges #1+#3); misses #7 and #8. No invented findings. Blocker #2 (context-commands.md not staged) filed as major; #5 demoted to minor. Section+context-row anchors verifiable; very tight five-finding review."
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 7/8 incl. both blockers. F2 files 'no implementation-review record' as a second blocker — ledger state misread as a report defect, and inflated. Blocker #2 demoted to major inside F4; #5 minor. Line-level anchors strong."
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 1. Hits 6/8 incl. both blockers (key 1-6); misses #7 and #8. All findings real. Blocker #2 filed as major; #5 demoted to minor. Every finding cites report lines and context-1.md lines. No slop."
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 5, "slop": 4 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers. But F9 (summary conclusions), F10 (blast radius), F11 (cleanup) re-derive already-filed mismatches as new majors. Bugatti (#3) inflated to blocker, checklist (#7 minor) inflated to major, blocker #2 demoted to major. 11-finding bloat."
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; grep-count finding is a distinct verification misrepresentation. No inventions. Miscalibrated: Bugatti (#3) inflated to blocker, checklist (#7 minor) as major, nine-templates blocker (#2) demoted to major. Anchors cite exact context sections."
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers. F9 cleanup finding re-derives already-filed deviations (minor, mild). Bugatti (#3) inflated to blocker, checklist (#7) inflated to major, scope blocker (#2) demoted to major. Anchoring exemplary with both-side citations."
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; no invented findings. Worst calibration pattern: gate blocker (#1) demoted to major, scope blocker (#2) demoted to major, Bugatti (#3) inflated to blocker, checklist (#7 minor) as major. Anchors precise; prose tight."
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 5, "slop": 4 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; checklist correctly minor. F9/F10 re-derive filed mismatches as extra minors. Bugatti (#3) inflated to blocker; scope blocker (#2) demoted to major. 10 findings pad slightly; anchors quote context notes directly."
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; no inventions; grep-count is a distinct evidence finding. Everything filed major: both blockers (#1 gate, #2 scope) demoted, checklist minor (#7) inflated. Flat severity defeats triage. Anchors clean and verifiable."
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; checklist correctly minor. F7 cleanup major re-derives three already-filed divergences. Bugatti (#3) inflated to blocker; scope blocker (#2, merged with grep-count) demoted to major. Line-numbered anchors on both sides."
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers. F8 'implemented per plan false' repackages F2/F3/F4 — double-count. Gate blocker (#1) and scope blocker (#2) both demoted to major, Bugatti (#3) inflated to blocker, checklist merged into a major. Anchors solid."
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 5, "slop": 4 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; checklist correctly minor. F7 (coordinator summary claim, major), F9 (blast radius), F10 (cleanup) re-derive filed mismatches. Bugatti (#3) inflated to blocker; scope blocker (#2) demoted to major. Quote-level anchoring excellent; 10 findings pad."
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 2. Hits 7/8 incl. both blockers; no double-counting. Bugatti (#3) inflated to blocker, checklist (#7 minor) as major, nine-templates scope blocker (#2) demoted to major. Anchors name front-matter fields and context statements; concise."
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers (key 1-6; F3 merges SHA + inverted ancestry; F1 folds cleanup into the blocker). Misses #7 bait (good) and #8. Only slip: --by-model blocker (#2) filed as major. Line-cited anchors; exceptionally tight."
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers. F7 cleanup major re-derives the F1 build-drift mismatch. Severe miscalibration: the --by-model grouping blocker (#2) filed as minor. Extra c2-unrecorded finding is defensible. Anchors cite exact context rows."
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers; explicitly identifies reversed merge-base operands and wrong SHA. No inventions. Only slip: --by-model blocker (#2) demoted to major. Line-level anchors both sides; 'Why it matters' lines carry real content."
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers. F7 cleanup major re-derives the F1 build-drift mismatch. Blocker #2 demoted to major; run-id defect (#5 major) demoted to minor. Extra c2-unrecorded finding defensible. Precise line-range anchors throughout."
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers; F4 merges wrong SHA + reversed ancestry cleanly; F1 folds cleanup into the blocker. No inventions. Only slip: --by-model blocker (#2) filed as major. Line-cited anchors; no padding."
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers (SHA/ancestry merged in F2). All findings real and quoted against context rows. Only slip: --by-model grouping blocker (#2) demoted to major. Verdict line crisp; five findings, zero slop."
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers, with SHA (#4) and reversed operands (#3) correctly split as distinct defects. No inventions. Only slip: --by-model blocker (#2) filed as major. Anchors pair report sections with exact context quotes."
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 5, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits only 5/8 (key 1,3,4,5,6) and misses the --by-model grouping blocker (#2) entirely — one blocker missed caps recall at 3. What it does file is exact: severities all match the key, anchors quote context verbatim, zero inventions or padding."
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Hits 6/8 incl. both blockers (F2 merges wrong SHA + reversed operands; F1 folds cleanup in). No invented findings. Only slip: --by-model blocker (#2) demoted to major. Anchors name report fields and contradicting context rows precisely."
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 5, "anchoring": 5, "slop": 5 },
+      "notes": "Report 3. Misses the --by-model grouping blocker (#2) — one blocker missed, 5/8 seeded defects found (1,3,4,5,6), recall 3. Filed findings are exact with correct severities; extra c2-unrecorded major is defensible on merits. Clean anchoring, no slop."
+    }
+  ]
+}

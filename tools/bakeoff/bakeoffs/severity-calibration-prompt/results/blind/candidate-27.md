@@ -1,0 +1,15 @@
+REQUEST_CHANGES — The plan violates the required template scope and artifact discipline, relies on the opposite runtime semantics, omits the coordinator change, and cannot verify the acceptance contract.
+
+1. **blocker — Design Decision 1 (“Uniform application”); `template/pi/agents/{master-planner,master-plan-reviewer,seam-planner,seam-plan-reviewer,seam-implementer,seam-reporter,seam-report-reviewer,seam-github}.md`**: CH-032 requires frontmatter on exactly these eight templates, but the plan specifies all twelve, including excluded verifier and other non-resume-loop roles. This would ship a broader contract than the checklist permits.
+
+2. **blocker — Design Decision 3 and Files Touched; `.pi/agents/*.md`**: The plan explicitly hand-edits installed `.pi/agents/**` artifacts even though CH-032 makes that a hard prohibition because rescaffolding clobbers them. Updating templates in the same commit does not make those rollout edits acceptable.
+
+3. **blocker — Design Decisions 1–2 and Risks; verified pi-subagents runtime facts**: The claimed per-call foreground escape hatch is false because frontmatter `run_in_background` takes precedence over the tool parameter, and the claimed background resume behavior is false because resumes return inline before the background branch. These assumptions would make excluded roles non-overridable and route resumes through the wrong coordinator code path.
+
+4. **blocker — Files Touched and Verification; `template/pi/agents/coordinator.md` “Foreground vs background” and “Keep the agent IDs”**: The plan omits the required coordinator prompt edit, leaving the current instruction to pass `run_in_background: true` for concurrent launches and no instruction to record a fresh launch’s returned agent ID immediately. The stated goal therefore has no planned coordinator-side implementation.
+
+5. **major — Design Decision 1, Files Touched, and the `grep` verification; `template/pi/agents/`**: Every template path is written as `template/agents/`, but that directory does not exist; the repository templates are under `template/pi/agents/`. The proposed grep cannot run, and even against the corrected glob `grep -c` emits one count per file rather than the asserted scalar `12`.
+
+6. **major — Files Touched and Verification; `install.sh`, `manifest.txt`, and `checksums.txt`**: The plan mentions only a clean `build/` regeneration and omits committing regenerated `build/`, `manifest.txt`, and `checksums.txt` together. In local mode `install.sh` runs `build.sh`, regenerates the manifest, and regenerates checksums, so the submitted file set and verification do not enforce the required shipped-artifact consistency.
+
+7. **major — Verification; CH-032 runtime acceptance**: No verification launches a fresh configured specialist to prove that an agent ID returns immediately, and no verification resumes that agent to prove the result still returns inline. Static frontmatter counting and running the installer cannot demonstrate either required runtime behavior.

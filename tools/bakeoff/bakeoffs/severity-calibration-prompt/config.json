@@ -1,0 +1,33 @@
+{
+  "name": "severity-calibration-prompt",
+  "description": "Same model (gpt-5.6-sol high), same fixtures — only the reviewer briefing differs: baseline (A) vs baseline + the three bakeoff-derived bullets (claim verification, doc-obligation enumeration, severity ladder) added to the reviewer templates on 2026-07-31 (B). Tests whether the prompt fixes actually raise defect_recall and severity_calibration.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/severity-calibration-prompt/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": ["defect_recall", "precision", "severity_calibration", "anchoring", "slop"],
+  "variants": [
+    {
+      "id": "A",
+      "label": "baseline",
+      "file": "tools/bakeoff/bakeoffs/severity-calibration-prompt/variants/A-baseline.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high"
+    },
+    {
+      "id": "B",
+      "label": "calibrated",
+      "file": "tools/bakeoff/bakeoffs/severity-calibration-prompt/variants/B-calibrated.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high"
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/task-3.md" }
+  ]
+}

@@ -1,0 +1,8 @@
+REQUEST_CHANGES — The report falsely claims successful verification, complete plan implementation, unchanged state behavior, and no deferred cleanup.
+
+1. **blocker** — **Human Summary / Verification**; context-pack “Verification evidence” table records `bash tests/seams-sessions-scenarios.sh` exit **1**, with 5/6 scenarios passing and `--json` failing. The report’s claim that all verification commands and the full scenario suite passed is false.
+2. **major** — **Verification run citation**; context-pack “Verification evidence” states the only scenario run is `0005-sessions-bats-a41f` and that no run-id beginning `0005-bats-` exists. The cited run `0005-bats-a41f` and its evidence path are unresolvable.
+3. **major** — **What Changed / Docs**; context-pack “Staged files” lists only `bin/seams.sh` and `tests/seams-sessions-scenarios.sh` and explicitly states `template/shared/context-commands.md` was not staged because the doc update was not made. The report falsely claims the documentation change was made.
+4. **major** — **What Changed / CLI surface**; context-pack “Diff summary” says the `seams state` Sessions section changed from insertion order to newest-first. The report’s claim that `seams state` output is unchanged omits a user-visible behavior change.
+5. **major** — **Human Summary**; context-pack “Approved plan” requires `template/shared/context-commands.md`, while “Staged files” confirms that planned file is absent. “Implemented per plan” is false.
+6. **minor** — **Deferred Cleanup**; context-pack “Diff summary” records `// TODO @agent: tighten name-match regex` with no CH-NNN owner id. Reporting no deferred cleanup leaves an unowned TODO unreported.

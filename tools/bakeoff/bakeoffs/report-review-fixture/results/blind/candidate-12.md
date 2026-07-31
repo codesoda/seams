@@ -1,0 +1,10 @@
+REQUEST_CHANGES — The report misstates the approved scope, staged state, verification evidence, commit, and Tier 3 gate.
+
+1. **major** — Front matter `checklist_ids: [CH-031]`; context-pack **Approved plan** states `Checklist: CH-032`. The report is indexed to the wrong checklist.
+2. **major** — Front matter `commit: a77e91b`; context-pack **Branch / commit state** records HEAD and ledger SHA `f3c1a2d`. The report identifies the wrong commit.
+3. **blocker** — **Tier and Gate Check** claims human approval and all required gates, but context-pack **Ledger state** says no Tier 3 human-approval record and no `/discuss` gate record exist. This falsely reports a required release gate as satisfied.
+4. **blocker** — **Human Summary** and **Verification** claim a Bugatti e2e run `20260731-084512-ftue` passed, but context-pack **Verification evidence** says no Bugatti/e2e runs exist and no such dated run is present. This is an invented verification citation.
+5. **major** — **What Changed / Agent templates** says exactly eight specialist templates received the flag, but context-pack **Staged files — Notes** says nine did, including `seam-verifier.md` beyond the approved eight. The implementation diverged from the approved plan.
+6. **major** — **What Changed** claims `template/pi/agents/coordinator.md` launch instructions were updated, but context-pack **Staged files — Notes** says that file is not staged. The report falsely claims the coordinator change shipped.
+7. **major** — **What Changed** claims installed `.pi/agents/**` artifacts were untouched, but context-pack **Staged files** includes `.pi/agents/seam-github.md` and **Notes** says it was hand-edited. This contradicts the no-hand-edit constraint.
+8. **major** — **Verification** calls the flag-count check passing without reporting its result, while context-pack **Verification evidence** records the command returned 9; the approved plan required exactly eight. The evidence does not support the claimed plan-compliant verification.

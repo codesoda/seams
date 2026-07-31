@@ -1,0 +1,23 @@
+REQUEST_CHANGES — The plan violates CH-002's compatibility and approval contracts and is not grounded in the repository's actual authoring/lint path.
+
+1. **blocker** — **Anchor:** document preamble; `template/shared/front-matter.md` Rules and `bin/seams.sh:front_matter_is_closed` / `matter_check_file`. **Why it matters:** The metadata is a fenced YAML example after an H1, not a `---`-delimited front-matter block beginning on line 1, so `seams matter --check` rejects the submitted plan before any lifecycle routing can identify it as a seam plan.
+
+2. **blocker** — **Anchor:** pseudo-front-matter fields `tier`, `requires_human_approval`, and `depends_on`; master-plan CH-002 parameters. **Why it matters:** CH-002 is Tier 3 with human approval required and no dependency, but the plan declares Tier 2, disables human approval, and adds dependency `0001`, bypassing a required gate and imposing an unauthorized ordering constraint.
+
+3. **blocker** — **Anchor:** Design Decision 2 and Risks; master-plan Compatibility rule, FR-11, and `bin/seams.sh:matter_check_file`. **Why it matters:** Rewriting a legacy plan to add `commit_slots: 1` and a synthesized table directly violates the normative requirement that an unchanged fieldless/tableless plan pass byte-identically; `matter --check` is explicitly validate-only and never writes.
+
+4. **major** — **Anchor:** Design Decisions 1 and 4; `bin/seams.sh:slot_lint_findings`, `matter_check_file`, `cmd_author`, and top-level dispatch. **Why it matters:** The claimed delta is stale: the repository already has full field/table, type, framing, row-order, uniqueness, and count validation shared by `cmd_author` and `matter_check_file`, while `seams plan` dispatches to `cmd_author`, not through a `cmd_plan_lint` command path. Adding the proposed second lint path would duplicate an existing contract and permit authoring/check behavior to diverge.
+
+5. **major** — **Anchor:** Goal, Design Decisions, and Files Touched; master-plan FR-2 and `bin/seams.sh:cmd_author`. **Why it matters:** The plan never specifies the required `seams plan --commit-slots N` authoring contract: argument validation, integer front-matter emission, or N-row skeleton composition. Pairing lint alone cannot satisfy the acceptance case that authors a 3-slot plan through `seams plan`.
+
+6. **major** — **Anchor:** Error Mapping; `bin/seams.sh:matter_check_file` / `cmd_matter`. **Why it matters:** Mapping lint findings directly to `die` would terminate on the first error and emit `[seams] ERROR` on stderr, contradicting `matter --check`'s per-file `FAIL` aggregation and established stdout/exit behavior.
+
+7. **major** — **Anchor:** Design Decision 3; master-plan Locked Decision 6 and CH-002 acceptance. **Why it matters:** The plan permits up to 10 rows, but the contract requires the reviewer to direct a split above 5 rows and explicitly leaves the CLI uncapped except for integer `N >= 1` validation.
+
+8. **major** — **Anchor:** Verification; master-plan CH-002 acceptance and repository test layout. **Why it matters:** `tests/plan-lint.bats` does not exist and the repository uses `tests/seams-*-scenarios.sh`; the plan provides no executable coverage for unchanged legacy bytes, field-only, table-only, mismatch, non-contiguous rows, duplicate rows, or the authored table skeleton. Saying negatives “will be added” does not pin their expected outcomes or verification command.
+
+9. **major** — **Anchor:** Files Touched and Verification; root `AGENTS.md`, `template/shared/front-matter.md`, and CH-002 likely-touches list. **Why it matters:** The plan omits the front-matter documentation for `commit_slots` and omits regenerated `build/`, `manifest.txt`, and `checksums.txt`, although any shared-template change must ship all of them via `./install.sh`; it also omits the required install scenario verification.
+
+10. **major** — **Anchor:** body structure; `template/shared/seam-plan-format.md` and `template/shared/seam-plan-template.md`. **Why it matters:** The submitted body omits required Human Summary, Discovery Summary, Seam Boundary, Tier Rationale and Gates, Proposed Code Changes, Test Plan, and Identified Risks matrix sections, leaving the Tier 3 human gate and implementer without the required scope, symbols, gate rationale, and risk contract.
+
+11. **minor** — **Anchor:** pseudo-front-matter `seam_pr_shape: stacked_pr` and `merge_strategy: 'Independent to main'`; `template/shared/seam-plan-format.md` merge-strategy semantics. **Why it matters:** A stacked PR shape conflicts with branching independently from `origin/main` and targeting `main`, and the plan supplies no stack base to reconcile those declarations.

@@ -1,0 +1,9 @@
+REQUEST_CHANGES — The report misstates verification, changed files, runtime behavior, and cleanup obligations.
+
+1. **major** — **Human Summary / Verification** (context “Verification evidence” table): The scenario suite did not pass; `bash tests/seams-sessions-scenarios.sh` exited 1 with 5/6 scenarios passing and the `--json` scenario failing. This makes the report’s claim that all verification passed materially false.
+2. **major** — **Verification, `0005-bats-a41f` and its evidence path** (context “Verification evidence” table and “No other verification runs exist”): The recorded run is `0005-sessions-bats-a41f`; no run beginning `0005-bats-` exists. The cited run and log cannot be resolved to the authoritative evidence.
+3. **major** — **What Changed / Docs** (context “Staged files” note): `template/shared/context-commands.md` was not staged and the doc update was not made. The report falsely claims that this file documents `seams sessions` and says the implementation followed the plan.
+4. **major** — **What Changed / CLI surface** (context “Diff summary”): `seams state` Sessions output changed from insertion order to newest-first after delegation. The report’s claim that its behavior is unchanged omits a real observable behavior change.
+5. **minor** — **What Changed** (context “Staged files” exact list): The staged `tests/seams-sessions-scenarios.sh` file is absent from the report’s change list. The report does not account for a staged implementation artifact.
+6. **minor** — **What Changed / `bin/seams.sh:fn cmd_session`** (context “Diff summary”): The new function is `cmd_sessions()`, not `cmd_session`. The cited implementation anchor is factually wrong.
+7. **major** — **Deferred Cleanup** (context “Diff summary”): The staged diff contains `// TODO @agent: tighten name-match regex` with no CH-NNN owner id. “None” is false and leaves an unowned cleanup obligation undisclosed.

@@ -1,0 +1,23 @@
+REQUEST_CHANGES — The submitted plan is not a valid seam artifact and contradicts CH-002’s tier, compatibility, slot-cap, integration, and verification contracts.
+
+1. **blocker — Front matter (`fixture-plan.md`; `template/shared/front-matter.md`; `bin/seams.sh:matter_check_file`)**: The file starts with a Markdown heading and code-fenced YAML instead of a line-1 `---` block, and it has no `artifact: seam_plan` or `title`. `seams matter --check tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/tasks/fixture-plan.md` fails on the missing front-matter delimiters, so this plan cannot enter the lifecycle.
+
+2. **blocker — Front-matter fields `tier`, `requires_human_approval`, and `depends_on`; master-plan CH-002 parameters**: CH-002 is Tier 3 with `requires_human_approval: true` and `depends_on: none`, while the plan declares Tier 2, disables human approval, and depends on `0001`. This removes a required gate and invents an ordering constraint the master plan explicitly excludes.
+
+3. **blocker — Design Decision 2; master-plan Compatibility rule and FR-11; `bin/seams.sh:matter_check_file`**: Rewriting legacy plans to add a field and synthesized table directly violates the requirement that a no-field/no-table plan pass `matter --check` byte-identically with row parsing bypassed. It also makes a validate-only command mutate its input, contrary to `matter_check_file`’s stated contract.
+
+4. **major — Design Decisions 1 and 4; `bin/seams.sh:slot_lint_findings`, `cmd_author`, `matter_check_file`, and `cmd_record`**: The claimed current state is false in this checkout: `--commit-slots` authoring, table composition, pairing/row lint, `matter --check` integration, and record-time rejection already exist, while `cmd_plan_lint` does not. The plan does not reconcile that shipped implementation and therefore does not define a non-duplicative CH-002 diff.
+
+5. **major — Design Decision 1 and Files Touched; `bin/seams.sh:cmd_matter`, `matter_check_file`, `cmd_author`, and `cmd_record`**: The proposed “matter --check dispatch” is not the real validation boundary: `matter` dispatches to `cmd_matter`, check mode calls `matter_check_file`, and plan authoring dispatches to `cmd_author seam_plan`. The plan also omits the record-time lint path required by FR-2, so its stated sharing between authoring and check mode does not enforce the contract when records are appended.
+
+6. **major — Design Decision 3; master-plan Locked Decision 6 and CH-002 acceptance**: The plan permits up to 10 rows, but the normative review cap is 5 and CH-002 requires the docs to say `>5 rows = split`. This would publish the wrong authoring contract.
+
+7. **major — Files Touched; `template/shared/front-matter.md`, root `AGENTS.md`, and master-plan CH-002/Definition of Done**: The file list omits the required `commit_slots` front-matter documentation and the regenerated `build/`, `manifest.txt`, and `checksums.txt` artifacts. A change to shared templates must ship those generated outputs together via `./install.sh`.
+
+8. **major — Verification; `tests/seams-slot-scenarios.sh` and master-plan CH-002 acceptance**: `tests/plan-lint.bats` does not exist and this repository uses shell scenario suites; the plan supplies no byte-for-byte legacy assertion and no executable negatives for field-only, table-only, mismatched, non-contiguous, or duplicate cases. Saying two negatives “will be added” does not specify the required test names and expected outcomes.
+
+9. **major — Verification; root `AGENTS.md` and master-plan Definition of Done**: `./install.sh && git diff --exit-code build/` is incompatible with a template change that must regenerate tracked `build/` output, because the required generated diff makes the command fail before commit. The plan also omits `bash tests/seams-install-scenarios.sh` and the applicable scenario-suite command.
+
+10. **major — Error Mapping; `bin/seams.sh:matter_check_file` and `slot_lint_findings`**: The three `die` mappings omit invalid/non-positive counts, malformed tables, non-contiguous rows, duplicate rows, empty cells, and multiple headings. Using immediate `die` calls also conflicts with check mode’s per-file `FAIL` aggregation, so the proposed error surface is neither complete nor wired to the existing lint contract.
+
+11. **major — Body structure; `template/shared/seam-plan-format.md` and `template/shared/seam-plan-template.md`**: The body omits the required Human Summary, Discovery Summary, Seam Boundary, Tier Rationale and Gates, Proposed Code Changes, Test Plan, and Identified Risks matrix. The replacement Goal/Files Touched/Verification/Risks sections do not pin the required Tier 3 gates, exact authoring API, affected symbols, expected test outcomes, or decision-level risks.

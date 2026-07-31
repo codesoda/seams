@@ -1,0 +1,55 @@
+{
+  "name": "report-review-fixture",
+  "description": "Validates the seam-report-reviewer luna swap on its actual job: reviewing seam reports against a ground-truth context pack. sol-high (A, deposed pin) vs luna-xhigh (B, current pin). Seeded claim-vs-reality defects: misrepresented verification, staged-file mismatches, invented evidence citations, glossed divergence, false untouched-claims, gate claims without ledger records.",
+  "samplesPerCell": 5,
+  "weights": {
+    "quality": 0.6,
+    "speed": 0.15,
+    "cost": 0.25
+  },
+  "judges": 3,
+  "rubric": "tools/bakeoff/rubrics/report-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/report-review-fixture/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "sol-high",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/variants/A-sol.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    },
+    {
+      "id": "B",
+      "label": "luna-xhigh",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/variants/B-luna.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.61
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-1.md"
+    },
+    {
+      "id": "task-2",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-2.md"
+    },
+    {
+      "id": "task-3",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-3.md"
+    }
+  ]
+}

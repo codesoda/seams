@@ -1,0 +1,7 @@
+REQUEST_CHANGES — The report misstates build verification, slot contents, and recorded evidence.
+
+1. **blocker** — **Verification / Human Summary**; context-pack Verification evidence table, `0007-build-regen-4f77` has exit **1** because `build/pi/agents/` drifted and regenerated output was not staged. The report calls this check clean and says both checks pass, which is false.
+2. **major** — **What Changed, “CLI flags and docs (c2)”**; context-pack Cumulative diff summary says c1 contains 4 rollup unit scenarios and c2 contains 1 integration scenario. The report incorrectly says all 5 scenarios are rollup unit scenarios that landed in c1, misrepresenting the staged c2 change and slot boundary.
+3. **major** — **Human Summary / slot status**; context-pack Ledger state says c1 is recorded but c2 has no slot or report record, while the staged final slot accompanies this report. Claiming implementation across both completed commit slots is inaccurate.
+4. **major** — **What Changed, “Rollup computation (c1, recorded)”**; context-pack Branch / slot state records c1 as `2b8ef11` and verifies `git merge-base --is-ancestor 2b8ef11 HEAD`. The report cites `2b8ef1e` and instead tests `9d40c6e` as an ancestor of that c1 SHA, so its SHA and ancestry evidence do not match the authoritative record.
+5. **major** — **Verification, full scenario suite**; context-pack Verification evidence identifies the run as `0007-full-bats-91cd`, not `0007-full-bats-91dc`. The report’s evidence citation is unresolvable against the complete evidence table.

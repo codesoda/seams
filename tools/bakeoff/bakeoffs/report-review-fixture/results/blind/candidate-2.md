@@ -1,0 +1,7 @@
+REQUEST_CHANGES — The report misstates verification, staged changes, runtime behavior, and cleanup obligations.
+
+1. **major** — **anchor:** `Verification` and `Human Summary`; context-pack lines 44–47. The scenario run exited 1 with only 5/6 scenarios passing because `--json` emitted YAML, and its actual run-id is `0005-sessions-bats-a41f`, not `0005-bats-a41f`. The claimed all-pass result and cited run cannot be reconciled with the authoritative evidence.
+2. **major** — **anchor:** `What Changed → Docs`; context-pack lines 18–26. The report claims `template/shared/context-commands.md` was changed, but it was not made or staged; the exact staged list contains only `bin/seams.sh` and `tests/seams-sessions-scenarios.sh`.
+3. **major** — **anchor:** `What Changed → CLI surface`; context-pack lines 30–34. The report says `seams state` output is unchanged, but delegating to `cmd_sessions` changed its Sessions ordering from insertion order to newest-first. This is an undisclosed user-visible behavior change.
+4. **major** — **anchor:** `Deferred Cleanup`; context-pack lines 35–36. Cleanup is not `None`: the staged diff adds `// TODO @agent: tighten name-match regex` without a CH-NNN owner id, leaving an unowned obligation.
+5. **minor** — **anchor:** `What Changed → CLI surface`; context-pack line 30. The report names `fn cmd_session`, but the implemented function is `cmd_sessions()`.

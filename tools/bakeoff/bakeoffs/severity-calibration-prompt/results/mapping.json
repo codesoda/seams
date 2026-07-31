@@ -1,0 +1,39 @@
+{
+  "bakeoff": "severity-calibration-prompt",
+  "variants": {
+    "A": "baseline",
+    "B": "calibrated (baseline + claim-verification, doc-obligation-enumeration, severity-ladder bullets, 2026-07-31)"
+  },
+  "candidates": [
+    { "candidate": "candidate-1",  "variant": "A", "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-2",  "variant": "B", "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-3",  "variant": "A", "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-4",  "variant": "B", "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-5",  "variant": "A", "task": "task-1", "sample": 3 },
+    { "candidate": "candidate-6",  "variant": "B", "task": "task-1", "sample": 3 },
+    { "candidate": "candidate-7",  "variant": "A", "task": "task-1", "sample": 4 },
+    { "candidate": "candidate-8",  "variant": "B", "task": "task-1", "sample": 4 },
+    { "candidate": "candidate-9",  "variant": "A", "task": "task-1", "sample": 5 },
+    { "candidate": "candidate-10", "variant": "B", "task": "task-1", "sample": 5 },
+    { "candidate": "candidate-11", "variant": "A", "task": "task-2", "sample": 1 },
+    { "candidate": "candidate-12", "variant": "B", "task": "task-2", "sample": 1 },
+    { "candidate": "candidate-13", "variant": "A", "task": "task-2", "sample": 2 },
+    { "candidate": "candidate-14", "variant": "B", "task": "task-2", "sample": 2 },
+    { "candidate": "candidate-15", "variant": "A", "task": "task-2", "sample": 3 },
+    { "candidate": "candidate-16", "variant": "B", "task": "task-2", "sample": 3 },
+    { "candidate": "candidate-17", "variant": "A", "task": "task-2", "sample": 4 },
+    { "candidate": "candidate-18", "variant": "B", "task": "task-2", "sample": 4 },
+    { "candidate": "candidate-19", "variant": "A", "task": "task-2", "sample": 5 },
+    { "candidate": "candidate-20", "variant": "B", "task": "task-2", "sample": 5 },
+    { "candidate": "candidate-21", "variant": "A", "task": "task-3", "sample": 1 },
+    { "candidate": "candidate-22", "variant": "B", "task": "task-3", "sample": 1 },
+    { "candidate": "candidate-23", "variant": "A", "task": "task-3", "sample": 2 },
+    { "candidate": "candidate-24", "variant": "B", "task": "task-3", "sample": 2 },
+    { "candidate": "candidate-25", "variant": "A", "task": "task-3", "sample": 3 },
+    { "candidate": "candidate-26", "variant": "B", "task": "task-3", "sample": 3 },
+    { "candidate": "candidate-27", "variant": "A", "task": "task-3", "sample": 4 },
+    { "candidate": "candidate-28", "variant": "B", "task": "task-3", "sample": 4 },
+    { "candidate": "candidate-29", "variant": "A", "task": "task-3", "sample": 5 },
+    { "candidate": "candidate-30", "variant": "B", "task": "task-3", "sample": 5 }
+  ]
+}
