@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-07-31
+## [0.4.0] - 2026-07-31
 
-Everything accumulated since 0.1.0 — spike-first burn-up, URL-first entry,
-commit slots, the records ledger consolidation — plus lifecycle hooks and
-reviewer hardening.
+Everything accumulated since the 0.3 cut — plus the 0.1.x backlog below that
+never made it into a changelog section: spike-first burn-up, URL-first entry,
+commit slots, the records ledger consolidation, lifecycle hooks, and reviewer
+hardening. (0.2 and 0.3 were tagged without changelog sections; their content
+is folded in here.)
 
 ### Added
 - **Lifecycle hooks (`.seams/hooks.toml`).** `[[hook]]` entries bind shell
@@ -202,6 +204,6 @@ subagents (Claude + Codex), driven by one coordinator.
 - Legacy shims `setup.sh` and `bin/promptly.sh` (render now lives in
   `seams render`).
 
-[Unreleased]: https://github.com/codesoda/seams/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/codesoda/seams/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/codesoda/seams/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/codesoda/seams/compare/0.3...v0.4.0
 [0.1.0]: https://github.com/codesoda/seams/releases/tag/v0.1.0
