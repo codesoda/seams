@@ -7,7 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-07-31
+
+Everything accumulated since 0.1.0 — spike-first burn-up, URL-first entry,
+commit slots, the records ledger consolidation — plus lifecycle hooks and
+reviewer hardening.
+
 ### Added
+- **Lifecycle hooks (`.seams/hooks.toml`).** `[[hook]]` entries bind shell
+  command lists to deterministic workflow events: `setup_start` /
+  `setup_complete` (around `seams setup`), `session_start` (every coordinator
+  launch), `seam_start` (seam plan recorded approved — implementation begins),
+  `seam_end` (handoff complete or seam superseded), `pre_verify` (before each
+  `seams verify` capture), and `session_done` (`seams set done true`). Events
+  anchor to CLI touchpoints (records ledger, verify, setup), so they fire
+  without relying on agent prompts; idempotent re-records don't re-fire.
+  Commands run in order from the worktree root with `SEAMS_EVENT/ROOT/ISSUE/
+  SEAM_ID/ARTIFACT/STAGE` env. Hook **stdout is injected** into the firing
+  seams command's output (capped at 30 lines/command; trim with `| tail -1`,
+  silence with `>/dev/null`); `session_start` output is spliced into the
+  coordinator kickoff; stderr is never injected. Each fire writes a full
+  transcript to `.seams/hooks/{datetime}-{event}.log`, mirrored into the
+  aggregate `.seams/hooks.log`. Per entry: `on_fail = "warn"` (default: log,
+  continue, inject a one-line failure notice) or `"fail"` (abort the calling
+  command); best-effort `timeout` seconds. Setup provisions the file: a
+  `hooks.toml` in the project config dir takes precedence (linked); otherwise
+  the fully commented `template/hooks.toml` example is copied — hooks are
+  strictly opt-in.
+- Reviewer prompt hardening (master-plan, seam-plan, seam-report reviewers):
+  explicit **claim verification** (code claims must be checked against the
+  repo; a false or unanchored claim is a finding), **documentation-obligation**
+  enumeration, and **severity calibration** guidance (no inflating
+  presentation/style issues to blockers). Seam-report reviewer moved to
+  `gpt-5.6-luna` at `xhigh` thinking.
+- Bakeoff tooling: rubric-scored model bakeoffs under `tools/bakeoff/`
+  (plan-review and scout-artifact rubrics, recorded runs, workflow updates).
 - **Spike-first burn-up mode.** `workflow = "spike-first"` in `seams.toml`
   turns an unapproved master plan into a workable draft (`phase: plan_draft`):
   report-only **research seams** (`seam_kind: research`, `started` →
@@ -168,5 +202,6 @@ subagents (Claude + Codex), driven by one coordinator.
 - Legacy shims `setup.sh` and `bin/promptly.sh` (render now lives in
   `seams render`).
 
-[Unreleased]: https://github.com/codesoda/seams/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/codesoda/seams/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/codesoda/seams/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/codesoda/seams/releases/tag/v0.1.0

@@ -42,6 +42,7 @@ template/config/_routing.md
 template/config/_routing.toml
 template/config/_tiers.md
 template/config/_verification.md
+template/hooks.toml
 template/pi/agents/coordinator.md
 template/pi/agents/master-plan-reviewer.md
 template/pi/agents/master-planner.md

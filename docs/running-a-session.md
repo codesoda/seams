@@ -22,6 +22,30 @@ On a fresh setup from a main checkout, `seams setup` offers to create an isolate
 
 If the consumer repo provides `<config dir>/setup-hook.sh`, setup runs it **last** (with `SEAMS_*` env) for project-specific provisioning — e.g. a database and a pre-warmed build. A hook failure fails setup.
 
+## Lifecycle Hooks (`.seams/hooks.toml`)
+
+Beyond the one-shot setup hook, `.seams/hooks.toml` binds **lists of shell commands** to lifecycle events. Setup provisions it: a `hooks.toml` in your project config dir takes precedence (linked, so the committed file stays source of truth); otherwise the template's fully commented example file is copied — hooks are strictly opt-in. Events are anchored to deterministic CLI touchpoints (the records ledger, `seams verify`, setup, session start), so they fire even if an agent never thinks about them:
+
+| Event | Fires |
+|---|---|
+| `setup_start` / `setup_complete` | around `seams setup` |
+| `session_start` | every coordinator launch |
+| `seam_start` | a seam plan is recorded approved (implementation begins) |
+| `seam_end` | handoff complete, or the seam superseded |
+| `pre_verify` | before each `seams verify` capture runs its command |
+| `session_done` | `seams set done true` succeeds |
+
+```toml
+[[hook]]
+event   = "seam_start"
+run     = ["~/projects/clean.sh"]   # e.g. keep the target dir lean per seam
+on_fail = "warn"                    # warn (default: log + continue) | fail
+```
+
+Commands run in order from the repo/worktree root with `SEAMS_EVENT`, `SEAMS_ROOT`, `SEAMS_ISSUE`, and (for seam-scoped events) `SEAMS_SEAM_ID`/`SEAMS_ARTIFACT`/`SEAMS_STAGE`. Idempotent re-records don't re-fire hooks.
+
+**Output contract:** a hook's stdout is injected into the output of the seams command that fired it — so hooks can talk back to the process (a `pre_verify` hook printing "only 3GB free — prefer incremental builds" lands in the verifier's context; `session_start` output is spliced into the coordinator's kickoff). Silence or trim noisy commands by piping (`… >/dev/null`, `… | tail -1`); injection is capped at the last 30 lines per command. Stderr is never injected. A failing `on_fail = "warn"` hook injects a one-line notice so the process sees it rather than it dying silently in a log. Each fire writes its full transcript (commands, stdout, stderr, exit codes) to `.seams/hooks/{datetime}-{event}.log`, mirrored into the chronological aggregate `.seams/hooks.log`.
+
 ## Starting a Session
 
 ```bash

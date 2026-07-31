@@ -388,6 +388,23 @@ Environment:
   SEAMS_NO_RUN=1        Intake stops after provisioning instead of starting the
                         coordinator (for scripts and tests)
 
+Lifecycle hooks (.seams/hooks.toml):
+  Optional [[hook]] entries bind shell-command lists to lifecycle events:
+    setup_start, setup_complete   around 'seams setup'
+    session_start                 every coordinator launch
+    seam_start                    a seam plan is approved (implementation begins)
+    seam_end                      handoff complete, or the seam superseded
+    pre_verify                    before each 'seams verify' capture
+    session_done                  'seams set done true' succeeds
+  Setup provisions the file: a hooks.toml in the project config dir takes
+  precedence (linked); otherwise the commented template is copied. Commands
+  run from the repo root with SEAMS_* env. Hook STDOUT is injected into the
+  firing seams command's output (capped at 30 lines/command; silence or trim
+  with '>/dev/null' or '| tail -1'); STDERR is never injected. Each fire's
+  full transcript: .seams/hooks/{datetime}-{event}.log, mirrored into the
+  aggregate .seams/hooks.log.
+  Per entry: on_fail = "warn" (default) | "fail", timeout = <seconds>.
+
 Install model:
   ./install.sh has two modes (auto-detected):
     - from a cloned repo: ~/.seams/{bin/seams.sh,template,install.sh} are
@@ -424,6 +441,94 @@ confirm() {
 
 project_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd -P
+}
+
+# ── Lifecycle hooks (.seams/hooks.toml) ──────────────────────────────────────
+# run_hooks <event> <root> [seam_id] [artifact_rel] [stage]
+# Reads [[hook]] entries whose .event matches and runs each entry's `run`
+# command list in order, from <root>, with SEAMS_* env.
+#
+# Output contract: STDOUT is the feedback channel — it is collected into
+# HOOKS_FEEDBACK and injected into the output of the seams command that fired
+# the event (so a hook can influence the process, e.g. "3GB free — prefer
+# incremental builds"). A hook silences or trims itself by piping
+# (`... >/dev/null`, `... | tail -1`). STDERR goes only to the logs, so noisy
+# tools can't pollute agent context by accident. Injection is capped at the
+# last 30 lines per command. A warn-level failure injects a one-line notice so
+# the process learns about it instead of it dying silently in a log.
+#
+# Logging: each fire writes a full transcript (headers, stdout, stderr, exit
+# codes) to .seams/hooks/{datetime}-{event}.log, which is then appended to the
+# chronological aggregate .seams/hooks.log.
+#
+# Failure policy per entry: on_fail = "warn" (default: log and continue) or
+# "fail" (abort the calling seams command). timeout <secs> is best-effort
+# (needs a `timeout` binary). Missing file or no matching entries is a silent
+# no-op, so every fire site is safe to hard-code. SEAMS_HOOKS_FILE overrides
+# the file location (tests). Callers surface HOOKS_FEEDBACK via
+# emit_hooks_feedback (or splice it, e.g. into the coordinator kickoff).
+HOOKS_FEEDBACK=""
+run_hooks() {
+  local event="$1" root="$2" seam_id="${3:-}" artifact="${4:-}" stage="${5:-}"
+  local hf="${SEAMS_HOOKS_FILE:-$root/.seams/hooks.toml}"
+  HOOKS_FEEDBACK=""
+  [[ -f "$hf" ]] || return 0
+  local matches n i cn j c on_fail tmo rc ts issue out_tmp out_lines
+  matches="$(EV="$event" yq -p toml -o json -I0 '[.hook // [] | .[] | select(.event == strenv(EV))]' "$hf" 2>/dev/null || printf '[]')"
+  n="$(printf '%s' "$matches" | yq -p json -oy -r 'length' 2>/dev/null || printf 0)"
+  [[ "$n" =~ ^[0-9]+$ && "$n" -gt 0 ]] || return 0
+  local logf runlog runlog_rel
+  logf="$root/.seams/hooks.log"; mkdir -p "$root/.seams/hooks"
+  runlog="$root/.seams/hooks/$(date -u +%Y%m%dT%H%M%SZ)-${event}.log"
+  runlog_rel="${runlog#"$root"/}"
+  issue="$(seams_issue "$root")"
+  for ((i=0; i<n; i++)); do
+    on_fail="$(printf '%s' "$matches" | yq -p json -oy -r ".[$i].on_fail // \"warn\"")"
+    case "$on_fail" in warn|fail) ;; *) log "WARNING: hook[$i] for $event has invalid on_fail '$on_fail'; treating as warn"; on_fail=warn ;; esac
+    tmo="$(printf '%s' "$matches" | yq -p json -oy -r ".[$i].timeout // \"\"")"
+    cn="$(printf '%s' "$matches" | yq -p json -oy -r ".[$i].run // [] | length")"
+    for ((j=0; j<cn; j++)); do
+      c="$(printf '%s' "$matches" | yq -p json -oy -r ".[$i].run[$j] // \"\"")"
+      [[ -n "$c" ]] || continue
+      ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      printf -- '── %s %s: %s\n' "$ts" "$event" "$c" >> "$runlog"
+      local -a runner=(bash -c "$c")
+      [[ "$tmo" =~ ^[0-9]+$ && "$tmo" -gt 0 ]] && command -v timeout >/dev/null 2>&1 && runner=(timeout "$tmo" bash -c "$c")
+      out_tmp="$(mktemp "${TMPDIR:-/tmp}/seams-hook.XXXXXX")" || die "failed to create hook capture buffer"
+      if ( cd "$root" && SEAMS_EVENT="$event" SEAMS_ROOT="$root" SEAMS_ISSUE="$issue" \
+             SEAMS_SEAM_ID="$seam_id" SEAMS_ARTIFACT="$artifact" SEAMS_STAGE="$stage" \
+             "${runner[@]}" ) >"$out_tmp" 2>>"$runlog"; then rc=0; else rc=$?; fi
+      cat "$out_tmp" >> "$runlog"
+      printf -- '── exit %d\n' "$rc" >> "$runlog"
+      if [[ -s "$out_tmp" ]]; then
+        out_lines="$(wc -l <"$out_tmp" | tr -d ' ')"
+        HOOKS_FEEDBACK+="${HOOKS_FEEDBACK:+$'\n'}── hook ($event): $c"$'\n'
+        if [[ "$out_lines" -gt 30 ]]; then
+          HOOKS_FEEDBACK+="[showing last 30 of $out_lines lines — full output: $runlog_rel]"$'\n'
+        fi
+        HOOKS_FEEDBACK+="$(tail -n 30 "$out_tmp")"
+      fi
+      rm -f "$out_tmp"
+      if [[ "$rc" != 0 ]]; then
+        if [[ "$on_fail" == "fail" ]]; then
+          cat "$runlog" >> "$logf"
+          die "hook failed (event=$event, exit $rc, on_fail=fail): $c — see $runlog_rel"
+        fi
+        log "WARNING: hook failed (event=$event, exit $rc): $c — see $runlog_rel"
+        HOOKS_FEEDBACK+="${HOOKS_FEEDBACK:+$'\n'}── hook ($event) FAILED (exit $rc): $c — full output: $runlog_rel"
+      fi
+    done
+  done
+  # Mirror the per-fire transcript into the chronological aggregate.
+  [[ -f "$runlog" ]] && cat "$runlog" >> "$logf"
+  return 0
+}
+
+# Print collected hook feedback into the calling command's stdout (no-op when
+# the fired hooks produced nothing).
+emit_hooks_feedback() {
+  [[ -n "${HOOKS_FEEDBACK:-}" ]] && printf '%s\n' "$HOOKS_FEEDBACK"
+  return 0
 }
 
 setup() (
@@ -598,9 +703,27 @@ setup_config() {
     for f in "$CONFIG_DIR"/*.md "$CONFIG_DIR"/*.toml; do
       [[ -e "$f" ]] || continue
       base="$(basename "$f")"
+      [[ "$base" == "hooks.toml" ]] && continue   # provisioned to .seams/hooks.toml by setup_hooks
       [[ -f "$TEMPLATE/config/$base" ]] && continue
       link_config_file "$f" "$SEAMS_DIR/config/$base" "config/$base"
     done
+  fi
+}
+
+# Provision .seams/hooks.toml (lifecycle hooks). Precedence: a hooks.toml in
+# the project config dir wins and is symlinked (the committed file stays the
+# source of truth, like other config); otherwise the template's fully
+# commented example file is COPIED as a real, editable local file. An existing
+# local file is never clobbered.
+setup_hooks() {
+  local link="$SEAMS_DIR/hooks.toml"
+  if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/hooks.toml" ]]; then
+    link_config_file "$CONFIG_DIR/hooks.toml" "$link" "hooks.toml"
+  elif [[ -e "$link" || -L "$link" ]]; then
+    log "hooks.toml exists; leaving as-is"
+  elif [[ -f "$TEMPLATE/hooks.toml" ]]; then
+    cp "$TEMPLATE/hooks.toml" "$link"
+    log "copied hooks.toml template (all hooks commented out — edit .seams/hooks.toml to enable)"
   fi
 }
 
@@ -828,6 +951,9 @@ git_local_ignore "/.seams/"
 # project README and the overridable config files are linked here.
 link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
 setup_config
+setup_hooks
+run_hooks setup_start "$ROOT"
+emit_hooks_feedback
 setup_pi_agents
 setup_pi_extension
 
@@ -857,6 +983,9 @@ if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
       || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
   log "project setup hook complete"
 fi
+
+run_hooks setup_complete "$ROOT"
+emit_hooks_feedback
 
 wf="master-plan-first"; [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]] && wf="existing-plan"
 if [[ "$CREATED_WORKTREE" == 1 ]]; then
@@ -2389,6 +2518,17 @@ cmd_record() {
   if [[ -n "$details" ]]; then
     printf 'feedback: %d chars recorded (surfaced by seams state / seams info %s)\n' "${#details}" "${rel##*/}"
   fi
+  # Lifecycle hooks, anchored to the durable ledger transitions so they fire
+  # deterministically (idempotent no-op re-records above return early and do
+  # NOT re-fire). seam_start: a seam plan approval means implementation is
+  # about to begin. seam_end: the handoff completed or the seam was superseded.
+  local hook_seam; hook_seam="$(fm_get "$file" '.seam_id')"
+  if [[ "$ART_KIND" == "seam_plan" && "$rtype" == "plan_review" && ( "$outcome" == "approved" || "$outcome" == "approved_with_notes" ) ]]; then
+    run_hooks seam_start "$root" "$hook_seam" "$rel" "$STAGE"
+  elif [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] || [[ "$rtype" == "supersede" ]]; then
+    run_hooks seam_end "$root" "$hook_seam" "$rel" "$STAGE"
+  fi
+  emit_hooks_feedback
   return 0
 }
 
@@ -2656,6 +2796,9 @@ cmd_verify() {
   # Capture the pure transcript to a temp file first so line counts are honest
   # (the on-disk evidence file adds a provenance header). Redirect, not pipe, so
   # $? is the command's real exit code.
+  run_hooks pre_verify "$root" "$seam"
+  emit_hooks_feedback
+
   local start end code dur tmp_out out_lines
   tmp_out="$(mktemp "${TMPDIR:-/tmp}/seams-verify.XXXXXX")" || die "failed to create capture buffer"
   start="$(date +%s)"
@@ -4249,7 +4392,11 @@ cmd_set() {
       yq -p toml -o toml -i ".seams.done = $b" "$cf"; log "done = $b"
       # Session wrap-up: one full usage sweep so the reflection corpus is
       # complete even if incremental collects were missed along the way.
-      if [[ "$b" == "true" ]]; then ( usage_collect "$root" 1 1 ) 2>/dev/null || true; fi ;;
+      if [[ "$b" == "true" ]]; then
+        ( usage_collect "$root" 1 1 ) 2>/dev/null || true
+        run_hooks session_done "$root"
+        emit_hooks_feedback
+      fi ;;
     issue)
       [[ -n "$val" ]] || die "usage: seams set issue <value>"
       [[ "$val" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$val" != "." && "$val" != ".." ]] || die "issue must be one safe path component"
@@ -4606,6 +4753,8 @@ run_coordinator() {
   [[ -f "$prompt_file" ]] || die "coordinator agent not found at $prompt_file; run 'seams setup' first"
   command -v pi >/dev/null 2>&1 || die "pi not found in PATH. Install Pi first from https://pi.dev, then re-run 'seams'."
 
+  run_hooks session_start "$root"
+
   # Split YAML front matter from the body (front matter = lines between the
   # first two '---' markers).
   fm="$(awk 'NR==1&&/^---[[:space:]]*$/{f=1;next} f&&/^---[[:space:]]*$/{exit} f{print}' "$prompt_file")"
@@ -4632,6 +4781,10 @@ ${kstate:-(unavailable)}
 
 \$ seams progress
 ${kprogress:-(unavailable)}"
+
+  # session_start hook feedback goes into the kickoff — the coordinator reads
+  # it directly (printing to the terminal here would reach only the human).
+  [[ -n "${HOOKS_FEEDBACK:-}" ]] && kickoff+=$'\n\n'"Session-start hook output:"$'\n'"$HOOKS_FEEDBACK"
 
   # Session hints (seams.toml hints[]): injected at every coordinator start,
   # in array order — later hints appear lower and take precedence.

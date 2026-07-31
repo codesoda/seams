@@ -1,0 +1,89 @@
+# SEAMS lifecycle hooks — .seams/hooks.toml
+#
+# Each [[hook]] entry binds a list of shell commands to one lifecycle event.
+# Commands run in order, from the repo/worktree root, with SEAMS_* env vars:
+#   SEAMS_EVENT     the event name
+#   SEAMS_ROOT      the repo/worktree root
+#   SEAMS_ISSUE     the session issue key (when configured)
+#   SEAMS_SEAM_ID   the seam id (seam-scoped events only)
+#   SEAMS_ARTIFACT  the artifact path (record-driven events only)
+#   SEAMS_STAGE     the artifact stage after the record (record-driven events only)
+# Output contract: a hook's STDOUT is injected into the output of the seams
+# command that fired the event — this is how a hook talks to the process (e.g.
+# "only 3GB free — prefer incremental builds" reaches the agent). Silence or
+# trim a noisy command by piping: `... >/dev/null`, `... | tail -1`. Injection
+# is capped at the last 30 lines per command. STDERR is never injected. A
+# failing on_fail="warn" hook injects a one-line notice so the process sees it.
+#
+# Logging: each fire writes its full transcript (commands, stdout, stderr,
+# exit codes) to .seams/hooks/{datetime}-{event}.log, and the same content is
+# appended to the chronological aggregate .seams/hooks.log.
+#
+# Fields per entry:
+#   event   = one of the events documented below            (required)
+#   run     = list of shell commands, executed in order     (required)
+#   on_fail = "warn" (default: log and continue) or "fail" (abort the seams
+#             command that fired the hook)
+#   timeout = seconds per command; best-effort — applied only when a `timeout`
+#             binary is on PATH
+#
+# Provenance: `seams setup` copies this template to .seams/hooks.toml unless
+# your project config dir (e.g. docs/seams_config/) provides its own
+# hooks.toml, which takes precedence and is linked instead. An existing local
+# file is never clobbered. All examples below are commented out — hooks are
+# strictly opt-in.
+
+## setup_start — fires early in `seams setup`, right after the worktree and
+## config are resolved but before agents/extension provisioning. On a first
+## setup it can only fire from a config-dir hooks.toml (this file doesn't
+## exist locally yet); on re-runs the local file fires too.
+# [[hook]]
+# event = "setup_start"
+# run   = ["df -h ."]
+
+## setup_complete — fires at the very end of `seams setup`, after the
+## project setup-hook.sh (if any) has succeeded. Good for build warmup
+## checks or reclaiming disk before the session starts.
+# [[hook]]
+# event = "setup_complete"
+# run   = ["~/projects/clean.sh | tail -1", "df -h . | tail -1"]
+
+## session_start — fires on every coordinator launch (`seams`, `seams run`,
+## or URL/question intake), just before the Pi session boots.
+# [[hook]]
+# event = "session_start"
+# run   = ["echo session starting >> /tmp/seams-sessions.log"]
+
+## seam_start — fires when a seam plan is approved (plan_review recorded as
+## approved / approved_with_notes), i.e. implementation of that seam is about
+## to begin. SEAMS_SEAM_ID and SEAMS_ARTIFACT identify the seam and its plan.
+##
+## Scope: commands run with cwd = the session worktree root, so a cwd-scoped
+## cleaner touches ONLY this worktree. To widen the scope, re-anchor
+## explicitly, e.g. "cd ~/projects && ./clean.sh" cleans all projects.
+# [[hook]]
+# event   = "seam_start"
+# run     = ["~/projects/clean.sh | tail -1"]          # worktree only (cwd-scoped);
+# # run   = ["cd ~/projects && ./clean.sh | tail -1"]  # all projects
+# on_fail = "warn"   # | tail -1 injects just the summary line into seams output
+
+## seam_end — fires when a seam is finished: its handoff completes (PR live
+## and bound to the seam commit) or the seam is superseded.
+# [[hook]]
+# event = "seam_end"
+# run   = ["git -C \"$SEAMS_ROOT\" gc --auto"]
+
+## pre_verify — fires before every `seams verify` capture runs its command.
+## Verification builds are the usual disk-eater, so a cleanup here keeps the
+## target directory lean exactly when it matters. Anything printed here lands
+## in the verifier's context ahead of the verify summary.
+# [[hook]]
+# event   = "pre_verify"
+# run     = ["~/projects/clean.sh >/dev/null", "df -h . | tail -1"]
+# timeout = 120
+
+## session_done — fires when `seams set done true` succeeds (all
+## non-superseded seams complete). Final teardown/cleanup point.
+# [[hook]]
+# event = "session_done"
+# run   = ["~/projects/clean.sh | tail -1", "df -h . | tail -1"]
