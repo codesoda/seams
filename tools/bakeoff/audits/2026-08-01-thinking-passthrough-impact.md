@@ -171,6 +171,9 @@ three-judge load and must be restated by the executing session.
    >=5/cell, exact effort dry passes and same panel; **$25–45**, only after
    items 1–2. This is the minimum rerun for any Luna-vs-Sol effort-specific
    replacement claim.
+7. **Report-review fixture at exact effort** — three frozen report fixtures,
+   >=5/cell, same panel; **$12–25**. This is separate from plan review because
+   the prior report-review decision was made on the actual report job.
 
 The omission-nudge experiment should remain queued after the report-review
 rerun; it is a prompt A/B, not a reason to spend before its Luna effort
@@ -197,7 +200,8 @@ max effort gate passes.
 
 - `tools/bakeoff/audits/2026-08-01-thinking-passthrough-impact.md`
 - `tools/bakeoff/BAKEOFFS.md`
-- dated rerun work orders under `tools/bakeoff/tasks/`
+- dated rerun work orders under `tools/bakeoff/tasks/`, including
+  `2026-08-01-rerun-report-review-effort-model.md`
 - dated correction notes appended to affected task/report bookkeeping
 
 No files under `/Users/chrisraethke/projects/pi-dynamic-workflows` were

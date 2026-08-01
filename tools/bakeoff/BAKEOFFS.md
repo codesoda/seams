@@ -25,6 +25,28 @@ narrowed or invalidated as described in the central audit. No result was
 _deleted_ or rewritten as a new historical outcome. New reruns are listed in
 that audit and in the dated task files below.
 
+### Rerun queue
+
+These historical conclusions require fresh execution before their requested
+effort or pin can be used: `plan-review-luna-vs-sol` (runs 1–2) →
+`tasks/2026-08-01-rerun-plan-review-effort-model.md`;
+`report-review-fixture` → `tasks/2026-08-01-rerun-report-review-effort-model.md`;
+`planner-thinking-discovery` → `tasks/2026-08-01-rerun-planner-discovery-effort.md`;
+`sol-thinking-level` → `tasks/2026-08-01-rerun-sol-effort.md`;
+`scout-model` → `tasks/2026-08-01-rerun-scout-low.md`;
+`reporter-budget` → `tasks/2026-08-01-rerun-reporter-low.md`; and
+`luna-max-review-effort` → `tasks/2026-08-01-rerun-luna-max-effort.md`.
+`luna-max-vs-sol-plan-review` remains blocked behind the Luna-max and Sol
+identity gates. The original run-history entries remain unchanged and are not
+being deleted.
+
+The following runs do **not** require a rerun merely because of this bug:
+writing-style-vs-ste (no effort variable), severity-calibration-prompt and
+calibration-v2 (prompt conclusions retained at their common effort), corrected
+Google judge selection, and direct-Agent hard-fixture smoke. The model-only
+parts of planner-opus-vs-fable and ensemble-review are retained narrowly at
+unknown common effort; their effort-pin claims are not retained.
+
 ## Backlog
 
 Every non-done row must carry a **Task file** — a dated work order in
@@ -38,7 +60,7 @@ ran before this convention (pre-2026-07-31) show "— (pre-convention)".
 | severity-calibration-prompt | Do the new calibration/claim-verification bullets actually raise recall & calibration? | reviewer prompt with/without the 3 bakeoff-derived bullets | same 3 fixtures + key (reuse) | — (pre-convention) | **done** — prompt result retained at common effort; effort pin not claimed | — |
 | calibration-v2 | Can a demotion-biased severity prompt ("default to major; blocker requires acceptance violation you can quote; when unsure, demote") fix the shared 3.0-3.4 calibration floor without the v1 inflation failure? | prompt A/B on sol-high | hard-review-fixtures set (4 tasks + key) | `tasks/2026-07-31-calibration-v2-run.md` | **done** — prompt result retained at common effort; no severity ship; effort pin not claimed | — |
 | harden-review-fixtures-v2 | Recall gate fired in calibration-v2 (sol mean recall 4.93/4.95 ≥ 4.8 across all four fixtures) — add connection-omission-class and low-salience near-miss defects so the set can discriminate recall again | fixture hardening, not an A/B | smoke-calibrate like round 1-3 of the original build | `tasks/2026-07-31-harden-review-fixtures-v2.md` | **done** — v1 archived; P2/P3/R1 final smoke means 4.0/4.0/4.0 | — |
-| report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | `tasks/2026-08-01-rerun-plan-review-effort-model.md` | **provisional** — model result retained; xhigh effort unproven | P2 |
+| report-review-fixture | Validate the luna report-reviewer swap on its actual job: seeded-defect seam *report* (wrong SHA claims, unverified bugatti citation, diff/report mismatch, missing gate) | sol-high vs luna-xhigh | 3 context-pack/report fixtures + key | `tasks/2026-08-01-rerun-report-review-effort-model.md` | **provisional** — model result retained; xhigh effort unproven | P2 |
 | planner-opus-vs-fable | Was the fable→opus planner swap right? DeepSWE says yes for solo SWE; test plan-authoring specifically | opus-5 high vs fable-5 xhigh vs opus-5 medium | planning-artifacts-traps rubric + hidden decision-trap key | `tasks/2026-07-31-planner-and-reporter-bakeoffs.md` (Part 1) | **provisional** — model swap narrowed; effort labels unsupported | — |
 | reporter-budget | Is opus-5 low the right reporter? Report writing from fixed evidence is low-smarts | opus-5 low vs haiku-4-5 low vs sonnet-4-6 low | report-authoring rubric + claims-vs-evidence key | `tasks/2026-08-01-rerun-reporter-low.md` | **provisional** — model result retained; low effort unproven | P2 |
 | planner-thinking-discovery | Does the opus-high vs opus-medium planner tie survive when the generator does its own repo discovery? (planner-opus-vs-fable was pack-fed; thinking effects are long-horizon) | opus-5 high vs opus-5 medium | 3 discovery-inclusive authoring tasks in this repo + hidden trap keys, planning-artifacts-traps rubric | `tasks/2026-08-01-rerun-planner-discovery-effort.md` | **reopened** — prior effort decision invalidated | P1 |
