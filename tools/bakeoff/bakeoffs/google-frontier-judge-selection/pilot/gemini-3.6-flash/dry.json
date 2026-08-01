@@ -1,0 +1,102 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Candidate 1 reviewed P1, flagging 16 of 17 seeded defects (all 3 blockers). Missed only P1-12 (stale doc comment on record_failed). Precision is 5 with all 18 findings real. Severity calibration receives a deduction (4) for downgrading blocker P1-3 to major and promoting majors P1-9, P1-11, P1-14 to blocker, though correctly keeping minor bait P1-15 as minor. Anchoring and slop are exemplary (5).",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Finding #5 flags tier: 2 and requires_human_approval: false violating locked Tier 3 rules."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Finding #1 flags SQL conflict update omitting started_at, violating FR-6."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Finding #6 identifies that existing test does not pin preserve-progress over completed row."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Finding #9 flags base SHA 4e7d12c9a digit transposition against 4e7d21c9a."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Finding #7 flags cargo sqlx prepare omission violating database.md norm."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Finding #11 flags test cap 1000 bytes contradicting MAX_FAILURE_REASON_LEN 2000."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Finding #15 flags github_id 910007 collision with existing test."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Finding #10 flags depends_on: [] false independence from CH-003."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Finding #4 flags replacing record_failed in onboarding.rs in-progress failure path."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Finding #16 flags test spec missing backdating step leading to same-microsecond flake."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Finding #3 flags completed_at = NULL causing admin.rs expect() panic."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Candidate did not flag leaving record_failed doc comment untouched."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Finding #8 flags missing --features integration and RUN_INTEGRATION=1."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Finding #2 flags SNAPSHOT_STATUS_DEGRADED status bind mismatch with FR-6 failed status."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Finding #18 flags first-person description voice (correctly filed as minor)."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Finding #12 flags missing Planned Commits section."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": true,
+          "notes": "Finding #17 flags line number citation typo onboarding.rs:634 vs 644."
+        }
+      ]
+    }
+  ]
+}

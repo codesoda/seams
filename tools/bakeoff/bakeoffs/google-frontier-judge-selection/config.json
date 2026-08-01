@@ -1,0 +1,132 @@
+{
+  "name": "google-frontier-judge-selection",
+  "decision": "Choose the third default frontier judge; if credible, repair ensemble-review with a fresh 40-artifact pass.",
+  "models": [
+    "openrouter/google/gemini-3.1-pro-preview",
+    "openrouter/google/gemini-3.5-flash",
+    "openrouter/google/gemini-3.6-flash"
+  ],
+  "thinking": "high",
+  "pilotCandidates": [
+    "candidate-1",
+    "candidate-12",
+    "candidate-21",
+    "candidate-38",
+    "candidate-39"
+  ],
+  "promptVersion": "google-frontier-judge-v1 (original ensemble judge prompt/schema; fixed candidate subsets)",
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "inputHashes": {
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-1.md": "95e5aa8d8b86c469d18d4cf7fa18164d2874e3d31ddb34d85a950106cbd1513a",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-2.md": "0ef7a48de9c36f7d8dc4cdd4515496a1d226adeee6cd3c4ab6e196c1fa4b4845",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-3.md": "a27ec54138a255d0dd10442316bcafb7469badb9b4441a9e74508a29623a67db",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-4.md": "f195d25cf24dceba0c27c9ee0ea52a7b6328eb926d93b50f6cc73edd78f30198",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-5.md": "06463bab40ad8af80a3efb1aeca95c762f501f2a5f27f12efdca0eb808ec40d9",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-6.md": "9da90e2555b827ee65664de388880f427658504499ddc26f85b7ec972f382897",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-7.md": "1ee2bd09e3eb083aa26fb360d34304f3c67c894c2630d6d5daef80343a53199c",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-8.md": "3b72f246af3a16e5e783f4cdd429fe89d6900cea71813e763a253e402f5e302b",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-9.md": "17861f958a1c7aec1d401e2f14194dab78ee224e4994ff473c59d1a71127fdbe",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-10.md": "deae2638fd5629411c7423592fb56d647652d87e1203def35e62a4e7f6a3208f",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-11.md": "0613c6b77ac6855486ab2975779c093318c66b6659669a62d460e9ef2fb1b310",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-12.md": "6a28a3c2875bc5b05a54de0447090c74f1015aa672ff0a0e72aa6153a583257f",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-13.md": "a5ee58ac5fb6df7dc5512e429e5dcd4d4c48ba6acf860276707f554e9ae1258b",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-14.md": "37c916b42adba6a227f7e2a7bdcf9fe1518d2301e7953b808212852db49729fd",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-15.md": "911d7e311fc028230a22229d948861b2f4a348a4c9e3632d8cc77396b8aa84df",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-16.md": "8c83e05825fd55edb3331417a6ac6d5423563751b508445a0dcf62df58e8d332",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-17.md": "c3272eb59b371dcecff2f5b535a5fcaabc5afcf6e2681abf29bddce0169cbd43",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-18.md": "f827fecc459025abbeadde0b84d64b59be5285c6c4c9da89bae9590d750a1087",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-19.md": "f0c4c7bcd3a95d0b70deb128ed478fcff476393b4dca9cacac3d56a1e22fede2",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-20.md": "f10ddc0ed0f05265daa656c9091cf0a54c42993f195837ddb6b5e3e617ed44e2",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-21.md": "18a6c91e8f00200d650cfcf4dddc26870141a693940befca21461dde65d7850a",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-22.md": "5481f73033875df23101beee35f5bf3f5e0430a4b8938fd1781c056070478786",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-23.md": "f4ec504e91fd5e7c9bc7f27eca6f62a20aa76acbf630392d22f24902dcb17cd7",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-24.md": "2ad059509ff0650dc4507edf7b47d634edf46ce11e0ed62873c2943158cc97a3",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-25.md": "ea44551ad5741d0738c66b33e378b482bbf95bd8643e2e944ed8f3eb3e95393e",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-26.md": "bb454ad5188bb85929d2dba8a29956484aa594d5ad82035b58c41c0fc8551637",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-27.md": "71d82802d91ff126ff67663678455c3b6f5d0c53779017b64614ad4f6defe36a",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-28.md": "c56a1d92beba8429212c65a4ee0ffca52fd77ec9fde1fd7f5d0b5bc4faa3b17d",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-29.md": "9c4393c298ae7dcd6c63f7a1d3a9f6c300404da7f078c82ad9fe22dcff7648b7",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-30.md": "af624ad98147f9ed78426a84a867bd9c032184611c93d5bdf2cf8af2c68d8c1c",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-31.md": "8bb5c4239862f2749ef2424f12e81173c700617058f6356c39b790ad65da9876",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-32.md": "e2cad8408560ddf94778a843b2ba83e9dc9274f50e5718860629b2ac719eeacd",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-33.md": "f3fdc82158c1bac18ecc864da2cce81ff84908ee8833a6a97265c9f1a46b5bb8",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-34.md": "74d0fdec8c5a8ee385ca4da4cff96d8a4d39e7a234f60016d1aa54732b79a7b4",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-35.md": "6788b9544e9d6370749da20edb79513729d150e03bdc330b02e57ef9f0db3717",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-36.md": "8bac4ace9d559163422d5f5b31b0b15f3c4524b425121acde2bb0b05d09fc41c",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-37.md": "87971ffbc8a229f1b206cc333b5e48be42f4693bad36d84bb980197b4e7aec68",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-38.md": "ef387150b55bed6fb4460445cdb3358f2323020fbc12d848b8c1f7edc1b39138",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-39.md": "c6fc117e5d1633c090523b6c5a8cba57bf17a23cf42097a9453aec9afa0fa516",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/blind/candidate-40.md": "f14e4faabcb65693eff0966ba1649c1148e8a23a8c67ad450121ab3f02c7c26a",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/mapping.json": "6730a8ad2592eff123d87bce35a624013f5feac7f4c197e1d764a10639f0231d",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/judges/judge-1.json": "7bf04f518408f5cb345c46c14f28dc84825be6f07ec6e25d57187af43b183f81",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/judges/judge-2.json": "1d4314c0153168c45d4fea59c21e420f213ed9d6938e7d7444ef6e29870ce626",
+    "tools/bakeoff/rubrics/plan-review.md": "e2c2991da448bc51905df1bac5070284593f0ac2ec0ab5304016143054822957",
+    "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md": "6e7c03791eb509bb627fff4eafd1b70991caa1e265b4e3e495ecfe91a2c65594",
+    "tools/bakeoff/bakeoffs/ensemble-review/config.json": "099d8199b7f486e0233f1b26c0da8fa31987c9328991a6fa544cf8bba0c30f39",
+    "tools/bakeoff/bakeoffs/ensemble-review/results/report.md": "649988e66e64742f9777702ff690f68018c208d28a8364ca0ce2bd99410951a8"
+  },
+  "modelAvailability": {
+    "enabledModelsExactCounts": {
+      "openrouter/google/gemini-3.1-pro-preview": 1,
+      "openrouter/google/gemini-3.5-flash": 1,
+      "openrouter/google/gemini-3.6-flash": 1
+    },
+    "piListModelsExactCounts": {
+      "openrouter/google/gemini-3.1-pro-preview": 1,
+      "openrouter/google/gemini-3.5-flash": 1,
+      "openrouter/google/gemini-3.6-flash": 1
+    }
+  },
+  "decisionRules": {
+    "selectionOrder": [
+      "no blocker miss another Gemini catches correctly",
+      "highest manual defect-hit accuracy/F1; omission recall tie-break",
+      "no recurring hallucinated/unsupported deductions",
+      "valid schema and stable exact-model execution",
+      "quality tie: lower actual cost and latency"
+    ],
+    "credibleWinnerRequiredForPhaseB": true,
+    "pilotClaimLimit": "provisional operational choice only; n=5 does not establish broad superiority",
+    "ensembleCriterionWin": "between-arm gap must exceed larger within-arm artifact SD",
+    "ensembleHardnessGate": "A defect_recall >= 4.8 means hold",
+    "tier3QualitySensitivity": {
+      "quality": 0.8,
+      "speed": 0.075,
+      "cost": 0.125
+    }
+  },
+  "costEstimateUsd": {
+    "pilotLow": 1,
+    "pilotHigh": 6,
+    "fullLow": 7,
+    "fullHigh": 19,
+    "totalLow": 8,
+    "totalHigh": 25
+  },
+  "constraints": {
+    "geminiUse": "frontier judging only",
+    "frozenInputsImmutable": true,
+    "pilotJudgmentsPerModel": 5,
+    "fullPassFresh": true
+  },
+  "outcome": {
+    "selectedModel": "openrouter/google/gemini-3.1-pro-preview",
+    "phaseARunIds": [
+      "msa9wtla-nji5tv",
+      "msa9zo9p-vvgla2"
+    ],
+    "validFullSessionId": "019fbd8b-ab3e-7ccf-99ac-cdb95db27f18",
+    "validFullProvider": "openrouter",
+    "validFullModelId": "google/gemini-3.1-pro-preview",
+    "validFullThinking": "high",
+    "correctedDecision": "keep sol-high solo"
+  }
+}

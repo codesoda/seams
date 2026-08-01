@@ -33,5 +33,14 @@
     "belowLow": 7.09681019,
     "belowHigh": 22.09681019
   },
-  "excluded": "Three preflight dry-judge Agent calls and the post-run recovery-analysis Agent are validation/recovery overhead, not workflow experiment legs."
+  "excluded": "Three preflight dry-judge Agent calls and the post-run recovery-analysis Agent are validation/recovery overhead, not workflow experiment legs.",
+  "judge3Correction": {
+    "requested": "google/gemini-3-pro",
+    "actual": "openai-codex/gpt-5.6-sol",
+    "sessionId": "019fbb6b-4651-7e16-9a5a-d654b88cbdfd",
+    "actualCost": 1.956983,
+    "includedInContinuationCost": true,
+    "validForCorrectedMetrics": false,
+    "replacementCostFile": "tools/bakeoff/bakeoffs/google-frontier-judge-selection/results/cost.json"
+  }
 }

@@ -32,7 +32,7 @@ tools/bakeoff/
   "name": "experiment-name",
   "samplesPerCell": 2,
   "judges": 3,
-  "judgeModels": ["anthropic/claude-opus-5", "openai-codex/gpt-5.6-sol", "google/gemini-3-pro"],
+  "judgeModels": ["anthropic/claude-opus-5", "openai-codex/gpt-5.6-sol", "openrouter/google/gemini-3.1-pro-preview"],
   "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
   "resultsDir": "tools/bakeoff/bakeoffs/<experiment>/results",
   "generatorTier": "medium",

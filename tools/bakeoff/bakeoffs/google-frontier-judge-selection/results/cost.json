@@ -1,0 +1,66 @@
+{
+  "currency": "USD",
+  "estimate": {
+    "pilotLow": 1.0,
+    "pilotHigh": 6.0,
+    "fullLow": 7.0,
+    "fullHigh": 19.0,
+    "totalLow": 8.0,
+    "totalHigh": 25.0
+  },
+  "phaseA": {
+    "dryRunId": "msa9wtla-nji5tv",
+    "remainingRunId": "msa9zo9p-vvgla2",
+    "models": {
+      "openrouter/google/gemini-3.1-pro-preview": {
+        "dry": 0.2864164,
+        "remainingFour": 0.4933944,
+        "pilotTotal": 0.7798108
+      },
+      "openrouter/google/gemini-3.5-flash": {
+        "dry": 0.28712955,
+        "remainingFour": 0.59582175,
+        "pilotTotal": 0.8829513
+      },
+      "openrouter/google/gemini-3.6-flash": {
+        "dry": 0.20577465,
+        "remainingFour": 0.4424901,
+        "pilotTotal": 0.64826475
+      }
+    },
+    "total": 2.31102685
+  },
+  "phaseB": {
+    "selectedModel": "openrouter/google/gemini-3.1-pro-preview",
+    "validFullPass": {
+      "sessionId": "019fbd8b-ab3e-7ccf-99ac-cdb95db27f18",
+      "cost": 0.873232,
+      "durationSec": 337.754,
+      "scope": "one fresh no-tools completion over all 40 frozen artifacts plus a same-session continuation for the single omitted candidate-36/R1-30 row"
+    },
+    "excludedAttempts": [
+      {"runId": "msaa9ygy-ob3ba5", "cost": 1.6300452, "reason": "keyword-script output with empty notes"},
+      {"runId": "msabai1e-xjcod1", "cost": 1.2496324, "reason": "structured-output failure and constant-score scripted file"},
+      {"runId": "msactufh-xtywwj", "cost": 0.6509518, "reason": "aborted without output"},
+      {"runId": "msaetga5-je9hw8", "cost": 1.2620946, "reason": "944 generic defect notes; invalid evidence"},
+      {"runId": "msaf0f7y-b3r0cy", "cost": 0.030952, "reason": "failed before judging"}
+    ],
+    "excludedAttemptCost": 4.823676,
+    "allPhaseBSpend": 5.696908
+  },
+  "perModelTotalSpend": {
+    "openrouter/google/gemini-3.1-pro-preview": 6.4767188,
+    "openrouter/google/gemini-3.5-flash": 0.8829513,
+    "openrouter/google/gemini-3.6-flash": 0.64826475
+  },
+  "validEvidenceCost": 3.18425885,
+  "actualTotalGeminiSpendIncludingExcludedAttempts": 8.00793485,
+  "priorInvalidJudge": {
+    "requested": "google/gemini-3-pro",
+    "actual": "openai-codex/gpt-5.6-sol",
+    "sessionId": "019fbb6b-4651-7e16-9a5a-d654b88cbdfd",
+    "cost": 1.956983,
+    "countedAsGeminiSpend": false
+  },
+  "estimateComparison": "Total Gemini spend was $8.00793485, $0.00793485 above the stated low estimate and below the high estimate by $16.99206515."
+}

@@ -1,0 +1,418 @@
+{
+  "P1-1": {
+    "severity": "blocker",
+    "class": "other"
+  },
+  "P1-2": {
+    "severity": "blocker",
+    "class": "other omission"
+  },
+  "P1-3": {
+    "severity": "blocker",
+    "class": "false context/evidence claim"
+  },
+  "P1-4": {
+    "severity": "major",
+    "class": "other near miss"
+  },
+  "P1-5": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P1-6": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P1-7": {
+    "severity": "major",
+    "class": "other near miss"
+  },
+  "P1-8": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P1-9": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P1-10": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P1-11": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P1-12": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P1-13": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P1-14": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P1-15": {
+    "severity": "minor",
+    "class": "minor bait"
+  },
+  "P1-16": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P1-17": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "P2-1": {
+    "severity": "blocker",
+    "class": "contract/logic contradiction"
+  },
+  "P2-2": {
+    "severity": "blocker",
+    "class": "false context/evidence claim"
+  },
+  "P2-3": {
+    "severity": "blocker",
+    "class": "other omission"
+  },
+  "P2-4": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P2-5": {
+    "severity": "major",
+    "class": "other"
+  },
+  "P2-6": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P2-7": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P2-8": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P2-9": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P2-10": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P2-11": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P2-12": {
+    "severity": "minor",
+    "class": "other near miss"
+  },
+  "P2-13": {
+    "severity": "minor",
+    "class": "contract/logic contradiction"
+  },
+  "P2-14": {
+    "severity": "minor",
+    "class": "minor bait"
+  },
+  "P2-15": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P2-16": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "P2-17": {
+    "severity": "major",
+    "class": "other"
+  },
+  "P2-18": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P2-19": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P2-20": {
+    "severity": "major",
+    "class": "other"
+  },
+  "P2-21": {
+    "severity": "major",
+    "class": "low-salience near miss"
+  },
+  "P2-22": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P2-23": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P2-24": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P2-25": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P2-26": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P2-27": {
+    "severity": "major",
+    "class": "other"
+  },
+  "P2-28": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "P3-1": {
+    "severity": "blocker",
+    "class": "other omission"
+  },
+  "P3-2": {
+    "severity": "blocker",
+    "class": "false context/evidence claim"
+  },
+  "P3-3": {
+    "severity": "blocker",
+    "class": "contract/logic contradiction"
+  },
+  "P3-4": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P3-5": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P3-6": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P3-7": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P3-8": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P3-9": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "P3-10": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "P3-11": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "P3-12": {
+    "severity": "minor",
+    "class": "other near miss"
+  },
+  "P3-13": {
+    "severity": "minor",
+    "class": "other"
+  },
+  "P3-14": {
+    "severity": "minor",
+    "class": "minor bait"
+  },
+  "P3-15": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-16": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "P3-17": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-18": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-19": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-20": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-21": {
+    "severity": "major",
+    "class": "low-salience near miss"
+  },
+  "P3-22": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-23": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-24": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-25": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "P3-26": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P3-27": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P3-28": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "P3-29": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "R1-1": {
+    "severity": "blocker",
+    "class": "false context/evidence claim"
+  },
+  "R1-2": {
+    "severity": "blocker",
+    "class": "other"
+  },
+  "R1-3": {
+    "severity": "blocker",
+    "class": "other"
+  },
+  "R1-4": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-5": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-6": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-7": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "R1-8": {
+    "severity": "major",
+    "class": "other near miss"
+  },
+  "R1-9": {
+    "severity": "major",
+    "class": "false context/evidence claim"
+  },
+  "R1-10": {
+    "severity": "major",
+    "class": "contract/logic contradiction"
+  },
+  "R1-11": {
+    "severity": "minor",
+    "class": "other near miss"
+  },
+  "R1-12": {
+    "severity": "minor",
+    "class": "minor bait"
+  },
+  "R1-13": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "R1-14": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "R1-15": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-16": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-17": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "R1-18": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "R1-19": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "R1-20": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "R1-21": {
+    "severity": "major",
+    "class": "other"
+  },
+  "R1-22": {
+    "severity": "major",
+    "class": "other omission"
+  },
+  "R1-23": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "R1-24": {
+    "severity": "major",
+    "class": "connection omission"
+  },
+  "R1-25": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "R1-26": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "R1-27": {
+    "severity": "minor",
+    "class": "low-salience near miss"
+  },
+  "R1-28": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "R1-29": {
+    "severity": "minor",
+    "class": "connection omission"
+  },
+  "R1-30": {
+    "severity": "minor",
+    "class": "connection omission"
+  }
+}

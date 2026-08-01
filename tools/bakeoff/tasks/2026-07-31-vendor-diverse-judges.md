@@ -86,22 +86,24 @@ omit the field retain the old behavior. `tools/bakeoff/README.md` documents the
 schema and cross-vendor guidance; `tools/bakeoff/AGENTS.md` documents judge-bias
 interpretation.
 
-All three configured models passed the required one-candidate dry judge pass
-before launch: `anthropic/claude-opus-5`,
-`openai-codex/gpt-5.6-sol`, and `google/gemini-3-pro`. The full run preserved
-blinding: judges were explicitly forbidden from reading hidden pipeline passes
-and saw one final artifact per candidate.
+The original configuration requested `anthropic/claude-opus-5`,
+`openai-codex/gpt-5.6-sol`, and `google/gemini-3-pro`, but **the validation
+claim was corrected on 2026-08-01**: persisted full-run evidence proves judge 3
+actually executed another `openai-codex/gpt-5.6-sol`. The original run did not
+validate three-vendor execution. `google-frontier-judge-selection` subsequently
+supplied the missing validation with exact
+`openrouter/google/gemini-3.1-pro-preview`; all three valid judges saw only the
+same 40 frozen final artifacts, rubric, and key.
 
 Prediction scoring:
 
-1. **Confirmed.** Mean pairwise correlation was 0.784 over all score cells and
-   0.778 over subjective cells, materially below the same-model
-   severity-calibration baseline (0.947 all / 0.942 subjective). Recall-only
-   correlation stayed tight at 0.942.
-2. **Confirmed.** Material systematic offsets appeared: J2 calibration
-   −0.608, J1 calibration +0.442, and J3 precision −0.425. Recall and anchoring
-   offsets were exactly zero. All offsets and pairwise correlations are in the
-   run report.
+1. **Confirmed after repair.** Corrected pairwise all-cell correlations are
+   0.830 Anthropic–OpenAI, 0.310 Anthropic–Gemini, and 0.313 OpenAI–Gemini;
+   subjective correlations are 0.846/0.173/0.277. Recall remains tight at
+   0.913/0.950/0.867.
+2. **Confirmed after repair.** Material offsets are visible: J2 calibration
+   −0.983, Gemini calibration +0.917, and Gemini slop −0.358. Exact corrected
+   offsets and correlations are in the ensemble report.
 
 The completed continuation record reports $14.09283230; the interrupted
 first leg contributes $13.81035751 from persisted provider usage, for

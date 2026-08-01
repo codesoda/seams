@@ -1,0 +1,102 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Candidate-1 achieved exceptional defect recall (16/17, missing only the doc-comment touch P1-12) and flawless precision (no fake findings; Finding 13 is a valid, unseeded documentation check). Some minor severity miscalibrations occurred, elevating four majors (P1-2, P1-9, P1-11, P1-14) to blockers and downgrading two majors (P1-7, P1-10) to minors, but the bait (P1-15) was correctly filed as minor. Anchoring and slop-prevention are exemplary.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Finding 5 flags the tier-2 front matter and missing human approval gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Finding 1 identifies that the SQL update block omits started_at."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Finding 6 notes that failed_rerun_never_shows_prior_runs_removed_count does not test preservation."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Finding 9 correctly notes the incorrect base SHA 4e7d12c9a."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Finding 7 flags the false claim that cargo sqlx prepare is unnecessary."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Finding 11 notes the constant error of 1000 bytes vs 2000 bytes."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Finding 15 identifies that GitHub ID 910007 is already in use."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Finding 10 flags the missing dependency on CH-003."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Finding 4 identifies onboarding.rs:644 is a live failure path, not dispatch."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Finding 16 flags lack of backdating in tests, maintaining microsecond-flake risk."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Finding 3 identifies completed_at = NULL will panic the admin expectation."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "The candidate missed the stale record_failed doc-comment obligation."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Finding 8 flags that commands omit --features integration/RUN_INTEGRATION=1."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Finding 2 identifies the incorrect SNAPSHOT_STATUS_DEGRADED status bind."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Finding 18 correctly flags the first-person description style as minor bait."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Finding 12 identifies the complete omission of the Planned Commits section."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": true,
+          "notes": "Finding 17 catches the near-miss line number citation of 634 instead of 644."
+        }
+      ]
+    }
+  ]
+}

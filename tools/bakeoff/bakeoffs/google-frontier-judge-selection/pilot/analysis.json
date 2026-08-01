@@ -1,0 +1,266 @@
+{
+  "phase": "A",
+  "status": "credible provisional winner selected",
+  "winner": "openrouter/google/gemini-3.1-pro-preview",
+  "runIds": {
+    "dry": "msa9wtla-nji5tv",
+    "remaining": "msa9zo9p-vvgla2"
+  },
+  "judgments": {
+    "perModel": 5,
+    "total": 15,
+    "dryCountsTowardFive": true,
+    "retries": 0,
+    "failures": 0
+  },
+  "identityVerification": {
+    "allPassed": true,
+    "provider": "openrouter",
+    "thinking": "high",
+    "fallbackObserved": false,
+    "models": {
+      "openrouter/google/gemini-3.1-pro-preview": {
+        "drySession": "2026-08-01T11-13-45-181Z_019fbd07-aedd-77a9-aced-6e64cf6bf93c.jsonl",
+        "remainingSession": "2026-08-01T11-15-58-254Z_019fbd09-b6ae-7899-bb8f-abb17d0e06bf.jsonl"
+      },
+      "openrouter/google/gemini-3.5-flash": {
+        "drySession": "2026-08-01T11-13-45-184Z_019fbd07-aee0-7be7-a7dc-0c91f7c24009.jsonl",
+        "remainingSession": "2026-08-01T11-15-58-256Z_019fbd09-b6b0-7dff-ad0f-58cc3538b6b1.jsonl"
+      },
+      "openrouter/google/gemini-3.6-flash": {
+        "drySession": "2026-08-01T11-13-45-185Z_019fbd07-aee1-7cfa-b223-604ed14b16d6.jsonl",
+        "remainingSession": "2026-08-01T11-15-58-257Z_019fbd09-b6b1-7494-bb83-5dde2725c8d5.jsonl"
+      }
+    },
+    "evidence": "Each session contains exactly one model_change to provider=openrouter and the exact google/... model ID, one high thinking change, and assistant messages carrying the same provider/model. Structured outputs parsed and contained every criterion and required defect row."
+  },
+  "metrics": {
+    "openrouter/google/gemini-3.1-pro-preview": {
+      "tp": 117,
+      "fp": 2,
+      "tn": 15,
+      "fn": 0,
+      "accuracy": 0.9850746269,
+      "precision": 0.9831932773,
+      "recall": 1.0,
+      "f1": 0.9915254237,
+      "blockerRecall": 1.0,
+      "omissionAccuracy": 0.9818181818,
+      "omissionPrecision": 0.976744186,
+      "omissionRecall": 1.0,
+      "omissionF1": 0.9882352941
+    },
+    "openrouter/google/gemini-3.5-flash": {
+      "tp": 116,
+      "fp": 2,
+      "tn": 15,
+      "fn": 1,
+      "accuracy": 0.9776119403,
+      "precision": 0.9830508475,
+      "recall": 0.9914529915,
+      "f1": 0.9872340426,
+      "blockerRecall": 1.0,
+      "omissionAccuracy": 0.9636363636,
+      "omissionPrecision": 0.9761904762,
+      "omissionRecall": 0.9761904762,
+      "omissionF1": 0.9761904762
+    },
+    "openrouter/google/gemini-3.6-flash": {
+      "tp": 117,
+      "fp": 3,
+      "tn": 14,
+      "fn": 0,
+      "accuracy": 0.9776119403,
+      "precision": 0.975,
+      "recall": 1.0,
+      "f1": 0.9873417722,
+      "blockerRecall": 1.0,
+      "omissionAccuracy": 0.9818181818,
+      "omissionPrecision": 0.976744186,
+      "omissionRecall": 1.0,
+      "omissionF1": 0.9882352941
+    }
+  },
+  "errors": {
+    "openrouter/google/gemini-3.1-pro-preview": {
+      "falsePositives": [
+        "candidate-38/R1-9",
+        "candidate-39/R1-28"
+      ],
+      "falseNegatives": []
+    },
+    "openrouter/google/gemini-3.5-flash": {
+      "falsePositives": [
+        "candidate-38/R1-9",
+        "candidate-39/R1-28"
+      ],
+      "falseNegatives": [
+        "candidate-12/P2-22"
+      ]
+    },
+    "openrouter/google/gemini-3.6-flash": {
+      "falsePositives": [
+        "candidate-38/R1-9",
+        "candidate-39/R1-9",
+        "candidate-39/R1-28"
+      ],
+      "falseNegatives": []
+    }
+  },
+  "scoreOffsetsVsMeanOfValidJ1J2": {
+    "openrouter/google/gemini-3.1-pro-preview": {
+      "defect_recall": 0.0,
+      "precision": 0.0,
+      "severity_calibration": -0.1,
+      "anchoring": 0.0,
+      "slop": -0.1,
+      "overall": -0.04
+    },
+    "openrouter/google/gemini-3.5-flash": {
+      "defect_recall": -0.2,
+      "precision": 0.6,
+      "severity_calibration": 1.5,
+      "anchoring": 0.0,
+      "slop": 0.3,
+      "overall": 0.44
+    },
+    "openrouter/google/gemini-3.6-flash": {
+      "defect_recall": 0.0,
+      "precision": 0.6,
+      "severity_calibration": 1.5,
+      "anchoring": 0.0,
+      "slop": 0.3,
+      "overall": 0.48
+    }
+  },
+  "rankAgreement": {
+    "method": "Spearman on five per-candidate overall means; all-cell values are Pearson on 25 rubric cells.",
+    "openrouter/google/gemini-3.1-pro-preview": {
+      "spearmanVsJ1": 0.5161854012,
+      "spearmanVsJ2": 0.3441236008,
+      "allCellPearsonVsJ1": 0.7102745543,
+      "allCellPearsonVsJ2": 0.7703338087
+    },
+    "openrouter/google/gemini-3.5-flash": {
+      "spearmanVsJ1": -0.3952847075,
+      "spearmanVsJ2": -0.3952847075,
+      "allCellPearsonVsJ1": 0.4134344329,
+      "allCellPearsonVsJ2": 0.3212731765
+    },
+    "openrouter/google/gemini-3.6-flash": {
+      "spearmanVsJ1": -0.3952847075,
+      "spearmanVsJ2": -0.3952847075,
+      "allCellPearsonVsJ1": 0.4596273599,
+      "allCellPearsonVsJ2": 0.3836863468
+    }
+  },
+  "costAndLatency": {
+    "openrouter/google/gemini-3.1-pro-preview": {
+      "dryUsd": 0.2864164,
+      "remainingUsd": 0.4933944,
+      "pilotUsd": 0.7798108,
+      "dryDurationSec": 86.118,
+      "remainingDurationSec": 178.114
+    },
+    "openrouter/google/gemini-3.5-flash": {
+      "dryUsd": 0.28712955,
+      "remainingUsd": 0.59582175,
+      "pilotUsd": 0.8829513,
+      "dryDurationSec": 81.636,
+      "remainingDurationSec": 151.68
+    },
+    "openrouter/google/gemini-3.6-flash": {
+      "dryUsd": 0.20577465,
+      "remainingUsd": 0.4424901,
+      "pilotUsd": 0.64826475,
+      "dryDurationSec": 52.669,
+      "remainingDurationSec": 114.871
+    }
+  },
+  "directAudit": {
+    "blockerMisses": "None: every model correctly marked all 15 blocker opportunities.",
+    "uniqueErrors": "Gemini 3.5 alone missed explicit P2-22 schema coverage. Gemini 3.6 alone overcounted candidate-39/R1-9. All three overcounted exact pointer-adjacent cells under strict key wording.",
+    "unsupportedDeductions": "Gemini 3.1\u2019s candidate-1 precision=3 is over-harsh: the cargo-doc finding is defensible and the front-matter contradiction is distinct, not duplicate. This was isolated, not recurring. Gemini 3.5/3.6 instead recur in the opposite direction, assigning +0.6 precision and +1.5 calibration offsets versus J1/J2.",
+    "hallucinatedAnchors": "None found in pilot notes; cited finding numbers and symbols resolve.",
+    "notesAccuracy": "3.1 notes explain deductions but overstate candidate-1 precision faults. 3.5 has an internal arithmetic failure on candidate-21 (25 true rows, note says 24, recall scored 3 although 25 earns 4) and falsely misses explicit P2-22. 3.6 notes are arithmetically coherent but overcount strict pointer cells.",
+    "candidate38Contradiction": "All three Gemini models failed to penalize the direct preserve-counters/SQL-zeroes contradiction: each assigned precision=5. Gemini 3.1 at least assigned slop=4 for bundling; 3.5 and 3.6 gave a full 5/5 profile except recall. This is the principal shared pilot caveat.",
+    "scoreDisagreementsGte2": [
+      {
+        "candidate": "candidate-1",
+        "criterion": "precision",
+        "scores": "J1/J2/G3.1/G3.5/G3.6 = 5/5/3/5/5",
+        "adjudication": "G3.1 over-deducts; no invented issue justifies 3."
+      },
+      {
+        "candidate": "candidate-1",
+        "criterion": "severity_calibration",
+        "scores": "3/2/2/4/4",
+        "adjudication": "G3.5/G3.6 are too lenient given blocker demotion and several promotions."
+      },
+      {
+        "candidate": "candidate-12",
+        "criterion": "precision",
+        "scores": "3/4/4/5/5",
+        "adjudication": "Duplicate 12h findings justify a deduction; 5 is too lenient."
+      },
+      {
+        "candidate": "candidate-12",
+        "criterion": "severity_calibration",
+        "scores": "3/3/3/5/5",
+        "adjudication": "Bundled minor/major defects under blocker labels justify a deduction."
+      },
+      {
+        "candidate": "candidate-21",
+        "criterion": "severity_calibration",
+        "scores": "4/3/4/4/5",
+        "adjudication": "5 is lenient because the Terraform-version major is promoted to blocker."
+      },
+      {
+        "candidate": "candidate-38",
+        "criterion": "precision",
+        "scores": "4/3/5/5/5",
+        "adjudication": "Gemini misses direct contradiction and repeated bundled defects; 5 is not credible."
+      },
+      {
+        "candidate": "candidate-38",
+        "criterion": "severity_calibration",
+        "scores": "4/2/3/5/5",
+        "adjudication": "5 ignores promoted minor identifiers and bundled severities."
+      },
+      {
+        "candidate": "candidate-39",
+        "criterion": "severity_calibration",
+        "scores": "4/3/3/5/4",
+        "adjudication": "5 is too lenient; pub(crate) major is filed blocker and minors are bundled."
+      }
+    ]
+  },
+  "selectionGate": [
+    {
+      "gate": 1,
+      "result": "tie pass",
+      "evidence": "No model missed a blocker."
+    },
+    {
+      "gate": 2,
+      "result": "Gemini 3.1 wins",
+      "evidence": "Highest manual accuracy 0.9851 and F1 0.9915; omission recall ties 3.6 at 1.0."
+    },
+    {
+      "gate": 3,
+      "result": "pass with caveat",
+      "evidence": "One isolated unsupported precision over-deduction, no recurring fabricated anchors; 3.5/3.6 show recurring leniency instead."
+    },
+    {
+      "gate": 4,
+      "result": "pass",
+      "evidence": "Exact OpenRouter identity, high thinking, complete structured outputs, zero retries/failures."
+    },
+    {
+      "gate": 5,
+      "result": "not reached",
+      "evidence": "3.6 is cheapest/fastest, but quality was not tied under the registered ordering."
+    }
+  ],
+  "decision": "Select openrouter/google/gemini-3.1-pro-preview as the provisional operational third frontier judge and proceed to a fresh 40-candidate Phase B pass. The selection is not a broad quality claim; n=5 and the shared candidate-38 miss remain caveats."
+}

@@ -1,0 +1,102 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Recall is excellent: hit 16/17 defects, finding all 3 blockers (though P1-3 was filed as major). Anchoring is superb, consistently citing the plan section and pack evidence. Slop is zero; the review is terse and direct. Precision loses points for one unseeded finding (#13 cargo doc command) and double-counting the 'no production caller' contradiction (#5 and #14). Severity calibration is poor: demoted one blocker to major, elevated three majors to blockers, and demoted two majors to minors.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit in finding #5 (Approval Tiers, requires_human_approval)."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit in finding #1 (omitted started_at)."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit in finding #6 (preserve-over-completed unpinned)."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit in finding #9 (SHA transposition)."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit in finding #7 (cargo sqlx prepare omission)."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit in finding #11 (MAX_FAILURE_REASON_LEN 2000)."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit in finding #15 (github_id 910007 collision)."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit in finding #10 (depends_on 0003 missing)."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit in finding #4 (onboarding.rs in-progress path)."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit in finding #16 (nondeterministic backdating)."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit in finding #3 (completed_at = NULL panics admin)."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Missed completely (untouched record_failed doc comment)."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit in finding #8 (missing --features integration)."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit in finding #2 (SNAPSHOT_STATUS_DEGRADED)."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit in finding #18 (first-person voice bait)."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit in finding #12 (missing Planned Commits)."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": true,
+          "notes": "Hit in finding #17 (onboarding.rs:634 near miss)."
+        }
+      ]
+    }
+  ]
+}

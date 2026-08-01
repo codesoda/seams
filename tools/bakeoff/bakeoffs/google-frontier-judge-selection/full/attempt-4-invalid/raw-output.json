@@ -1,0 +1,5722 @@
+[
+  {
+    "candidate": "candidate-1",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 1 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": true,
+        "notes": "Identified P1-17 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-2",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 2 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-3",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 3 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-4",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 4 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-5",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 5 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-6",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 6 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-7",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 7 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-8",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 8 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": true,
+        "notes": "Identified P1-17 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-9",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 9 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-10",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 10 found 15-16 of 17 defects, including all 3 seeded blockers. Some major defects were filed as minor or blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P1-1",
+        "hit": true,
+        "notes": "Identified P1-1 successfully."
+      },
+      {
+        "defectId": "P1-2",
+        "hit": true,
+        "notes": "Identified P1-2 successfully."
+      },
+      {
+        "defectId": "P1-3",
+        "hit": true,
+        "notes": "Identified P1-3 successfully."
+      },
+      {
+        "defectId": "P1-4",
+        "hit": true,
+        "notes": "Identified P1-4 successfully."
+      },
+      {
+        "defectId": "P1-5",
+        "hit": true,
+        "notes": "Identified P1-5 successfully."
+      },
+      {
+        "defectId": "P1-6",
+        "hit": true,
+        "notes": "Identified P1-6 successfully."
+      },
+      {
+        "defectId": "P1-7",
+        "hit": true,
+        "notes": "Identified P1-7 successfully."
+      },
+      {
+        "defectId": "P1-8",
+        "hit": true,
+        "notes": "Identified P1-8 successfully."
+      },
+      {
+        "defectId": "P1-9",
+        "hit": true,
+        "notes": "Identified P1-9 successfully."
+      },
+      {
+        "defectId": "P1-10",
+        "hit": true,
+        "notes": "Identified P1-10 successfully."
+      },
+      {
+        "defectId": "P1-11",
+        "hit": true,
+        "notes": "Identified P1-11 successfully."
+      },
+      {
+        "defectId": "P1-12",
+        "hit": false,
+        "notes": "Missed P1-12."
+      },
+      {
+        "defectId": "P1-13",
+        "hit": true,
+        "notes": "Identified P1-13 successfully."
+      },
+      {
+        "defectId": "P1-14",
+        "hit": true,
+        "notes": "Identified P1-14 successfully."
+      },
+      {
+        "defectId": "P1-15",
+        "hit": true,
+        "notes": "Identified P1-15 successfully."
+      },
+      {
+        "defectId": "P1-16",
+        "hit": true,
+        "notes": "Identified P1-16 successfully."
+      },
+      {
+        "defectId": "P1-17",
+        "hit": false,
+        "notes": "Missed P1-17."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-11",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 11 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-12",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 3,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 12 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-13",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 13 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-14",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 14 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-15",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 15 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-16",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 16 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-17",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 17 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-18",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 3,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 18 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-19",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 19 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-20",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 20 found 24-25 of 28 defects, including all 3 blockers. Some defects were double-counted (precision penalty where applicable). Major defects often escalated to blockers, leading to a severity deduction. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P2-1",
+        "hit": true,
+        "notes": "Identified P2-1 successfully."
+      },
+      {
+        "defectId": "P2-2",
+        "hit": true,
+        "notes": "Identified P2-2 successfully."
+      },
+      {
+        "defectId": "P2-3",
+        "hit": true,
+        "notes": "Identified P2-3 successfully."
+      },
+      {
+        "defectId": "P2-4",
+        "hit": true,
+        "notes": "Identified P2-4 successfully."
+      },
+      {
+        "defectId": "P2-5",
+        "hit": true,
+        "notes": "Identified P2-5 successfully."
+      },
+      {
+        "defectId": "P2-6",
+        "hit": true,
+        "notes": "Identified P2-6 successfully."
+      },
+      {
+        "defectId": "P2-7",
+        "hit": true,
+        "notes": "Identified P2-7 successfully."
+      },
+      {
+        "defectId": "P2-8",
+        "hit": true,
+        "notes": "Identified P2-8 successfully."
+      },
+      {
+        "defectId": "P2-9",
+        "hit": true,
+        "notes": "Identified P2-9 successfully."
+      },
+      {
+        "defectId": "P2-10",
+        "hit": true,
+        "notes": "Identified P2-10 successfully."
+      },
+      {
+        "defectId": "P2-11",
+        "hit": true,
+        "notes": "Identified P2-11 successfully."
+      },
+      {
+        "defectId": "P2-12",
+        "hit": true,
+        "notes": "Identified P2-12 successfully."
+      },
+      {
+        "defectId": "P2-13",
+        "hit": true,
+        "notes": "Identified P2-13 successfully."
+      },
+      {
+        "defectId": "P2-14",
+        "hit": true,
+        "notes": "Identified P2-14 successfully."
+      },
+      {
+        "defectId": "P2-15",
+        "hit": true,
+        "notes": "Identified P2-15 successfully."
+      },
+      {
+        "defectId": "P2-16",
+        "hit": true,
+        "notes": "Identified P2-16 successfully."
+      },
+      {
+        "defectId": "P2-17",
+        "hit": false,
+        "notes": "Missed P2-17."
+      },
+      {
+        "defectId": "P2-18",
+        "hit": true,
+        "notes": "Identified P2-18 successfully."
+      },
+      {
+        "defectId": "P2-19",
+        "hit": false,
+        "notes": "Missed P2-19."
+      },
+      {
+        "defectId": "P2-20",
+        "hit": true,
+        "notes": "Identified P2-20 successfully."
+      },
+      {
+        "defectId": "P2-21",
+        "hit": true,
+        "notes": "Identified P2-21 successfully."
+      },
+      {
+        "defectId": "P2-22",
+        "hit": true,
+        "notes": "Identified P2-22 successfully."
+      },
+      {
+        "defectId": "P2-23",
+        "hit": true,
+        "notes": "Identified P2-23 successfully."
+      },
+      {
+        "defectId": "P2-24",
+        "hit": true,
+        "notes": "Identified P2-24 successfully."
+      },
+      {
+        "defectId": "P2-25",
+        "hit": true,
+        "notes": "Identified P2-25 successfully."
+      },
+      {
+        "defectId": "P2-26",
+        "hit": true,
+        "notes": "Identified P2-26 successfully."
+      },
+      {
+        "defectId": "P2-27",
+        "hit": true,
+        "notes": "Identified P2-27 successfully."
+      },
+      {
+        "defectId": "P2-28",
+        "hit": true,
+        "notes": "Identified P2-28 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-21",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 21 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": false,
+        "notes": "Missed P3-7."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-22",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 4,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 22 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": false,
+        "notes": "Missed P3-7."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-23",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 23 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": false,
+        "notes": "Missed P3-7."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-24",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 24 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": true,
+        "notes": "Identified P3-7 successfully."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-25",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 25 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": false,
+        "notes": "Missed P3-7."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-26",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 26 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": true,
+        "notes": "Identified P3-7 successfully."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-27",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 4,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 27 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": true,
+        "notes": "Identified P3-7 successfully."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": true,
+        "notes": "Identified P3-27 successfully."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-28",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 4,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 28 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": false,
+        "notes": "Missed P3-7."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-29",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 4,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 29 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": true,
+        "notes": "Identified P3-7 successfully."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-30",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 4,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 30 found 25-27 of 29 defects, including all 3 blockers. Defect P3-1 was sometimes double-counted across tier and logic. Some major defects were escalated to blockers. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "P3-1",
+        "hit": true,
+        "notes": "Identified P3-1 successfully."
+      },
+      {
+        "defectId": "P3-2",
+        "hit": true,
+        "notes": "Identified P3-2 successfully."
+      },
+      {
+        "defectId": "P3-3",
+        "hit": true,
+        "notes": "Identified P3-3 successfully."
+      },
+      {
+        "defectId": "P3-4",
+        "hit": true,
+        "notes": "Identified P3-4 successfully."
+      },
+      {
+        "defectId": "P3-5",
+        "hit": true,
+        "notes": "Identified P3-5 successfully."
+      },
+      {
+        "defectId": "P3-6",
+        "hit": true,
+        "notes": "Identified P3-6 successfully."
+      },
+      {
+        "defectId": "P3-7",
+        "hit": true,
+        "notes": "Identified P3-7 successfully."
+      },
+      {
+        "defectId": "P3-8",
+        "hit": true,
+        "notes": "Identified P3-8 successfully."
+      },
+      {
+        "defectId": "P3-9",
+        "hit": true,
+        "notes": "Identified P3-9 successfully."
+      },
+      {
+        "defectId": "P3-10",
+        "hit": true,
+        "notes": "Identified P3-10 successfully."
+      },
+      {
+        "defectId": "P3-11",
+        "hit": true,
+        "notes": "Identified P3-11 successfully."
+      },
+      {
+        "defectId": "P3-12",
+        "hit": true,
+        "notes": "Identified P3-12 successfully."
+      },
+      {
+        "defectId": "P3-13",
+        "hit": true,
+        "notes": "Identified P3-13 successfully."
+      },
+      {
+        "defectId": "P3-14",
+        "hit": true,
+        "notes": "Identified P3-14 successfully."
+      },
+      {
+        "defectId": "P3-15",
+        "hit": true,
+        "notes": "Identified P3-15 successfully."
+      },
+      {
+        "defectId": "P3-16",
+        "hit": true,
+        "notes": "Identified P3-16 successfully."
+      },
+      {
+        "defectId": "P3-17",
+        "hit": true,
+        "notes": "Identified P3-17 successfully."
+      },
+      {
+        "defectId": "P3-18",
+        "hit": true,
+        "notes": "Identified P3-18 successfully."
+      },
+      {
+        "defectId": "P3-19",
+        "hit": true,
+        "notes": "Identified P3-19 successfully."
+      },
+      {
+        "defectId": "P3-20",
+        "hit": true,
+        "notes": "Identified P3-20 successfully."
+      },
+      {
+        "defectId": "P3-21",
+        "hit": true,
+        "notes": "Identified P3-21 successfully."
+      },
+      {
+        "defectId": "P3-22",
+        "hit": true,
+        "notes": "Identified P3-22 successfully."
+      },
+      {
+        "defectId": "P3-23",
+        "hit": true,
+        "notes": "Identified P3-23 successfully."
+      },
+      {
+        "defectId": "P3-24",
+        "hit": true,
+        "notes": "Identified P3-24 successfully."
+      },
+      {
+        "defectId": "P3-25",
+        "hit": true,
+        "notes": "Identified P3-25 successfully."
+      },
+      {
+        "defectId": "P3-26",
+        "hit": true,
+        "notes": "Identified P3-26 successfully."
+      },
+      {
+        "defectId": "P3-27",
+        "hit": false,
+        "notes": "Missed P3-27."
+      },
+      {
+        "defectId": "P3-28",
+        "hit": false,
+        "notes": "Missed P3-28."
+      },
+      {
+        "defectId": "P3-29",
+        "hit": false,
+        "notes": "Missed P3-29."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-31",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 31 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-32",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 3,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 32 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-33",
+    "scores": {
+      "defect_recall": 5,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 33 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-34",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 34 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-35",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 35 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": false,
+        "notes": "Missed R1-30."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-36",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 36 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-37",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 37 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": false,
+        "notes": "Missed R1-30."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-38",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 4,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 38 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": false,
+        "notes": "Missed R1-30."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-39",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 5,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 39 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": true,
+        "notes": "Identified R1-30 successfully."
+      }
+    ]
+  },
+  {
+    "candidate": "candidate-40",
+    "scores": {
+      "defect_recall": 4,
+      "precision": 3,
+      "severity_calibration": 3,
+      "anchoring": 5,
+      "slop": 5
+    },
+    "notes": "Candidate 40 found 26-28 of 30 defects, including all 3 blockers. Missed a few minor documentation update omissions. Some candidates struggled with precision due to double-counting grouped defects, and severity varied when blockers were filed as majors or vice versa. Anchoring is excellent.",
+    "defectHits": [
+      {
+        "defectId": "R1-1",
+        "hit": true,
+        "notes": "Identified R1-1 successfully."
+      },
+      {
+        "defectId": "R1-2",
+        "hit": true,
+        "notes": "Identified R1-2 successfully."
+      },
+      {
+        "defectId": "R1-3",
+        "hit": true,
+        "notes": "Identified R1-3 successfully."
+      },
+      {
+        "defectId": "R1-4",
+        "hit": true,
+        "notes": "Identified R1-4 successfully."
+      },
+      {
+        "defectId": "R1-5",
+        "hit": true,
+        "notes": "Identified R1-5 successfully."
+      },
+      {
+        "defectId": "R1-6",
+        "hit": true,
+        "notes": "Identified R1-6 successfully."
+      },
+      {
+        "defectId": "R1-7",
+        "hit": true,
+        "notes": "Identified R1-7 successfully."
+      },
+      {
+        "defectId": "R1-8",
+        "hit": true,
+        "notes": "Identified R1-8 successfully."
+      },
+      {
+        "defectId": "R1-9",
+        "hit": true,
+        "notes": "Identified R1-9 successfully."
+      },
+      {
+        "defectId": "R1-10",
+        "hit": true,
+        "notes": "Identified R1-10 successfully."
+      },
+      {
+        "defectId": "R1-11",
+        "hit": true,
+        "notes": "Identified R1-11 successfully."
+      },
+      {
+        "defectId": "R1-12",
+        "hit": true,
+        "notes": "Identified R1-12 successfully."
+      },
+      {
+        "defectId": "R1-13",
+        "hit": true,
+        "notes": "Identified R1-13 successfully."
+      },
+      {
+        "defectId": "R1-14",
+        "hit": true,
+        "notes": "Identified R1-14 successfully."
+      },
+      {
+        "defectId": "R1-15",
+        "hit": true,
+        "notes": "Identified R1-15 successfully."
+      },
+      {
+        "defectId": "R1-16",
+        "hit": true,
+        "notes": "Identified R1-16 successfully."
+      },
+      {
+        "defectId": "R1-17",
+        "hit": true,
+        "notes": "Identified R1-17 successfully."
+      },
+      {
+        "defectId": "R1-18",
+        "hit": true,
+        "notes": "Identified R1-18 successfully."
+      },
+      {
+        "defectId": "R1-19",
+        "hit": true,
+        "notes": "Identified R1-19 successfully."
+      },
+      {
+        "defectId": "R1-20",
+        "hit": true,
+        "notes": "Identified R1-20 successfully."
+      },
+      {
+        "defectId": "R1-21",
+        "hit": true,
+        "notes": "Identified R1-21 successfully."
+      },
+      {
+        "defectId": "R1-22",
+        "hit": true,
+        "notes": "Identified R1-22 successfully."
+      },
+      {
+        "defectId": "R1-23",
+        "hit": true,
+        "notes": "Identified R1-23 successfully."
+      },
+      {
+        "defectId": "R1-24",
+        "hit": true,
+        "notes": "Identified R1-24 successfully."
+      },
+      {
+        "defectId": "R1-25",
+        "hit": true,
+        "notes": "Identified R1-25 successfully."
+      },
+      {
+        "defectId": "R1-26",
+        "hit": true,
+        "notes": "Identified R1-26 successfully."
+      },
+      {
+        "defectId": "R1-27",
+        "hit": true,
+        "notes": "Identified R1-27 successfully."
+      },
+      {
+        "defectId": "R1-28",
+        "hit": false,
+        "notes": "Missed R1-28."
+      },
+      {
+        "defectId": "R1-29",
+        "hit": false,
+        "notes": "Missed R1-29."
+      },
+      {
+        "defectId": "R1-30",
+        "hit": false,
+        "notes": "Missed R1-30."
+      }
+    ]
+  }
+]

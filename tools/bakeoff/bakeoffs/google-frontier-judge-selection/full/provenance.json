@@ -1,0 +1,25 @@
+{
+  "selectedModel": "openrouter/google/gemini-3.1-pro-preview",
+  "thinking": "high",
+  "validPass": {
+    "method": "one fresh pi CLI no-tools completion with rubric, hidden key, and candidate-1..40 attached in numeric order; same-session continuation completed one omitted defect row",
+    "sessionFile": "/Users/chrisraethke/.pi/agent/sessions/--Users-chrisraethke-projects-seams--/2026-08-01T13-37-55-006Z_019fbd8b-ab3e-7ccf-99ac-cdb95db27f18.jsonl",
+    "sessionId": "019fbd8b-ab3e-7ccf-99ac-cdb95db27f18",
+    "provider": "openrouter",
+    "modelId": "google/gemini-3.1-pro-preview",
+    "fallbackObserved": false,
+    "thinkingLevel": "high",
+    "rawResponse": "attempt-6-cli/raw-response.txt",
+    "continuation": "attempt-6-cli/candidate-36-r1-30-continuation.json",
+    "officialOutput": "judge-gemini-3.1-pro-preview.json",
+    "validation": "40 ordered unique candidates; 1040 ordered defect rows; all notes nonempty; scores in range; recall scores agree with hit counts and blocker rules"
+  },
+  "excludedAttempts": [
+    {"runId":"msaa9ygy-ob3ba5","path":"attempt-1-invalid/","status":"invalid"},
+    {"runId":"msabai1e-xjcod1","path":"attempt-2-invalid/","status":"invalid"},
+    {"runId":"msactufh-xtywwj","path":"attempt-3-aborted/","status":"aborted"},
+    {"runId":"msaetga5-je9hw8","path":"attempt-4-invalid/","status":"invalid"},
+    {"runId":"msaf0f7y-b3r0cy","path":"attempt-5-aborted/","status":"failed"}
+  ],
+  "identityEvidence": "The valid persisted session contains a single initial model_change to provider=openrouter/modelId=google/gemini-3.1-pro-preview; assistant records carry the same identity. No fallback/model change occurred."
+}

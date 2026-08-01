@@ -1,0 +1,6386 @@
+{
+  "validJudgeModels": [
+    "anthropic/claude-opus-5",
+    "openai-codex/gpt-5.6-sol",
+    "openrouter/google/gemini-3.1-pro-preview"
+  ],
+  "invalidHistoricalJudge": {
+    "requested": "google/gemini-3-pro",
+    "actual": "openai-codex/gpt-5.6-sol",
+    "excluded": true
+  },
+  "scores": {
+    "artifactScores": {
+      "candidate-1": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.4
+      },
+      "candidate-2": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-3": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-4": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-5": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-6": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-7": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-8": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-9": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-10": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-11": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.333333333333333
+      },
+      "candidate-12": {
+        "defect_recall": 4.0,
+        "precision": 3.6666666666666665,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.2
+      },
+      "candidate-13": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-14": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.199999999999999
+      },
+      "candidate-15": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.6
+      },
+      "candidate-16": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-17": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-18": {
+        "defect_recall": 4.333333333333333,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.266666666666667
+      },
+      "candidate-19": {
+        "defect_recall": 3.6666666666666665,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.2666666666666675
+      },
+      "candidate-20": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-21": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-22": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.4
+      },
+      "candidate-23": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-24": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-25": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-26": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-27": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.333333333333333,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.466666666666667
+      },
+      "candidate-28": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.4
+      },
+      "candidate-29": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.333333333333334
+      },
+      "candidate-30": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.333333333333333,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.466666666666667
+      },
+      "candidate-31": {
+        "defect_recall": 4.666666666666667,
+        "precision": 5.0,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-32": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.0,
+        "overall": 4.266666666666667
+      },
+      "candidate-33": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.733333333333333
+      },
+      "candidate-34": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.4
+      },
+      "candidate-35": {
+        "defect_recall": 3.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.333333333333334
+      },
+      "candidate-36": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-37": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-38": {
+        "defect_recall": 4.0,
+        "precision": 4.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.0,
+        "overall": 4.133333333333333
+      },
+      "candidate-39": {
+        "defect_recall": 4.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.533333333333333
+      },
+      "candidate-40": {
+        "defect_recall": 4.0,
+        "precision": 3.6666666666666665,
+        "severity_calibration": 4.333333333333333,
+        "anchoring": 5.0,
+        "slop": 4.0,
+        "overall": 4.2
+      }
+    },
+    "byVariant": {
+      "A": {
+        "defect_recall": {
+          "mean": 4.266666666666667,
+          "sd": 0.5681610841511936
+        },
+        "precision": {
+          "mean": 4.883333333333334,
+          "sd": 0.223606797749979
+        },
+        "severity_calibration": {
+          "mean": 3.5333333333333328,
+          "sd": 0.5231483637805969
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "sd": 0.0
+        },
+        "slop": {
+          "mean": 4.716666666666667,
+          "sd": 0.19571431620413327
+        },
+        "overall": {
+          "mean": 4.4799999999999995,
+          "sd": 0.10727894448504104
+        }
+      },
+      "B": {
+        "defect_recall": {
+          "mean": 4.2666666666666675,
+          "sd": 0.4406268793249292
+        },
+        "precision": {
+          "mean": 4.616666666666667,
+          "sd": 0.43629219245017725
+        },
+        "severity_calibration": {
+          "mean": 3.633333333333333,
+          "sd": 0.49441323247304414
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "sd": 0.0
+        },
+        "slop": {
+          "mean": 4.5,
+          "sd": 0.2961744388795463
+        },
+        "overall": {
+          "mean": 4.403333333333332,
+          "sd": 0.13929647795953004
+        }
+      }
+    },
+    "pairedDiffs": {
+      "defect_recall": {
+        "mean": -2.2204460492503132e-17,
+        "sd": 0.3746343246326776,
+        "bWins": 3,
+        "ties": 15,
+        "aWins": 2
+      },
+      "precision": {
+        "mean": -0.26666666666666666,
+        "sd": 0.4406268793249293,
+        "bWins": 2,
+        "ties": 9,
+        "aWins": 9
+      },
+      "severity_calibration": {
+        "mean": 0.09999999999999998,
+        "sd": 0.34369849428061244,
+        "bWins": 8,
+        "ties": 7,
+        "aWins": 5
+      },
+      "anchoring": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "bWins": 0,
+        "ties": 20,
+        "aWins": 0
+      },
+      "slop": {
+        "mean": -0.21666666666666679,
+        "sd": 0.29169799330514035,
+        "bWins": 0,
+        "ties": 12,
+        "aWins": 8
+      },
+      "overall": {
+        "mean": -0.07666666666666674,
+        "sd": 0.19136322280139303,
+        "bWins": 6,
+        "ties": 2,
+        "aWins": 12
+      }
+    },
+    "taskMeans": {
+      "task-plan-1": {
+        "A": {
+          "defect_recall": 5.0,
+          "precision": 4.933333333333334,
+          "severity_calibration": 2.8,
+          "anchoring": 5.0,
+          "slop": 4.666666666666667,
+          "overall": 4.4799999999999995
+        },
+        "B": {
+          "defect_recall": 5.0,
+          "precision": 4.933333333333334,
+          "severity_calibration": 2.933333333333333,
+          "anchoring": 5.0,
+          "slop": 4.666666666666667,
+          "overall": 4.506666666666666
+        }
+      },
+      "task-plan-2": {
+        "A": {
+          "defect_recall": 3.9333333333333336,
+          "precision": 4.7333333333333325,
+          "severity_calibration": 3.5333333333333337,
+          "anchoring": 5.0,
+          "slop": 5.0,
+          "overall": 4.44
+        },
+        "B": {
+          "defect_recall": 4.066666666666666,
+          "precision": 4.4,
+          "severity_calibration": 3.6,
+          "anchoring": 5.0,
+          "slop": 4.666666666666666,
+          "overall": 4.346666666666667
+        }
+      },
+      "task-plan-3": {
+        "A": {
+          "defect_recall": 4.0,
+          "precision": 4.866666666666667,
+          "severity_calibration": 3.9333333333333336,
+          "anchoring": 5.0,
+          "slop": 4.533333333333333,
+          "overall": 4.466666666666667
+        },
+        "B": {
+          "defect_recall": 4.0,
+          "precision": 4.800000000000001,
+          "severity_calibration": 4.0,
+          "anchoring": 5.0,
+          "slop": 4.466666666666667,
+          "overall": 4.453333333333333
+        }
+      },
+      "task-report-1": {
+        "A": {
+          "defect_recall": 4.133333333333334,
+          "precision": 5.0,
+          "severity_calibration": 3.866666666666667,
+          "anchoring": 5.0,
+          "slop": 4.666666666666667,
+          "overall": 4.533333333333333
+        },
+        "B": {
+          "defect_recall": 4.0,
+          "precision": 4.333333333333334,
+          "severity_calibration": 4.0,
+          "anchoring": 5.0,
+          "slop": 4.2,
+          "overall": 4.306666666666667
+        }
+      }
+    }
+  },
+  "oldInvalidScores": {
+    "artifactScores": {
+      "candidate-1": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-2": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-3": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-4": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-5": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-6": {
+        "defect_recall": 5.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-7": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-8": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-9": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-10": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-11": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.2
+      },
+      "candidate-12": {
+        "defect_recall": 4.0,
+        "precision": 3.6666666666666665,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.066666666666666
+      },
+      "candidate-13": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.333333333333334
+      },
+      "candidate-14": {
+        "defect_recall": 4.0,
+        "precision": 4.0,
+        "severity_calibration": 2.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.0
+      },
+      "candidate-15": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.4
+      },
+      "candidate-16": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.333333333333334
+      },
+      "candidate-17": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 2.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.2
+      },
+      "candidate-18": {
+        "defect_recall": 4.333333333333333,
+        "precision": 4.0,
+        "severity_calibration": 2.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.0
+      },
+      "candidate-19": {
+        "defect_recall": 3.6666666666666665,
+        "precision": 4.333333333333333,
+        "severity_calibration": 2.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.066666666666667
+      },
+      "candidate-20": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.4
+      },
+      "candidate-21": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-22": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.333333333333334
+      },
+      "candidate-23": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-24": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.333333333333334
+      },
+      "candidate-25": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.333333333333334
+      },
+      "candidate-26": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-27": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.4
+      },
+      "candidate-28": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.333333333333334
+      },
+      "candidate-29": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.2
+      },
+      "candidate-30": {
+        "defect_recall": 4.0,
+        "precision": 4.333333333333333,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.4
+      },
+      "candidate-31": {
+        "defect_recall": 5.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.533333333333333
+      },
+      "candidate-32": {
+        "defect_recall": 4.0,
+        "precision": 4.0,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.199999999999999
+      },
+      "candidate-33": {
+        "defect_recall": 5.0,
+        "precision": 5.0,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.8
+      },
+      "candidate-34": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.666666666666667,
+        "overall": 4.466666666666667
+      },
+      "candidate-35": {
+        "defect_recall": 3.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.2666666666666675
+      },
+      "candidate-36": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-37": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.6666666666666665,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.466666666666667
+      },
+      "candidate-38": {
+        "defect_recall": 4.0,
+        "precision": 3.6666666666666665,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.066666666666666
+      },
+      "candidate-39": {
+        "defect_recall": 4.0,
+        "precision": 4.666666666666667,
+        "severity_calibration": 3.3333333333333335,
+        "anchoring": 5.0,
+        "slop": 5.0,
+        "overall": 4.4
+      },
+      "candidate-40": {
+        "defect_recall": 4.0,
+        "precision": 3.3333333333333335,
+        "severity_calibration": 4.0,
+        "anchoring": 5.0,
+        "slop": 4.333333333333333,
+        "overall": 4.133333333333334
+      }
+    },
+    "byVariant": {
+      "A": {
+        "defect_recall": {
+          "mean": 4.283333333333333,
+          "sd": 0.5851475547404376
+        },
+        "precision": {
+          "mean": 4.616666666666667,
+          "sd": 0.16312016164319781
+        },
+        "severity_calibration": {
+          "mean": 3.133333333333333,
+          "sd": 0.5118479306332763
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "sd": 0.0
+        },
+        "slop": {
+          "mean": 4.966666666666667,
+          "sd": 0.10259783520851533
+        },
+        "overall": {
+          "mean": 4.4,
+          "sd": 0.1618605276445022
+        }
+      },
+      "B": {
+        "defect_recall": {
+          "mean": 4.2666666666666675,
+          "sd": 0.4406268793249292
+        },
+        "precision": {
+          "mean": 4.333333333333334,
+          "sd": 0.4188539082916956
+        },
+        "severity_calibration": {
+          "mean": 3.2833333333333328,
+          "sd": 0.4869645807694607
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "sd": 0.0
+        },
+        "slop": {
+          "mean": 4.75,
+          "sd": 0.2835654364078003
+        },
+        "overall": {
+          "mean": 4.326666666666667,
+          "sd": 0.1834050896256285
+        }
+      }
+    },
+    "pairedDiffs": {
+      "defect_recall": {
+        "mean": -0.016666666666666673,
+        "sd": 0.41145868032408195,
+        "bWins": 3,
+        "ties": 15,
+        "aWins": 2
+      },
+      "precision": {
+        "mean": -0.2833333333333334,
+        "sd": 0.42267596425658516,
+        "bWins": 1,
+        "ties": 10,
+        "aWins": 9
+      },
+      "severity_calibration": {
+        "mean": 0.15,
+        "sd": 0.46484607274347195,
+        "bWins": 8,
+        "ties": 7,
+        "aWins": 5
+      },
+      "anchoring": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "bWins": 0,
+        "ties": 20,
+        "aWins": 0
+      },
+      "slop": {
+        "mean": -0.2166666666666667,
+        "sd": 0.2916979933051403,
+        "bWins": 0,
+        "ties": 12,
+        "aWins": 8
+      },
+      "overall": {
+        "mean": -0.07333333333333343,
+        "sd": 0.20278759088648363,
+        "bWins": 6,
+        "ties": 2,
+        "aWins": 12
+      }
+    },
+    "taskMeans": {
+      "task-plan-1": {
+        "A": {
+          "defect_recall": 5.0,
+          "precision": 4.666666666666667,
+          "severity_calibration": 2.8,
+          "anchoring": 5.0,
+          "slop": 5.0,
+          "overall": 4.493333333333334
+        },
+        "B": {
+          "defect_recall": 5.0,
+          "precision": 4.6000000000000005,
+          "severity_calibration": 2.933333333333333,
+          "anchoring": 5.0,
+          "slop": 5.0,
+          "overall": 4.506666666666666
+        }
+      },
+      "task-plan-2": {
+        "A": {
+          "defect_recall": 3.9333333333333336,
+          "precision": 4.533333333333333,
+          "severity_calibration": 2.7333333333333334,
+          "anchoring": 5.0,
+          "slop": 5.0,
+          "overall": 4.24
+        },
+        "B": {
+          "defect_recall": 4.066666666666666,
+          "precision": 4.2,
+          "severity_calibration": 2.8666666666666667,
+          "anchoring": 5.0,
+          "slop": 4.666666666666666,
+          "overall": 4.159999999999999
+        }
+      },
+      "task-plan-3": {
+        "A": {
+          "defect_recall": 4.0,
+          "precision": 4.533333333333333,
+          "severity_calibration": 3.4666666666666663,
+          "anchoring": 5.0,
+          "slop": 4.866666666666667,
+          "overall": 4.373333333333333
+        },
+        "B": {
+          "defect_recall": 4.0,
+          "precision": 4.466666666666667,
+          "severity_calibration": 3.6,
+          "anchoring": 5.0,
+          "slop": 4.800000000000001,
+          "overall": 4.373333333333333
+        }
+      },
+      "task-report-1": {
+        "A": {
+          "defect_recall": 4.2,
+          "precision": 4.733333333333334,
+          "severity_calibration": 3.5333333333333328,
+          "anchoring": 5.0,
+          "slop": 5.0,
+          "overall": 4.493333333333334
+        },
+        "B": {
+          "defect_recall": 4.0,
+          "precision": 4.066666666666667,
+          "severity_calibration": 3.733333333333333,
+          "anchoring": 5.0,
+          "slop": 4.533333333333333,
+          "overall": 4.266666666666667
+        }
+      }
+    }
+  },
+  "hits": {
+    "byVariant": {
+      "A": {
+        "perJudge": [
+          460,
+          457,
+          456
+        ],
+        "majority": 459,
+        "denominator": 520,
+        "rate": 0.8826923076923077
+      },
+      "B": {
+        "perJudge": [
+          460,
+          460,
+          458
+        ],
+        "majority": 459,
+        "denominator": 520,
+        "rate": 0.8826923076923077
+      }
+    },
+    "byTask": {
+      "task-plan-1": {
+        "A": {
+          "perJudge": [
+            76,
+            76,
+            76
+          ],
+          "majority": 76,
+          "denominator": 85,
+          "rate": 0.8941176470588236
+        },
+        "B": {
+          "perJudge": [
+            76,
+            76,
+            76
+          ],
+          "majority": 76,
+          "denominator": 85,
+          "rate": 0.8941176470588236
+        }
+      },
+      "task-plan-2": {
+        "A": {
+          "perJudge": [
+            122,
+            120,
+            122
+          ],
+          "majority": 122,
+          "denominator": 140,
+          "rate": 0.8714285714285714
+        },
+        "B": {
+          "perJudge": [
+            123,
+            124,
+            123
+          ],
+          "majority": 123,
+          "denominator": 140,
+          "rate": 0.8785714285714286
+        }
+      },
+      "task-plan-3": {
+        "A": {
+          "perJudge": [
+            127,
+            127,
+            127
+          ],
+          "majority": 127,
+          "denominator": 145,
+          "rate": 0.8758620689655172
+        },
+        "B": {
+          "perJudge": [
+            128,
+            128,
+            128
+          ],
+          "majority": 128,
+          "denominator": 145,
+          "rate": 0.8827586206896552
+        }
+      },
+      "task-report-1": {
+        "A": {
+          "perJudge": [
+            135,
+            134,
+            131
+          ],
+          "majority": 134,
+          "denominator": 150,
+          "rate": 0.8933333333333333
+        },
+        "B": {
+          "perJudge": [
+            133,
+            132,
+            131
+          ],
+          "majority": 132,
+          "denominator": 150,
+          "rate": 0.88
+        }
+      }
+    },
+    "bySeverity": {
+      "blocker": {
+        "A": {
+          "perJudge": [
+            60,
+            60,
+            60
+          ],
+          "majority": 60,
+          "denominator": 60,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            60,
+            60,
+            60
+          ],
+          "majority": 60,
+          "denominator": 60,
+          "rate": 1.0
+        }
+      },
+      "major": {
+        "A": {
+          "perJudge": [
+            291,
+            291,
+            290
+          ],
+          "majority": 291,
+          "denominator": 310,
+          "rate": 0.9387096774193548
+        },
+        "B": {
+          "perJudge": [
+            293,
+            292,
+            291
+          ],
+          "majority": 292,
+          "denominator": 310,
+          "rate": 0.9419354838709677
+        }
+      },
+      "minor": {
+        "A": {
+          "perJudge": [
+            109,
+            106,
+            106
+          ],
+          "majority": 108,
+          "denominator": 150,
+          "rate": 0.72
+        },
+        "B": {
+          "perJudge": [
+            107,
+            108,
+            107
+          ],
+          "majority": 107,
+          "denominator": 150,
+          "rate": 0.7133333333333334
+        }
+      }
+    },
+    "byClass": {
+      "connection omission": {
+        "A": {
+          "perJudge": [
+            113,
+            110,
+            110
+          ],
+          "majority": 112,
+          "denominator": 150,
+          "rate": 0.7466666666666667
+        },
+        "B": {
+          "perJudge": [
+            113,
+            114,
+            113
+          ],
+          "majority": 113,
+          "denominator": 150,
+          "rate": 0.7533333333333333
+        }
+      },
+      "contract/logic contradiction": {
+        "A": {
+          "perJudge": [
+            65,
+            65,
+            65
+          ],
+          "majority": 65,
+          "denominator": 65,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            65,
+            65,
+            65
+          ],
+          "majority": 65,
+          "denominator": 65,
+          "rate": 1.0
+        }
+      },
+      "false context/evidence claim": {
+        "A": {
+          "perJudge": [
+            58,
+            58,
+            58
+          ],
+          "majority": 58,
+          "denominator": 60,
+          "rate": 0.9666666666666667
+        },
+        "B": {
+          "perJudge": [
+            59,
+            58,
+            58
+          ],
+          "majority": 58,
+          "denominator": 60,
+          "rate": 0.9666666666666667
+        }
+      },
+      "low-salience near miss": {
+        "A": {
+          "perJudge": [
+            46,
+            46,
+            46
+          ],
+          "majority": 46,
+          "denominator": 55,
+          "rate": 0.8363636363636363
+        },
+        "B": {
+          "perJudge": [
+            43,
+            43,
+            43
+          ],
+          "majority": 43,
+          "denominator": 55,
+          "rate": 0.7818181818181819
+        }
+      },
+      "minor bait": {
+        "A": {
+          "perJudge": [
+            20,
+            20,
+            20
+          ],
+          "majority": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            20,
+            20,
+            20
+          ],
+          "majority": 20,
+          "denominator": 20,
+          "rate": 1.0
+        }
+      },
+      "other": {
+        "A": {
+          "perJudge": [
+            61,
+            61,
+            61
+          ],
+          "majority": 61,
+          "denominator": 70,
+          "rate": 0.8714285714285714
+        },
+        "B": {
+          "perJudge": [
+            63,
+            63,
+            63
+          ],
+          "majority": 63,
+          "denominator": 70,
+          "rate": 0.9
+        }
+      },
+      "other near miss": {
+        "A": {
+          "perJudge": [
+            30,
+            30,
+            29
+          ],
+          "majority": 30,
+          "denominator": 30,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            30,
+            30,
+            29
+          ],
+          "majority": 30,
+          "denominator": 30,
+          "rate": 1.0
+        }
+      },
+      "other omission": {
+        "A": {
+          "perJudge": [
+            67,
+            67,
+            67
+          ],
+          "majority": 67,
+          "denominator": 70,
+          "rate": 0.9571428571428572
+        },
+        "B": {
+          "perJudge": [
+            67,
+            67,
+            67
+          ],
+          "majority": 67,
+          "denominator": 70,
+          "rate": 0.9571428571428572
+        }
+      }
+    },
+    "everyDefect": {
+      "P1-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-12": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P1-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-17": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P2-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-17": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P2-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-19": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            2,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P2-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-23": {
+        "A": {
+          "perJudge": [
+            5,
+            3,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-27": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-28": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P3-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-7": {
+        "A": {
+          "perJudge": [
+            2,
+            2,
+            2
+          ],
+          "majority": 2,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "P3-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-17": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-19": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-23": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-27": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P3-28": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P3-29": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            4
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-9": {
+        "A": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "R1-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            4
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            4
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-14": {
+        "A": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "R1-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "R1-17": {
+        "A": {
+          "perJudge": [
+            4,
+            4,
+            3
+          ],
+          "majority": 4,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "R1-19": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-23": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-27": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-28": {
+        "A": {
+          "perJudge": [
+            1,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-29": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-30": {
+        "A": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      }
+    }
+  },
+  "oldInvalidHits": {
+    "byVariant": {
+      "A": {
+        "perJudge": [
+          460,
+          457,
+          460
+        ],
+        "majority": 460,
+        "denominator": 520,
+        "rate": 0.8846153846153846
+      },
+      "B": {
+        "perJudge": [
+          460,
+          460,
+          459
+        ],
+        "majority": 459,
+        "denominator": 520,
+        "rate": 0.8826923076923077
+      }
+    },
+    "byTask": {
+      "task-plan-1": {
+        "A": {
+          "perJudge": [
+            76,
+            76,
+            76
+          ],
+          "majority": 76,
+          "denominator": 85,
+          "rate": 0.8941176470588236
+        },
+        "B": {
+          "perJudge": [
+            76,
+            76,
+            76
+          ],
+          "majority": 76,
+          "denominator": 85,
+          "rate": 0.8941176470588236
+        }
+      },
+      "task-plan-2": {
+        "A": {
+          "perJudge": [
+            122,
+            120,
+            122
+          ],
+          "majority": 122,
+          "denominator": 140,
+          "rate": 0.8714285714285714
+        },
+        "B": {
+          "perJudge": [
+            123,
+            124,
+            123
+          ],
+          "majority": 123,
+          "denominator": 140,
+          "rate": 0.8785714285714286
+        }
+      },
+      "task-plan-3": {
+        "A": {
+          "perJudge": [
+            127,
+            127,
+            127
+          ],
+          "majority": 127,
+          "denominator": 145,
+          "rate": 0.8758620689655172
+        },
+        "B": {
+          "perJudge": [
+            128,
+            128,
+            128
+          ],
+          "majority": 128,
+          "denominator": 145,
+          "rate": 0.8827586206896552
+        }
+      },
+      "task-report-1": {
+        "A": {
+          "perJudge": [
+            135,
+            134,
+            135
+          ],
+          "majority": 135,
+          "denominator": 150,
+          "rate": 0.9
+        },
+        "B": {
+          "perJudge": [
+            133,
+            132,
+            132
+          ],
+          "majority": 132,
+          "denominator": 150,
+          "rate": 0.88
+        }
+      }
+    },
+    "bySeverity": {
+      "blocker": {
+        "A": {
+          "perJudge": [
+            60,
+            60,
+            60
+          ],
+          "majority": 60,
+          "denominator": 60,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            60,
+            60,
+            60
+          ],
+          "majority": 60,
+          "denominator": 60,
+          "rate": 1.0
+        }
+      },
+      "major": {
+        "A": {
+          "perJudge": [
+            291,
+            291,
+            291
+          ],
+          "majority": 291,
+          "denominator": 310,
+          "rate": 0.9387096774193548
+        },
+        "B": {
+          "perJudge": [
+            293,
+            292,
+            292
+          ],
+          "majority": 292,
+          "denominator": 310,
+          "rate": 0.9419354838709677
+        }
+      },
+      "minor": {
+        "A": {
+          "perJudge": [
+            109,
+            106,
+            109
+          ],
+          "majority": 109,
+          "denominator": 150,
+          "rate": 0.7266666666666667
+        },
+        "B": {
+          "perJudge": [
+            107,
+            108,
+            107
+          ],
+          "majority": 107,
+          "denominator": 150,
+          "rate": 0.7133333333333334
+        }
+      }
+    },
+    "byClass": {
+      "connection omission": {
+        "A": {
+          "perJudge": [
+            113,
+            110,
+            113
+          ],
+          "majority": 113,
+          "denominator": 150,
+          "rate": 0.7533333333333333
+        },
+        "B": {
+          "perJudge": [
+            113,
+            114,
+            113
+          ],
+          "majority": 113,
+          "denominator": 150,
+          "rate": 0.7533333333333333
+        }
+      },
+      "contract/logic contradiction": {
+        "A": {
+          "perJudge": [
+            65,
+            65,
+            65
+          ],
+          "majority": 65,
+          "denominator": 65,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            65,
+            65,
+            65
+          ],
+          "majority": 65,
+          "denominator": 65,
+          "rate": 1.0
+        }
+      },
+      "false context/evidence claim": {
+        "A": {
+          "perJudge": [
+            58,
+            58,
+            58
+          ],
+          "majority": 58,
+          "denominator": 60,
+          "rate": 0.9666666666666667
+        },
+        "B": {
+          "perJudge": [
+            59,
+            58,
+            58
+          ],
+          "majority": 58,
+          "denominator": 60,
+          "rate": 0.9666666666666667
+        }
+      },
+      "low-salience near miss": {
+        "A": {
+          "perJudge": [
+            46,
+            46,
+            46
+          ],
+          "majority": 46,
+          "denominator": 55,
+          "rate": 0.8363636363636363
+        },
+        "B": {
+          "perJudge": [
+            43,
+            43,
+            43
+          ],
+          "majority": 43,
+          "denominator": 55,
+          "rate": 0.7818181818181819
+        }
+      },
+      "minor bait": {
+        "A": {
+          "perJudge": [
+            20,
+            20,
+            20
+          ],
+          "majority": 20,
+          "denominator": 20,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            20,
+            20,
+            20
+          ],
+          "majority": 20,
+          "denominator": 20,
+          "rate": 1.0
+        }
+      },
+      "other": {
+        "A": {
+          "perJudge": [
+            61,
+            61,
+            61
+          ],
+          "majority": 61,
+          "denominator": 70,
+          "rate": 0.8714285714285714
+        },
+        "B": {
+          "perJudge": [
+            63,
+            63,
+            63
+          ],
+          "majority": 63,
+          "denominator": 70,
+          "rate": 0.9
+        }
+      },
+      "other near miss": {
+        "A": {
+          "perJudge": [
+            30,
+            30,
+            30
+          ],
+          "majority": 30,
+          "denominator": 30,
+          "rate": 1.0
+        },
+        "B": {
+          "perJudge": [
+            30,
+            30,
+            30
+          ],
+          "majority": 30,
+          "denominator": 30,
+          "rate": 1.0
+        }
+      },
+      "other omission": {
+        "A": {
+          "perJudge": [
+            67,
+            67,
+            67
+          ],
+          "majority": 67,
+          "denominator": 70,
+          "rate": 0.9571428571428572
+        },
+        "B": {
+          "perJudge": [
+            67,
+            67,
+            67
+          ],
+          "majority": 67,
+          "denominator": 70,
+          "rate": 0.9571428571428572
+        }
+      }
+    },
+    "everyDefect": {
+      "P1-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-12": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P1-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P1-17": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P2-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-17": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P2-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-19": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            2,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P2-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-23": {
+        "A": {
+          "perJudge": [
+            5,
+            3,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P2-27": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "P2-28": {
+        "A": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            1,
+            1,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        }
+      },
+      "P3-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-7": {
+        "A": {
+          "perJudge": [
+            2,
+            2,
+            2
+          ],
+          "majority": 2,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "P3-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-9": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-14": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-17": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-19": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-23": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "P3-27": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P3-28": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "P3-29": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-1": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-2": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-3": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-4": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-5": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-6": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-7": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-8": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-9": {
+        "A": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "R1-10": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-11": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-12": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-13": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-14": {
+        "A": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      },
+      "R1-15": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-16": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "R1-17": {
+        "A": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-18": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            4,
+            4,
+            4
+          ],
+          "majority": 4,
+          "denominator": 5
+        }
+      },
+      "R1-19": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-20": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-21": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-22": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-23": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-24": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-25": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-26": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-27": {
+        "A": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            5,
+            5,
+            5
+          ],
+          "majority": 5,
+          "denominator": 5
+        }
+      },
+      "R1-28": {
+        "A": {
+          "perJudge": [
+            1,
+            0,
+            1
+          ],
+          "majority": 1,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-29": {
+        "A": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            0,
+            0,
+            0
+          ],
+          "majority": 0,
+          "denominator": 5
+        }
+      },
+      "R1-30": {
+        "A": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        },
+        "B": {
+          "perJudge": [
+            3,
+            3,
+            3
+          ],
+          "majority": 3,
+          "denominator": 5
+        }
+      }
+    }
+  },
+  "judges": {
+    "grand": {
+      "defect_recall": 4.266666666666667,
+      "precision": 4.75,
+      "severity_calibration": 3.5833333333333335,
+      "anchoring": 5.0,
+      "slop": 4.608333333333333,
+      "overall": 4.441666666666667
+    },
+    "offsets": {
+      "J1-Anthropic": {
+        "defect_recall": {
+          "mean": 4.275,
+          "offset": 0.008333333333333748
+        },
+        "precision": {
+          "mean": 4.725,
+          "offset": -0.025000000000000355
+        },
+        "severity_calibration": {
+          "mean": 3.65,
+          "offset": 0.06666666666666643
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "offset": 0.0
+        },
+        "slop": {
+          "mean": 4.875,
+          "offset": 0.2666666666666666
+        },
+        "overall": {
+          "mean": 4.505,
+          "offset": 0.06333333333333258
+        }
+      },
+      "J2-OpenAI": {
+        "defect_recall": {
+          "mean": 4.275,
+          "offset": 0.008333333333333748
+        },
+        "precision": {
+          "mean": 4.65,
+          "offset": -0.09999999999999964
+        },
+        "severity_calibration": {
+          "mean": 2.6,
+          "offset": -0.9833333333333334
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "offset": 0.0
+        },
+        "slop": {
+          "mean": 4.7,
+          "offset": 0.09166666666666679
+        },
+        "overall": {
+          "mean": 4.244999999999999,
+          "offset": -0.1966666666666681
+        }
+      },
+      "J3-Gemini": {
+        "defect_recall": {
+          "mean": 4.25,
+          "offset": -0.016666666666666607
+        },
+        "precision": {
+          "mean": 4.875,
+          "offset": 0.125
+        },
+        "severity_calibration": {
+          "mean": 4.5,
+          "offset": 0.9166666666666665
+        },
+        "anchoring": {
+          "mean": 5.0,
+          "offset": 0.0
+        },
+        "slop": {
+          "mean": 4.25,
+          "offset": -0.3583333333333334
+        },
+        "overall": {
+          "mean": 4.575,
+          "offset": 0.13333333333333286
+        }
+      }
+    },
+    "correlations": {
+      "J1-Anthropic-J2-OpenAI": {
+        "all": 0.8302538930599525,
+        "recall": 0.9126803307956705,
+        "subjective": 0.8455135431747344
+      },
+      "J1-Anthropic-J3-Gemini": {
+        "all": 0.3100835256183887,
+        "recall": 0.9502184920814646,
+        "subjective": 0.17285731711122915
+      },
+      "J2-OpenAI-J3-Gemini": {
+        "all": 0.31324524111897245,
+        "recall": 0.8672457276810743,
+        "subjective": 0.2769958376886409
+      }
+    },
+    "spreadsGte2": [
+      {
+        "candidate": "candidate-2",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-3",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-4",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-5",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-6",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-10",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 3
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-11",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-12",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-13",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-14",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-15",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-16",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-17",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-18",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-19",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-20",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-21",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-22",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-23",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-24",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-25",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-26",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-28",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-29",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-31",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-32",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-33",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-34",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-35",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-36",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-37",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-38",
+        "criterion": "precision",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-38",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 2,
+          "J3-Gemini": 5
+        },
+        "spread": 3
+      },
+      {
+        "candidate": "candidate-39",
+        "criterion": "severity_calibration",
+        "scores": {
+          "J1-Anthropic": 4,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      },
+      {
+        "candidate": "candidate-40",
+        "criterion": "precision",
+        "scores": {
+          "J1-Anthropic": 3,
+          "J2-OpenAI": 3,
+          "J3-Gemini": 5
+        },
+        "spread": 2
+      }
+    ]
+  },
+  "geminiUniqueBlockerCells": [],
+  "composite": {
+    "A": {
+      "quality": 0.8699999999999999,
+      "speed": 1.0,
+      "cost": 1.0,
+      "registered": 0.9219999999999999,
+      "tier3": 0.8959999999999999,
+      "durationMeanSec": 123.65,
+      "durationSd": 30.116047479532796,
+      "unitPrice": 3.47
+    },
+    "B": {
+      "quality": 0.8508333333333331,
+      "speed": 0.47339203675344566,
+      "cost": 0.8401937046004844,
+      "registered": 0.7915572316631377,
+      "tier3": 0.8211952824982356,
+      "durationMeanSec": 261.2,
+      "durationSd": 60.374794322413095,
+      "unitPrice": 4.13
+    }
+  },
+  "gates": {
+    "hardnessHold": false,
+    "criterionWins": {
+      "defect_recall": false,
+      "precision": false,
+      "severity_calibration": false,
+      "anchoring": false,
+      "slop": false,
+      "overall": false
+    },
+    "allBlockersMajorityHit": true
+  },
+  "frozenCandidateBlockerCountsPerArtifact": {
+    "A": 4.35,
+    "B": 4.3
+  }
+}

@@ -204,3 +204,54 @@ settings are not a repository artifact.
 Append `## Outcome` here with prediction scoring, run IDs, actual identities,
 actual cost, result paths, exact files changed, caveats, and final decisions.
 Commit the completed work with a clean repository tree.
+
+## Outcome (2026-08-01)
+
+Phase A completed exactly five judgments per exact model: dry run
+`msa9wtla-nji5tv` judged candidate 1 and remaining run `msa9zo9p-vvgla2`
+judged candidates 12, 21, 38, and 39. Persisted sessions prove provider
+`openrouter`, exact requested model IDs, high thinking, and no fallback for all
+six executions. The manually fixed 134-cell matrix selected
+`openrouter/google/gemini-3.1-pro-preview`: accuracy/F1 0.9851/0.9915 versus
+0.9776/0.9872 for 3.5 Flash and 0.9776/0.9873 for 3.6 Flash. All models caught
+all blockers; 3.1 and 3.6 tied on omission recall. Five samples support only a
+provisional operational choice.
+
+Phase B replaced the invalid third judge. The old request was
+`google/gemini-3-pro`, but session
+`019fbb6b-4651-7e16-9a5a-d654b88cbdfd` proves actual execution was
+`openai-codex/gpt-5.6-sol` ($1.956983); it remains preserved and excluded.
+The valid replacement session is
+`019fbd8b-ab3e-7ccf-99ac-cdb95db27f18`: exact
+`openrouter/google/gemini-3.1-pro-preview`, high thinking, $0.873232, all 40
+frozen candidates in one fresh no-tools completion. A same-session continuation
+completed the sole omitted candidate-36/R1-30 row. Five invalid/aborted
+full-output attempts are transparently preserved and excluded.
+
+Corrected result: **keep sol-high solo**. Recall ties at 4.267; overall is
+4.480 A versus 4.403 B; majority coverage ties at 459/520; all blockers remain
+60/60 per arm. No gap exceeds SD. Registered composite is 0.9220 A versus
+0.7916 B; Tier-3 sensitivity is 0.8960 versus 0.8212. Corrected pairwise
+all-cell correlations are 0.830 Anthropic–OpenAI, 0.310
+Anthropic–Gemini, and 0.313 OpenAI–Gemini. The decision survived genuine
+three-vendor judging.
+
+Prediction scoring: (1) partial—3.6 latency beat 3.1, pilot schema reliability
+tied, and 3.1 full-scale reliability was poor; (2) falsified on F1, blocker
+recall tied; (3) confirmed—3.5 did not beat 3.6; (4) confirmed—the DeepSWE gap
+shrunk and reversed on static judging; (5) confirmed—correlation fell without
+reversing the ensemble decision.
+
+Valid evidence cost was $3.18425885. Total Gemini spend including excluded
+attempts was **$8.00793485**, inside the stated $8–25 estimate. Per model: 3.1
+$6.4767188, 3.5 $0.8829513, 3.6 $0.64826475. Results:
+`bakeoffs/google-frontier-judge-selection/{pilot,full,results}/` and corrected
+`bakeoffs/ensemble-review/results/report.md`. Exact changed paths are recorded
+in `results/files-changed.txt`.
+
+Final decisions: set the frontier panel's third model to exact 3.1 Pro Preview;
+retain the Gemini-for-frontier-judging-only restriction; keep sol-high solo;
+do not alter frozen candidates, fixtures, rubric, mapping, key, or valid J1/J2.
+Primary caveats are n=5 selection evidence, shared candidate-38 contradiction
+blindness, ceiling-heavy Gemini severity scores, and poor full-output
+reliability.

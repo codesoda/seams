@@ -116,25 +116,25 @@ blinded artifact with additive pass-plus-merge timing. Variants without
 per-seeded-defect judge tables (`defectHits`) for auditable class coverage.
 
 The complete experiment used all four frozen hardened fixtures, 5 samples per
-cell, and three dry-pass-verified cross-vendor judges. Forty final artifacts,
-40 timing sidecars, 40 hidden B passes per model, 20 merges, three 40-candidate
-judge files, mapping, and the report are under
-`bakeoffs/ensemble-review/results/`. The run was interrupted after generation
-and resumed without regenerating fixtures, key, generator passes, or completed
-merges; run IDs are `ms9s6sf7-4lqv9g` and `ms9tpuax-ny1i4o`.
+cell, 40 final artifacts, 40 timing sidecars, 40 hidden B passes per model, and
+20 merges. **Correction (2026-08-01):** the original third judge was not
+cross-vendor: although `google/gemini-3-pro` was requested, persisted session
+`019fbb6b-4651-7e16-9a5a-d654b88cbdfd` proves it actually executed a second
+`openai-codex/gpt-5.6-sol`. That evidence remains preserved but is invalid.
+`google-frontier-judge-selection` replaced it with a fresh exact
+`openrouter/google/gemini-3.1-pro-preview` 40-candidate pass and recomputed the
+report. No fixture, key, candidate, mapping, valid J1/J2 score, generator pass,
+or merge was regenerated.
 
-Result: **keep sol-high alone; do not add a union gate.** Recall was 4.283 A
-versus 4.267 B (B−A −0.017), overall 4.400 versus 4.327, and no criterion gap
-exceeded the larger within-arm artifact SD. A's recall is below the 4.8
-hardness stop. All 12 keyed blockers were hit in all samples by both arms.
-Majority defect coverage was 460/520 A versus 459/520 B. The dispersed hard
-pointer/comment subset remained 4/40 (10%) for both; broad connection
-omissions were 113/150 (75.3%) for both; low-salience near misses declined
-from 46/55 A to 43/55 B. Direct inspection confirmed duplicate and sometimes
-contradictory union findings. Precision fell 0.283 and slop 0.217 nominally,
-though both gaps remained below SD. A was 2.11× faster and won the registered
-composite 0.9100 to 0.7801 and the ≥0.8-quality sensitivity 0.8800 to 0.8059.
-No reviewer template changed.
+Corrected result: **keep sol-high alone; do not add a union gate.** Recall ties
+at 4.267; overall is 4.480 A versus 4.403 B; no criterion gap exceeds the
+larger artifact SD. All blockers remain hit by every valid judge. Majority
+defect coverage ties at 459/520; the dispersed pointer subset is 3/40 A versus
+4/40 B, while low-salience near misses remain worse for B at 46/55 versus
+43/55. Precision falls 0.267 and slop 0.217. A remains 2.11× faster and wins
+the corrected registered composite 0.9220 to 0.7916 and Tier-3 sensitivity
+0.8960 to 0.8212. The decision survived corrected three-vendor judging; no
+reviewer template changed.
 
 Prediction scoring:
 

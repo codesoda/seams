@@ -75,8 +75,9 @@ run, and interpret a bake-off without fooling yourself or the user.
   are available, is:
   1. `anthropic/claude-opus-4-8`
   2. `openai-codex/gpt-5.6-sol`
-  3. `openrouter/google/gemini-3.1-pro-preview` (provisional pending
-     `tasks/2026-08-01-google-frontier-judge-selection.md`)
+  3. `openrouter/google/gemini-3.1-pro-preview` (selected by
+     `tasks/2026-08-01-google-frontier-judge-selection.md`; five-sample
+     calibration supports an operational panel choice, not a broad quality claim)
 - **Every Gemini model is reserved exclusively for frontier judging.** Do not
   use Gemini for generation, merging, scouting, routine repo work, or any
   other purpose unless the user explicitly approves that use first. Shadow

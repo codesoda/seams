@@ -11,8 +11,16 @@
   "judgeModels": [
     "anthropic/claude-opus-5",
     "openai-codex/gpt-5.6-sol",
-    "google/gemini-3-pro"
+    "openrouter/google/gemini-3.1-pro-preview"
   ],
+  "judgeProvenance": {
+    "correctionDate": "2026-08-01",
+    "validJudge3": "tools/bakeoff/bakeoffs/ensemble-review/results/judges/judge-3-gemini-3.1-pro-preview.json",
+    "invalidHistoricalJudge3": "tools/bakeoff/bakeoffs/ensemble-review/results/judges/judge-3-invalid-requested-gemini-actual-sol.json",
+    "invalidRequestedModel": "google/gemini-3-pro",
+    "invalidActualModel": "openai-codex/gpt-5.6-sol",
+    "selectionEvidence": "tools/bakeoff/bakeoffs/google-frontier-judge-selection/results/report.md"
+  },
   "rubric": "tools/bakeoff/rubrics/plan-review.md",
   "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
   "resultsDir": "tools/bakeoff/bakeoffs/ensemble-review/results",
