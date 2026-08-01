@@ -69,6 +69,49 @@ run, and interpret a bake-off without fooling yourself or the user.
   overhead that scales with candidate count (run 2: 30 candidates, 34 agents,
   ~14M tokens). Say the estimate out loud before launching a big run.
 
+### Judge identity, shadow judges, and data handling
+
+- The current three-vendor **frontier judge panel**, when those exact models
+  are available, is:
+  1. `anthropic/claude-opus-4-8`
+  2. `openai-codex/gpt-5.6-sol`
+  3. `openrouter/google/gemini-3.1-pro-preview` (provisional pending
+     `tasks/2026-08-01-google-frontier-judge-selection.md`)
+- **Every Gemini model is reserved exclusively for frontier judging.** Do not
+  use Gemini for generation, merging, scouting, routine repo work, or any
+  other purpose unless the user explicitly approves that use first. Shadow
+  judging is allowed only as part of an approved frontier-judge calibration.
+  A Gemini model's presence in `enabledModels` is not general permission to
+  invoke it.
+- **Verify actual model identity, not just requested configuration.** Before a
+  full run, dry-pass every judge and inspect the persisted workflow session or
+  run record for the exact provider/model that executed. Fuzzy aliases can
+  select a different model and unavailable models can fall back. Stop rather
+  than claiming vendor diversity if actual identities do not match the
+  preregistered judges. Repeat this check on the full-run records before
+  interpreting results.
+- **Count and cost judges separately.** Report dry passes and full judging as
+  distinct executions, and record per-judge and total cost from persisted run
+  records. A three-judge experiment normally has three dry executions plus
+  three full executions, not merely "three judge runs."
+- A **shadow judge** receives the same blinded artifacts and rubric as the
+  official judges, but its scores cannot affect the official aggregate or
+  decision. Use shadow judges to measure agreement, bias, schema reliability,
+  and failure modes before promoting a cheap or unfamiliar model.
+- Free OpenRouter models are candidates for shadow judging, scouting, review
+  generation, or merging—not automatic replacements for decision judges.
+  Calibrate them against the hardened fixtures and answer key first. Useful
+  candidates observed in July 2026 included Nemotron 3 Ultra/Super for shadow
+  judging, North Mini Code and Laguna S 2.1 for generation, Gemma 4 31B for
+  per-fixture judging, and Ling 3.0 Flash for scouting/triage.
+- **Model scoping is not a privacy guarantee.** An entry in Pi's
+  `enabledModels` only makes a model selectable. For proprietary artifacts,
+  require a currently available zero-data-retention endpoint and enforce
+  fail-closed routing (ZDR required, provider fallbacks disabled); re-check
+  endpoint policy immediately before each run. At the July 2026 check, Ling
+  3.0 Flash had a ZDR endpoint, while North Mini Code and Laguna S 2.1 did
+  not. Use non-ZDR free models only with synthetic or anonymized fixtures.
+
 ## Interpreting results — the flags that matter
 
 - **Gap vs spread.** A between-variant gap smaller than within-variant sd is
