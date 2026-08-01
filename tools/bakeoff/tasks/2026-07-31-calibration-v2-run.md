@@ -96,6 +96,10 @@ calibration-v2 backlog row; append `## Outcome` here scoring the predictions.
 - Recall parity: |B−A| recall < 0.2 (calibration prose doesn't change what
   sol finds, only how it labels).
 
+## Correction note (2026-08-01)
+
+The prompt A/B result remains usable at the shared actual/default effort, but the configured `high` effort was not persisted by the pre-fix workflow. It does not validate a high-effort pin. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 ## Outcome (2026-07-31, run ms8lppo9-6z1mwf)
 
 Run completed: 40 candidates + 3 judges + synthesis, 44 agents, 8.37M

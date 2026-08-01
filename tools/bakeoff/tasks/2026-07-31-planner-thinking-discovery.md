@@ -108,6 +108,10 @@ high pin is confirmed and the question is settled.
 4. Decision forecast: if trap_coverage gap < sd AND duration parity →
    downgrade planner pins to medium; any above-sd trap gap → high confirmed.
 
+## Correction note (2026-08-01)
+
+Run `ms9hkss9-s81wvx` requested high versus medium through the pre-fix workflow, but neither effective effort nor the loaded package revision is persisted. The effort decision and medium pin are invalidated; statistics remain historical. Rerun: `2026-08-01-rerun-planner-discovery-effort.md`. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 ## Outcome (2026-07-31)
 
 Run `ms9hkss9-s81wvx` completed all 30 candidates and 3 judges in 3908s

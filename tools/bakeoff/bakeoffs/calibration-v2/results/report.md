@@ -1,5 +1,7 @@
 # Bake-off report: calibration-v2
 
+> **Correction (2026-08-01):** Prompt A/B statistics remain valid at the shared actual/default effort; configured Sol high was not persisted by the pre-fix workflow. The no-ship and hardness conclusions do not validate an effort pin. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Design:** Blind A/B on gpt-5.6-sol high over the hard-review-fixtures set (task-plan-1/2/3 + task-report-1, 5 samples each, 40 candidates, 3 judges).
 - **A — sol-high-baseline:** baseline reviewer briefing.
 - **B — sol-high-demotion:** baseline + demotion-biased severity block ("default to major; blocker requires a quotable acceptance-criteria violation or false ground-truth claim; when unsure, demote").

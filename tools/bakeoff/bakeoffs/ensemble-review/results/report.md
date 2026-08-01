@@ -1,5 +1,7 @@
 # Corrected bake-off report: ensemble-review
 
+> **Correction (2026-08-01):** Corrected judge identity remains valid, but candidate/pipeline efforts were not persisted by the pre-fix workflow. The solo-versus-union result is narrowed to actual/common effort and does not validate high/xhigh/low pins. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Correction (2026-08-01):** the original run requested `google/gemini-3-pro`, but persisted session `019fbb6b-4651-7e16-9a5a-d654b88cbdfd` proves that judge 3 actually executed `openai-codex/gpt-5.6-sol`. The original synthesis therefore used Anthropic plus two OpenAI judges, not three vendors. That invalid third-judge file remains preserved as `judges/judge-3-invalid-requested-gemini-actual-sol.json` (and unchanged at its historical `judge-3.json` path). This corrected report replaces it with a fresh, exact-identity `openrouter/google/gemini-3.1-pro-preview` pass at `judges/judge-3-gemini-3.1-pro-preview.json`.
 
 **Corrected verdict: no. Keep the single sol-high reviewer.** The decision survives genuine three-vendor judging. Corrected recall ties at **4.267**; B remains directionally worse on precision (**−0.267**), slop (**−0.217**), and overall (**−0.077**), is 2.11× slower, and costs 19% more per artifact. No criterion gap exceeds the larger within-arm artifact SD. The registered composite favors A **0.9220 vs 0.7916**; the Tier-3 quality sensitivity favors A **0.8960 vs 0.8212**.

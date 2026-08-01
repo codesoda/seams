@@ -1,5 +1,7 @@
 # Bake-off report: planner-opus-vs-fable
 
+> **Correction (2026-08-01):** Model statistics remain usable only as model evidence at an unproven common/default effort. Requested high/xhigh/medium values were not persisted by the pre-fix workflow; effort-pin claims are unsupported. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 Blind A/B/C plan-authoring bake-off validating the 2026-07-27 fable-5 → opus-5 planner/scoper
 swap (that swap was made on DeepSWE *implementation* data; authoring quality was extrapolated,
 never measured — this run measures it).

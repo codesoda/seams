@@ -1,5 +1,7 @@
 # Bake-off report: plan-review-luna-vs-sol (Run 2)
 
+> **Correction (2026-08-01):** Original model statistics are preserved, but pre-fix workflow records do not prove high/xhigh execution. The result is narrowed to model evidence at an unproven common/default effort; effort-specific claims require the rerun in `../../../tasks/2026-08-01-rerun-plan-review-effort-model.md`. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 Blind A/B comparison of the SEAMS `seam-plan-reviewer` model on a seeded-defect
 adversarial plan-review task. Same briefing, same repo, same fixtures — only the
 reviewer model differs.

@@ -103,6 +103,10 @@ harder-fixtures task)
   the ensemble — i.e. the union's gain comes from near-miss identifiers and
   constants, not from omissions.
 
+## Correction note (2026-08-01)
+
+The corrected three-vendor judge identity remains valid, but candidate and pipeline efforts were not persisted by the pre-fix workflow. The solo-versus-union result is narrowed to the actual/common effort and does not validate high/xhigh/low pins. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 ## Outcome (2026-08-01)
 
 Implemented backward-compatible pipeline variants in

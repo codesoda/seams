@@ -1,3 +1,7 @@
+# Correction note (2026-08-01)
+
+Still blocked. The Luna max prerequisite must pass post-fix, and Sol effort must be proven before this comparison can run. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 # Work order: Luna max versus sol-high for plan review
 
 Read and follow `../AGENTS.md`, `../README.md`, and `../BAKEOFFS.md` before

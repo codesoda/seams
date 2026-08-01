@@ -1,0 +1,9 @@
+# Work order: Luna xhigh vs max after passthrough fix
+
+Read `../AGENTS.md`, `../README.md`, `../BAKEOFFS.md`, the existing `2026-08-01-luna-max-review-effort.md`, and the central audit `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
+Decision informed: whether `template/pi/agents/seam-report-reviewer.md` should move Luna from xhigh to max and whether the Tier-3 plan-review challenge may open.
+
+Use only frozen `bakeoffs/hard-review-fixtures/tasks-v2-round6/` fixtures/key/rubric; do not edit them. Candidate A is exact `openai-codex/gpt-5.6-luna`, xhigh; B is exact same model, max. >=5 samples/cell and >=3 task domains (all four frozen fixtures). Use exact judge panel: `anthropic/claude-opus-4-8`, `openai-codex/gpt-5.6-sol`, `openrouter/google/gemini-3.1-pro-preview`; judge high unless preregistration says otherwise. Dry-pass both candidate efforts and all judges; inspect persisted model/provider/effective thinking before generation. Fail closed on aliases, fallback, or missing persisted `thinking`.
+
+Preregister: max improves recall/blocker coverage enough to exceed the larger within-cell SD and quality-weighted gate; null is parity/no gate. Record identity, effort, tokens, duration, and cost. Decision gate: no pin change unless >=3 domains x >=5/cell x 3 judges, effort identity passes, and quality gap exceeds SD with no blocker regression. State cost estimate before launch. Append Outcome, update ledger, preserve all artifacts, and link the audit.

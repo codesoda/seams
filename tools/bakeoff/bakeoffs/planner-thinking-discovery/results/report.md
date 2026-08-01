@@ -1,5 +1,7 @@
 # Bake-off report: planner-thinking-discovery
 
+> **Correction (2026-08-01):** High-versus-medium effort is decision-invalidating because the pre-fix workflow did not persist effective thinking. Original statistics remain preserved; rerun via `../../../tasks/2026-08-01-rerun-planner-discovery-effort.md`. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 Discovery-inclusive plan-authoring bake-off for the SEAMS planners: the same opus-5 model and byte-identical briefing, with only thinking level changed.
 
 - **A** = opus-high (incumbent)

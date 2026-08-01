@@ -65,6 +65,10 @@ precision/hallucination failure mode.
    sol-high at the measured workload.
 4. Blocker recall does not regress.
 
+## Correction note (2026-08-01)
+
+Post-fix disposable verification `msan99px-i2hm9t` proves low/medium/high/xhigh/max forwarding and persistence for exact Luna. This task remains ungenerated; execute `2026-08-01-rerun-luna-max-effort.md` after repeating the exact dry pass. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 ## Completion
 
 Update the corresponding `../BAKEOFFS.md` row and append a dated run-history

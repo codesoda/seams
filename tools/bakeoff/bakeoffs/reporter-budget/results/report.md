@@ -1,5 +1,7 @@
 # Bake-off report: reporter-budget
 
+> **Correction (2026-08-01):** Model ordering remains historical evidence at an unproven common/default effort; requested low was not persisted by the pre-fix workflow. Revalidate the reporter low pin with `../../../tasks/2026-08-01-rerun-reporter-low.md`. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Question:** Is opus-5 low the right seam-reporter pin, or can haiku-4-5 do the lowest-smarts writing slot / does it need sonnet-class?
 
 - **A = opus-low** (incumbent, $1.66/artifact)

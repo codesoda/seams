@@ -1,5 +1,7 @@
 # Bake-off report: sol-thinking-level
 
+> **Correction (2026-08-01):** Both requested efforts ran through the pre-fix workflow and effective thinking was not persisted. The high-pin confirmation is decision-invalidating for effort; original statistics remain unchanged. Rerun: `../../../tasks/2026-08-01-rerun-sol-effort.md`. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Question:** Same model (gpt-5.6-sol), same briefing, same fixtures — thinking `high` (A, current reviewer pin, ~$3.47/review) vs `xhigh` (B, ~$4.70/review). Does xhigh pay for itself on tier-3 plan gates, and does it reduce or amplify sol's padding failure mode?
 
 **Design:** 3 seeded fixtures × 5 samples × 2 variants = 30 blind candidates, scored by 3 independent judges on defect_recall, precision, severity_calibration, anchoring, slop (1–5). Judges were blind to the variant mapping.

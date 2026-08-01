@@ -1,5 +1,7 @@
 # Scout-Model Bake-off — Synthesis Report
 
+> **Correction (2026-08-01):** Luna-versus-Haiku model evidence is narrowed to an unproven common/default effort; Luna low/xhigh effort-cliff and low-pin claims are unsupported. Rerun: `../../../tasks/2026-08-01-rerun-scout-low.md`. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 Blind A/B/C bake-off for support-scout repo-lookup tasks (3 tasks × 5 samples × 3 variants = 45 candidates, 3 judges, ground-truth answer key).
 
 | Variant | Label | Role |

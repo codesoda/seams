@@ -84,6 +84,10 @@ Is opus-5 low the right reporter, or can haiku do it / is sonnet-class needed?
 - Reporter: haiku fabricates or over-claims in ≥1/15 samples (temperament);
   opus-low vs sonnet-4-6 quality gap < sd (the cheap pin holds).
 
+## Correction note (2026-08-01)
+
+The model comparisons remain historical evidence at an unproven common/default effort; requested high/xhigh/low values were not persisted by the pre-fix workflow. Model pins are narrowed, effort pins are provisional. See `../audits/2026-08-01-thinking-passthrough-impact.md`; reporter rerun: `2026-08-01-rerun-reporter-low.md`.
+
 ## Outcome (2026-07-31)
 
 Both runs executed same-session; full stats in `BAKEOFFS.md` (entries

@@ -1,5 +1,7 @@
 # Task: Report-reviewer omission-nudge A/B (luna-xhigh)
 
+> **Correction (2026-08-01):** The prior Luna xhigh result proves model choice only; its effective effort was not persisted by the pre-fix workflow. Keep this prerequisite queued until the exact-effort report-review rerun passes. See `../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Status**: open
 **Priority**: P3 — run AFTER calibration-v2 reports its verdict (its outcome
 may change the baseline briefing this A/B builds on; test-before-ship rule).

@@ -1,0 +1,204 @@
+# Thinking-passthrough impact audit — 2026-08-01
+
+## Executive summary
+
+`pi-dynamic-workflows` before `43bc685` did not forward workflow
+`agent(..., { thinking })` to Pi's `createAgentSession({ thinkingLevel })`.
+Commit `43bc685395d79d1e8c57f4dd3024069f517a8b31` adds that forwarding and
+persists each child's effective `thinking` in the workflow run record.
+
+The fresh disposable verification run `msan99px-i2hm9t` used exact
+`openai-codex/gpt-5.6-luna`, and five children requested low, medium, high,
+xhigh, and max. Every child printed matching `PI_MODEL=gpt-5.6-luna`,
+`PI_PROVIDER=openai-codex`, and `PI_REASONING_LEVEL`; the run record persists
+matching per-agent `model` and `thinking`. Total: 123,623 tokens, 12.693s
+wall-clock, $0.0151092. No Gemini was used. Persisted verification detail:
+
+| child | requested/effective | model | provider | tokens | duration |
+|---|---|---|---|---:|---:|
+| verify low | low / low | `openai-codex/gpt-5.6-luna` | `openai-codex` | 24,613 | 12.693s |
+| verify medium | medium / medium | `openai-codex/gpt-5.6-luna` | `openai-codex` | 24,611 | 12.693s |
+| verify high | high / high | `openai-codex/gpt-5.6-luna` | `openai-codex` | 24,670 | 12.693s |
+| verify xhigh | xhigh / xhigh | `openai-codex/gpt-5.6-luna` | `openai-codex` | 24,790 | 12.693s |
+| verify max | max / max | `openai-codex/gpt-5.6-luna` | `openai-codex` | 24,939 | 12.693s |
+
+Pi exposes cost at the workflow-run level, not as a per-child field here;
+the authoritative aggregate cost is $0.0151092 (123,623 total tokens).
+
+The historical conclusion is narrower than the original ledger wording:
+pre-fix workflow records prove requested model identity but generally do not
+prove effective effort. The one instrumented pre-fix Luna-max run
+`msam7fsn-nx54c1` directly observed `PI_REASONING_LEVEL=high`; that is evidence
+for an observed default, not proof that every old child used high. Native Pi
+sessions and direct Agent-tool runs are not the affected workflow path; the
+repository code directly creates Pi sessions in `src/agent.ts`, while the
+historical direct smoke/judge executions have independent session evidence.
+
+No historical fixture, answer key, rubric, candidate, mapping, or judge output
+was changed. Original statistics remain preserved. Effort-sensitive pins are
+provisional until the reruns listed below.
+
+## Fix and affected window
+
+The parent of the fix is `b98c06f79651ec6511b26e60dcc015ccbaa5359f`.
+The parent has no `thinking` field in `AgentRunOptions` and no
+`thinkingLevel` spread at the `createAgentSession` call. The fix adds:
+
+- call-site > agent-definition > session-default precedence;
+- `thinkingLevel: options.thinking` forwarding without normalization;
+- effective-thinking callbacks, display state, and persisted run state; and
+- runtime, registry, and manager tests.
+
+Relevant source locations in the dynamic-workflows repository are
+`src/workflow.ts:408-522`, `src/agent.ts:452-474`, and
+`src/run-persistence.ts`; the parent diff is recorded by commit `43bc685`.
+Historical run JSON does not record the loaded extension commit or dependency
+lock revision, so an exact package revision per old bake-off cannot be proven.
+The committed fix package is version 2.11.0 with Pi dependencies 0.78.0; the
+current local install is separately observed at 0.80.6/host Pi 0.83.0. This is
+why the audit uses persisted behavior and conservative labels rather than
+assuming source revision from date.
+
+## Evidence vocabulary
+
+- **Proven:** directly present in a persisted run/session or source diff.
+- **Inferred:** consistent with code and observed defaults, but not persisted
+  for that historical cell.
+- **Unknown:** cannot be reconstructed; requested config is never treated as
+  execution proof.
+
+For every pre-fix explicit effort below, the minimum claim is: **requested
+effort was not enforced; effective effort is unproven**. Where relevant, model
+comparisons can survive at an unknown common/default effort; an effort pin
+cannot.
+
+## Complete run matrix
+
+All rows with the generic `tools/bakeoff/workflow.js` mechanism are pre-fix
+workflow executions unless explicitly noted. Their run JSON generally has
+`thinking: null` for every agent. Candidate/judge counts are from the frozen
+configs and reports; no requested value is promoted to effective evidence.
+
+| Experiment / run(s) | Mechanism; requested candidate/judge effort | Load-bearing variable and identity | Impact / action |
+|---|---|---|---|
+| writing-style-vs-ste `ms6ntkk5-tdiwtq`, `ms6pai5n-clh10n` | workflow; no explicit candidate effort; default Fable judges | Prompt/style only; actual model recorded as Fable, effort not load-bearing | **Valid** for its narrower prompt/style conclusion. 4 candidates total, 6 judge executions/run. Hybrid decision retained. |
+| plan-review-luna-vs-sol run 1 `ms870tzg-zawmyn` | workflow; Sol high vs Luna xhigh; 6 candidates, 3 judges | Model and effort were both configured variables; exact models persisted, efforts not | **Likely valid but mislabeled** for model evidence at an unproven common/default effort; run 1 was already directional/underpowered. No xhigh claim. |
+| plan-review-luna-vs-sol run 2 `ms880jt9-fnec9x` | workflow; Sol high vs Luna xhigh; 30 candidates, 3 judges | Same; model identities persisted, all `thinking` absent | **Likely valid but mislabeled** for model choice only at actual/common effort. The Luna xhigh effort and any production effort conclusion are unsupported. Re-run exact model/effort before using the result for an effort or replacement pin. |
+| severity-calibration-prompt `ms8iq9gb-uq6mhw` | workflow; same Sol high model/effort, prompt A/B; 30 candidates, 3 judges | Prompt was tested, effort was not | **Valid, narrowed** prompt conclusion: the severity bullet backfired at the actual common effort. Do not infer a high-effort result or change the no-ship decision. |
+| calibration-v2 `ms8lppo9-6z1mwf` | workflow; same Sol high model/effort, prompt A/B; 40 candidates, 3 judges | Prompt was tested, effort was not | **Valid, narrowed**: demotion prompt backfired and hardness gate fired at actual common effort. No severity pin change; recall-dependent future claims need rerun. |
+| report-review-fixture `ms8j1pnu-vjyxwr` | workflow; Sol high vs Luna xhigh; 30 candidates, 3 judges | Model and effort configured; only model identity proven | **Likely valid but mislabeled** for model choice at common/default effort. Luna omission weakness and composite survive only at that effort; Luna xhigh pin is provisional. |
+| planner-opus-vs-fable `ms8ma168-ck2m2d` | workflow; Opus high vs Fable xhigh vs Opus medium; 15 candidates, 3 judges | Model and effort confounded in requested design; exact Anthropic models recorded, effort absent | **Likely valid but mislabeled** for the model comparison at common/default effort. The fable→opus model decision can stand narrowly; high/medium pin and downgrade-held effort claims are unsupported. |
+| reporter-budget `ms8mava8-r1i9t1` | workflow; Opus low vs Haiku low vs Sonnet low; 45 candidates, 3 judges | Model comparison; low was not proven | **Likely valid but mislabeled** for model choice at common/default effort. The opus model recommendation survives narrowly; reporter `low` pin is provisional. |
+| planner-thinking-discovery `ms9hkss9-s81wvx` | workflow; Opus high vs Opus medium; 30 candidates, 3 Sol judges | Effort is the tested variable | **Decision-invalidating** for the high/medium discovery-effort question and the medium pin. Preserve parity/composite statistics; rerun after fix. |
+| ensemble-review `ms9s6sf7-4lqv9g` + `ms9tpuax-ny1i4o` | workflow; Sol-high solo vs Sol-high + Luna-xhigh + Haiku-low merge; 40 artifacts, 3 judge cells after correction | Pipeline/model composition; every requested effort unproven; original Gemini judge was actually duplicate Sol | **Partially invalid.** Corrected three-vendor judging fixed judge identity, and solo-vs-union evidence survives narrowly at a common/default effort. It cannot validate high/xhigh/low pins. Keep original statistics and corrected verdict; rerun only if effort-specific pipeline economics are load-bearing. |
+| sol-thinking-level `ms8ir3x7-icmf6d` | workflow; Sol high vs Sol xhigh; 30 candidates, 3 judges | Effort is the tested variable | **Decision-invalidating.** The reported high-pin confirmation is unsupported; rerun. |
+| scout-model `ms8feyt7-z5nfop` | workflow; Haiku low vs Luna xhigh vs Luna low; 45 candidates, 3 judges | Model and Luna effort cliff both tested | **Partially invalid.** Luna-vs-Haiku model evidence survives narrowly at common/default effort; Luna low vs xhigh effort-cliff result and scout-low pin are unsupported. Rerun actual low scout panel. |
+| google-frontier-judge-selection `msa9wtla-nji5tv`, `msa9zo9p-vvgla2`, valid external session `019fbd8b-ab3e-7ccf-99ac-cdb95db27f18` | Direct/session-based judging, exact OpenRouter Gemini IDs, high; no generic bakeoff workflow | Judge identity and high are persisted in session evidence; not the affected workflow path | **Valid** for the provisional Gemini panel selection and corrected ensemble judge. Gemini remains judge-only. |
+| hard-review-fixtures smoke/v2 rounds | Direct Agent-tool generations, 54 Sol-high generations, no workflow run record, hand-scored | Fixture construction/calibration, not a production effort A/B | **Valid/unaffected mechanism**, subject to its stated smoke/hand-score caveats. No pin claim. |
+| luna-max-review-effort `msall93v-bfxxiv`, `msam7fsn-nx54c1` | Workflow identity/dry passes only; Luna xhigh vs max; no candidates/judges | Effort was load-bearing; second pass directly printed max request → effective high | **Decision-invalidating / harness-blocked**, correctly stopped before generation. Retry after post-fix persistence proof. |
+| report-reviewer-omission-nudge / luna-max-vs-sol-plan-review | No generation yet; queued prerequisites | Would use Luna effort as load-bearing | **Blocked/provisional.** Do not execute until exact effort dry pass and the prerequisite reruns are complete. |
+
+### Counts
+
+There are **14 historical generic-workflow bakeoff run records** in the
+completed/attempted result sets above (the ensemble has two records), plus two
+Luna identity-only workflow passes. Of the 14, 10 have effort-sensitive
+candidate arms and are affected for effort claims; 3 are prompt/model
+comparisons whose narrower conclusions can survive at an unknown common effort;
+one (writing style) did not configure effort. The direct Google judging and
+54-generation fixture smoke are unaffected by this workflow bug. No historical
+candidate or judge output is deleted.
+
+## Current-pin provenance
+
+| Pin family | Current template pin | Provenance after audit |
+|---|---|---|
+| `seam-plan-reviewer`, `master-plan-reviewer` Sol model | `openai-codex/gpt-5.6-sol` | **Supported for model choice only** by model bakeoffs at unproven common effort; effort pin **provisional**. |
+| Sol reviewer effort | `high` | **Unsupported by valid effort A/B**; `sol-thinking-level` invalidated. |
+| `seam-report-reviewer` Luna model | `openai-codex/gpt-5.6-luna` | **Supported for model choice only** at unproven common effort; rerun required for effort-specific claim. |
+| Luna report-reviewer effort | `xhigh` | **Provisional**; report-review and plan-review effort evidence is unproven. |
+| planner/scoper Opus model | `anthropic/claude-opus-5` | **Supported for model choice only** by model comparison at common/default effort. |
+| planner/scoper effort | `medium` | **Provisional**; planner-thinking-discovery decision is invalidated. |
+| reporter Opus model | `anthropic/claude-opus-5` | **Supported for model choice only** at common/default effort. |
+| reporter effort | `low` | **Provisional**; low was requested but not proven. |
+| support scouts Luna model | `openai-codex/gpt-5.6-luna` | **Supported for model choice only** at common/default effort. |
+| support scout effort | `low` | **Provisional**; scout-model's low/xhigh comparison is invalidated. |
+| Haiku verifier/e2e/github | `anthropic/claude-haiku-4-5`, medium | No affected bakeoff evidence; **unverified by this audit**, not automatically changed. |
+| coordinator | Opus medium | No affected bakeoff evidence; **unverified by this audit**, not automatically changed. |
+
+No template pin is automatically reverted. A model result at the wrong/common
+effort does not validate a production effort pin.
+
+## Surviving conclusions
+
+Retain the original reported statistics and these narrowed conclusions:
+
+1. Hybrid writing style remains the chosen style; no effort variable was tested.
+2. Prompt A/B results for severity-calibration and calibration-v2 remain valid
+   at their shared actual/default effort and still do not justify shipping the
+   tested severity prose.
+3. Model identity comparisons (Sol vs Luna report/plan review, Opus vs Fable,
+   reporter models, and Luna vs Haiku scouts) are usable only as model evidence
+   at an unproven common/default effort. They do not validate requested effort
+   labels or pins.
+4. Corrected three-vendor Gemini judging remains valid and the corrected
+   ensemble decision remains Sol solo, narrowly scoped to the actual efforts.
+5. Invalidated: Sol high-vs-xhigh effort decision, Opus high-vs-medium effort
+   discovery decision, Luna low-vs-xhigh effort cliff, all Luna-max quality
+   conclusions, and every effort-specific production pin claim.
+
+## Prioritized rerun plan and cost bands
+
+No expensive bakeoff was run in this audit. Cost bands include candidate and
+three-judge load and must be restated by the executing session.
+
+1. **Luna xhigh vs max review effort** — four frozen hard fixtures, >=5/cell,
+   exact three-vendor panel; **$25–45**. This unblocks the plan-review
+   challenge question. Work order: `../tasks/2026-08-01-luna-max-review-effort.md`
+   (update/re-execute after identity dry pass).
+2. **Sol high vs xhigh effort** — three frozen fixtures, >=5/cell, same panel;
+   **$25–40**. Reopens the Sol reviewer pin.
+3. **Opus high vs medium with live discovery** — three discovery-inclusive
+   tasks, >=5/cell, same panel; **$100–130** (cache-heavy prior run was
+   $116.20). Reopens planner medium.
+4. **Luna low scout validation** — three lookup tasks, >=5/cell, Haiku-low,
+   Luna-low, and Luna-xhigh as a model/effort design with one variable per
+   comparison; **$12–25**. Reopens scout low and the effort-cliff claim.
+5. **Reporter model at actual low** — three fixed evidence packs, >=5/cell,
+   Opus/Haiku/Sonnet all proven low; **$12–25**. Revalidates the reporter low
+   pin without conflating model and effort.
+6. **Luna-vs-Sol plan review at exact surviving pins** — three hard fixtures,
+   >=5/cell, exact effort dry passes and same panel; **$25–45**, only after
+   items 1–2. This is the minimum rerun for any Luna-vs-Sol effort-specific
+   replacement claim.
+
+The omission-nudge experiment should remain queued after the report-review
+rerun; it is a prompt A/B, not a reason to spend before its Luna effort
+prerequisite is proven. The max-vs-Sol plan review remains blocked until the
+max effort gate passes.
+
+## Caveats
+
+- Historical run JSON does not persist the dynamic-workflows commit, package
+  lock, or effective effort for old agents. Exact old effort cannot be
+  reconstructed.
+- One pre-fix instrumented Luna-max child observed `high`; do not relabel all
+  old runs high from that observation.
+- The generic workflow implementation is not the native Pi Agent tool. No
+  historical direct Agent-tool bakeoff record was found in the workflow ledger;
+  direct fixture and Google sessions have separate evidence and were not
+  affected by this specific missing workflow spread.
+- Existing reports may describe requested effort as setup; those statements
+  remain historical setup facts, not execution proof.
+- Cost records for some paused Anthropic runs are under-recorded, as already
+  documented in their original task Outcomes.
+
+## Files changed by this audit
+
+- `tools/bakeoff/audits/2026-08-01-thinking-passthrough-impact.md`
+- `tools/bakeoff/BAKEOFFS.md`
+- dated rerun work orders under `tools/bakeoff/tasks/`
+- dated correction notes appended to affected task/report bookkeeping
+
+No files under `/Users/chrisraethke/projects/pi-dynamic-workflows` were
+modified or staged.

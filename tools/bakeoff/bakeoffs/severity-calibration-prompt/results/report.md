@@ -1,5 +1,7 @@
 # Bake-off report: severity-calibration-prompt
 
+> **Correction (2026-08-01):** Prompt A/B statistics remain valid at the shared actual/default effort, but configured Sol high was not proven by the pre-fix workflow. No effort pin claim is supported. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 **Setup.** Blind A/B, same model (gpt-5.6-sol high), same three fixtures, 5 samples per
 fixture per variant (30 candidates), 3 judges scoring 5 criteria on 1–5. Only the reviewer
 briefing differs: **A = baseline**, **B = baseline + the three bakeoff-derived bullets**

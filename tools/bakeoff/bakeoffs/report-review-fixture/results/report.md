@@ -1,5 +1,7 @@
 # Bake-off report: report-review-fixture
 
+> **Correction (2026-08-01):** Original model statistics are preserved and narrowed to an unproven common/default effort; Sol high and Luna xhigh were requested but not effective-effort-proven. Rerun exact effort before treating Luna xhigh as a pin. See `../../../audits/2026-08-01-thinking-passthrough-impact.md`.
+
 Blind A/B evaluation of the `seam-report-reviewer` pin swap on its actual job:
 reviewing seeded-defect seam reports against a ground-truth context pack.
 
