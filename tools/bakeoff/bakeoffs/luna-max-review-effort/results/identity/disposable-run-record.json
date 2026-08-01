@@ -1,0 +1,45 @@
+{
+  "runId": "msall93v-bfxxiv",
+  "workflowName": "luna_max_identity",
+  "sessionId": "019fbe31-9a4e-7667-ba2b-36c9b680ae83",
+  "status": "completed",
+  "agents": [
+    {
+      "id": 1,
+      "label": "luna max identity",
+      "phase": "Verify",
+      "prompt": "This is a disposable harness identity check. Do not read or write repository files. Reply with exactly LUNA_MAX_IDENTITY_OK.",
+      "status": "done",
+      "model": "openai-codex/gpt-5.6-luna",
+      "history": [
+        {
+          "role": "user",
+          "kind": "text",
+          "text": "Workflow phase: Verify\n\nTask label: luna max identity\n\nThis is a disposable harness identity check. Do not read or write repository files. Reply with exactly LUNA_MAX_IDENTITY_OK.",
+          "timestamp": 1785602440883
+        },
+        {
+          "role": "assistant",
+          "kind": "text",
+          "text": "LUNA_MAX_IDENTITY_OK",
+          "timestamp": 1785602440884
+        }
+      ],
+      "resultPreview": "LUNA_MAX_IDENTITY_OK",
+      "tokens": 12101,
+      "startedAt": "2026-08-01T16:40:40.795Z",
+      "endedAt": "2026-08-01T16:40:43.907Z"
+    }
+  ],
+  "tokenUsage": {
+    "input": 12080,
+    "output": 21,
+    "total": 12101,
+    "cost": 0.0024412,
+    "cacheRead": 0,
+    "cacheWrite": 0
+  },
+  "startedAt": "2026-08-01T16:40:40.795Z",
+  "completedAt": "2026-08-01T16:40:43.907Z",
+  "durationMs": 3109
+}

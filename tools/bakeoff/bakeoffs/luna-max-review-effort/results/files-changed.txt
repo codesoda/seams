@@ -1,0 +1,9 @@
+tools/bakeoff/BAKEOFFS.md
+tools/bakeoff/bakeoffs/luna-max-review-effort/config.json
+tools/bakeoff/bakeoffs/luna-max-review-effort/results/files-changed.txt
+tools/bakeoff/bakeoffs/luna-max-review-effort/results/frozen-inputs.sha256
+tools/bakeoff/bakeoffs/luna-max-review-effort/results/identity/disposable-run-record.json
+tools/bakeoff/bakeoffs/luna-max-review-effort/results/report.md
+tools/bakeoff/bakeoffs/luna-max-review-effort/variants/A-luna-xhigh.md
+tools/bakeoff/bakeoffs/luna-max-review-effort/variants/B-luna-max.md
+tools/bakeoff/tasks/2026-08-01-luna-max-review-effort.md

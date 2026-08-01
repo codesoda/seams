@@ -72,3 +72,21 @@ entry. Any winning pin change must be made in `template/` only, followed by
 `./install.sh` and committed generated artifacts. If the plan-gate condition
 is met, mark `luna-max-vs-sol-plan-review` ready; otherwise close it as not
 warranted. Append `## Outcome` here and commit with a clean tree.
+
+## Outcome
+
+**2026-08-01 — harness-blocked before generation.** Disposable workflow run
+`msall93v-bfxxiv` requested exact `openai-codex/gpt-5.6-luna` at `max` and
+persisted the exact Luna model identity, 12,101 tokens, 3.109s, and $0.0024412.
+However, its persisted agent/run record contains no executed thinking/effort
+field. The request's `thinking: 'max'` survives only in the workflow script;
+that cannot disprove clamping or silent conversion to xhigh. Per Required
+design step 1, the run stopped fail-closed before candidate generation or judge
+dry passes.
+
+No quality metric or registered gate was evaluated; all four predictions remain
+unscored. The report-reviewer pin remains xhigh, templates are unchanged, and
+`luna-max-vs-sol-plan-review` remains blocked rather than being closed as not
+warranted. A retry requires the workflow runtime to persist effective reasoning
+effort for each executed agent. Full evidence and the frozen intended design
+are under `../bakeoffs/luna-max-review-effort/`.

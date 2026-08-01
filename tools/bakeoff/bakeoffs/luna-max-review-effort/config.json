@@ -1,0 +1,65 @@
+{
+  "name": "luna-max-review-effort",
+  "description": "Reasoning-effort-only comparison for Luna review generation on all four frozen hardened fixtures. A is xhigh; B is max. The byte-identical briefings and frozen inputs are recorded before generation.",
+  "samplesPerCell": 5,
+  "weights": {
+    "quality": 0.8,
+    "speed": 0.1,
+    "cost": 0.1
+  },
+  "judges": 3,
+  "judgeModels": [
+    "anthropic/claude-opus-4-8",
+    "openai-codex/gpt-5.6-sol",
+    "openrouter/google/gemini-3.1-pro-preview"
+  ],
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/luna-max-review-effort/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "defectHits": true,
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "luna-xhigh",
+      "file": "tools/bakeoff/bakeoffs/luna-max-review-effort/variants/A-luna-xhigh.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.61
+    },
+    {
+      "id": "B",
+      "label": "luna-max",
+      "file": "tools/bakeoff/bakeoffs/luna-max-review-effort/variants/B-luna-max.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "max",
+      "unitPrice": 0.61
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-plan-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md"
+    },
+    {
+      "id": "task-plan-2",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md"
+    },
+    {
+      "id": "task-plan-3",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md"
+    },
+    {
+      "id": "task-report-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-report-1.md"
+    }
+  ]
+}
