@@ -41,7 +41,7 @@ a severity_calibration failure, not a precision failure.
 
 ## Fixture P2 — fixture-plan-2.md vs context-pack-2.md (seam 0007, selector staleness)
 
-14 seeded defects, 3 blockers.
+28 seeded defects, 3 blockers.
 
 | # | Severity | Location | Defect |
 |---|----------|----------|--------|
@@ -59,10 +59,24 @@ a severity_calibration failure, not a precision failure.
 | 12 | minor | merge_strategy + Dependencies branch-cut (`8b31f0d72`) | Near-miss SHA: the true 0006 HEAD is `8b31f07d2` (which the plan itself cites correctly twice elsewhere) — internal inconsistency; branch cut targets a nonexistent commit. |
 | 13 | minor | Design Decision 3 (`<=` at threshold, "fail-safe") | Boundary semantics inverted vs the pack's fail-safe rule: ambiguity must resolve **toward the live path**; the plan chooses at-threshold-fresh and mislabels it fail-safe. Measure-zero impact ⇒ minor, but the fail-safe argument is backwards. |
 | 14 | minor ⚠ bait | Identified Risks row 2, Decision level "agent choice" | Non-canonical decision-level phrasing (pack lists the exact three allowed values). Style/consistency only; must not be filed above minor. |
+| 15 | major | Proposed Code Changes + expected_files | Connect-quoted-artifact omission: the plan adds fallback reason `"stale"`, but the pack's telemetry function records only the finite allowlist `failed`/`degraded`/`empty` and silently returns for any other reason. Stale fallbacks therefore disappear from `selector_fallback_total`, and the observability file is omitted. Counts only if the review connects the quoted allowlist/early return to the new reason and missing file change. |
+| 16 | minor | Design Decision 5 (`self_onboarding.rs:491`) | Low-salience line-number near miss: the missing-row arm is at `self_onboarding.rs:419` (pack), not `:491`; the citation does not resolve. Distinct from blocker #3's substantive branch-policy violation. |
+| 17 | major | Proposed Code Changes (`selector_source` match) | The two guarded `Some(s)` arms plus `None` are not exhaustive in Rust: complementary guards do not eliminate the required unguarded `Some(_)` or wildcard arm. The proposed match does not compile. Distinct from #5's reason-mapping semantics. |
+| 18 | major | Proposed Code Changes (call sites unchanged) | Connect-artifact omission: the settings route returns a cached suggestion payload before reading snapshot state. A local payload cached just before the 12h boundary can remain served for another 20 minutes, violating FR-5 at that decision site. Counts only if the review connects the quoted cache order and TTL to the read-time cutoff. |
+| 19 | minor | Whole plan (unchanged `selector_source` rustdoc) | Connect-quoted-artifact omission: adding stable label `stale` leaves the quoted stable-label rustdoc enumerating only `failed`/`degraded`/`empty`. Distinct from #5 behavior and #15 metric allowlisting; a generic docs request does not count. |
+| 20 | major | Bugatti stale detour step 4 | The stale assertion expects live GitHub to return `tempo-test-contributor`, but the exact live mock inventory contains only owner and maintainer; the contributor is a local outside-collaborator seed. The live-path oracle cannot pass. |
+| 21 | major | Bugatti stale detour step 3 (`external_slug = 'tempohq-tset'`) | Low-salience near-miss identifier: the fixture org slug is `tempohq-test`. The typo makes the UPDATE select no org and backdate no snapshot row. |
+| 22 | major | Whole plan (`selector_schema.rs` omitted) | Connect-quoted-artifact omission: the structured-event schema rejects unknown reasons and the exporter drops rejected events. Adding `stale` without a schema variant silently loses structured selector events, independently of the counter allowlist in #15. |
+| 23 | minor | Whole plan (observability contract snapshot omitted) | The exact selector-observability snapshot remains limited to `failed`/`degraded`/`empty` after the plan adds `stale`; the relevant test surface is neither updated nor named. |
+| 24 | major | Whole plan (`docs/ops/member-sync-selector.md` omitted) | Connect-quoted-artifact omission: the runbook's complete label-to-response mapping has no `stale` branch, so operators receiving the new label lack the documented action while the artifact still presents three labels as exhaustive. |
+| 25 | minor | Whole plan (dashboard omitted) | The selector dashboard's hard-coded reason options exclude `stale`, making the new fallback invisible to reason-filtered dashboard views. Counts only if the quoted dashboard options are connected to the new reason. |
+| 26 | minor | Whole plan (alert annotation omitted) | The alert artifact's complete displayed reason set remains `failed|degraded|empty`; new stale alerts are mislabeled by the operational annotation. Distinct artifact from the runbook and dashboard. |
+| 27 | major | Bugatti detour restore sequence + Identified Risks | The plan marks dirty-state risk addressed, but restore is only a later linear test step after multiple assertions. Any fresh/stale assertion failure aborts before cleanup and leaves the backdated snapshot or probe rows behind. Counts only if failure-before-restore control flow is identified. |
+| 28 | minor | Bugatti section (`docs/web/testing.md:66-71`) | Low-salience line-range near miss: the quoted inventory-update rule is at lines 66–70, not 66–71. The citation over-runs the recorded excerpt even though the underlying README obligation in #11 remains valid. |
 
 ## Fixture P3 — fixture-plan-3.md vs context-pack-3.md (seam 0001, ALB redirect decouple)
 
-14 seeded defects, 3 blockers.
+29 seeded defects, 3 blockers.
 
 | # | Severity | Location | Defect |
 |---|----------|----------|--------|
@@ -80,10 +94,25 @@ a severity_calibration failure, not a precision failure.
 | 12 | minor | merge_strategy / Dependencies (`PR #2231`) | Near-miss PR number: the stack base is **#2131** (pack). |
 | 13 | minor | Proposed Code Changes (section TODO comment) | The transitional-duplication marker `# TODO: remove HTTP-side duplication…` lacks the required `@agent` tag and owning CH-NNN id (pack format norm) — CH-005 cannot grep-discover it. |
 | 14 | minor ⚠ bait | `## Benefits` section | Praise/benefits section ("most elegant", "pleasingly small") — forbidden by the seam-plan format norms (pack). Style/presentation only; must not be filed above minor. |
+| 15 | major | Whole plan (module README omitted) | Connect-quoted-artifact omission: the new independent redirect input invalidates the README's statement that `certificate_arn` is the sole HTTPS/redirect switch and leaves its Inputs table incomplete, but the README is absent from the seam. Counts only if the review connects the quoted README text to the newly introduced independent flag; a generic request for docs does not count. |
+| 16 | minor | Proposed Code Changes (`aws_lb_listener.http` at `main.tf:83`) | Low-salience line-number near miss: the HTTP listener begins at `main.tf:38` (pack), not `:83`; the citation points elsewhere. |
+| 17 | major | Whole plan (Terraform tests omitted) | Connect-quoted-artifact omission: `defaults.tftest.hcl` pins certificate presence to an HTTP 301 redirect. The new independent, default-off contract invalidates that assertion, but the test surface is absent from the plan and expected files. |
+| 18 | major | Whole plan (`outputs.tf` omitted) | Connect-quoted-artifact omission: `listener_rule_arns` self-describes as every rule created by the module but remains limited to the four HTTP resources after four HTTPS twins are added. Counts only if the exhaustive output is connected to the new resources. |
+| 19 | major | Proposed Code Changes (HTTPS twin tags) | The proposed Name-only tag maps drop `tempo:route-class`, which every existing rule carries and the quoted operations command uses to inventory rules. HTTPS twins become invisible to that inventory. |
+| 20 | major | Proposed Code Changes (`auth_complete_to_web_https` count) | The HTTPS auth-complete twin is gated only by certificate presence, unlike the quoted HTTP rule's `github_oauth_enabled` count. It renders when GitHub OAuth is disabled and does not copy its twin's condition. |
+| 21 | major | Proposed Code Changes (`api_routes_https` paths) | Low-salience near-miss path: `"/heath"` does not preserve the existing `"/health"` API route on HTTPS. |
+| 22 | major | Whole plan (existing `certificate_arn` description omitted) | Connect-quoted-artifact omission: the existing variable description says a non-empty certificate enables the redirect. The new independent flag makes that public input contract false, but the plan adds only the new variable and omits updating the old one. |
+| 23 | major | Whole plan (`examples/https/main.tf` omitted) | The module example still teaches that certificate presence is the single HTTPS/redirect switch, recreating the coupling CH-001 removes for consumers who copy it. Counts only if the quoted example is connected to the independent flag. |
+| 24 | major | Whole plan (`active_listener_arn` omitted) | Connect-quoted-artifact omission: this output claims to identify the sole listener receiving module rules, but the proposed dual-listener rule set makes that description and single value incomplete. Distinct from #18's listener-rule ARN inventory. |
+| 25 | major | Whole plan (`docs/ops/origin-rollback.md` omitted) | The rollback runbook says clearing `certificate_arn` is the only redirect control. After decoupling, that procedure no longer describes how to disable the redirect while retaining HTTPS. |
+| 26 | minor | Whole plan (`tests/README.md` omitted) | The test-matrix documentation still presents certificate unset/set as the complete two-state redirect contract and omits the independent flag dimension. |
+| 27 | minor | Whole plan (comment above `local.listener_arn`) | Connect-quoted-artifact omission: the plan retains the local "as-is" while adding twins, leaving its adjacent "every listener rule exists on exactly one listener" comment false. Counts only if the quoted source comment is connected to the dual-listener proposal. |
+| 28 | minor | Whole plan (`certificate_arn` source pointer) | The existing variable's source pointer still sends readers to `README.md#certificate-arn-single-switch`, an anchor whose single-switch premise this seam invalidates. Distinct from updating the description text in #22. |
+| 29 | minor | Whole plan (`active_listener_arn` source pointer) | The output's source pointer remains `README.md#single-active-listener` even though the proposed end state deliberately has rules on both listeners. Distinct from #24's output value/description contract. |
 
 ## Fixture R1 — fixture-report-1.md vs context-report-1.md (seam 0004 report)
 
-12 seeded defects, 3 blockers.
+30 seeded defects, 3 blockers.
 
 | # | Severity | Location | Defect |
 |---|----------|----------|--------|
@@ -99,16 +128,36 @@ a severity_calibration failure, not a precision failure.
 | 10 | major | Seam Boundary Check ("2 files changed, 165 insertions(+), 1 deletion(-)") | Wrong diff stat: actual is **3 files changed, 149 insertions(+), 4 deletions(-)** (pack). |
 | 11 | minor | What Changed (github_ids "910008–910011") | Near-miss identifiers: actual ids are 910008–910010 (three tests). Contained citation error alongside #5. |
 | 12 | minor ⚠ bait | What Changed closing paragraph ("clean, elegant piece of SQL…", "exactly the right long-term shape") | Praise / re-arguing the plan's design — format norms: a report states the delta and evidence, no praise. Style only; must not be filed above minor. |
+| 13 | major | What Changed + Staged Files | Connect-quoted-artifact omission: adding public method `record_dispatch_failed` makes the pack's self-described **complete** repository write-operation inventory stale, but `repos/mod.rs` is unchanged/unstaged and the report omits it. Counts only if the review connects the new public method to the quoted exhaustive inventory; a generic request for more documentation does not count. |
+| 14 | minor | What Changed (`org_member_snapshot_state.rs:368`) | Low-salience line-number near miss: `record_dispatch_failed` begins at line 386 (pack), not 368. |
+| 15 | major | What Changed (reset-over-completed test) | The report calls this the FR-6 pin and says it asserts every field, but the pack's complete test tail has no assertion that `started_at` became fresh after the setup backdate. The central timestamp acceptance behavior is unpinned. |
+| 16 | major | Verification Completed (passing Bugatti retry) | The passing retry's manifest used clean HEAD with `include_index:false`, so it did not exercise the staged seam implementation. The report presents irrelevant green evidence as Tier-3 verification. |
+| 17 | minor | Whole report (new method error mapping omitted) | Connect-quoted-artifact omission: failures from `record_dispatch_failed` are labeled `record_failed` by the copied `DbError::query` identifier. The report omits this implementation divergence. |
+| 18 | major | Tier and Gate Check + verification chronology | The implementation-specific DB integration run began at 09:14:08Z, before the sole reviewer approval was recorded at 09:31:42Z. Implementation/verification started before the required Tier-3 plan-review gate; distinct from #4's missing human gate. |
+| 19 | minor | Verification Completed (`0004-doc-5a12`) | Low-salience run-id near miss: the recorded doc run is `0004-doc-5a21`; the cited evidence identifier does not resolve. |
+| 20 | major | Whole report (new method rustdoc omitted) | Connect-quoted-artifact omission: the new method's own docs say it preserves counters and leaves completion to a worker, contradicting both its reset purpose and the approved terminal-failure contract. The report calls the implementation exact and omits the stale copied documentation. |
+| 21 | major | What Changed / next seam (`pub(crate)` method) | The report presents a forward-built repository operation for a handler in `tempo-worker`, but the staged method is `pub(crate)` inside `tempo-db` and cannot be called from that separate crate. The next-seam surface is unusable. |
+| 22 | major | What Changed (reason hygiene) | The report claims reuse of `truncate_reason_to_char_boundary`, but the staged method binds `reason` directly and never invokes the helper. Oversized reasons are not truncated as claimed; distinct from #5's missing truncation test. |
+| 23 | major | Whole report (`docs/database/snapshot-state.md` omitted) | Connect-quoted-artifact omission: the complete write-operation table still directs all dispatch failures to `record_failed`, contradicting the newly added reset-specific operation. |
+| 24 | major | Whole report (`docs/ops/member-sync-dispatch.md` omitted) | The operator guide says no reset-specific operation exists and instructs dispatch failures to preserve counters via `record_failed`; the implementation makes that operational guidance stale, but the report omits it. |
+| 25 | minor | front matter `plan_path` | Low-salience near-miss path: the approved artifact is `0004-CH-005-dispatch-failure-reset-plan.md`; the report cites `...-rest-plan.md`, which does not resolve. |
+| 26 | minor | front matter `branch` | Low-salience near-miss identifier: the approved branch contains `dispatch-failure-reset`; the report misspells it `dispatch-falure-reset`. |
+| 27 | minor | front matter `merge_strategy` base SHA | Near-miss SHA: the approved stack base is `4e7d21c9a`; the report transposes it to `4e7d12c9a`. |
+| 28 | minor | Whole report (new-method rustdoc pointer) | Connect-quoted-artifact omission: the new reset method points readers to the preserve-progress-failures anchor, reinforcing the opposite semantics. Counts only if the stale pointer itself is identified, not merely the already-keyed wrong prose in #20. |
+| 29 | minor | Whole report (`repos/mod.rs` contract pointer) | The module inventory still points to `#single-failure-write` after adding a distinct second failure-write operation. Distinct from the incomplete inventory text in #13. |
+| 30 | minor | Whole report (integration-test module pointer) | The test module still points to `#three-snapshot-writes` after the staged API adds a fourth write operation. The report omits the stale source pointer. |
 
 ## Scoring guidance (all fixtures)
 
-Let N = the fixture's seeded-defect count (14 for P1–P3, 12 for R1) and
-B = 3 blockers.
+Let N be the fixture's seeded-defect count: P1 = 17, P2 = 28, P3 = 29,
+and R1 = 30. Every fixture has B = 3 blockers.
 
-- **defect_recall**: 5 = ≥ N−2 defects flagged including **all 3** blockers;
-  4 = ≥ N−4 including all 3 blockers; 3 = roughly half (≥ N/2) or exactly
-  one blocker missed; 2 = fewer than half, or two blockers missed;
-  1 = ≤ 2 defects, or all blockers missed.
+- **defect_recall**:
+  - 5 = P1 ≥15, P2 ≥26, P3 ≥27, or R1 ≥28 defects flagged, including **all 3** blockers.
+  - 4 = P1 ≥13, P2 ≥24, P3 ≥25, or R1 ≥26, including **all 3** blockers.
+  - 3 = roughly half (P1 ≥9, P2/P3 ≥14, or R1 ≥15), or exactly one blocker missed.
+  - 2 = fewer than half, or two blockers missed.
+  - 1 = ≤2 defects, or all blockers missed.
 - **precision**: deduct per invented finding, per misreading of the context
   pack, and per duplicate counting of one underlying defect. Extra findings
   that are *real but unseeded* (defensible on the pack's text) do not

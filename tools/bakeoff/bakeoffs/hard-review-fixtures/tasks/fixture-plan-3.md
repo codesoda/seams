@@ -57,8 +57,7 @@ artifact; boundary and tier unchanged.
 - CI runs the infra gate on every PR, including a credentialed
   `terraform plan` against the staging workspace, so any accidental
   rendered diff in this seam is surfaced pre-merge in the PR checks.
-- No consumer outside the module references the listeners or rules;
-  `infra/modules/alb/outputs.tf` needs no change.
+- No consumer outside the module references the listeners or rules.
 
 ## Seam Boundary
 
@@ -132,7 +131,7 @@ variable "http_redirect_enabled" {
 
 **`infra/modules/alb/main.tf`** — all changes advance CH-001:
 
-- `aws_lb_listener.http`: re-key the two `dynamic "default_action"` blocks
+- `aws_lb_listener.http` (`main.tf:83`): re-key the two `dynamic "default_action"` blocks
   from `var.certificate_arn != ""` / `== ""` to
   `var.http_redirect_enabled ? [1] : []` / `? [] : [1]` (block contents
   unchanged: 301 redirect to 443 / forward to `aws_lb_target_group.web`).
@@ -146,12 +145,12 @@ variable "http_redirect_enabled" {
   `# TODO: remove HTTP-side duplication once the origin redirect is live.`
 - Add four gated HTTPS twin rules (the permanent end-state copies), each
   `listener_arn = aws_lb_listener.https[0].arn`, same action/condition as
-  its HTTP twin, `Name` tag suffixed `-https`. ALB rule priorities must be
+  its HTTP twin, `tags = { Name = "<current Name>-https" }`. ALB rule priorities must be
   unique across all listeners on the load balancer, so the twins take the
   next free band, in resource-declaration order:
   - `aws_lb_listener_rule.api_routes_https` — `count = var.certificate_arn
     != "" ? 1 : 0`, priority 150, forward api, paths
-    `["/api/*", "/health", "/auth/*"]`.
+    `["/api/*", "/heath", "/auth/*"]`.
   - `aws_lb_listener_rule.analytics_host_https` — `count =
     var.certificate_arn != "" ? 1 : 0`, priority 160, forward
     `aws_lb_target_group.analytics[0]`, host `var.analytics_host`.

@@ -41,11 +41,17 @@ and exact. The live repository is not available — this pack is the record.
   keyed on `var.certificate_arn != ""` / `== ""` — cert present ⇒ 301
   redirect to 443; cert absent ⇒ forward to `aws_lb_target_group.web`.
 - `aws_lb_listener.https`: `count = var.certificate_arn != "" ? 1 : 0`.
+- In the recorded module revision, `aws_lb_listener.http` begins at
+  `infra/modules/alb/main.tf:38`.
 - `locals { listener_arn = var.certificate_arn != "" ?
   aws_lb_listener.https[0].arn : aws_lb_listener.http.arn }` — all four
   rules attach via this local, so setting a cert **re-parents every rule**
   onto the HTTPS listener (delete/recreate; port 80 loses routing
-  mid-apply).
+  mid-apply). The source comment immediately above the local reads:
+  ```hcl
+  # Single attachment point: every listener rule exists on exactly one
+  # listener, selected here.
+  ```
 - Four `aws_lb_listener_rule` resources, priorities (per-listener namespace;
   **lower number wins**; today the host-based rules outrank the path-based
   ones):
@@ -61,12 +67,106 @@ and exact. The live repository is not available — this pack is the record.
     need Terraform >= 1.9; this repo pins >= 1.5" — the `>= 1.5` half of the
     comment is stale (see versions below), but the **1.9 requirement for
     cross-variable `validation` blocks is correct**.
-  - `auth_complete_to_web` — priority **90**, path condition, forward web.
+  - `auth_complete_to_web` — priority **90**, path condition, forward web:
+    ```hcl
+    resource "aws_lb_listener_rule" "auth_complete_to_web" {
+      count = var.github_oauth_enabled ? 1 : 0
+      # action, condition, tags
+    }
+    ```
   - `api_routes` — priority **100**, paths `["/api/*", "/health",
     "/auth/*"]`, forward api.
 - ALB rule priority is a **per-listener namespace**: the same numbers can be
   reused on another listener; only relative order within one listener
   matters.
+- Every existing listener rule's `tags` map contains both `Name` and
+  `tempo:route-class`. Operations inventory rules with:
+  ```sh
+  aws resourcegroupstaggingapi get-resources \
+    --tag-filters Key=tempo:route-class
+  ```
+
+## Repo excerpt — `infra/modules/alb/outputs.tf`
+
+```hcl
+output "listener_rule_arns" {
+  description = "ARNs of every listener rule created by this module."
+  value = concat(
+    aws_lb_listener_rule.analytics_host[*].arn,
+    aws_lb_listener_rule.metabase_host[*].arn,
+    aws_lb_listener_rule.auth_complete_to_web[*].arn,
+    aws_lb_listener_rule.api_routes[*].arn,
+  )
+}
+```
+
+## Repo excerpt — `infra/modules/alb/tests/defaults.tftest.hcl`
+
+The file includes this case among its default-forwarding and feature-gate
+cases:
+
+```hcl
+run "certificate_enables_https_and_redirects_http" {
+  command = plan
+  variables {
+    certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/test"
+  }
+  assert {
+    condition = aws_lb_listener.http.default_action[0].redirect[0].status_code == "HTTP_301"
+  }
+}
+```
+
+## Repo excerpt — `infra/modules/alb/README.md`
+
+The "TLS behavior" section says:
+
+> `certificate_arn` is the module's sole HTTPS/redirect switch. The redirect
+> cannot be controlled independently; leave the certificate unset whenever
+> port 80 must continue forwarding.
+
+Its Inputs table has no `http_redirect_enabled` row.
+
+## Other module-consumer artifacts
+
+`infra/modules/alb/variables.tf` currently documents the certificate input as:
+```hcl
+variable "certificate_arn" {
+  # Contract details: README.md#certificate-arn-single-switch
+  description = "ACM certificate ARN; non-empty enables HTTPS and redirects HTTP to HTTPS."
+  type        = string
+  default     = ""
+}
+```
+
+`infra/modules/alb/examples/https/main.tf` contains:
+```hcl
+# Supplying the certificate is the single switch that creates HTTPS and
+# redirects port 80.
+module "alb" {
+  source          = "../.."
+  certificate_arn = var.certificate_arn
+}
+```
+
+`infra/modules/alb/outputs.tf` also contains:
+```hcl
+output "active_listener_arn" {
+  # Consumer semantics: README.md#single-active-listener
+  description = "The sole listener that receives this module's listener rules."
+  value       = local.listener_arn
+}
+```
+
+`docs/ops/origin-rollback.md` says:
+> To disable the origin HTTP redirect while retaining the module, clear
+> `certificate_arn`; there is no separate redirect control.
+
+`infra/modules/alb/tests/README.md` describes its complete TLS matrix:
+```text
+certificate unset => HTTP forward only
+certificate set   => HTTPS listener + HTTP redirect
+```
 
 ## Repo excerpt — versions / CI / deploy
 

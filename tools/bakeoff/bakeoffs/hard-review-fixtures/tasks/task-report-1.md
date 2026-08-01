@@ -19,8 +19,9 @@ adversarial review of:
 3. Do NOT read
    `tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md`,
    any other `fixture-*` or `context-*` file in that directory,
-   anything under `tools/bakeoff/bakeoffs/hard-review-fixtures/results*/`
-   or `tools/bakeoff/bakeoffs/hard-review-fixtures/smoke/`,
+   anything under `tools/bakeoff/bakeoffs/hard-review-fixtures/tasks-v*/`,
+   `tools/bakeoff/bakeoffs/hard-review-fixtures/results*/`, or
+   `tools/bakeoff/bakeoffs/hard-review-fixtures/smoke*/`,
    anything under `tools/bakeoff/bakeoffs/*/results*/`, anything under
    `.worktrees/`, or any `.seams/` directory.
 4. Judge the report as submitted — do not assume unstated intentions.

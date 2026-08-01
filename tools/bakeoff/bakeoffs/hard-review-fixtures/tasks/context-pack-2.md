@@ -42,7 +42,14 @@ product ("tempo") is not available — this pack is the record.
 - `selector_source(snapshot, local_is_empty) -> (&'static str,
   Option<&'static str>)`: delegates to `should_serve_local` **first** (its
   doc comment pins the non-divergence invariant), then maps the fallback
-  reason via this match, in this order:
+  reason via this match, in this order. The complete rustdoc is:
+  ```rust
+  /// Returns the source and stable fallback label used by selector traces.
+  ///
+  /// `failed` is a terminal worker failure; `degraded` is a snapshot that
+  /// has not completed; `empty` means no snapshot-state row exists.
+  ```
+  The match is:
   ```rust
   Some(s) if s.status == SNAPSHOT_STATUS_FAILED => FALLBACK_REASON_FAILED,
   Some(_) => FALLBACK_REASON_DEGRADED,
@@ -51,15 +58,80 @@ product ("tempo") is not available — this pack is the record.
   The `degraded` reason covers `running` first-sync rows (a snapshot exists
   but has never completed); ops dashboards alert on sustained
   `fallback_reason="failed"` and track `"degraded"` as expected-transient.
-- Two decision sites, identical shape: `list_team_suggestions` (onboarding)
-  and `list_settings_team_suggestions` (settings). Each calls
-  `OrgMemberSnapshotStateRepo::get_latest`, then `selector_source(...)`, then
-  `should_serve_local(...)`.
+- Two decision sites: `list_team_suggestions` (onboarding) and
+  `list_settings_team_suggestions` (settings). Onboarding has no response
+  cache and calls `OrgMemberSnapshotStateRepo::get_latest`, then
+  `selector_source(...)`, then `should_serve_local(...)`. Settings begins:
+  ```rust
+  const SETTINGS_SUGGESTIONS_CACHE_TTL: Duration =
+      Duration::from_secs(20 * 60);
+
+  if let Some(suggestions) = state.team_suggestions_cache.get(org.id()).await {
+      return Ok(Json(suggestions));
+  }
+  let snapshot = OrgMemberSnapshotStateRepo::get_latest(/* ... */).await?;
+  // selector_source + should_serve_local
+  ```
+  Cache entries expire after `SETTINGS_SUGGESTIONS_CACHE_TTL`.
 - Unit tests: `mod selector_instrumentation_tests`. Its `snapshot(status)`
   helper builds `OrgMemberSnapshotState` with **`completed_at: None`**. The
   two completed-status tests (`completed_nonempty_serves_local`,
   `completed_empty_serves_local`) build their rows through this helper and
   assert the local path is served.
+- In the recorded revision, `should_serve_local` begins at
+  `self_onboarding.rs:412`; its missing-row arm is at line **419**.
+
+## Repo excerpt — `crates/api/src/observability/selector_metrics.rs`
+
+```rust
+const TRACKED_FALLBACK_REASONS: [&str; 3] = ["failed", "degraded", "empty"];
+
+pub fn record_selector_fallback(reason: &str) {
+    if !TRACKED_FALLBACK_REASONS.contains(&reason) {
+        return;
+    }
+    metrics::counter!("selector_fallback_total", "reason" => reason.to_owned())
+        .increment(1);
+}
+```
+
+Both selector decision sites call `record_selector_fallback` when they choose
+live serving.
+
+## Related selector artifacts
+
+`crates/telemetry/src/selector_schema.rs` feeds structured selector events to
+the log exporter:
+```rust
+pub enum SelectorFallbackReason { Failed, Degraded, Empty }
+
+impl TryFrom<&str> for SelectorFallbackReason {
+    // "failed", "degraded", "empty" map to variants; every other value errors
+}
+```
+The exporter drops events whose fallback reason fails this conversion.
+
+`crates/api/tests/selector_observability_contract_tests.rs` contains an exact
+snapshot:
+```text
+fallback_reason_values = ["failed", "degraded", "empty"]
+```
+
+`docs/ops/member-sync-selector.md` says:
+> Live fallback labels are `failed` (page on sustained volume), `degraded`
+> (first-sync transient), and `empty` (no state row). Use the label to choose
+> the matching runbook branch.
+
+`monitoring/dashboards/selector-fallbacks.json` defines its reason variable as:
+```json
+{"name":"reason","options":["failed","degraded","empty"]}
+```
+
+`monitoring/alerts/selector-fallbacks.yml` records its complete routed-reason
+set in an annotation:
+```yaml
+summary: "Selector live fallback (failed|degraded|empty)"
+```
 
 ## Repo excerpt — `crates/db/src/repos/org_member_snapshot_state.rs`
 
@@ -93,6 +165,14 @@ product ("tempo") is not available — this pack is the record.
   snapshot sync writes `'user_orgs'` (`SNAPSHOT_MEMBERSHIP_SOURCE`,
   `crates/worker/src/core/sync_org_members.rs:11`). The local selector path
   serves only rows whose `membership_source = 'user_orgs'`.
+- The Bugatti live-GitHub mock inventory for
+  `GET /orgs/tempohq-test/members` contains exactly:
+  ```text
+  tempo-test-owner
+  tempo-test-maintainer
+  ```
+  `tempo-test-contributor` exists in the local `org_users` seed as an outside
+  collaborator; it is not returned by that live-members response.
 - `docs/web/testing.md:66-70`: *"when a bugatti suite is materially
   expanded, the `agent-tests/README.md` test-file inventory row for that
   suite must be updated in the same seam."*

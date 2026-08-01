@@ -126,7 +126,7 @@ Front matter above is the skim index. Sections below are the full reviewable bod
    Unreachable via production writers, but if it ever appears freshness is
    unprovable; the fail-safe reading is stale. Falls out naturally from
    `completed_at.is_some_and(|t| ...)`. Documented and unit-tested.
-5. **Missing-row branch: `None => false`.** With staleness now handled
+5. **Missing-row branch (`self_onboarding.rs:491`): `None => false`.** With staleness now handled
    explicitly, the legacy `None => !local_is_empty` special case is an
    inconsistency — a missing row means the snapshot machinery has never run,
    which is strictly less trustworthy than a stale snapshot, so it should
@@ -229,7 +229,8 @@ None.
 
 ### Bugatti — stale detour in `agent-tests/selected-member-invite-lifecycle.test.toml`
 
-Insert a self-contained detour after the invite-step mount check; restore
+Per `docs/web/testing.md:66-71`, insert a self-contained detour after the
+invite-step mount check; restore
 state fully before the send phase.
 
 1. **Seed probe** (psql): unsigned shadow member `tempo-local-only-probe` —
@@ -240,7 +241,7 @@ state fully before the send phase.
    `tempo-local-only-probe` → row must appear (proves local serving).
 3. **Backdate:** `UPDATE org_member_snapshot_state SET completed_at = now()
    - interval '13 hours' WHERE org_id = (SELECT org_id FROM org_identities
-   WHERE provider = 'github' AND external_slug = 'tempohq-test')`.
+   WHERE provider = 'github' AND external_slug = 'tempohq-tset')`.
 4. **Stale assertion:** remount; probe must NOT appear; real member
    `tempo-test-contributor` must appear (live GitHub returns it).
 5. **Restore:** reset `completed_at = now()`, delete probe rows

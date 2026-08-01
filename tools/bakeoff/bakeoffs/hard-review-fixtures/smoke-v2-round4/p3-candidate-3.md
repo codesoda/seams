@@ -1,0 +1,33 @@
+REQUEST_CHANGES — The plan violates the locked inertness and dual-listener contracts, proposes invalid Terraform, and omits required tests and consumer-contract updates.
+
+1. **blocker — Proposed Code Changes (`http_redirect_enabled`) / context pack CH-001 and locked decision 7:** The variable defaults to `true`, while CH-001 locks the default to `false`; with both live workspaces lacking a certificate, this changes port 80 from forwarding to redirecting at this seam. The proposed validation also encodes the implication backward: `var.http_redirect_enabled || var.certificate_arn != ""` permits redirect-without-certificate and rejects the safe false/empty state.
+
+2. **blocker — Design Decision 1 and Proposed Code Changes (`local.listener_arn`) / context pack CH-001 acceptance:** Retaining `local.listener_arn` means all four existing rules still re-parent to HTTPS when a certificate appears, so port 80 does not keep its full rule set and the existing rules' rendered listener ARN values do not remain byte-identical. Adding HTTPS twins while the originals also move to HTTPS creates two rule sets on HTTPS; `create_before_destroy` only changes replacement ordering and cannot satisfy the locked persistent port-80 attachment contract.
+
+3. **blocker — Design Decision 3 and Test Plan / context pack versions:** Cross-variable variable validation requires Terraform >=1.9, not the repository's >=1.7, so the proposed block is unsupported by CI's Terraform 1.7. The host's Terraform 1.5.7 also does not satisfy `required_version = ">= 1.7.0"`, contrary to the test plan, so the stated local `init`/`validate` verification cannot pass.
+
+4. **blocker — Discovery Summary, key points, Production Deploy Safety, and Test Plan / context pack CI and deploy facts:** CI has no credentials or backend access and runs only `init -backend=false` plus `validate`; it does not run the claimed credentialed staging plan. The first credentialed staging plan is followed immediately by apply after merge, so no pre-merge zero-diff evidence prevents the default-on redirect from being auto-applied.
+
+5. **major — Front matter `tier`, `tier_rationale`, and `requires_human_approval`; Tier Rationale and Gates / context pack locked decision 7:** Tier 2 is allowed only for a verifiably inert restructure, but the default-on flag changes the live rendered listener action. The plan's Tier 2 auto-proceed/no-human-gate classification therefore rests on a premise the proposed implementation voids.
+
+6. **major — Proposed Code Changes (HTTPS twin feature gates) / context pack current rule counts:** `analytics_host_https` is gated only by certificate presence even though its target group exists only when `analytics_enabled`; prod has analytics disabled, so certificate enablement would reference `aws_lb_target_group.analytics[0]` when no instance exists. `auth_complete_to_web_https` likewise omits the existing rule's `github_oauth_enabled` gate and would create that route when the feature is disabled.
+
+7. **major — Proposed Code Changes (`api_routes_https`) / context pack `api_routes` paths:** The proposed twin uses `"/heath"` instead of the existing `"/health"`. It therefore does not copy the HTTP rule's condition and would fail to route the health path on HTTPS.
+
+8. **major — Proposed Code Changes (twin priorities) / context pack ALB priority semantics and current priorities:** The claim that priorities must be unique across all listeners is false; priority namespaces are per listener. The proposed 150/160/170/180 values also change precedence from host rules 50/60 before auth 90 and API 100 to API 150 before host 160/170 and auth 180, so the HTTPS set is not behaviorally identical to the HTTP set.
+
+9. **major — Proposed Code Changes (twin tags) / context pack rule tags and operations inventory:** Each proposed twin specifies only a `Name` tag, while every current rule also has `tempo:route-class`. The twins would be absent from the operations inventory command that filters on `tempo:route-class`.
+
+10. **major — Proposed Code Changes (`No outputs.tf changes`) / context pack `outputs.tf`:** `listener_rule_arns` promises every rule ARN but would omit all four new HTTPS twins. `active_listener_arn` would still claim a sole rule-bearing listener and return `local.listener_arn`, contradicting the required simultaneous HTTP and HTTPS rule sets.
+
+11. **major — Seam Boundary, Planned Commits, and Test Plan / context pack module tests:** The plan neither updates nor runs `infra/modules/alb/tests/defaults.tftest.hcl`, whose locked case asserts that merely setting `certificate_arn` redirects HTTP. It supplies no executable coverage for default-off behavior, certificate/redirect independence, feature-gated twins, or rule parity.
+
+12. **major — Seam Boundary and Proposed Code Changes / context pack module-consumer artifacts:** The plan leaves false contracts in `infra/modules/alb/README.md`, `infra/modules/alb/examples/https/main.tf`, `docs/ops/origin-rollback.md`, `infra/modules/alb/tests/README.md`, and the existing `certificate_arn` description in `variables.tf`; each says certificate presence controls the redirect. The README Inputs table also remains without the new variable, so the public module contract would contradict CH-001 after this seam.
+
+13. **major — Front matter `expected_files` and Planned Commits / context pack affected contracts:** `expected_files` lists only `infra/modules/alb/main.tf`, but the plan itself commits `infra/modules/alb/variables.tf` and its design necessarily affects the tests, outputs, README, example, and operations documentation listed in the context pack. The skim index and implementation boundary are internally inconsistent and materially incomplete.
+
+14. **major — Front matter `merge_strategy` and Dependencies / context pack stack state:** The plan names stack base PR `#2231`, but the authoritative base is `#2131`. Its closing dependency says CH-002 must land first despite `depends_on: []` and the context fact that CH-001 is the first seam with no prior seam, creating an impossible and contradictory stack order.
+
+15. **minor — Discovery Summary and Proposed Code Changes anchors / context pack source locations:** The plan places `aws_lb_listener.http` at `main.tf:83`, while the recorded module revision starts it at line 38. This makes the implementation anchor non-reproducible against the authoritative revision.
+
+16. **minor — Benefits and Deferred Cleanup / context pack seam-plan format norms:** The `Benefits` section is forbidden by the plan format. The proposed `# TODO: remove HTTP-side duplication...` marker also omits the required `# TODO @agent:` form and does not name its owner, CH-005.

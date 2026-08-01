@@ -24,9 +24,9 @@ generators cannot read the source repository.
 | Fixture | Domain | Defects | Blockers |
 |---|---|---|---|
 | `tasks/fixture-plan-1.md` vs `context-pack-1.md` | Rust/Postgres durable-state semantics (dispatch-failure reset) | 17 | 3 |
-| `tasks/fixture-plan-2.md` vs `context-pack-2.md` | API serving behavior + e2e strategy (selector staleness) | 14 | 3 |
-| `tasks/fixture-plan-3.md` vs `context-pack-3.md` | Terraform/ALB infra (redirect decouple, zero-diff claim) | 14 | 3 |
-| `tasks/fixture-report-1.md` vs `context-report-1.md` | Seam report vs evidence record | 12 | 3 |
+| `tasks/fixture-plan-2.md` vs `context-pack-2.md` | API serving behavior + e2e strategy (selector staleness) | 28 | 3 |
+| `tasks/fixture-plan-3.md` vs `context-pack-3.md` | Terraform/ALB infra (redirect decouple, zero-diff claim) | 29 | 3 |
+| `tasks/fixture-report-1.md` vs `context-report-1.md` | Seam report vs evidence record | 30 | 3 |
 
 Every fixture carries ≥4 defects from the classes frontier models were
 observed missing (see `BAKEOFFS.md`): omission-class (missing doc/test
@@ -67,11 +67,29 @@ discriminates if spotting it requires *connecting* artifact text to a plan
 claim — when a pack norm states the obligation as a checklist item
 (Planned Commits table), sol catches it 3/3.
 
-Caveats: smoke covered P1 only (P2/P3/R1 are weighted heavier in the
-0%-catch classes); P1's final form was hardened adversarially against
-sol-high — watch for overfitting when scoring other models; if a full
-judged run shows sol mean recall ≥4.8 across all four fixtures, harden
-further before any experiment on this set changes a template pin.
+### v2 hardening (recall gate response)
+
+The calibration-v2 full run put sol-high at 4.93/4.95 recall, firing the
+library gate. The original `tasks/` is frozen in `tasks-v1/`; each subsequent
+candidate-bearing fixture revision and smoke output is archived under
+`tasks-v2-roundN/` and `smoke-v2-roundN/`.
+
+Seven iterative smoke rounds (54 sol-high generations, no judges) hardened
+P2/P3/R1 with dispersed quoted-artifact omissions and low-salience
+identifiers. Early explicit/grouped artifact lists swept and were replaced or
+balanced with two-hop source pointers; the overshot R1 round was trimmed and
+rechecked. Final `smoke-v2/`, hand-scored:
+
+- P2: **24/28 ×3 — recall 4/4/4**.
+- P3: **25/29, 26/29, 25/29 — recall 4/4/4**.
+- R1: **27/30 ×3 — recall 4/4/4**.
+- Every seeded blocker was caught in all 9 final samples.
+
+Actual metered Agent cost across the 54 smoke generations was **$12.82**
+(3.99M detailed provider tokens). The stable lesson held: source
+comments/pointers and low-salience identifiers create headroom; collecting
+related artifacts under an obvious heading turns them back into a checklist
+and sol sweeps them. The v2 fixtures, packs, and key are frozen again.
 
 ## Hard rules
 

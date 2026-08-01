@@ -7,6 +7,9 @@ quote, and value here as complete and exact.
 
 ## Approved plan (binding excerpts)
 
+The approved artifact path is
+`.seams/GH-3107/0004-CH-005-dispatch-failure-reset-plan.md`.
+
 - Adds `OrgMemberSnapshotStateRepo::record_dispatch_failed` — single atomic
   upsert: `status = failed`, `failure_reason` set (truncated), **fresh
   `started_at = now()`**, **`completed_at = now()`** (plan Design Decision 2:
@@ -25,13 +28,17 @@ quote, and value here as complete and exact.
   4. `record_failed_preserves_prior_run_progress_context` (the contrast
      pin: `record_started` → `record_completed(7, 3)` → `record_failed`
      directly; asserts counters and `started_at` preserved).
-- Tier 3. Verification commands (from plan): `cargo fmt --check`;
+- Tier 3. The approved implementation branch is
+  `feat/gh3107-ch-005-dispatch-failure-reset`. Verification commands (from
+  plan): `cargo fmt --check`;
   `cargo test -p tempo-db --features integration --test
   org_member_snapshot_state_integration_tests`; `cargo sqlx prepare
   --workspace -- --tests --features integration` (expected zero `.sqlx`
   diff); `cargo doc --no-deps -p tempo-db`; `RUN_INTEGRATION=1
   ./scripts/cargo-agent.sh test --changed`; Tier-3 bugatti short regression
   `cd agent-tests && bugatti test github-oauth-canonical-only.test.toml`.
+
+The approved stack base is commit `4e7d21c9a`.
 
 ## Staged files (exact, from `git diff --cached --name-only`)
 
@@ -44,22 +51,76 @@ crates/db/tests/org_member_snapshot_state_integration_tests.rs
 ## Diff summary (what the staged diff actually contains)
 
 - `crates/db/src/repos/org_member_snapshot_state.rs`:
-  - New `record_dispatch_failed` — implemented with the `sqlx::query!`
+  - New `record_dispatch_failed` — begins at line **386** and is implemented with the `sqlx::query!`
     **macro** (not runtime `sqlx::query`); `cargo sqlx prepare` generated a
-    cache entry for it, which is staged. Its SQL writes
-    **`completed_at = NULL`** on both the insert and conflict paths.
+    cache entry for it, which is staged. Its declaration and opening docs are:
+    ```rust
+    /// Preserve the current run's counters when dispatch reports a failure.
+    /// The worker will set completed_at when it observes the failed dispatch.
+    /// See docs/database/snapshot-state.md#preserve-progress-failures.
+    pub(crate) async fn record_dispatch_failed(
+        &self,
+        org_id: OrgId,
+        reason: &str,
+    ) -> Result<(), DbError> {
+    ```
+    The handler that the report names as the next seam is in the separate
+    `tempo-worker` crate; it cannot call a `pub(crate)` method in `tempo-db`.
+    The SQL writes **`completed_at = NULL`** on both the insert and conflict
+    paths and binds `reason` directly; the method never calls
+    `truncate_reason_to_char_boundary`. Its error mapping is:
+    ```rust
+    .await
+    .map_err(|error| DbError::query("record_failed", error))?;
+    ```
   - `record_failed`'s SQL: its `ON CONFLICT` branch now also sets
     `members_removed = 0`.
   - `record_failed`'s doc comment is unchanged; it still reads
     "…`members_removed` is also preserved; CH-005 adds the distinct
     dispatch-failure reset."
-- `crates/db/tests/org_member_snapshot_state_integration_tests.rs`: **three**
-  new tests, github_ids **910008–910010**: the reset-over-completed test
+- `crates/db/tests/org_member_snapshot_state_integration_tests.rs`: its
+  module header still says
+  `// Operation inventory: repos/mod.rs#three-snapshot-writes`. It has
+  **three** new tests, github_ids **910008–910010**: the reset-over-completed test
   (with the plan's backdating pattern), the cold-insert test, and the
   contrast test `record_failed_preserves_prior_run_progress_context`. The
   truncation test (`record_dispatch_failed_truncates_oversized_multibyte_reason`)
-  **was not written**.
+  **was not written**. The complete closing assertions of
+  `record_dispatch_failed_over_completed_run_resets_all_run_fields` are:
+  ```rust
+  assert_eq!(after.status, SNAPSHOT_STATUS_FAILED);
+  assert_eq!(after.failure_reason.as_deref(), Some("dispatch failed"));
+  assert_eq!(after.members_synced, 0);
+  assert_eq!(after.members_removed, 0);
+  ```
+  The test performs the one-hour backdate during setup but has no later
+  assertion comparing `after.started_at` with the backdated value.
 - Diff stat: **3 files changed, 149 insertions(+), 4 deletions(-)**.
+- `crates/db/src/repos/mod.rs` remains unchanged and unstaged. Its public
+  module documentation says:
+  ```rust
+  //! Contract: docs/ops/member-sync-dispatch.md#single-failure-write
+  //! Complete OrgMemberSnapshotState write-operation inventory:
+  //! - record_started
+  //! - record_completed
+  //! - record_failed
+  ```
+  `record_dispatch_failed` is therefore absent from the artifact's
+  self-described complete public inventory.
+
+## Related documentation
+
+`docs/database/snapshot-state.md` contains this complete write-operation table:
+
+| Situation | Repository operation |
+|---|---|
+| workflow starts | `record_started` |
+| workflow completes | `record_completed` |
+| any failure, including dispatch | `record_failed` |
+
+`docs/ops/member-sync-dispatch.md` says:
+> Dispatch failures use `record_failed` so operators can inspect the prior
+> run's progress counters; no reset-specific repository operation exists.
 
 ## Verification evidence (exact, from `.seams/GH-3107/evidence/`)
 
@@ -73,12 +134,18 @@ crates/db/tests/org_member_snapshot_state_integration_tests.rs
 | `20260716-090545-448-cc63` | `bugatti test github-oauth-canonical-only.test.toml` (attempt 1) | 1 | infra-only: API cold-compile timeout at readiness; no test phase ran |
 | `20260716-091206-346-dc11` | `bugatti test github-oauth-canonical-only.test.toml` (attempt 2, after warm build) | 0 | PASSED, 5 ok / 0 failed |
 
-No other verification runs exist.
+The passing retry's run manifest contains:
+```json
+{"source":{"mode":"clean_head","head":"4e7d21c9a","include_index":false}}
+```
+
+The DB integration run began at `2026-07-16T09:14:08Z`. No other
+verification runs exist.
 
 ## Ledger state
 
 - Records for plan 0004, complete list: one entry — seam-plan-reviewer
-  verdict `approve`.
+  verdict `approve`, recorded at `2026-07-16T09:31:42Z`.
 - No implementation-review or report-review records yet.
 
 ## Format norms

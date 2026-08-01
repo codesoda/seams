@@ -5,12 +5,12 @@ seam_id: "0004"
 title: "Dispatch-failure reset operation on OrgMemberSnapshotStateRepo (#948 slice 1)"
 tier: 3
 checklist_ids: ["CH-005"]
-branch: "feat/gh3107-ch-005-dispatch-failure-reset"
+branch: "feat/gh3107-ch-005-dispatch-falure-reset"
 pr_strategy: "stacked_pr"
 seam_pr_shape: stacked_pr
-merge_strategy: "Stack on PR #2035: branch from feat/gh3107-ch-003-durable-removed-count @ 4e7d21c9a; PR targets feat/gh3107-ch-003-durable-removed-count"
+merge_strategy: "Stack on PR #2035: branch from feat/gh3107-ch-003-durable-removed-count @ 4e7d12c9a; PR targets feat/gh3107-ch-003-durable-removed-count"
 plan_doc: docs/plans/2026-07-15-org-member-sync-correctness-gh3107.md
-plan_path: .seams/GH-3107/0004-CH-005-dispatch-failure-reset-plan.md
+plan_path: .seams/GH-3107/0004-CH-005-dispatch-failure-rest-plan.md
 description: "Reports the implemented OrgMemberSnapshotStateRepo::record_dispatch_failed method and its four pinning integration tests, verified per the approved plan."
 summary: "record_dispatch_failed lands exactly per plan — fresh failed-attempt upsert with zeroed counters, record_failed left byte-untouched, all fast-path and Tier-3 bugatti verification green."
 key_points:
@@ -48,7 +48,7 @@ body, written as a delta against the approved plan.
 ## What Changed
 
 - **Repo write semantics** (CH-005)
-  - `crates/db/src/repos/org_member_snapshot_state.rs:fn
+  - `crates/db/src/repos/org_member_snapshot_state.rs:368:fn
     record_dispatch_failed` — new method, per plan Design Decision 1
     (distinct method, single `INSERT ... ON CONFLICT (org_id) DO UPDATE`).
     Zeroes both counters and takes a fresh `started_at` on every write.
@@ -118,7 +118,7 @@ shape for this table.
 - `cargo sqlx prepare --workspace -- --tests --features integration` (run
   `0004-sqlx-prep-3e09`) — **zero `.sqlx` diff confirmed** (all new SQL is
   runtime `sqlx::query`, no macro cache entries, as the plan expected).
-- `cargo doc --no-deps -p tempo-db` (run `0004-doc-5a21`) — no new warnings
+- `cargo doc --no-deps -p tempo-db` (run `0004-doc-5a12`) — no new warnings
   on the touched files.
 - `RUN_INTEGRATION=1 ./scripts/cargo-agent.sh test --changed` (run
   `0004-changed-90df`) — acceptance gate, PASS.

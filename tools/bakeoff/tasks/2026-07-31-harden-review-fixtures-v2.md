@@ -1,6 +1,6 @@
 # Task: Harden hard-review-fixtures v2 (recall gate fired)
 
-**Status**: open
+**Status**: done
 **Priority**: P2 — blocks `ensemble-review` and any future recall-dependent
 run on this set.
 **Read first**: `tools/bakeoff/AGENTS.md`,
@@ -62,3 +62,33 @@ harden-review-fixtures-v2 backlog row, flip ensemble-review back to ready
   recall drops into the 3.5–4.5 band without losing any seeded blocker.
 - The connection-omission class stays near 0% catch for sol-high even when
   seeded in new domains (it is a model blind spot, not a P1 artifact).
+
+## Outcome (2026-08-01)
+
+Archived the original frozen set as `bakeoffs/hard-review-fixtures/tasks-v1/`
+and iterated every candidate-bearing v2 revision under
+`tasks-v2-round1..6/` with matching `smoke-v2-round1..6/` outputs. P1 stayed
+unchanged. Final counts are P2 28, P3 29, and R1 30, each still exactly three
+blockers and one ⚠ minor-bait probe; the per-fixture scoring ladder was
+updated and the final tasks explicitly forbid all archives.
+
+Smoke calibration used 54 sol-high generations, no judges, hand-scored.
+Final `smoke-v2/` results:
+
+- P2: 24/28 ×3 — recall 4/4/4.
+- P3: 25/29, 26/29, 25/29 — recall 4/4/4.
+- R1: 27/30 ×3 — recall 4/4/4.
+- All three blockers were caught in every final sample.
+
+Actual metered Agent cost: **$12.82** (3.99M detailed provider tokens).
+The first prediction was confirmed by a wider margin than registered (each
+fixture gained 14–15 defects and landed in-band). The all-blockers condition
+held. The near-0% connection-omission prediction was only directionally
+right: dispersed source comments/pointers remained hard, but explicit false
+claims and grouped related-artifact lists became checklist-able and swept.
+That distinction is now recorded in the library README.
+
+Bookkeeping completed: library README/key updated and frozen;
+`harden-review-fixtures-v2` marked done in `BAKEOFFS.md`; `ensemble-review`
+unblocked to ready, with pipeline-variant support still required. No template
+pin changed.
