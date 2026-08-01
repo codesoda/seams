@@ -75,18 +75,19 @@ warranted. Append `## Outcome` here and commit with a clean tree.
 
 ## Outcome
 
-**2026-08-01 — harness-blocked before generation.** Disposable workflow run
+**2026-08-01 — harness-blocked before generation.** Initial disposable workflow
 `msall93v-bfxxiv` requested exact `openai-codex/gpt-5.6-luna` at `max` and
-persisted the exact Luna model identity, 12,101 tokens, 3.109s, and $0.0024412.
-However, its persisted agent/run record contains no executed thinking/effort
-field. The request's `thinking: 'max'` survives only in the workflow script;
-that cannot disprove clamping or silent conversion to xhigh. Per Required
-design step 1, the run stopped fail-closed before candidate generation or judge
-dry passes.
+persisted the exact model but omitted effective effort. After native session
+`019fbe3f-86da-7620-9a1c-e38c8c9543f4` proved Pi itself runs exact Luna/max,
+instrumented workflow retry `msam7fsn-nx54c1` captured the child environment:
+exact Luna through `openai-codex`, but `PI_REASONING_LEVEL=high`. The workflow
+silently converted requested max to high. Per Required design step 1, the run
+stopped fail-closed before candidate generation or judge dry passes. The two
+dry passes cost $0.00538172 total.
 
 No quality metric or registered gate was evaluated; all four predictions remain
 unscored. The report-reviewer pin remains xhigh, templates are unchanged, and
 `luna-max-vs-sol-plan-review` remains blocked rather than being closed as not
-warranted. A retry requires the workflow runtime to persist effective reasoning
-effort for each executed agent. Full evidence and the frozen intended design
-are under `../bakeoffs/luna-max-review-effort/`.
+warranted. A retry requires max pass-through plus persisted effective effort for
+each workflow agent. Full evidence and the frozen intended design are under
+`../bakeoffs/luna-max-review-effort/`.

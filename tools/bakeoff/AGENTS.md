@@ -78,6 +78,14 @@ run, and interpret a bake-off without fooling yourself or the user.
   3. `openrouter/google/gemini-3.1-pro-preview` (selected by
      `tasks/2026-08-01-google-frontier-judge-selection.md`; five-sample
      calibration supports an operational panel choice, not a broad quality claim)
+- **Provider routing is fail-closed.** OpenRouter is reserved solely for
+  approved Gemini frontier-judge calls, using an exact
+  `openrouter/google/gemini-*` ID. Never route Anthropic or OpenAI models
+  through OpenRouter: Anthropic executions must use exact `anthropic/*` IDs,
+  and OpenAI executions must use exact `openai-codex/*` IDs. Do not use
+  OpenRouter for candidate generation, merging, scouting, repository work, or
+  any non-Gemini model/role. Stop on aliases, provider fallback, or a persisted
+  provider/model mismatch.
 - **Every Gemini model is reserved exclusively for frontier judging.** Do not
   use Gemini for generation, merging, scouting, routine repo work, or any
   other purpose unless the user explicitly approves that use first. Shadow
@@ -99,19 +107,11 @@ run, and interpret a bake-off without fooling yourself or the user.
   official judges, but its scores cannot affect the official aggregate or
   decision. Use shadow judges to measure agreement, bias, schema reliability,
   and failure modes before promoting a cheap or unfamiliar model.
-- Free OpenRouter models are candidates for shadow judging, scouting, review
-  generation, or merging—not automatic replacements for decision judges.
-  Calibrate them against the hardened fixtures and answer key first. Useful
-  candidates observed in July 2026 included Nemotron 3 Ultra/Super for shadow
-  judging, North Mini Code and Laguna S 2.1 for generation, Gemma 4 31B for
-  per-fixture judging, and Ling 3.0 Flash for scouting/triage.
 - **Model scoping is not a privacy guarantee.** An entry in Pi's
   `enabledModels` only makes a model selectable. For proprietary artifacts,
   require a currently available zero-data-retention endpoint and enforce
   fail-closed routing (ZDR required, provider fallbacks disabled); re-check
-  endpoint policy immediately before each run. At the July 2026 check, Ling
-  3.0 Flash had a ZDR endpoint, while North Mini Code and Laguna S 2.1 did
-  not. Use non-ZDR free models only with synthetic or anonymized fixtures.
+  endpoint policy immediately before each run.
 
 ## Interpreting results — the flags that matter
 
