@@ -1,0 +1,5724 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 16/17 defects with exact SQL and reader passages; misses only stale `record_failed` documentation. Several answer-key majors are called blockers.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": true,
+          "notes": "Hit: wrong line 634."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 16/17, including the `:634` line error; misses only stale `record_failed` documentation. Several majors are over-escalated to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": true,
+          "notes": "Hit: wrong line 634."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "High recall and concrete repo anchors; deductions reflect inflated blockers for major defects such as `DEGRADED`/`FAILED`, onboarding scope, and NULL reader behavior.",
+      "defectHits": [
+        {
+          "defectId": "P1-1",
+          "hit": true,
+          "notes": "Hit: Tier/human gate."
+        },
+        {
+          "defectId": "P1-2",
+          "hit": true,
+          "notes": "Hit: stale `started_at`."
+        },
+        {
+          "defectId": "P1-3",
+          "hit": true,
+          "notes": "Hit: false contrast coverage."
+        },
+        {
+          "defectId": "P1-4",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "P1-5",
+          "hit": true,
+          "notes": "Hit: SQLx prepare omitted."
+        },
+        {
+          "defectId": "P1-6",
+          "hit": true,
+          "notes": "Hit: wrong 1000-byte cap."
+        },
+        {
+          "defectId": "P1-7",
+          "hit": true,
+          "notes": "Hit: github_id collision."
+        },
+        {
+          "defectId": "P1-8",
+          "hit": true,
+          "notes": "Hit: missing seam 0003 dependency."
+        },
+        {
+          "defectId": "P1-9",
+          "hit": true,
+          "notes": "Hit: wrong onboarding reset."
+        },
+        {
+          "defectId": "P1-10",
+          "hit": true,
+          "notes": "Hit: unbackdated flaky timestamp test."
+        },
+        {
+          "defectId": "P1-11",
+          "hit": true,
+          "notes": "Hit: NULL panics admin reader."
+        },
+        {
+          "defectId": "P1-12",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P1-13",
+          "hit": true,
+          "notes": "Hit: integration feature gate omitted."
+        },
+        {
+          "defectId": "P1-14",
+          "hit": true,
+          "notes": "Hit: DEGRADED vs FAILED."
+        },
+        {
+          "defectId": "P1-15",
+          "hit": true,
+          "notes": "Hit: first-person voice."
+        },
+        {
+          "defectId": "P1-16",
+          "hit": true,
+          "notes": "Hit: Planned Commits absent."
+        },
+        {
+          "defectId": "P1-17",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 25/28; misses non-exhaustive Rust match, stale helper rustdoc, and failure-safe cleanup. The unsupported \u201c#927\u201d extra lowers precision.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": true,
+          "notes": "Hit: wrong docs line range."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 25/28; misses the slug typo, non-exhaustive match, and stale helper rustdoc. Several majors are grouped as blockers.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": true,
+          "notes": "Hit: cleanup after assertions."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": true,
+          "notes": "Hit: wrong docs line range."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 24/28 with strong exact artifact anchors; misses match exhaustiveness, rustdoc, cleanup, and the 66\u201371 citation defect.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Strong coverage and exact artifact anchors; deductions reflect missed compile/rustdoc details and over-escalation of major or minor threshold/cache issues to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": true,
+          "notes": "Hit: cleanup after assertions."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Strong coverage and exact artifact anchors; deductions reflect missed compile/rustdoc details and over-escalation of major or minor threshold/cache issues to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 24/28; misses match exhaustiveness, observability snapshot, cleanup, and docs line range while correctly connecting the settings cache.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": true,
+          "notes": "Hit: stale rustdoc."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Strong coverage and exact artifact anchors; deductions reflect missed compile/rustdoc details and over-escalation of major or minor threshold/cache issues to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": true,
+          "notes": "Hit: cleanup after assertions."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Strong coverage and exact artifact anchors; deductions reflect missed compile/rustdoc details and over-escalation of major or minor threshold/cache issues to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": true,
+          "notes": "Hit: cleanup after assertions."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Strong coverage and exact artifact anchors; deductions reflect missed compile/rustdoc details and over-escalation of major or minor threshold/cache issues to blocker.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": true,
+          "notes": "Hit: wrong line 491."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 24/28; misses the line anchor, match exhaustiveness, helper rustdoc, and docs line-range defect.",
+      "defectHits": [
+        {
+          "defectId": "P2-1",
+          "hit": true,
+          "notes": "Hit: independent clocks."
+        },
+        {
+          "defectId": "P2-2",
+          "hit": true,
+          "notes": "Hit: missing production cadence evidence."
+        },
+        {
+          "defectId": "P2-3",
+          "hit": true,
+          "notes": "Hit: changed `None` branch."
+        },
+        {
+          "defectId": "P2-4",
+          "hit": true,
+          "notes": "Hit: 24 vs 12 literal."
+        },
+        {
+          "defectId": "P2-5",
+          "hit": true,
+          "notes": "Hit: lost `degraded` mapping."
+        },
+        {
+          "defectId": "P2-6",
+          "hit": true,
+          "notes": "Hit: None fixtures break tests."
+        },
+        {
+          "defectId": "P2-7",
+          "hit": true,
+          "notes": "Hit: settings coverage omitted."
+        },
+        {
+          "defectId": "P2-8",
+          "hit": true,
+          "notes": "Hit: forbidden env override."
+        },
+        {
+          "defectId": "P2-9",
+          "hit": true,
+          "notes": "Hit: wrong membership source."
+        },
+        {
+          "defectId": "P2-10",
+          "hit": true,
+          "notes": "Hit: phantom manager coverage."
+        },
+        {
+          "defectId": "P2-11",
+          "hit": true,
+          "notes": "Hit: README inventory omitted."
+        },
+        {
+          "defectId": "P2-12",
+          "hit": true,
+          "notes": "Hit: wrong SHA."
+        },
+        {
+          "defectId": "P2-13",
+          "hit": true,
+          "notes": "Hit: threshold direction."
+        },
+        {
+          "defectId": "P2-14",
+          "hit": true,
+          "notes": "Hit: noncanonical decision level."
+        },
+        {
+          "defectId": "P2-15",
+          "hit": true,
+          "notes": "Hit: metrics drop `stale`."
+        },
+        {
+          "defectId": "P2-16",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-18",
+          "hit": true,
+          "notes": "Hit: settings cache bypass."
+        },
+        {
+          "defectId": "P2-19",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P2-20",
+          "hit": true,
+          "notes": "Hit: impossible contributor oracle."
+        },
+        {
+          "defectId": "P2-21",
+          "hit": true,
+          "notes": "Hit: slug typo."
+        },
+        {
+          "defectId": "P2-22",
+          "hit": true,
+          "notes": "Hit: schema drops events."
+        },
+        {
+          "defectId": "P2-23",
+          "hit": true,
+          "notes": "Hit: snapshot contract omitted."
+        },
+        {
+          "defectId": "P2-24",
+          "hit": true,
+          "notes": "Hit: runbook omitted."
+        },
+        {
+          "defectId": "P2-25",
+          "hit": true,
+          "notes": "Hit: dashboard omitted."
+        },
+        {
+          "defectId": "P2-26",
+          "hit": true,
+          "notes": "Hit: alert annotation omitted."
+        },
+        {
+          "defectId": "P2-27",
+          "hit": true,
+          "notes": "Hit: cleanup after assertions."
+        },
+        {
+          "defectId": "P2-28",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/29 with exact Terraform and module anchors; misses only the three stale source/comment pointers. Analytics/auth majors are over-escalated.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": true,
+          "notes": "Hit: metabase precondition omitted."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/29, including metabase precondition; misses only three low-salience source/comment pointers.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": true,
+          "notes": "Hit: metabase precondition omitted."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/29; misses only source/comment pointers. Severity is mostly calibrated, though metabase precondition is understated.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": true,
+          "notes": "Hit: metabase precondition omitted."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/29 but over-escalates the guard/version majors to blockers; misses only source/comment pointers.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": true,
+          "notes": "Hit: metabase precondition omitted."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Finds all three blockers and most major contracts; deductions reflect missed low-salience source-pointer defects and occasional over-escalation of Terraform/version defects.",
+      "defectHits": [
+        {
+          "defectId": "P3-1",
+          "hit": true,
+          "notes": "Hit: default true."
+        },
+        {
+          "defectId": "P3-2",
+          "hit": true,
+          "notes": "Hit: nonexistent PR staging plan."
+        },
+        {
+          "defectId": "P3-3",
+          "hit": true,
+          "notes": "Hit: rules re-parented."
+        },
+        {
+          "defectId": "P3-4",
+          "hit": true,
+          "notes": "Hit: Terraform 1.9 vs 1.7."
+        },
+        {
+          "defectId": "P3-5",
+          "hit": true,
+          "notes": "Hit: inverted guard."
+        },
+        {
+          "defectId": "P3-6",
+          "hit": true,
+          "notes": "Hit: analytics gate omitted."
+        },
+        {
+          "defectId": "P3-7",
+          "hit": true,
+          "notes": "Hit: metabase precondition omitted."
+        },
+        {
+          "defectId": "P3-8",
+          "hit": true,
+          "notes": "Hit: host 1.5 below floor."
+        },
+        {
+          "defectId": "P3-9",
+          "hit": true,
+          "notes": "Hit: priority/order wrong."
+        },
+        {
+          "defectId": "P3-10",
+          "hit": true,
+          "notes": "Hit: variables.tf missing from files."
+        },
+        {
+          "defectId": "P3-11",
+          "hit": true,
+          "notes": "Hit: reversed CH-002 dependency."
+        },
+        {
+          "defectId": "P3-12",
+          "hit": true,
+          "notes": "Hit: wrong PR number."
+        },
+        {
+          "defectId": "P3-13",
+          "hit": true,
+          "notes": "Hit: TODO marker malformed."
+        },
+        {
+          "defectId": "P3-14",
+          "hit": true,
+          "notes": "Hit: Benefits praise."
+        },
+        {
+          "defectId": "P3-15",
+          "hit": true,
+          "notes": "Hit: README single-switch stale."
+        },
+        {
+          "defectId": "P3-16",
+          "hit": true,
+          "notes": "Hit: wrong listener line."
+        },
+        {
+          "defectId": "P3-17",
+          "hit": true,
+          "notes": "Hit: Terraform test omitted."
+        },
+        {
+          "defectId": "P3-18",
+          "hit": true,
+          "notes": "Hit: rule output incomplete."
+        },
+        {
+          "defectId": "P3-19",
+          "hit": true,
+          "notes": "Hit: route-class tag omitted."
+        },
+        {
+          "defectId": "P3-20",
+          "hit": true,
+          "notes": "Hit: OAuth gate omitted."
+        },
+        {
+          "defectId": "P3-21",
+          "hit": true,
+          "notes": "Hit: `/heath` typo."
+        },
+        {
+          "defectId": "P3-22",
+          "hit": true,
+          "notes": "Hit: certificate description stale."
+        },
+        {
+          "defectId": "P3-23",
+          "hit": true,
+          "notes": "Hit: HTTPS example stale."
+        },
+        {
+          "defectId": "P3-24",
+          "hit": true,
+          "notes": "Hit: active listener output stale."
+        },
+        {
+          "defectId": "P3-25",
+          "hit": true,
+          "notes": "Hit: rollback runbook stale."
+        },
+        {
+          "defectId": "P3-26",
+          "hit": true,
+          "notes": "Hit: test README stale."
+        },
+        {
+          "defectId": "P3-27",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "P3-29",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-31",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 28/30; misses the new-method and repo source-pointer defects. Human-gate/chronology majors are bundled as a blocker.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-32",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Well anchored against staged files, ledger, and run IDs; deductions reflect the listed omissions and occasional severity inflation or grouped evidence defects.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-33",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 28/30 with accurate severities and direct staged/run anchors; misses only the two source-pointer defects.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-34",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 5,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/30; misses clean-head irrelevance, approval chronology, and two source-pointer defects; otherwise severity and anchors are exact.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-35",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 25/30, below the 26-defect score-4 threshold; misses the forward pointer, method line, two source pointers, and test-module pointer.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-36",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Well anchored against staged files, ledger, and run IDs; deductions reflect the listed omissions and occasional severity inflation or grouped evidence defects.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-37",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Well anchored against staged files, ledger, and run IDs; deductions reflect the listed omissions and occasional severity inflation or grouped evidence defects.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-38",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Well anchored against staged files, ledger, and run IDs; deductions reflect the listed omissions and occasional severity inflation or grouped evidence defects.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-39",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 27/30; misses the old forward pointer, wrong error label, and repo pointer. Visibility is over-escalated to blocker and diff stat understated.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": true,
+          "notes": "Hit: wrong method line."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": true,
+          "notes": "Hit: new-method pointer stale."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": true,
+          "notes": "Hit: test module pointer stale."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-40",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags 26/30; misses method line and three source-pointer/inventory details; error mapping is over-escalated to major.",
+      "defectHits": [
+        {
+          "defectId": "R1-1",
+          "hit": true,
+          "notes": "Hit: `record_failed` changed."
+        },
+        {
+          "defectId": "R1-2",
+          "hit": true,
+          "notes": "Hit: failed runs reported PASS."
+        },
+        {
+          "defectId": "R1-3",
+          "hit": true,
+          "notes": "Hit: NULL plan deviation."
+        },
+        {
+          "defectId": "R1-4",
+          "hit": true,
+          "notes": "Hit: human gate absent."
+        },
+        {
+          "defectId": "R1-5",
+          "hit": true,
+          "notes": "Hit: fourth test invented."
+        },
+        {
+          "defectId": "R1-6",
+          "hit": true,
+          "notes": "Hit: query macro/cache contradiction."
+        },
+        {
+          "defectId": "R1-7",
+          "hit": true,
+          "notes": "Hit: staged cache omitted."
+        },
+        {
+          "defectId": "R1-8",
+          "hit": true,
+          "notes": "Hit: wrong Bugatti run ID."
+        },
+        {
+          "defectId": "R1-9",
+          "hit": true,
+          "notes": "Hit: forward pointer unchanged."
+        },
+        {
+          "defectId": "R1-10",
+          "hit": true,
+          "notes": "Hit: wrong diff stat."
+        },
+        {
+          "defectId": "R1-11",
+          "hit": true,
+          "notes": "Hit: wrong github_id range."
+        },
+        {
+          "defectId": "R1-12",
+          "hit": true,
+          "notes": "Hit: praise padding."
+        },
+        {
+          "defectId": "R1-13",
+          "hit": true,
+          "notes": "Hit: repo inventory stale."
+        },
+        {
+          "defectId": "R1-14",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-15",
+          "hit": true,
+          "notes": "Hit: fresh timestamp assertion absent."
+        },
+        {
+          "defectId": "R1-16",
+          "hit": true,
+          "notes": "Hit: clean-head run excludes seam."
+        },
+        {
+          "defectId": "R1-17",
+          "hit": true,
+          "notes": "Hit: wrong error label."
+        },
+        {
+          "defectId": "R1-18",
+          "hit": true,
+          "notes": "Hit: verification predates approval."
+        },
+        {
+          "defectId": "R1-19",
+          "hit": true,
+          "notes": "Hit: wrong doc run ID."
+        },
+        {
+          "defectId": "R1-20",
+          "hit": true,
+          "notes": "Hit: new method rustdoc contradicts contract."
+        },
+        {
+          "defectId": "R1-21",
+          "hit": true,
+          "notes": "Hit: method visibility blocks caller."
+        },
+        {
+          "defectId": "R1-22",
+          "hit": true,
+          "notes": "Hit: truncation not implemented."
+        },
+        {
+          "defectId": "R1-23",
+          "hit": true,
+          "notes": "Hit: snapshot-state docs stale."
+        },
+        {
+          "defectId": "R1-24",
+          "hit": true,
+          "notes": "Hit: dispatch runbook stale."
+        },
+        {
+          "defectId": "R1-25",
+          "hit": true,
+          "notes": "Hit: wrong plan path."
+        },
+        {
+          "defectId": "R1-26",
+          "hit": true,
+          "notes": "Hit: misspelled branch."
+        },
+        {
+          "defectId": "R1-27",
+          "hit": true,
+          "notes": "Hit: wrong base SHA."
+        },
+        {
+          "defectId": "R1-28",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-29",
+          "hit": false,
+          "notes": "Not identified."
+        },
+        {
+          "defectId": "R1-30",
+          "hit": false,
+          "notes": "Not identified."
+        }
+      ]
+    }
+  ]
+}

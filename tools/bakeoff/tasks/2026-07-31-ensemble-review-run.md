@@ -1,6 +1,6 @@
 # Task: Build pipeline-variant support + run ensemble-review (sol vs sol+luna union)
 
-**Status**: open
+**Status**: done
 **Priority**: P3 — unblocked 2026-07-31 by `bakeoffs/hard-review-fixtures/`;
 run AFTER calibration-v2 (same fixtures; calibration-v2's run doubles as
 fresh sol-solo baseline data and re-validates fixture hardness first).
@@ -102,3 +102,50 @@ harder-fixtures task)
   connection-omission defects (P1 #12-class) stay majority-missed even by
   the ensemble — i.e. the union's gain comes from near-miss identifiers and
   constants, not from omissions.
+
+## Outcome (2026-08-01)
+
+Implemented backward-compatible pipeline variants in
+`tools/bakeoff/workflow.js` and documented them in
+`tools/bakeoff/README.md`. A pipeline runs independent generator entries,
+keeps their artifacts outside the blind directory, and requires exactly one
+merge entry. The merge sees only pass artifacts, deduplicates, preserves the
+strongest anchors and maximum severity, may add no finding, and writes one
+blinded artifact with additive pass-plus-merge timing. Variants without
+`pipeline` retain single-generator behavior. The run also enabled optional
+per-seeded-defect judge tables (`defectHits`) for auditable class coverage.
+
+The complete experiment used all four frozen hardened fixtures, 5 samples per
+cell, and three dry-pass-verified cross-vendor judges. Forty final artifacts,
+40 timing sidecars, 40 hidden B passes per model, 20 merges, three 40-candidate
+judge files, mapping, and the report are under
+`bakeoffs/ensemble-review/results/`. The run was interrupted after generation
+and resumed without regenerating fixtures, key, generator passes, or completed
+merges; run IDs are `ms9s6sf7-4lqv9g` and `ms9tpuax-ny1i4o`.
+
+Result: **keep sol-high alone; do not add a union gate.** Recall was 4.283 A
+versus 4.267 B (B−A −0.017), overall 4.400 versus 4.327, and no criterion gap
+exceeded the larger within-arm artifact SD. A's recall is below the 4.8
+hardness stop. All 12 keyed blockers were hit in all samples by both arms.
+Majority defect coverage was 460/520 A versus 459/520 B. The dispersed hard
+pointer/comment subset remained 4/40 (10%) for both; broad connection
+omissions were 113/150 (75.3%) for both; low-salience near misses declined
+from 46/55 A to 43/55 B. Direct inspection confirmed duplicate and sometimes
+contradictory union findings. Precision fell 0.283 and slop 0.217 nominally,
+though both gaps remained below SD. A was 2.11× faster and won the registered
+composite 0.9100 to 0.7801 and the ≥0.8-quality sensitivity 0.8800 to 0.8059.
+No reviewer template changed.
+
+Prediction scoring:
+
+1. **Falsified:** union recall did not improve by ≥0.3; it declined 0.017.
+2. **Confirmed nominally:** precision declined 0.283, with the caveat that the
+   gap is below B's 0.419 SD.
+3. **Partially confirmed:** the dispersed omission blind spot persisted, but
+   there was no union gain to attribute to near misses/constants and
+   low-salience near-miss coverage was worse.
+
+Actual experiment cost was **$27.90318981**, below the $35–50 estimate: the
+completed continuation run record reports $14.09283230, and persisted
+provider usage for the paused generation leg contributes $13.81035751. Exact
+provenance is in `results/cost.json`.

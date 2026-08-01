@@ -89,7 +89,9 @@ run, and interpret a bake-off without fooling yourself or the user.
 - **One-off anomalies** (a fabricated symbol, a timing outlier): note them,
   weight them by recurrence at higher n, and never silently drop them.
 - **Judge disagreement >=2** on any cell: read those candidates yourself
-  before trusting the aggregate.
+  before trusting the aggregate. With vendor-diverse judges, disagreement is
+  evidence about both the candidate and possible judge bias; note any judge
+  that is consistently off-mean across candidates in the run caveats.
 
 ## After the run — mandatory bookkeeping
 

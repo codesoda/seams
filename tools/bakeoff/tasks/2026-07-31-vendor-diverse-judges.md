@@ -1,6 +1,6 @@
 # Task: Vendor-diverse judges (harness improvement)
 
-**Status**: open
+**Status**: done
 **Priority**: P3 — harness infrastructure, not an experiment. Do it BEFORE
 the next big judged run if convenient (calibration-v2 or
 planner-opus-vs-fable would immediately benefit); it is small.
@@ -75,3 +75,35 @@ the backlog row.
   (precision/slop/calibration).
 - At least one systematic per-judge offset (≥0.3 mean shift on a subjective
   criterion) appears and gets documented — previously invisible.
+
+## Outcome (2026-08-01)
+
+Implemented in this commit and validated by `ensemble-review` (workflow legs
+`ms9s6sf7-4lqv9g` and `ms9tpuax-ny1i4o`). `tools/bakeoff/workflow.js` now
+accepts `judgeModels`; its length overrides `judges`, each non-null entry is
+passed as `model`, and a null entry retains `judgeTier` fallback. Configs that
+omit the field retain the old behavior. `tools/bakeoff/README.md` documents the
+schema and cross-vendor guidance; `tools/bakeoff/AGENTS.md` documents judge-bias
+interpretation.
+
+All three configured models passed the required one-candidate dry judge pass
+before launch: `anthropic/claude-opus-5`,
+`openai-codex/gpt-5.6-sol`, and `google/gemini-3-pro`. The full run preserved
+blinding: judges were explicitly forbidden from reading hidden pipeline passes
+and saw one final artifact per candidate.
+
+Prediction scoring:
+
+1. **Confirmed.** Mean pairwise correlation was 0.784 over all score cells and
+   0.778 over subjective cells, materially below the same-model
+   severity-calibration baseline (0.947 all / 0.942 subjective). Recall-only
+   correlation stayed tight at 0.942.
+2. **Confirmed.** Material systematic offsets appeared: J2 calibration
+   −0.608, J1 calibration +0.442, and J3 precision −0.425. Recall and anchoring
+   offsets were exactly zero. All offsets and pairwise correlations are in the
+   run report.
+
+The completed continuation record reports $14.09283230; the interrupted
+first leg contributes $13.81035751 from persisted provider usage, for
+$27.90318981 actual experiment cost. This infrastructure task has no separate
+ledger run entry; the `ensemble-review` entry carries its validation evidence.

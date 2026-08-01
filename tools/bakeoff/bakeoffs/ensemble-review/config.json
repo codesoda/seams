@@ -1,0 +1,78 @@
+{
+  "name": "ensemble-review",
+  "description": "Does an independently generated sol-high + luna-xhigh union review beat sol-high alone on seeded-defect recall per dollar? Variant B merges only findings present in either independent pass; judges see one blinded artifact per sample.",
+  "samplesPerCell": 5,
+  "weights": {
+    "quality": 0.6,
+    "speed": 0.15,
+    "cost": 0.25
+  },
+  "judges": 3,
+  "judgeModels": [
+    "anthropic/claude-opus-5",
+    "openai-codex/gpt-5.6-sol",
+    "google/gemini-3-pro"
+  ],
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/ensemble-review/results",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "defectHits": true,
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "sol-high solo",
+      "file": "tools/bakeoff/bakeoffs/ensemble-review/variants/A-sol.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    },
+    {
+      "id": "B",
+      "label": "sol-high + luna-xhigh union",
+      "file": "tools/bakeoff/bakeoffs/ensemble-review/variants/B-union.md",
+      "pipeline": [
+        {
+          "model": "openai-codex/gpt-5.6-sol",
+          "thinking": "high"
+        },
+        {
+          "model": "openai-codex/gpt-5.6-luna",
+          "thinking": "xhigh"
+        },
+        {
+          "merge": true,
+          "model": "anthropic/claude-haiku-4-5",
+          "thinking": "low"
+        }
+      ],
+      "unitPrice": 4.13
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-plan-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md"
+    },
+    {
+      "id": "task-plan-2",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md"
+    },
+    {
+      "id": "task-plan-3",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md"
+    },
+    {
+      "id": "task-report-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-report-1.md"
+    }
+  ]
+}

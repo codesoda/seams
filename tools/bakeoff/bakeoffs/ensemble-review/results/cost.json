@@ -1,0 +1,37 @@
+{
+  "currency": "USD",
+  "estimate": {
+    "low": 35.0,
+    "high": 50.0
+  },
+  "workflowLegs": [
+    {
+      "runId": "ms9s6sf7-4lqv9g",
+      "status": "paused",
+      "scope": "60 generator passes and 9 merge sessions that reached a provider",
+      "tokenUsageCostPresent": false,
+      "cost": 13.81035751,
+      "costSource": "sum of message.usage.cost.total in the 69 persisted workflow-agent session JSONL files; the paused run record has aggregate token counts per agent but no tokenUsage object"
+    },
+    {
+      "runId": "ms9tpuax-ny1i4o",
+      "status": "completed",
+      "scope": "17 replacement merges, 3 judges, and synthesis",
+      "tokens": {
+        "input": 488147,
+        "output": 277585,
+        "cacheRead": 10790686,
+        "cacheWrite": 398626,
+        "total": 11955044
+      },
+      "cost": 14.0928323,
+      "costSource": "tokenUsage.cost in the completed workflow run record"
+    }
+  ],
+  "actualExperimentCost": 27.90318981,
+  "estimateDelta": {
+    "belowLow": 7.09681019,
+    "belowHigh": 22.09681019
+  },
+  "excluded": "Three preflight dry-judge Agent calls and the post-run recovery-analysis Agent are validation/recovery overhead, not workflow experiment legs."
+}

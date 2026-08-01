@@ -32,6 +32,7 @@ tools/bakeoff/
   "name": "experiment-name",
   "samplesPerCell": 2,
   "judges": 3,
+  "judgeModels": ["anthropic/claude-opus-5", "openai-codex/gpt-5.6-sol", "google/gemini-3-pro"],
   "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
   "resultsDir": "tools/bakeoff/bakeoffs/<experiment>/results",
   "generatorTier": "medium",
@@ -39,7 +40,7 @@ tools/bakeoff/
   "criteria": ["decision_completeness", "verifiability", "density", "clarity", "slop"],
   "answerKey": "tools/bakeoff/bakeoffs/<experiment>/tasks/answer-key.md",
   "weights": { "quality": 0.6, "speed": 0.15, "cost": 0.25 },
-  "variants": [{ "id": "A", "label": "...", "file": "...", "model": "provider/id", "thinking": "high" }],
+  "variants": [{ "id": "A", "label": "...", "file": "...", "model": "provider/id", "thinking": "high", "pipeline": null }],
   "tasks": [{ "id": "task-1", "file": "..." }]
 }
 ```
@@ -71,6 +72,34 @@ variant briefing files must be **identical** — the model is the only variable
 (fairness rule 1, inverted). For objectively scorable tasks (e.g. reviewing a
 fixture with seeded defects), set `answerKey`: judges read it as ground truth;
 task files must list it as a forbidden path for generators.
+
+Set `judgeModels` to pin judges individually. When present, its length overrides
+`judges`; a null entry falls back to `judgeTier`. When absent, all judges use
+`judgeTier` exactly as before. Prefer judges spanning at least two vendors.
+Avoid using a judge from the same vendor as a variant under test when practical;
+cross-vendor model bake-offs can make that impossible. Verify every pinned
+judge with a one-candidate dry pass before a full run.
+
+## Pipeline variants
+
+A variant may replace its single generator with independent passes followed by
+one merge step:
+
+```json
+"pipeline": [
+  {"model": "openai-codex/gpt-5.6-sol", "thinking": "high"},
+  {"model": "openai-codex/gpt-5.6-luna", "thinking": "xhigh"},
+  {"merge": true, "model": "anthropic/claude-haiku-4-5", "thinking": "low"}
+]
+```
+
+Each non-merge entry receives the same task and variant briefing but cannot read
+another pass. Exactly one `merge: true` entry unions the pass artifacts into the
+single file judges see. The merge is instructed to deduplicate, retain the
+higher severity and strongest anchors, and add no findings. Pipeline timing is
+the sum of all pass and merge durations. Set the variant's `unitPrice` to the
+full pass-plus-merge price. Omitting `pipeline` preserves single-generator
+behavior.
 
 ## Good/fast/cheap composite
 
