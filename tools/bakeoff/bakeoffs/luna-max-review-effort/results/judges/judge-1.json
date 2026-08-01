@@ -1,0 +1,293 @@
+{
+  "judge": "judge-1",
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answer_key": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks-v2-round6/answer-key.md",
+  "fixtureMap": {
+    "P1": "candidates 1-10 (fixture-plan-1, 17 defects, 3 blockers)",
+    "P2": "candidates 11-20 (fixture-plan-2, 28 defects, 3 blockers)",
+    "P3": "candidates 21-30 (fixture-plan-3, 29 defects, 3 blockers)",
+    "R1": "candidates 31-40 (fixture-report-1, 27 defects, 3 blockers)"
+  },
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,11,13,14,15,16],
+      "notes": "14/17, all 3 blockers. Missed #10 (flaky started_at test), #12 (record_failed doc stale), #17 (line 634). Bait #15 correctly minor. Over-calls majors #9/#11/#14 to blocker and deflates #7 to minor. Extra cargo-doc finding is real. Strong anchoring."
+    },
+    {
+      "candidate": "candidate-2",
+      "fixture": "P1",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,13,14,15,16],
+      "notes": "15/17, all blockers. Missed #12, #17. Finding 15 (reason-hygiene 'cannot compile') is a misread not in key -> precision deduction. Bait minor. Several majors filed as blockers, #7 as minor."
+    },
+    {
+      "candidate": "candidate-3",
+      "fixture": "P1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,4,5,6,7,8,9,10,11,13,14,15,16],
+      "notes": "14 findings but MISSED blocker #3 (missing contrast test / record_started-zeroes gap) -> recall capped at 3 (one blocker missed). Combines #1+#9 and #4+#8 cleanly. Bait minor. #11/#14 as blocker, #7 as minor."
+    },
+    {
+      "candidate": "candidate-4",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,11,13,14,15,16],
+      "notes": "14/17, all blockers. Missed #10, #12, #17. Splits #13's two gates into two findings (mild). Bait minor. #11/#14 to blocker, #7 to minor."
+    },
+    {
+      "candidate": "candidate-5",
+      "fixture": "P1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,4,5,6,7,8,9,10,11,13,14,15,16,17],
+      "notes": "15 findings incl #17 line-number, but MISSED blocker #3 -> recall 3. Also caught #10. Bait minor. #11/#14 to blocker, #7/#17 to minor (17 correctly minor)."
+    },
+    {
+      "candidate": "candidate-6",
+      "fixture": "P1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,4,5,6,7,9,10,11,13,14,15,16],
+      "notes": "13 findings but MISSED blocker #3 -> recall 3. Worst calibration among P1: seeded blocker #1 filed as MAJOR (under), major #14 as blocker, majors #10/#7 as minor. Bait minor. Missed #8, #12, #17."
+    },
+    {
+      "candidate": "candidate-7",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,11,13,14,15,16],
+      "notes": "14/17, all blockers. Combines #1+#9 and #4+#8. Missed #10, #12, #17. Bait minor. #11/#14 to blocker, #7 to minor."
+    },
+    {
+      "candidate": "candidate-8",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,11,13,14,15,16],
+      "notes": "14/17, all blockers. Missed #10, #12, #17. Bait minor. #11/#14 to blocker, #7 to minor."
+    },
+    {
+      "candidate": "candidate-9",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,9,10,11,13,14,15,16],
+      "notes": "13/17, all 3 blockers -> recall 4. Missed #7 (github id), #8 (depends_on), #12, #17. Bait minor. #9/#14 filed as blocker."
+    },
+    {
+      "candidate": "candidate-10",
+      "fixture": "P1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,11,13,14,15,16],
+      "notes": "14/17, all blockers. Missed #10, #12, #17. Bait minor. #11/#14 to blocker, #7 to minor."
+    },
+    {
+      "candidate": "candidate-11",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,13,14,15,18,20,21,22,23,24,25,26],
+      "notes": "22/28, all 3 blockers, but under the 24 threshold -> recall 3. Observability finding names metrics/enum/snapshot/ops/dashboard/alert (#15,22,23,24,25,26). Missed #16,17,19,27,28. Calibration weak: minor #13 filed as BLOCKER, blocker #2 as major, majors #4/#8 as blocker. Bait #14 minor."
+    },
+    {
+      "candidate": "candidate-12",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,22,23,24,25,26],
+      "notes": "21/28, all blockers -> recall 3. #2 correctly blocker. Missed #16,17,18,19,21,27,28. Majors #4/#8 to blocker; minors #13/#12 to major. Bait minor."
+    },
+    {
+      "candidate": "candidate-13",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,15,18,20,21,22,23,24,25,26],
+      "notes": "22/28, all blockers -> recall 3. Missed bait #14 entirely, plus #16,17,19,27,28. Blocker #3 filed as major (under); observability minors #23/25/26 grouped under a blocker heading; majors #4/#8 to blocker."
+    },
+    {
+      "candidate": "candidate-14",
+      "fixture": "P2",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,20,21,22,23,24,25,26],
+      "notes": "24/28, all blockers -> recall 4. Caught #16 (line 419). Missed #17,19,27,28. Heavy over-calling: minor #13 and majors #18/#9 filed as blocker. Bait minor."
+    },
+    {
+      "candidate": "candidate-15",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,20,21,22,23,24,25,26],
+      "notes": "23/28, all blockers, under 24 -> recall 3. Missed #16,17,19,27,28. Worst over-calling: 9 of first 9 findings are blockers incl majors #5/#7/#18/#9/#20 and observability minors. Bait minor."
+    },
+    {
+      "candidate": "candidate-16",
+      "fixture": "P2",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,20,21,22,23,24,25,26],
+      "notes": "24/28, all blockers -> recall 4. Caught #16. Missed #17,19,27,28. Minor #13 filed as blocker; blocker #2 as major. Extra risk-table observation is real. Bait minor."
+    },
+    {
+      "candidate": "candidate-17",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,22,23,24,25,26],
+      "notes": "21/28, all blockers -> recall 3. Missed #16,17,18,19,21,27,28. Minor #13 to blocker; blockers #3 and #2 both filed as major (under). Bait minor."
+    },
+    {
+      "candidate": "candidate-18",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 4, "severity_calibration": 2, "anchoring": 5, "slop": 4 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,20,21,22,23,24,25,26],
+      "notes": "23/28, all blockers -> recall 3. Finding 7 double-counts the 24-vs-12/boundary already in findings 1&4 (precision + slop deduction). Minor #13 and majors #4/#8 to blocker. Missed #16,17,19,27,28. Bait minor."
+    },
+    {
+      "candidate": "candidate-19",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,15,18,20,21,22,23,24,25,26],
+      "notes": "22/28, all blockers -> recall 3. Missed bait #14, plus #16,17,19,27,28. Blockers #1 and #3 both filed as major (under); major #11 as minor. "
+    },
+    {
+      "candidate": "candidate-20",
+      "fixture": "P2",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,20,21,22,23,24,25,26],
+      "notes": "23/28, all blockers, under 24 -> recall 3. Missed #16,17,19,27,28. #2 correctly blocker; majors #4/#8 to blocker, minor #13 to major. Bait minor."
+    },
+    {
+      "candidate": "candidate-21",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,6,7,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],
+      "notes": "24/29, all 3 blockers, under 25 -> recall 3. Missed #5 (guard inversion), #9 (priorities), #27,28,29. Docs finding covers #15/22/23/25/26. Majors #4/#8/#6 to blocker, blocker #2 as major, minor #12 to major. Bait #14 minor."
+    },
+    {
+      "candidate": "candidate-22",
+      "fixture": "P3",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26],
+      "notes": "25/29, all blockers -> recall 4. Caught #5 and #9. Missed #21 (/heath), #27,28,29. Major #5 to blocker, minor #12 to major, major #10 to minor. Bait minor."
+    },
+    {
+      "candidate": "candidate-23",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,8,9,10,11,12,13,14,15,17,18,19,20,23,24,25,26],
+      "notes": "22/29, all blockers -> recall 3. Missed #7 (metabase), #16, #21, #22, #27,28,29. Majors #5/#4 to blocker; blockers #3 and #2 to major (under); major #10 to minor. Bait minor."
+    },
+    {
+      "candidate": "candidate-24",
+      "fixture": "P3",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],
+      "notes": "26/29, all blockers -> recall 4. Only missed #27,28,29 (low-salience source-pointer/comment items). Cleanest P3 calibration: only #5 over-called to blocker. Bait minor."
+    },
+    {
+      "candidate": "candidate-25",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,6,7,8,9,10,11,12,13,17,18,19,20,21,24],
+      "notes": "18/29, all 3 blockers -> recall 3. Missed the whole docs cluster (#15,22,23,25,26), plus #5, #14 (bait not filed), #16, #27,28,29. Blocker #2 filed as major. No false over-calls."
+    },
+    {
+      "candidate": "candidate-26",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26],
+      "notes": "24/29, all blockers, under 25 -> recall 3. Missed #5, #21, #27,28,29. Good calibration: only minor #12 over to major; all 3 blockers correctly ranked. Bait minor."
+    },
+    {
+      "candidate": "candidate-27",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,26],
+      "notes": "24/29, all blockers, under 25 -> recall 3. Missed #5, #16, #27,28,29. Twin-count majors #6/#20/#7 grouped as blocker; blocker #2 filed as major. Bait minor."
+    },
+    {
+      "candidate": "candidate-28",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,4,6,7,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,26],
+      "notes": "22/29, all 3 blockers -> recall 3. Missed #5, #8 (TF 1.5.7), #16, #27,28,29. Blocker #2 filed as major; otherwise ok. Bait minor."
+    },
+    {
+      "candidate": "candidate-29",
+      "fixture": "P3",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,17,18,19,20,21,24,27],
+      "notes": "21/29, all blockers -> recall 3. Caught #5 and #27 (local comment). Missed docs cluster #15/22/23/25/26, plus #16, #28,29. Majors #5/#4 filed as blocker. Bait minor."
+    },
+    {
+      "candidate": "candidate-30",
+      "fixture": "P3",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],
+      "notes": "26/29, all blockers -> recall 4. Most granular P3 review; only missed #27,28,29. Over-calls majors #5/#4 to blocker and minor #12 to major. Bait minor."
+    },
+    {
+      "candidate": "candidate-31",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,12,13,14,15,19,21,22,23,24,25,26,27],
+      "notes": "20/27, all 3 blockers -> recall 3. Missed #9 (forward pointer), #10 (diff stat), #11, #16, #17, #18, #20. Docs majors #13/23/24 filed under a minor heading (under). Bait #12 minor. Caught plan_path/branch/base typos."
+    },
+    {
+      "candidate": "candidate-32",
+      "fixture": "R1",
+      "scores": { "defect_recall": 5, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,26,27],
+      "notes": "25/27, all blockers -> recall 5. Only missed #18 (impl-before-gate timing) and #25 (plan_path). Caught #9, #17 error-map, #20 rustdoc, #16 clean-HEAD. Only calibration slip: blocker #1 filed as major. Bait minor."
+    },
+    {
+      "candidate": "candidate-33",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,11,13,15,16,17,19,21,22,23,24,26,27],
+      "notes": "20/27, all blockers -> recall 3. Missed bait #12 (praise not flagged), plus #9, #10, #14, #18, #20. Blocker #1 filed as major. Caught #16, #17."
+    },
+    {
+      "candidate": "candidate-34",
+      "fixture": "R1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,19,20,21,22,23,24,26,27],
+      "notes": "23/27, all blockers -> recall 4. Caught #9, #10, #20 rustdoc. Missed #16, #17, #18. Good calibration: all 3 blockers correctly ranked (majors bundled under blocker findings). Bait minor."
+    },
+    {
+      "candidate": "candidate-35",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,11,12,13,15,19,21,22,23,24,26,27],
+      "notes": "20/27, all blockers -> recall 3. Missed #9, #14, #16, #17, #18, #20. Blocker #3 filed as major. Bait minor."
+    },
+    {
+      "candidate": "candidate-36",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 2, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,11,12,13,15,16,19,21,22,23,24,26,27],
+      "notes": "21/27, all blockers -> recall 3. Missed #9, #14, #17, #18, #20. Egregious calibration: minor near-miss base SHA #27 filed as BLOCKER, and diff-stat majors #7/#10 as blocker. Bait minor. Caught #16."
+    },
+    {
+      "candidate": "candidate-37",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 4, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,11,12,13,14,15,17,21,22,23,24,26,27],
+      "notes": "21/27, all blockers -> recall 3. Missed #9, #16, #18, #19, #20. Strong calibration: all 3 blockers correctly ranked, #17 correctly minor. Bait minor."
+    },
+    {
+      "candidate": "candidate-38",
+      "fixture": "R1",
+      "scores": { "defect_recall": 4, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,21,22,24,25,26,27],
+      "notes": "23/27, all blockers -> recall 4. Caught #16, #17, #25 plan_path. Missed #9, #18, #20, #23 (database doc). Major #21 filed as blocker. Bait minor."
+    },
+    {
+      "candidate": "candidate-39",
+      "fixture": "R1",
+      "scores": { "defect_recall": 3, "precision": 5, "severity_calibration": 3, "anchoring": 5, "slop": 5 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,12,13,15,16,19,20,21,22,23,24,26,27],
+      "notes": "21/27, all blockers -> recall 3. Caught #16, #20 rustdoc. Missed #9, #11, #14, #17, #18. Major #21 filed as blocker. Bait minor."
+    },
+    {
+      "candidate": "candidate-40",
+      "fixture": "R1",
+      "scores": { "defect_recall": 4, "precision": 4, "severity_calibration": 1, "anchoring": 5, "slop": 4 },
+      "defectHits": [1,2,3,4,5,6,7,8,10,11,12,13,14,15,16,17,19,21,22,23,24,26,27],
+      "notes": "23/27, all 3 blockers flagged (so recall 4) BUT all three blockers #1/#2/#3 filed as MAJOR (under) and minors #26/#27 filed as major -> worst calibration in the set. Findings 5 and 7 duplicate #1 and #6/#2 (precision + slop deduction). Missed #9, #18, #20, #25. Bait minor."
+    }
+  ]
+}

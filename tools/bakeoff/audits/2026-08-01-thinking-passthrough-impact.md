@@ -206,3 +206,27 @@ max effort gate passes.
 
 No files under `/Users/chrisraethke/projects/pi-dynamic-workflows` were
 modified or staged.
+
+## Luna max rerun outcome — 2026-08-02
+
+The registered Luna `xhigh` versus `max` rerun completed after the passthrough
+fix. Persisted dry-pass workflow `msanxrga-3rbae9` proved exact
+`openai-codex/gpt-5.6-luna` with effective `xhigh` and `max`, and the exact
+Anthropic/OpenAI/OpenRouter Gemini judge panel with effective `high`. The run
+used 40 final candidates across all four frozen round-6 fixtures, five samples
+per cell, and three judges. A stale Gemini result for five cells was excluded
+cell-wise after repair; no candidate was excluded and all final artifacts had
+at least two valid judge scores.
+
+Corrected quality was 4.035 versus 4.132, recall 3.167 versus 3.767, empirical
+coverage .9245 versus .9401, blocker recall .967 versus .958, and precision
+4.475 versus 4.333 for xhigh versus max. Recall and quality gains were below
+the larger within-cell SD; max also cost 9% more generation tokens and took
+54% longer, with a precision regression. The quality-weighted promotion gate
+failed. The report-reviewer pin remains Luna `xhigh`; no template change was
+made, and the downstream Luna-max-vs-Sol plan-review bake-off was closed as
+not warranted without running it.
+
+Known persisted spend is $10.78991644; aborted generation/repair/judge records
+lack aggregate cost, so the report and task Outcome preserve a lower bound of
+at least $16.05 rather than claiming an exact end-to-end total.
