@@ -29,7 +29,18 @@ provider fallback.
 | Sol | `openai-codex/gpt-5.6-sol` | Approved plan-review roles and official judging | Direct OpenAI subscription route; verify effective effort in the persisted run record. |
 | Anthropic Opus | `anthropic/claude-opus-4-8` | Official frontier judging | Direct Anthropic subscription route; exact identity required. |
 | Gemini 3.1 Pro Preview | `openrouter/google/gemini-3.1-pro-preview` | Official frontier judging only | OpenRouter route; exact identity and ZDR policy must be verified per run. |
-| Kimi K3 | `openrouter/moonshotai/kimi-k3` | Synthetic-data shadow judging only (currently) | OpenRouter lists Moonshot as the provider. In workflow `msbe4m8a-829z19` (2026-08-02), requested `low`, `medium`, and `high` persisted unchanged, while requested `xhigh` and `max` both persisted as effective `high`. **For Kimi K3, `high` is currently the effective ceiling; do not claim xhigh/max.** Its provider listing had no visible ZDR tag; this does not block the current fake-data shadow run, but proprietary use remains disallowed until ZDR is independently verified. |
+| Kimi K3 | `openrouter/moonshotai/kimi-k3` | **Not scoped / do not use** | Tested as a shadow judge, but removed from the active registry. See the excluded-model note below. |
+
+## Excluded models
+
+### Kimi K3 — `openrouter/moonshotai/kimi-k3`
+
+Kimi K3 was tested as a synthetic-data shadow judge on 2026-08-02. It showed
+useful blocker/defect-recall signal, but effort clamping and structured-output
+/ response-format reliability were not adequate for the current bake-off
+harness. It is **not considered for testing at this time**. Do not use this
+model, including as a shadow judge, unless the user specifically instructs us
+to do so.
 
 ## Effort identity gate
 

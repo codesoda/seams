@@ -127,4 +127,6 @@ Retry directional metrics: 170/202 defect hits (84.2%), blockers 24/24,
 rubric means recall 4.00, precision 4.75, severity calibration 3.00,
 anchoring 4.875, slop 5.00. This output is stronger format evidence but does
 not clear the operational-reliability gate. Kimi remains shadow-only and the
-40-artifact expansion remains unapproved.
+40-artifact expansion remains unapproved. Following the subsequent decision,
+Kimi K3 is removed from the active model scope and is not considered for
+further testing unless the user specifically instructs us to use it.
