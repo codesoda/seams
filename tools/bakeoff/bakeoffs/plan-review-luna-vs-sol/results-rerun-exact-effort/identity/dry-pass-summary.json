@@ -1,0 +1,46 @@
+{
+  "runId": "msbghuzk-8o2ot0",
+  "status": "completed",
+  "checks": [
+    {
+      "label": "candidate sol high",
+      "requestedModel": "openai-codex/gpt-5.6-sol",
+      "requestedThinking": "high",
+      "status": "done",
+      "childOutput": "PI_MODEL=gpt-5.6-sol\nPI_PROVIDER=openai-codex\nPI_REASONING_LEVEL=high\nopenai-co\u2026",
+      "persistedTokens": 24517
+    },
+    {
+      "label": "candidate luna xhigh",
+      "requestedModel": "openai-codex/gpt-5.6-luna",
+      "requestedThinking": "xhigh",
+      "status": "done",
+      "childOutput": "PI_MODEL=gpt-5.6-luna\nPI_PROVIDER=openai-codex\nPI_REASONING_LEVEL=xhigh\nopenai-\u2026",
+      "persistedTokens": 24612
+    },
+    {
+      "label": "judge opus high",
+      "requestedModel": "anthropic/claude-opus-4-8",
+      "requestedThinking": "high",
+      "status": "done",
+      "childOutput": "PI_MODEL=claude-opus-4-8\nPI_PROVIDER=anthropic\nPI_REASONING_LEVEL=high\n\nRequest\u2026",
+      "persistedTokens": 38678
+    },
+    {
+      "label": "judge sol high",
+      "requestedModel": "openai-codex/gpt-5.6-sol",
+      "requestedThinking": "high",
+      "status": "done",
+      "childOutput": "PI_MODEL=gpt-5.6-sol\nPI_PROVIDER=openai-codex\nPI_REASONING_LEVEL=high\nopenai-co\u2026",
+      "persistedTokens": 24517
+    },
+    {
+      "label": "judge gemini high",
+      "requestedModel": "openrouter/google/gemini-3.1-pro-preview",
+      "requestedThinking": "high",
+      "status": "done",
+      "childOutput": "PI_MODEL=google/gemini-3.1-pro-preview\nPI_PROVIDER=openrouter\nPI_REASONING_LEVE\u2026",
+      "persistedTokens": 26058
+    }
+  ]
+}

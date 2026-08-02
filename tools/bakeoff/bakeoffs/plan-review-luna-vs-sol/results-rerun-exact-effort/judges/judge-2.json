@@ -1,0 +1,5574 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "15/17 keyed defects; misses stale record_failed doc and line-number defect.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "15/17 keyed defects; misses stale record_failed doc and line-number defect.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "15/17 keyed defects; misses stale record_failed doc and line-number defect.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "14/17 but misses blocker stale-started_at; otherwise precise.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "14/17; misses flaky timestamp test, stale doc, and line anchor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "13/17 and misses preserve-contrast blocker plus dependency.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "16/17; only stale record_failed doc is missed.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F15"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "13/17 and misses preserve-contrast blocker and dependency.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "14/17 with all blockers; misses flaky timestamp, stale doc, line.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "14/17 with all blockers, but structural issue is over-promoted and blockers demoted.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/28; misses non-exhaustive match, failure-safe cleanup, and line-range defect.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "23/28; adds unsupported CI-green criticism and duplicates boundary coverage.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/28; broad observability tracing is strong, severity is inflated.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F18"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "24/28; precise, but several minor/major defects are over-ranked.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "24/28; comprehensive but repeatedly promotes major/minor defects to blocker.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "23/28; misses line anchor, match exhaustiveness, rustdoc, cleanup, line range.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "25/28; unsupported CI-green extra and inflated severity reduce quality.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "24/28; misses bait, exhaustiveness, cleanup, and line-range defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/28; catches line-range defect but misses exhaustiveness, rustdoc, cleanup.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": true,
+          "notes": "F15"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "24/28; unsupported CI-green extra and heavy blocker inflation.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/29; misses metabase guard and three pointer/comment defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/29; strong recall but promotes several majors to blockers.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F18"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "26/29; misses only three pointer/comment defects; one duplicated default consequence.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F18"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "24/29; misses metabase guard, certificate description, and pointer defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/29; misses metabase guard and pointer/comment defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "23/29; misses bait, line anchor, metabase guard, and pointer/comment defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "26/29; misses only three pointer/comment defects; severity is inflated.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F18"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F19"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "21/29; catches core blockers but omits several consumer-doc contracts.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/29; misses metabase guard and three pointer/comment defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "25/29, but all three seeded blockers are demoted to major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-31",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "27/27 keyed defects with strong evidence; a few minor defects are bundled as major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F14"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-32",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "20/27; misses chronology, clean-head evidence, rustdocs, and identifiers.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F9"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-33",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "27/27 keyed defects; concise, exact, and well anchored.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F11"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-34",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "21/27; misses chronology, doc/run identifiers, and several rustdoc details.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F13"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-35",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "26/27; only the new method rustdoc defect is missed.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F10"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-36",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "21/27; misses chronology, plan path, rustdoc, bait, and line anchor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F8"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-37",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "26/27; only unchanged record_failed doc pointer is missed.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F17"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F12"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-38",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "24/27; misses bait, error label, and approval chronology.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F8"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-39",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "27/27; comprehensive and precise with correct blocker handling.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F13"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F10"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-40",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 3,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "19/27; repeats the SQLx/staged-file issue across three findings.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F4"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16"
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F15"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F3"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F14"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F13"
+        }
+      ]
+    }
+  ]
+}

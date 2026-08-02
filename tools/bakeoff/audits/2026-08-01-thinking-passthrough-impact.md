@@ -255,3 +255,11 @@ not warranted without running it.
 Known persisted spend is $10.78991644; aborted generation/repair/judge records
 lack aggregate cost, so the report and task Outcome preserve a lower bound of
 at least $16.05 rather than claiming an exact end-to-end total.
+
+## Plan-review exact-effort rerun outcome — 2026-08-02
+
+Fresh identity workflow `msbghuzk-8o2ot0` and full workflow `msbgjuce-u6ktaq` now prove the previously unsupported plan-review effort claims. Exact Sol/high and Luna/xhigh candidate arms, plus exact Anthropic Opus/high, OpenAI Sol/high, and OpenRouter Gemini 3.1 Pro Preview/high judges, were persisted with matching effective effort; no aliases, fallback, clamping, provider mismatch, Kimi, or non-judge Gemini use occurred.
+
+The four-fixture, 5-sample/cell rerun completed in `tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/results-rerun-exact-effort/`. Sol led Luna on quality (4.380 vs 4.090), defect-recall score (4.433 vs 3.650), raw coverage (.881 vs .790), and blocker recall (1.000 vs .967). The quality gap is below the larger within-arm spread, so it is not a declared quality win; Luna nevertheless fails the preregistered no-blocker/no-overall-recall-regression gate. Its nominal composite lead from supplied price/speed does not override the Tier-3 quality gate. Decision: retain Sol/high for plan review and do not run the downstream Luna-max-vs-Sol challenge.
+
+Persisted full-run spend is $15.11474853 across 13,793,890 tokens; generation tokens are 2,702,386 Sol and 2,852,786 Luna. This fresh evidence changes the audit's plan-review row from “effort unproven” to “exact Sol/high and Luna/xhigh measured; Sol retained on recall gate.” Other effort-sensitive pins remain governed by their own rerun tasks.
