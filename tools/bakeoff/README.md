@@ -12,7 +12,9 @@ backlog + run-history ledger.
 
 ```
 tools/bakeoff/
-  workflow.js                 # generic orchestration script (pass to pi workflow tool)
+  workflows/
+    bakeoff-flow.js           # candidate generation, official judging, synthesis
+    shadow-judge-flow.js      # isolated perspective-judge calibration
   rubrics/<name>.md           # scoring criteria, 1-5 per criterion
   bakeoffs/<experiment>/
     config.json               # experiment definition (see schema below)
@@ -47,8 +49,12 @@ tools/bakeoff/
 
 ## Running
 
-Pass the contents of `workflow.js` as the `script` of the pi `workflow` tool,
-with `args` set to the parsed contents of the experiment's `config.json`.
+Pass the contents of `workflows/bakeoff-flow.js` as the `script` of the pi
+`workflow` tool, with `args` set to the parsed contents of the experiment's
+`config.json`. For a perspective-judge calibration, pass
+`workflows/shadow-judge-flow.js` with a separate output file under a
+`results/shadow-<judge>-<run>/` directory; shadow output must never replace
+official judge files or affect the official synthesis.
 
 ## Fairness rules
 
@@ -122,4 +128,5 @@ finishes or a decision lands.
 ## Adding a new bake-off
 
 Copy an existing folder under `bakeoffs/`, replace variants/tasks/rubric,
-update config.json. `workflow.js` is data-driven and needs no changes.
+update config.json. `workflows/bakeoff-flow.js` is data-driven and needs no changes for ordinary
+bake-offs. Use `workflows/shadow-judge-flow.js` for isolated judge calibration.

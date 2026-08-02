@@ -61,8 +61,10 @@ run, and interpret a bake-off without fooling yourself or the user.
 
 ## Running
 
-- Launch via the pi workflow tool: `script` = `workflow.js` contents, `args` =
-  parsed `config.json`. Cap concurrency (~8) on big runs.
+- Launch via the pi workflow tool: `script` = the appropriate file under
+  `workflows/` (`bakeoff-flow.js` for official runs or `shadow-judge-flow.js`
+  for isolated judge calibration), `args` = parsed config. Run long workflows
+  with `background: true` and cap concurrency (~8) on big runs.
 - Archive before re-running: `mv results results-runN`. Never overwrite a
   run that produced a decision.
 - Budget expectation from history: ~0.35M tokens per candidate + judge
