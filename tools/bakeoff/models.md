@@ -15,10 +15,11 @@ provider fallback.
   A shadow judge remains shadow-only until answer-key accuracy, independence,
   schema reliability, and privacy/retention requirements justify a separately
   approved panel change.
-- Model availability, pricing, and endpoint data-retention policy must be
-  rechecked immediately before a run. For proprietary artifacts, require an
-  endpoint that is currently available and zero-data-retention (ZDR), enforce
-  ZDR routing, and stop if the policy cannot be proven.
+- Model availability and pricing must be rechecked immediately before a run.
+  These bake-offs use synthetic/fake artifacts only, so ZDR is not required for
+  the registered shadow runs. If a future run includes proprietary artifacts,
+  require a currently available ZDR endpoint, enforce ZDR routing, and stop if
+  the policy cannot be proven.
 
 ## Registry
 
@@ -28,7 +29,7 @@ provider fallback.
 | Sol | `openai-codex/gpt-5.6-sol` | Approved plan-review roles and official judging | Direct OpenAI subscription route; verify effective effort in the persisted run record. |
 | Anthropic Opus | `anthropic/claude-opus-4-8` | Official frontier judging | Direct Anthropic subscription route; exact identity required. |
 | Gemini 3.1 Pro Preview | `openrouter/google/gemini-3.1-pro-preview` | Official frontier judging only | OpenRouter route; exact identity and ZDR policy must be verified per run. |
-| Kimi K3 | `openrouter/moonshotai/kimi-k3` | Shadow judging only (currently) | OpenRouter lists Moonshot as the provider. In workflow `msbe4m8a-829z19` (2026-08-02), requested `low`, `medium`, and `high` persisted unchanged, while requested `xhigh` and `max` both persisted as effective `high`. **For Kimi K3, `high` is currently the effective ceiling; do not claim xhigh/max.** The route's sole provider had no visible ZDR tag in the provider listing, so no proprietary shadow judging is approved until ZDR-constrained routing is independently verified. |
+| Kimi K3 | `openrouter/moonshotai/kimi-k3` | Synthetic-data shadow judging only (currently) | OpenRouter lists Moonshot as the provider. In workflow `msbe4m8a-829z19` (2026-08-02), requested `low`, `medium`, and `high` persisted unchanged, while requested `xhigh` and `max` both persisted as effective `high`. **For Kimi K3, `high` is currently the effective ceiling; do not claim xhigh/max.** Its provider listing had no visible ZDR tag; this does not block the current fake-data shadow run, but proprietary use remains disallowed until ZDR is independently verified. |
 
 ## Effort identity gate
 

@@ -89,21 +89,60 @@ const result = await agent(
     'Do not read timing sidecars, official judge outputs, prior reports, or any other repository files.',
     'Write the JSON result to: ' + cfg.outputFile,
     'Return the same JSON after writing it.',
+    ...(cfg.structuredOutput === false
+      ? ['The caller cannot provide structured-output mode for this model; return only the raw JSON object with no markdown fences or extra text.']
+      : []),
   ].join('\n'),
   {
     label: 'shadow judge',
     tier: cfg.tier || 'big',
     model: cfg.model,
     thinking: cfg.thinking,
-    schema,
+    ...(cfg.structuredOutput === false ? {} : { schema }),
   }
 );
 
+let parsed = result;
+if (typeof parsed === 'string') {
+  try {
+    parsed = JSON.parse(parsed);
+  } catch (error) {
+    throw new Error('shadow judge returned non-JSON output: ' + error.message);
+  }
+}
+if (!parsed || parsed.model !== cfg.model || parsed.thinking !== cfg.thinking || !Array.isArray(parsed.candidates)) {
+  throw new Error('shadow judge output failed model/thinking/candidates validation');
+}
+if (parsed.candidates.length !== cfg.candidates.length) {
+  throw new Error('shadow judge output candidate count mismatch');
+}
+const expectedIds = new Set(cfg.candidates.map((candidate) => candidate.id));
+const seenIds = new Set();
+for (const candidate of parsed.candidates) {
+  if (!expectedIds.has(candidate.candidate) || seenIds.has(candidate.candidate)) {
+    throw new Error('shadow judge output has missing, unknown, or duplicate candidate IDs');
+  }
+  seenIds.add(candidate.candidate);
+  if (!candidate.scores || typeof candidate.notes !== 'string' || !Array.isArray(candidate.defectHits)) {
+    throw new Error('shadow judge output candidate is incomplete: ' + candidate.candidate);
+  }
+  for (const hit of candidate.defectHits) {
+    if (!hit || typeof hit.defectId !== 'string' || typeof hit.hit !== 'boolean' || typeof hit.notes !== 'string') {
+      throw new Error('shadow judge output defect hit is invalid: ' + candidate.candidate);
+    }
+  }
+  for (const criterion of criteria) {
+    if (!Number.isInteger(candidate.scores[criterion]) || candidate.scores[criterion] < 1 || candidate.scores[criterion] > 5) {
+      throw new Error('shadow judge output has invalid score for ' + criterion + ': ' + candidate.candidate);
+    }
+  }
+}
+
 return {
-  ok: result !== null,
+  ok: true,
   outputFile: cfg.outputFile,
   candidateCount: cfg.candidates.length,
   model: cfg.model,
   thinking: cfg.thinking,
-  result,
+  result: parsed,
 };

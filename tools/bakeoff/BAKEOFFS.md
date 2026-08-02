@@ -103,6 +103,28 @@ worse).
   registered efforts without clamping and an approved ZDR-constrained route is
   verified. The central passthrough audit was updated with the run evidence.
 
+### 2026-08-02 — shadow-judge-workflow / Kimi K3 shadow calibration — schema gate failed
+
+- Direct shadow run `msbefku8-xm9vdr` used the registered workflow on eight
+  fixed candidates spanning all four fixtures and both Luna arms, with exact
+  `openrouter/moonshotai/kimi-k3` at effective `high`. It completed in 559.4s,
+  160,773 tokens, and **$0.4808766**. Exact identity and effort passed.
+- **Schema gate failed closed:** Kimi returned integer `defect` fields without
+  the required string `defectId` and per-hit `notes`. The output is preserved
+  under `results/shadow-kimi-k3-r1/initial.json` as calibration evidence, not
+  a schema-valid calibration. No expansion to 40 was authorized.
+- Directional metrics: **169/202 defect hits (83.7%)**, seeded blocker recall
+  **24/24 (100%)**; rubric means recall **3.75**, precision **4.75**, severity
+  calibration **3.00**, anchoring **4.75**, slop **5.00**. Versus the official
+  panel on these eight candidates, offsets were recall **0.000**, precision
+  **+0.458**, severity **+0.333**, anchoring **−0.125**, slop **+0.042**;
+  correlations were recall **1.000**, precision **0.655**, severity **0.000**,
+  anchoring **0.745** (slop ceiling-compressed).
+- Decision: remain shadow-only; do not use Kimi in the official panel and do
+  not expand this run. No official judge files, report, mapping, fixture,
+  answer key, or Luna decision changed. The shadow workflow now validates
+  defect-hit object shape even in raw-JSON mode.
+
 ### 2026-08-02 — shadow-judge-workflow / Kimi R3 calibration — superseded correction
 
 - Setup shipped: `workflows/shadow-judge-flow.js` now provides an isolated,

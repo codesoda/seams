@@ -90,3 +90,23 @@ sole Moonshot endpoint has no visible ZDR tag; the required `provider.zdr=true`
 restriction was not exercised by this identity-only test. No enabled-model
 configuration was changed. The central passthrough audit was updated with the
 run record and this result.
+
+### Shadow calibration attempt (2026-08-02)
+
+A direct run `msbefku8-xm9vdr` evaluated eight fixed candidates (1/2, 11/12,
+21/22, 31/32) across all four fixtures at exact
+`openrouter/moonshotai/kimi-k3`, effective `high`. It completed in 559.4s with
+160,773 tokens and cost `$0.4808766`. Provider/model/effort identity passed.
+
+The result is **schema-invalid** under the registered contract: Kimi returned
+integer `defect` fields without the required string `defectId` and per-hit
+`notes`. Therefore it is calibration evidence only and cannot authorize the
+40-artifact expansion. Directional answer-key evidence was 169/202 defect hits
+(83.7%), all 24/24 seeded blockers, and rubric means recall 3.75, precision
+4.75, severity calibration 3.00, anchoring 4.75, slop 5.00. Against the
+official-panel means on these same eight candidates, offsets were recall 0.00,
+precision +0.458, severity +0.333, anchoring −0.125, slop +0.042; correlations
+were recall 1.00, precision 0.655, severity 0.000, anchoring 0.745 (slop was
+ceiling-compressed). These metrics do not override the schema gate. No
+official judge file, report, mapping, fixture, answer key, or decision was
+changed.
