@@ -38,6 +38,31 @@ No historical fixture, answer key, rubric, candidate, mapping, or judge output
 was changed. Original statistics remain preserved. Effort-sensitive pins are
 provisional until the reruns listed below.
 
+## 2026-08-02 Kimi K3 passthrough evidence
+
+A fresh disposable workflow `msbe4m8a-829z19` tested exact
+`openrouter/moonshotai/kimi-k3` at low, medium, high, xhigh, and max. The
+persisted workflow record confirms exact provider/model and effective effort
+for low, medium, and high, but records **high** as the effective effort for
+both requested xhigh and max. The child outputs independently printed the same
+values. Total: 132,375 tokens, 16.9s wall-clock, **$0.3641706**.
+
+| requested | persisted effective | provider/model | result |
+|---|---|---|---|
+| low | low | `openrouter/moonshotai/kimi-k3` | pass |
+| medium | medium | same | pass |
+| high | high | same | pass |
+| xhigh | **high** | same | **clamped; fail closed** |
+| max | **high** | same | **clamped; fail closed** |
+
+This is direct post-fix evidence that model identity persistence can be exact
+while effort passthrough still clamps for a model. No Kimi shadow judging was
+run. The K3 route is listed and priced by OpenRouter, but its sole Moonshot
+provider has no visible ZDR tag; OpenRouter's `zdr: true` request filter would
+be required and was not exercised by this identity-only workflow. Therefore
+no K3 model was added to enabled/scoped configuration and no proprietary
+artifacts were sent to it.
+
 ## Fix and affected window
 
 The parent of the fix is `b98c06f79651ec6511b26e60dcc015ccbaa5359f`.

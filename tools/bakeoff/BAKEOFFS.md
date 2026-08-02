@@ -72,7 +72,7 @@ ran before this convention (pre-2026-07-31) show "— (pre-convention)".
 | bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites in cadence | `tasks/2026-07-31-bugatti-driver-ab.md` | external — ready | P2 |
 | report-reviewer-omission-nudge | Does the "enumerate decisions the plan left open" line fix luna's cross-domain omission blindness without precision cost? (queued 2026-07-31 by report-review-fixture decision 2; test-before-ship) | prompt A/B on luna-xhigh | 3 old report fixtures + hard task-report-1 | `tasks/2026-07-31-report-reviewer-omission-nudge.md` | ready (calibration-v2 done; note task-report-1 is recall-saturated for sol — fine for luna omission metric, but prefer running after vendor-diverse-judges) | P3 |
 | vendor-diverse-judges | Harness infra: per-judge model config so 3 judges buy independent signal (effective judge n≈1-2 today) | `workflows/bakeoff-flow.js` `judgeModels` + README/AGENTS docs | validated by piggybacking the next judged run | `tasks/2026-07-31-vendor-diverse-judges.md` | **done** — validated on ensemble-review | — |
-| shadow-judge-workflow | Reusable isolated workflow for calibrating a perspective judge (first candidate: exact Kimi R3) without changing official results | `workflows/shadow-judge-flow.js` + separate shadow output dirs | answer-key accuracy, independence, identity/effort persistence | `tasks/2026-08-02-shadow-judge-workflow.md` | **blocked** — exact Kimi R3 route unavailable/unconfirmed; setup shipped | P2 |
+| shadow-judge-workflow | Reusable isolated workflow for calibrating a perspective judge (first candidate: exact Kimi K3) without changing official results | `workflows/shadow-judge-flow.js` + separate shadow output dirs | answer-key accuracy, independence, identity/effort persistence | `tasks/2026-08-02-shadow-judge-workflow.md` | **blocked** — K3 xhigh/max clamp; ZDR endpoint unconfirmed; setup shipped | P2 |
 | google-frontier-judge-selection | Which Google model should be the third frontier judge, and does a genuine Gemini pass change the ensemble-review verdict that mistakenly used Sol as judge 3? | 3.1 Pro Preview vs 3.5 Flash vs 3.6 Flash: 5 fixed shadow judgments/model, then winner judges all 40 | frozen ensemble artifacts + hidden key; manual hit adjudication, then corrected three-vendor synthesis | `tasks/2026-08-01-google-frontier-judge-selection.md` | **done** — 3.1 Pro Preview selected; corrected verdict still sol-high solo | — |
 
 Candidate ideas not yet worth a row: coordinator summarization quality (hard
@@ -82,7 +82,28 @@ worse).
 
 ## Run history
 
-### 2026-08-02 — shadow-judge-workflow / Kimi R3 calibration — blocked closed-loop run
+### 2026-08-02 — shadow-judge-workflow / Kimi K3 calibration — blocked at identity/effort gate
+
+- Correction: the intended model is Kimi K3, exact route
+  `openrouter/moonshotai/kimi-k3`, not Kimi R3. The route is present in Pi's
+  current catalog and OpenRouter's listing provides pricing ($2.90/M input,
+  $14/M output) and Moonshot as the listed provider.
+- Disposable identity workflow `msbe4m8a-829z19` tested low/medium/high/xhigh/max
+  with one simple prompt. Persisted records prove exact provider/model and
+  effective low, medium, and high. Both requested xhigh and max persisted
+  effective **high**: clamping detected, so the fail-closed gate stopped the
+  calibration. Cost **$0.3641706**, 132,375 tokens, 16.9s.
+- Privacy gate remains closed: the sole Moonshot endpoint has no visible ZDR
+  tag. OpenRouter documents `provider.zdr=true` as the enforcement mechanism,
+  but this identity-only workflow did not exercise it and the workflow agent
+  path has no approved endpoint-policy evidence. No K3 model was added to
+  enabled/scoped configuration. No shadow score, candidate, report, mapping,
+  official judge file, or Luna decision changed. Metrics are N/A.
+- Decision: keep Kimi shadow-only and blocked. Retry only after K3 supports all
+  registered efforts without clamping and an approved ZDR-constrained route is
+  verified. The central passthrough audit was updated with the run evidence.
+
+### 2026-08-02 — shadow-judge-workflow / Kimi R3 calibration — superseded correction
 
 - Setup shipped: `workflows/shadow-judge-flow.js` now provides an isolated,
   schema-checked shadow judge requiring explicit blind `{id,file}` candidates,

@@ -76,3 +76,17 @@ workflow was launched, and no shadow scores were generated or expanded to 40.
 The official Luna artifacts and results remain untouched. The ledger records
 this as blocked; rerun only after an exact R3 route and current ZDR evidence
 are supplied.
+
+### Correction: Kimi K3 identity gate (2026-08-02)
+
+The intended model is Kimi K3, exact route `openrouter/moonshotai/kimi-k3`.
+The disposable workflow `msbe4m8a-829z19` ran all five requested efforts and
+persisted exact provider/model. Low, medium, and high passed. Requested xhigh
+and max both persisted effective **high**, so the passthrough gate failed
+closed on clamping. No shadow judge was run, no 8–12 candidate calibration was
+started, and no 40-artifact expansion occurred. The run cost was $0.3641706
+for 132,375 tokens over 16.9s. OpenRouter lists the route and pricing, but the
+sole Moonshot endpoint has no visible ZDR tag; the required `provider.zdr=true`
+restriction was not exercised by this identity-only test. No enabled-model
+configuration was changed. The central passthrough audit was updated with the
+run record and this result.
