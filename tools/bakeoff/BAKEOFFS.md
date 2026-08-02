@@ -124,6 +124,13 @@ worse).
   not expand this run. No official judge files, report, mapping, fixture,
   answer key, or Luna decision changed. The shadow workflow now validates
   defect-hit object shape even in raw-JSON mode.
+- Strict retry `msbffqb9-ktqr8n` used the same eight candidates and wrote a
+  schema-valid `retry.json` with all 202 rows using string `defectId`, boolean
+  `hit`, and string `notes`. Kimi nevertheless returned a prose completion
+  summary instead of JSON to the workflow caller, so the workflow failed its
+  response-reliability gate. Retry metrics were 170/202 hits (84.2%), blockers
+  24/24, recall 4.00, precision 4.75, severity 3.00, anchoring 4.875, slop
+  5.00. No expansion is authorized.
 
 ### 2026-08-02 — shadow-judge-workflow / Kimi R3 calibration — superseded correction
 

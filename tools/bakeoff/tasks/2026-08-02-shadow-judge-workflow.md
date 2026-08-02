@@ -110,3 +110,21 @@ were recall 1.00, precision 0.655, severity 0.000, anchoring 0.745 (slop was
 ceiling-compressed). These metrics do not override the schema gate. No
 official judge file, report, mapping, fixture, answer key, or decision was
 changed.
+
+### Strict-contract retry (2026-08-02)
+
+Retry run `msbffqb9-ktqr8n` used the same eight candidates and a stronger
+literal JSON contract. Kimi wrote a schema-valid `retry.json`: all 202 defect
+rows use string `defectId`, boolean `hit`, and string `notes`; no `defect` key
+or numeric IDs remain. The workflow itself marked failed because Kimi returned
+a prose completion summary instead of the JSON object after writing the file.
+This is a separate response-reliability failure, while the persisted output
+file is schema-valid. The run record persisted exact K3/high identity; the
+agent used 263,626 tokens, but the failed workflow record has no aggregate
+cost.
+
+Retry directional metrics: 170/202 defect hits (84.2%), blockers 24/24,
+rubric means recall 4.00, precision 4.75, severity calibration 3.00,
+anchoring 4.875, slop 5.00. This output is stronger format evidence but does
+not clear the operational-reliability gate. Kimi remains shadow-only and the
+40-artifact expansion remains unapproved.
