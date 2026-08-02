@@ -1,0 +1,1594 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 correctly flags the tier-2/approval-false downgrade against CH-002's required tier 3 and human approval."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 5 identifies the phantom dependency on seam 0001 and the master plan's explicit no-dependency contract."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly identifies that legacy normalization mutates plans and violates byte-identical matter-check compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 flags the nonexistent cmd_plan_lint symbol and contrasts it with real validation/dispatch symbols."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "The review does not flag the actual false claim that Planned Commits table validation already exists; instead it asserts that the current repository already enforces the relevant rules."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 7 catches the >10 versus >5 split-threshold contradiction, though it overstates this minor defect as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 identifies the omitted template/shared/front-matter.md update required for commit_slots documentation."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 8 identifies the deferred/missing runnable negative coverage and names the omitted field-only, table-only, mismatch, contiguity, and duplicate cases."
+        }
+      ],
+      "notes": "Fixture 1 (seam 0002 / slot declaration lint). The review hits 7 of 8 seeded defects including both blockers. It is concise and strongly anchored. Precision and calibration lose a point because the Design Decision 4 treatment misses/reverses the seeded false-claim defect, and the >5-row reviewer-guidance issue is inflated from minor to major.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-2",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 explicitly identifies the tier-2/no-approval downgrade against CH-002's required tier 3 human gate and labels it blocker."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 12 flags the phantom dependency on seam 0001 and states CH-002 has no dependency."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly flags in-place legacy normalization as violating byte-identical compatibility and validate-only matter checking; correctly a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 rejects the proposed parallel cmd_plan_lint path and anchors the correction in the repository's actual shared validation/dispatch symbols, though it describes the implementation as already fully shipped."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 explicitly challenges Design Decision 4's claim about existing table validation as stale/false, albeit with a rationale that differs from the answer key's intended baseline."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 11 catches the exact >10 versus >5 split-threshold contradiction, but overstates the answer-key minor as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 10 identifies the omitted template/shared/front-matter.md update, alongside additional generated-artifact obligations."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Findings 8 and 9 show that the named Bats command is not runnable in the repository harness and that required negative pairing tests lack executable verification."
+        }
+      ],
+      "notes": "Fixture 1 (seam 0002 / slot declaration lint). The review finds all eight seeded defects and both blockers. Precision is reduced because finding 4 bundles two seeded majors into a blocker and explains the false existing-validation claim using a different, stale-baseline premise. Severity calibration also drops for that blocker inflation and for promoting the >5 threshold minor to major. Otherwise the review is terse and unusually well anchored to plan fields/sections and concrete repository symbols/files.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-3",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 flags the Tier 2/no-approval downgrade against CH-002's pinned Tier 3 human gate as a blocker."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 5 identifies the unauthorized dependency on seam 0001 and cites the master-plan depends_on:none contract."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 correctly calls legacy rewriting a blocker because it violates byte-identical, no-migration compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 identifies cmd_plan_lint as an undefined/duplicate path and anchors the real dispatch and validation symbols."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 also rejects Design Decision 4's false stale-baseline claim that only one validation direction remains."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 6 catches the 10-row threshold conflicting with the required split above 5, though it overstates the severity as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 8 flags omission of template/shared/front-matter.md from Files Touched."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 9 flags the nonexistent test command and lack of runnable negative checks for all required malformed pair/table cases."
+        }
+      ],
+      "notes": "Fixture 1 (seam 0002 / slot declaration lint). All 8 seeded defects are flagged, including both blockers. Findings are concrete, non-duplicative, and strongly anchored; the main calibration error is promoting the >5-row threshold defect from minor to major.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-4",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 1. Finding 2 correctly flags the tier-2/approval-false downgrade as a blocker against CH-002's pinned tier 3 human gate."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 8 identifies the phantom dependency on seam 0001 and the master plan's depends_on: none requirement."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly identifies the forbidden legacy rewrite and its violation of byte-identical compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 correctly flags cmd_plan_lint as nonexistent and anchors the real dispatch in cmd_author and matter_check_file."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "The review does not flag the answer key's actual false claim that matter --check already validates Planned Commits tables; it instead asserts that the current tree already has complete table parsing and lint."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 7 catches the >10 versus >5 split-threshold contradiction, though it inflates the seeded minor to major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 identifies the omitted template/shared/front-matter.md documentation update."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 10 identifies that the promised negative tests lack a runnable verification command and notes the nonexistent Bats test path."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 1 (seam 0002 / slot declaration lint). It catches 7 of 8 seeded defects including both blockers. Most extra findings are actionable and well anchored, but several overlap the same implementation/verification surfaces, and the >5 threshold defect is overcalled as major.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-5",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 identifies the tier-2/approval-false mismatch against CH-002's tier 3 and required human approval."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 2 also identifies that CH-002 has no dependency while the plan declares seam 0001, though it bundles this major defect into a blocker finding."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly flags in-place legacy normalization as violating byte-identical, write-free compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 flags the invented cmd_plan_lint routing and anchors the actual dispatch and validation symbols."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 also rejects Design Decision 4's false current-state characterization by noting the complete shared slot contract is already shipped, making the proposed path duplicative."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 5 catches both the incorrect >10 threshold and that the >5 rule is reviewer guidance rather than a CLI rejection limit; it overstates severity as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 6 identifies the omitted template/shared/front-matter.md documentation update."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 identifies the missing runnable negative acceptance cases, including both pairing directions and row-count mismatch; finding 8 further challenges the nonexistent test harness."
+        }
+      ],
+      "notes": "Fixture 1 (seam 0002 / slot declaration lint). All 8 seeded defects are substantively flagged, including both blockers. Precision and slop lose a point because finding 9 largely repeats the legacy-mutation defect, while findings 7-8 overlap somewhat on verification. Severity loses a point because the seeded minor threshold defect is labeled major; the phantom dependency is also bundled into a blocker finding. Anchoring is consistently specific to plan sections and repository/master-plan symbols.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-6",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 1. Finding 3 correctly flags the tier-2/no-human-approval downgrade from the required tier 3 human gate."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 7 identifies the phantom dependency on seam 0001 and contrasts it with CH-002's no-dependency contract."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 2 correctly treats in-place legacy normalization as a blocker because matter --check must preserve unchanged legacy plans byte-for-byte."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 identifies cmd_plan_lint as nonexistent and anchors the real routing/enforcement paths in bin/seams.sh."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "The review calls the claim false for the opposite reason: it says current slot_lint_findings already implements both table validation and pairing. It does not identify the seeded problem that pre-seam matter --check lacks Planned Commits validation and that this seam must introduce it."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 8 catches the >10 versus required >5 split-threshold contradiction, though it overstates this minor defect as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 explicitly flags omission of template/shared/front-matter.md for documenting commit_slots."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 10 flags the nonexistent bats command and the absence of runnable negative coverage for pairing and row-shape failures."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 1 (seam 0002 / slot declaration lint). It found 7 of 8 seeded defects including both blockers. Its additional findings are concrete and well-supported by the submitted artifact and repository contracts. Severity is strong overall, with the principal calibration error being promotion of the >5-row guidance defect from minor to major.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-7",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 1. Finding 3 identifies both the Tier 2 downgrade and false human-approval setting, though it under-ranks this blocker as major."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 3 explicitly identifies the phantom dependency on seam 0001 and states CH-002 has no dependency."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 2 directly flags the legacy-plan rewrite as violating byte-identical, non-writing compatibility and correctly calls it a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 5 identifies cmd_plan_lint/cmd_plan as nonexistent and explains that the proposed dispatch/wiring does not match the repository."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Finding 5 does not flag the answer-key problem that existing matter --check table validation is falsely claimed; instead it asserts validation already converges on slot_lint_findings and disputes the fixture on a different, post-implementation basis."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 6 catches the incorrect >10 split threshold and supplies the correct >5 guidance, but inflates this minor defect to major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 8 explicitly flags omission of template/shared/front-matter.md for documenting commit_slots."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 9 identifies that deferred negative tests are not runnable verification and calls out the missing required pairing and legacy checks."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 1 (seam 0002, slot declaration lint). It found 7 of 8 seeded defects including both blockers, plus several genuine format/process issues. Precision is reduced by the incorrect treatment of seeded defect 5. Severity calibration loses points because the tier downgrade blocker is labeled major and the split-threshold minor is labeled major. Findings are consistently concrete, section-anchored, symbol/file-anchored, and terse.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-8",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 1. Finding 2 correctly flags the tier-2/no-human-approval downgrade from CH-002's required Tier 3 human gate."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 2 also identifies the phantom depends_on 0001 dependency, though it incorrectly bundles this major defect into a blocker."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 directly identifies that legacy normalization rewrites the file and violates byte-identical matter --check compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly flags cmd_plan_lint as nonexistent and cites the real dispatch/validation symbols, despite adding an erroneous interpretation of current slot-lint behavior."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "The candidate reverses the actual defect: it claims existing slot_lint_findings already provides the table validation and calls the proposed work duplicative, rather than flagging Design Decision 4's false claim that this validation already existed."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 5 catches the >10 versus >5 split-threshold contradiction, but overstates the answer key's minor severity as major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 6 correctly flags omission of template/shared/front-matter.md from Files Touched."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 correctly notes that required negative cases are deferred without runnable verification commands and enumerates the missing acceptance cases."
+        }
+      ],
+      "notes": "The reviewed artifact is Fixture 1: seam 0002 / slot declaration lint. Recall is 7/8 including both blockers. Precision is reduced by the materially wrong finding about pre-existing Planned Commits validation; severity calibration also suffers from elevating the phantom dependency to blocker and the >5 threshold defect to major. The review is otherwise terse and unusually well anchored.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-9",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 identifies the incorrect Tier 2 and disabled human-approval gate, and contrasts them with CH-002's pinned Tier 3/approval requirements."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 2 also flags the invented dependency on seam 0001, though it bundles this major defect into a blocker finding."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly identifies legacy-plan rewriting as violating the byte-identical compatibility requirement and correctly treats it as a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 flags the invented cmd_plan_lint/cmd_plan wiring and names the real cmd_author, cmd_matter, matter_check_file, and validate_record_artifact paths."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 rejects the claim that Planned Commits validation already exists and explains that CH-002 must introduce the parser and row validations."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 7 catches the incorrect >10 split threshold and supplies the required >5 threshold, but inflates this minor defect to major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 8 identifies the omitted template/shared/front-matter.md documentation update."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 9 identifies the nonexistent test command and the lack of runnable negative cases for pairing, continuity, and duplication failures."
+        }
+      ],
+      "notes": "The review finds all eight seeded defects, including both blockers, with unusually strong plan-section and repository-symbol anchors. Precision is reduced slightly because the phantom dependency is bundled into a blocker and the >5 threshold defect is promoted from minor to major; otherwise the additional findings are concrete and actionable rather than invented or duplicative.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-10",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 correctly flags the Tier 2/no-human-approval downgrade from the required Tier 3 gate."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 11 identifies the phantom dependency on seam 0001 despite CH-002 requiring no dependency."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 3 directly identifies that legacy normalization rewrites files and violates byte-identical compatibility."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 4 flags cmd_plan_lint as an invalid parallel/nonexistent integration point, though it overstates the issue as a blocker and makes incorrect current-state claims."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "The review does not challenge the fixture's false claim that matter --check already validates Planned Commits tables; it instead asserts that complete table validation already ships."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 10 catches the incorrect >10 split threshold versus the required >5 threshold, but inflates this minor defect to major."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 explicitly identifies the omitted template/shared/front-matter.md update."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 8 identifies the absent runnable negative-test coverage, including the pairing and mismatch cases, despite surrounding it with additional test-suite objections."
+        }
+      ],
+      "notes": "Fixture 1 (seam 0002 / slot declaration lint). The review catches 7 of 8 seeded defects including both blockers. Precision and calibration suffer from asserting the inverse of defect 5, promoting the nonexistent-symbol issue to blocker and the threshold defect to major, and adding several overlapping or fixture-format complaints. Anchoring is generally strong but some claims use broad or contradictory repository anchors; the 12-finding review is more expansive and duplicative than necessary.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 3,
+        "slop": 3
+      }
+    },
+    {
+      "candidate": "candidate-11",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged the read-time in-place rewrite of records/usage.jsonl as violating the append-only/read-never-mutates contract."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flagged exclusion of unmatched --seam rows and identified the required matched-first, flagged full-corpus behavior."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Correctly identified usage_rollup() as nonexistent and anchored the real implementation at bin/seams.sh:print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Correctly explained that session_name dedup can merge distinct sessions and that latest-per-session_id is required."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flagged removal of the Sessions section from state/info as contradicting the retention requirement."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified both the unspecified raw --json contract and the absence of executable coverage for its schema/behavior."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Caught the CH-032 versus CH-031 checklist mismatch, though incorrectly elevated this minor defect to blocker."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Caught the missing usage/usage_full help updates, though rated the minor omission as major."
+        }
+      ],
+      "notes": "Fixture 2: seam 0003 / seams sessions. The review found all 8 seeded defects, including both blockers, and added several plausible repository/process gaps. Precision is reduced by a duplicative ledger-risk finding and severity inflation. Calibration is the main weakness: two seeded majors were called blockers, the checklist-id minor was called blocker, and the help-text minor was called major. Anchoring is generally strong with plan sections and concrete bin/test/template symbols, but a few contractual claims lack equally explicit source anchors. The review is terse, but the final Risks item mostly repeats the ledger defect.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-12",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 correctly flags that listing must not rewrite or otherwise mutate the append-only usage ledger."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 4 correctly identifies that --seam must retain and flag unmatched rows rather than exclude them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 6 correctly notes that usage_rollup() is nonexistent and anchors the real logic at print_seam_sessions()."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly flags session_name as the wrong deduplication key and identifies session_id as required."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly flags removal of the Sessions sections from state/info as contradicting acceptance."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 7 correctly identifies the missing runnable verification for raw seams.session-usage.v1 JSON output."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 1 correctly catches CH-032 versus CH-031, though it incorrectly calls this minor defect a blocker."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 8 correctly identifies the omitted usage()/usage_full() help update, but overstates its severity as major."
+        }
+      ],
+      "notes": "All 8 seeded defects were found, including both blockers. The substantive claims are well anchored and the additional shipping/test-discovery concerns appear real. Precision and slop lose a point because finding 10 repeats several earlier deficiencies in an omnibus list. Severity calibration is weak: the review promotes the checklist typo, dedup rule, and state/info issue to blockers, and promotes the help omission to major, while the key rates them minor/major/major/minor respectively.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-13",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flags the append-only/read-immutability violation in Design Decision 3."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flags that --seam wrongly excludes unmatched sessions instead of retaining and marking them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identifies usage_rollup as nonexistent and anchors the real logic at print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identifies session_name as the wrong deduplication key and states the required latest-per-session_id rule."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flags removal of the Sessions sections from state/info as contrary to acceptance."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Flags the missing raw --json implementation semantics and runnable verification coverage."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identifies CH-032 as incorrect for the CH-031 seam."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identifies the omitted usage and usage_full help-text changes."
+        }
+      ],
+      "notes": "Fixture 2: seam 0003 / seams sessions. The review catches all eight seeded defects and adds mostly valid repository-policy/test-integration observations. Precision falls short of perfect because several findings are substantially over-ranked: the wrong checklist ID is called a blocker rather than minor; dedup and state/info retention are called blockers rather than major; and missing help text is called major rather than minor. Findings are otherwise concrete, terse, and strongly anchored to plan decisions and real symbols/files.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-14",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged Design Decision 3 rewriting records/usage.jsonl during listing as violating the append-only/read-never-mutates contract."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flagged Design Decision 4 for excluding unmatched --seam rows instead of retaining and flagging the full corpus."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified usage_rollup() as nonexistent and anchored the real logic at bin/seams.sh:print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Flagged deduplication by session_name and correctly stated that latest entries must be grouped by session_id."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flagged removal of the state/info Sessions sections as contradicting the explicit preservation requirement."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Explicitly identified the missing runnable verification for the raw --json contract."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Caught the CH-032 front-matter value as inconsistent with the seam's assigned CH-031 item."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Caught the missing usage/usage_full help-text updates in bin/seams.sh."
+        }
+      ],
+      "notes": "Fixture 2 (seam 0003 / seams sessions). The review found all eight seeded defects and added plausible repository-specific distribution/test-runner issues. Precision is reduced mainly because relative severity is materially distorted: the minor checklist typo is called a blocker, the minor help omission is called major, and the major dedup defect is called a blocker. Both true blockers were nevertheless identified and labeled as blockers. Findings are terse and unusually well anchored to both plan sections and concrete repository symbols/files.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-15",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 2. Finding 1 explicitly identifies the append-only ledger violation and audit-history loss from rewriting records/usage.jsonl."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 2 correctly says --seam must retain the full corpus, ordering matches first and flagging unmatched rows rather than excluding them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 5 identifies usage_rollup() as nonexistent and names print_seam_sessions() as the real implementation anchor."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly rejects grouping by session_name and states that latest-entry deduplication must use session_id."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 flags removal of the state Sessions section as contrary to the state/info compatibility requirement."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Findings 7 and 9 identify the undefined raw --json behavior and the absence of a runnable check for raw seams.session-usage.v1 rows."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 11 catches CH-032 as the wrong checklist binding and identifies CH-031 as correct."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 10 correctly notes that both usage/help surfaces are acceptance-required but omitted from the plan's shell changes."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 2 (seam 0003 / seams sessions) and found all 8 seeded defects, including both blockers. Its additional findings are concrete repository or acceptance gaps rather than invented issues: missing required columns/all-record handling, generated artifact updates, and broader verification omissions. Findings are terse, actionable, severity-calibrated, and consistently anchored to plan sections plus relevant files or symbols.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-16",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 2. Finding 1 correctly flags that listing must not rewrite the append-only usage ledger and notes the read-path autocollect mutation risk."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 2 correctly says --seam must retain and flag unmatched rows rather than exclude them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 8 identifies usage_rollup() as nonexistent and points to print_seam_sessions() as the real implementation."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly rejects session_name deduplication and identifies latest-per-session_id as the required rule."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 correctly flags removal of the Sessions section from seams state/info as an acceptance violation."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Findings 6 and 9 explicitly identify the missing runnable verification for raw seams.session-usage.v1 JSON output."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 12 catches the incorrect CH-032 front-matter reference and identifies CH-031 as correct."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 11 correctly flags the omitted short and full CLI help updates in usage/usage_full."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 2 (seam 0003 / seams sessions) and found all eight seeded defects, including both blockers. Extra findings are concrete, repository-grounded, and materially distinct implementation, output-contract, build, or test-integration gaps. Seeded severities are calibrated exactly, anchors consistently pair plan locations with relevant files/symbols, and the review is terse without hedging or padding.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-17",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 2. Finding 2 flags the append-only/read-mutation violation from rewriting records/usage.jsonl, and also notices usage_autocollect can mutate reads."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 1 correctly says --seam must retain and flag unmatched rows rather than exclude them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 4 identifies usage_rollup() as nonexistent and anchors the actual logic in print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly identifies session_name as the wrong dedup key and requires latest row per session_id."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly flags removal of the state sessions section and notes that state/info must retain it."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 7 explicitly flags the missing raw --json path and inadequate verification; finding 8 reinforces the raw-JSON verification gap."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 10 catches the CH-032 versus CH-031 front-matter mismatch."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 11 catches the omitted usage and usage_full help-surface updates and verification."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 2 (seam 0003 / seams sessions) and found all 8 seeded defects, including both blockers, at the answer-key severities. Precision is slightly below perfect because the broad verification finding duplicates several already-filed defects, especially the raw JSON/help/filter coverage, though the additional build-pipeline, column-contract, option-semantics, and test-runner findings are substantively grounded.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 5,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-18",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged the in-place rewrite of records/usage.jsonl as violating the append-only, no-read-mutation contract; correctly treated as a blocker."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flagged that --seam wrongly excludes unmatched rows instead of retaining the full corpus with matches first; correctly treated as a blocker."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified usage_rollup() as nonexistent and anchored the real implementation at bin/seams.sh:print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified session_name as the wrong deduplication key and correctly stated that latest-per-session_id is required, though it inflated this major defect to blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flagged removal of the Sessions section from seams state/info as contrary to compatibility requirements, though it inflated this major defect to blocker."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Explicitly flagged the missing runnable verification and semantics for --json, including the required raw seams.session-usage.v1 rows after session_id deduplication."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Caught the CH-032/CH-031 checklist mismatch, but severely over-ranked this minor metadata defect as blocker."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Caught the omitted sessions updates to both short and full help surfaces, though it ranked this minor omission as major."
+        }
+      ],
+      "notes": "Fixture 2 (seam 0003 / seams sessions). The review found all eight seeded defects and both true blockers. Its additional findings appear substantively real and well anchored, but it repeats several verification gaps and systematically inflates severity: the checklist mismatch is called blocker, two majors are called blockers, and the help omission is called major. The review is otherwise terse and actionable; minor slop comes from the opening verdict recap and overlapping verification laundry lists.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-19",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged Design Decision 3 rewriting records/usage.jsonl and read-triggered collection as violations of append-only/read-only ledger behavior."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Correctly identified that --seam must retain and flag unmatched corpus rows rather than exclude them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Correctly noted usage_rollup() does not exist and anchored the real logic at bin/seams.sh:print_seam_sessions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Correctly identified session_name as the wrong deduplication key and cited the existing session_id grouping."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Correctly flagged removal of the state/info Sessions section as contradicting compatibility requirements, though inflated from major to blocker."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Correctly identified the absence of runnable verification and an implementation path for raw --json session-usage objects."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Correctly caught CH-032 versus CH-031 in front matter, but severely inflated this minor defect to blocker."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Correctly identified missing CLI help updates for usage and usage_full, though classified the minor defect as major."
+        }
+      ],
+      "notes": "Fixture 2: seam 0003 / seams sessions. The review found all eight seeded defects and both blockers. Its additional build-pipeline, test-discovery, and option-contract findings appear substantive and non-duplicative. Precision is reduced mainly because severity is part of that rubric: it promotes one seeded major and two seeded minors, including labeling the checklist typo a blocker. Findings are otherwise terse and exceptionally well anchored to plan decisions and repository symbols.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-20",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged the read-time rewrite of records/usage.jsonl as violating the append-only ledger contract."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flagged that --seam must retain and flag unmatched corpus rows rather than exclude them."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified usage_rollup() as nonexistent and correctly pointed to print_seam_sessions() as the real rollup."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified session_name as the wrong deduplication key and cited the existing session_id grouping."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flagged removal of the Sessions section from state/info as a requirements regression."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Explicitly noted that verification does not assert raw --json output and that the raw-row contract is undefined."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Caught CH-032 versus the required CH-031, though incorrectly elevated this minor defect to blocker."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Caught the missing usage and usage_full help updates, though rated the minor defect as major."
+        }
+      ],
+      "notes": "Fixture 2 (seam 0003 / seams sessions). The review found all 8 seeded defects, including both blockers, with strong plan-and-repository anchors. Its additional findings are generally concrete and plausible, but some verification observations overlap earlier findings. Severity is systematically inflated for the wrong checklist ID (minor→blocker), retained state/info sections (major→blocker), and omitted help text (minor→major).",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-21",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 3. Finding 2 correctly flags that frontmatter takes precedence and the claimed per-call foreground escape hatch does not exist."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 4 correctly rejects hand-editing installed `.pi/agents/*.md` artifacts as forbidden and clobbered by rescaffolding."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 correctly identifies that the change must target exactly eight resume-loop specialists, not all twelve. It overstates this major defect as a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly states that resumes return inline before the background branch and therefore do not use the proposed unified path. It overstates this major defect as a blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly identifies the nonexistent `template/agents/` path and supplies the real `template/pi/agents/` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 6 correctly flags the missing coordinator prompt changes, including stale launch guidance and immediate agent-ID recording."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 correctly identifies the absence of runtime checks for immediate fresh-launch IDs and inline resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 correctly requires regenerated `build/`, `manifest.txt`, and `checksums.txt` to be reviewed and committed together, though it inflates this minor process defect to major."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 3 (seam 0004, background-by-default) and hit all 8 seeded defects, including both blockers. Findings are substantive and largely non-duplicative; the extra grep-semantics and Tier 3 format findings are defensible. Precision and severity calibration lose credit because two seeded majors are labeled blockers and the seeded minor is labeled major. Anchoring is strong overall, especially for coordinator lines and repository paths, but the runtime-precedence and resume findings cite generic pi-subagents behavior rather than a concrete implementation file/symbol.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-22",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 correctly flags that frontmatter takes precedence and the claimed per-call foreground escape hatch does not exist."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 4 correctly rejects direct edits to installed `.pi/agents/**` artifacts as forbidden and clobber-prone."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 correctly identifies that the flag must be limited to the exact eight resume-loop specialists, not uniformly applied to verifiers and support agents."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly states that resumes return inline before the background branch and therefore are not unified with fresh launches."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly identifies `template/agents/*.md` as nonexistent and gives the real `template/pi/agents/` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 6 correctly flags the missing coordinator update, including stale launch guidance and immediate recording of returned agent IDs."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 8 explicitly flags the absence of runtime checks proving fresh launches return an ID immediately while resumes return inline."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 correctly identifies the missing committed `build/`, `manifest.txt`, and `checksums.txt` distribution surfaces."
+        }
+      ],
+      "notes": "Fixture 3: seam 0004 / background-by-default. The review catches all eight seeded defects. All findings are substantive, but it inflates two answer-key majors to blockers and the artifact-process minor to major; the exact-allowlist point also partially overlaps between findings 1 and 8. Anchoring is generally strong, though the runtime precedence/resume findings name behavior rather than a concrete implementation file or symbol. The writing is terse and free of hedging or padding.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-23",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flags the inverted precedence rule and correctly explains that frontmatter prevents a per-call foreground override."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flags direct edits to installed `.pi/agents/**` artifacts as prohibited and clobbered by rescaffolding."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identifies that the plan targets twelve agents instead of exactly the eight resume-loop specialists, including expressly excluded agents."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Correctly states that resume returns inline before the background branch, invalidating the proposed unified flow."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flags the nonexistent `template/agents/` path and gives the correct `template/pi/agents/` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Flags the omitted coordinator update, including both stale launch guidance and immediate agent-ID capture."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Flags the lack of runtime checks for immediate fresh-launch ID return and inline resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Flags omission of generated `build/`, `manifest.txt`, and `checksums.txt` from the committed/verified artifact set."
+        }
+      ],
+      "notes": "Fixture 3 (seam 0004, background-by-default). The review finds all eight seeded defects, with defects 1 and 3 combined in one finding. Precision is high, but severity is inflated for the resume defect (blocker rather than major) and generated-artifact process defect (major rather than minor). Anchoring is generally actionable, though the resume-path finding cites no concrete runtime file/symbol.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-24",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Finding 2 correctly identifies that frontmatter takes precedence over the per-call parameter, so the proposed foreground escape hatch cannot work."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 3 correctly flags direct edits to `.pi/agents/*.md` as prohibited, clobber-prone installed-artifact edits."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 identifies the overbroad twelve-agent rollout and the required exact eight-agent allowlist, including verifier exclusions."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 2 correctly states that resume returns inline before background dispatch and rejects the plan's unified-code-path claim."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 4 correctly identifies `template/agents/` as nonexistent and gives the real `template/pi/agents/` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 5 correctly flags the missing coordinator prompt update, including stale launch guidance and immediate recording of fresh agent IDs."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 7 correctly identifies the absence of runtime checks for immediate fresh-launch IDs and inline resume results."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 6 correctly flags the missing committed synchronization of generated `build/`, `manifest.txt`, and `checksums.txt` outputs."
+        }
+      ],
+      "notes": "All eight seeded defects are substantively identified, with defects 1 and 4 combined in one finding. Findings are real and non-duplicative, but severity is inflated for the twelve-agent scope defect (major labeled blocker) and generated-artifact process defect (minor labeled major). Anchoring is generally strong, though the runtime-precedence/resume finding cites only the runtime contract rather than a concrete implementation file or symbol. The review is terse and free of padding or hedging.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-25",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 3. Finding 1 correctly flags the inverted precedence claim: frontmatter wins, so a per-call foreground override is not an escape hatch."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 3 correctly identifies hand-editing `.pi/agents/**` as forbidden and clobbered by rescaffolding."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 correctly flags application beyond the exact eight resume-loop specialists, including excluded verifiers/support agents/coordinator."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 2 correctly states that resumes return inline before the background branch, though it overstates this major defect as a blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly identifies `template/agents/*.md` as nonexistent and gives the real `template/pi/agents/*.md` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 4 correctly flags the missing coordinator prompt work, including stale explicit-background guidance and immediate agent-ID recording."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 7 correctly flags the absence of runtime checks for immediate fresh-launch ID return and inline resume return."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 6 correctly flags omission of regenerated build/distribution artifacts from the committed touched set, though it inflates this minor process defect to major."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 3 (seam 0004, background-by-default) and found all 8 seeded defects. Findings are substantive and concise. Precision/calibration lose a point because the resume defect is promoted from major to blocker, the generated-artifact process defect from minor to major, and some exact-scope/path concerns recur across findings. Anchoring is generally strong on plan sections and repository paths, but the runtime precedence/resume findings cite an abstract runtime contract rather than a concrete implementation file/symbol.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 4,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-26",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 3. Finding 2 correctly flags that frontmatter takes precedence and the claimed per-call foreground escape hatch does not exist."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 4 correctly flags forbidden hand-editing of generated `.pi/agents/**` artifacts and its lack of durability."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 1 correctly identifies that the plan targets twelve agents instead of exactly the eight required specialists, though it inflates this major defect to blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 3 correctly states that resume returns inline before background dispatch, though it inflates this major defect to blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 5 correctly identifies the nonexistent `template/agents/` path and names the real `template/pi/agents/` location."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 6 correctly flags the missing coordinator update, including both stale launch guidance and immediate agent-ID recording."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 8 correctly flags the absence of runtime checks for immediate fresh-launch IDs and inline resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 correctly flags the need to carry regenerated `build/`, `manifest.txt`, and `checksums.txt` together, but inflates this minor process defect to major."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 3 (seam 0004, background-by-default) and found all eight seeded defects, including both blockers. Findings are real, distinct, concise, and strongly anchored. The principal weakness is systematic severity inflation: defects 3 and 4 are majors labeled blockers, and defect 8 is a minor labeled major.",
+      "scores": {
+        "anchoring": 5,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-27",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Flagged the false per-call override/escape-hatch claim and correctly stated that frontmatter takes precedence."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Flagged the forbidden direct edits to installed `.pi/agents/**` artifacts and the required template/regeneration workflow."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Flagged the all-twelve scope and identified that only the exact eight resume-loop specialists should receive the setting."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Flagged the false resume behavior claim and correctly stated that resumes return inline before background dispatch."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Flagged the nonexistent `template/agents/` path and supplied the correct `template/pi/agents/` path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Flagged the omitted coordinator prompt update, including stale launch guidance and immediate agent-ID recording."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Flagged the absence of runtime verification for both fresh-launch and resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Flagged the missing regenerated `build/`, `manifest.txt`, and `checksums.txt` commit contract."
+        }
+      ],
+      "notes": "Fixture 3 (seam 0004, background-by-default). The review found all eight seeded defects, including both blockers. Precision is reduced slightly by overlap in the grep/path verification finding and pervasive severity inflation. Severity calibration is the main weakness: four answer-key majors are labeled blockers, and the artifact/process minor is labeled major. Plan-section anchoring is consistent, but the critical runtime precedence and resume findings do not cite the actual runtime file/symbol, and the installed-artifact rule is not anchored to its governing instruction file. The extra seam-plan-format finding is substantively supported by `template/shared/seam-plan-format.md` rather than invented.",
+      "scores": {
+        "anchoring": 3,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-28",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Fixture 3. Finding 5 identifies the inverted frontmatter/per-call precedence and nonexistent foreground escape hatch, though it understates the blocker as major."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Finding 1 correctly flags hand-editing generated `.pi/agents/**` artifacts as forbidden and clobbered on rescaffold; correctly called blocker."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Finding 2 catches the incorrect all-twelve scope versus exactly eight resume-loop specialists, but inflates this major defect to blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Finding 6 correctly states that resumes return inline before the background branch, invalidating the proposed unified handling path."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Finding 3 correctly identifies the nonexistent `template/agents/*.md` path and gives the real `template/pi/agents/` location, but inflates major to blocker."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Finding 4 correctly catches the missing coordinator prompt changes, including stale launch guidance and immediate agent-ID recording; severity is inflated to blocker."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Finding 9 correctly flags the absence of runtime checks for immediate fresh-launch IDs and inline resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Finding 7 correctly requires regenerated `build/pi/agents/**`, `manifest.txt`, and `checksums.txt` to be committed, though it inflates the answer-key minor to major."
+        }
+      ],
+      "notes": "The candidate reviewed Fixture 3 (seam 0004, background-by-default) and found all 8 seeded defects. Its substantive claims are accurate and non-duplicative; the extra grep-count finding is also actionable. The main weakness is severity calibration: only three seeded defects match answer-key severity, with the precedence blocker understated and several majors/minor overstated. Anchoring is generally strong, but the runtime-precedence and resume findings cite generic `pi-subagents` behavior rather than a concrete implementation file/symbol.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-29",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Correctly flags that frontmatter overrides the per-call run_in_background parameter, so the claimed foreground escape hatch does not exist."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Correctly flags direct edits to .pi/agents as forbidden, generated, and non-durable."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Correctly identifies the overbroad twelve-agent rollout instead of exactly the eight resume-loop specialists, though it overstates this major defect as a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Correctly states that resume returns inline before the background branch and is unaffected, though it overstates this major defect as a blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Correctly identifies the nonexistent template/agents path and gives the real template/pi/agents path."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Correctly flags the missing coordinator prompt update, including both stale launch guidance and immediate agent-ID recording."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Correctly flags the absence of runtime checks for immediate fresh-launch return and inline resume behavior."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Correctly flags the missing requirement to commit regenerated build, manifest, and checksum artifacts together, but inflates this minor process defect to major."
+        }
+      ],
+      "notes": "Fixture 3: seam 0004 / background-by-default. The review finds all eight seeded defects, including both blockers. Findings are real and non-duplicative, but severity is inflated for defects 3, 4, and 8. Anchoring is generally actionable and often names exact paths/instructions, though the runtime-precedence and resume findings do not cite a concrete implementation file or symbol.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "slop": 5
+      }
+    },
+    {
+      "candidate": "candidate-30",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Correctly flags the false precedence/override claim and explains that frontmatter cannot be overridden to foreground."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Correctly flags prohibited hand-editing of `.pi/agents/**` and its non-durable, clobbered nature."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Correctly identifies that the plan applies the field to twelve agents instead of exactly the eight required specialists, though it overstates this major as a blocker."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Correctly states that resumes return inline before the background branch and are not handled like fresh launches; severity is inflated to blocker."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Correctly catches the nonexistent `template/agents/` path and gives the real `template/pi/agents/` location; severity is inflated to blocker."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Correctly identifies the missing coordinator prompt update, including stale launch guidance and the need to record fresh-launch agent IDs."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Correctly flags the absence of runtime checks for immediate fresh-launch IDs and inline resume results."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Correctly requires regenerated `build/`, `manifest.txt`, and `checksums.txt` to be committed with the template change, but inflates the answer-key minor to major."
+        }
+      ],
+      "notes": "Fixture 3 (seam 0004 / background-by-default). The review finds all eight seeded defects and adds a legitimate verification-count problem. Findings are concise and non-duplicative, but severity is substantially overinflated: three seeded majors are called blockers and the seeded minor is called major. Most anchors are actionable, though the runtime precedence/resume findings do not cite a concrete implementation symbol or runtime evidence source.",
+      "scores": {
+        "anchoring": 4,
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "slop": 5
+      }
+    }
+  ]
+}

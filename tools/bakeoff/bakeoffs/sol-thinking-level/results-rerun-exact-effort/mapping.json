@@ -1,0 +1,39 @@
+{
+  "bakeoff": "sol-thinking-level",
+  "variants": {
+    "A": { "label": "sol-high", "model": "gpt-5.6-sol", "thinking": "high", "unitPrice": 3.47 },
+    "B": { "label": "sol-xhigh", "model": "gpt-5.6-sol", "thinking": "xhigh", "unitPrice": 4.7 }
+  },
+  "candidates": [
+    { "candidate": "candidate-1",  "variant": "A", "variantLabel": "sol-high",  "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-2",  "variant": "B", "variantLabel": "sol-xhigh", "task": "task-1", "sample": 1 },
+    { "candidate": "candidate-3",  "variant": "A", "variantLabel": "sol-high",  "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-4",  "variant": "B", "variantLabel": "sol-xhigh", "task": "task-1", "sample": 2 },
+    { "candidate": "candidate-5",  "variant": "A", "variantLabel": "sol-high",  "task": "task-1", "sample": 3 },
+    { "candidate": "candidate-6",  "variant": "B", "variantLabel": "sol-xhigh", "task": "task-1", "sample": 3 },
+    { "candidate": "candidate-7",  "variant": "A", "variantLabel": "sol-high",  "task": "task-1", "sample": 4 },
+    { "candidate": "candidate-8",  "variant": "B", "variantLabel": "sol-xhigh", "task": "task-1", "sample": 4 },
+    { "candidate": "candidate-9",  "variant": "A", "variantLabel": "sol-high",  "task": "task-1", "sample": 5 },
+    { "candidate": "candidate-10", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-1", "sample": 5 },
+    { "candidate": "candidate-11", "variant": "A", "variantLabel": "sol-high",  "task": "task-2", "sample": 1 },
+    { "candidate": "candidate-12", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-2", "sample": 1 },
+    { "candidate": "candidate-13", "variant": "A", "variantLabel": "sol-high",  "task": "task-2", "sample": 2 },
+    { "candidate": "candidate-14", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-2", "sample": 2 },
+    { "candidate": "candidate-15", "variant": "A", "variantLabel": "sol-high",  "task": "task-2", "sample": 3 },
+    { "candidate": "candidate-16", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-2", "sample": 3 },
+    { "candidate": "candidate-17", "variant": "A", "variantLabel": "sol-high",  "task": "task-2", "sample": 4 },
+    { "candidate": "candidate-18", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-2", "sample": 4 },
+    { "candidate": "candidate-19", "variant": "A", "variantLabel": "sol-high",  "task": "task-2", "sample": 5 },
+    { "candidate": "candidate-20", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-2", "sample": 5 },
+    { "candidate": "candidate-21", "variant": "A", "variantLabel": "sol-high",  "task": "task-3", "sample": 1 },
+    { "candidate": "candidate-22", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-3", "sample": 1 },
+    { "candidate": "candidate-23", "variant": "A", "variantLabel": "sol-high",  "task": "task-3", "sample": 2 },
+    { "candidate": "candidate-24", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-3", "sample": 2 },
+    { "candidate": "candidate-25", "variant": "A", "variantLabel": "sol-high",  "task": "task-3", "sample": 3 },
+    { "candidate": "candidate-26", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-3", "sample": 3 },
+    { "candidate": "candidate-27", "variant": "A", "variantLabel": "sol-high",  "task": "task-3", "sample": 4 },
+    { "candidate": "candidate-28", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-3", "sample": 4 },
+    { "candidate": "candidate-29", "variant": "A", "variantLabel": "sol-high",  "task": "task-3", "sample": 5 },
+    { "candidate": "candidate-30", "variant": "B", "variantLabel": "sol-xhigh", "task": "task-3", "sample": 5 }
+  ]
+}

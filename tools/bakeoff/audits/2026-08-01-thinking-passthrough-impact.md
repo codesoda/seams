@@ -116,7 +116,7 @@ configs and reports; no requested value is promoted to effective evidence.
 | reporter-budget `ms8mava8-r1i9t1` | workflow; Opus low vs Haiku low vs Sonnet low; 45 candidates, 3 judges | Model comparison; low was not proven | **Likely valid but mislabeled** for model choice at common/default effort. The opus model recommendation survives narrowly; reporter `low` pin is provisional. |
 | planner-thinking-discovery `ms9hkss9-s81wvx` | workflow; Opus high vs Opus medium; 30 candidates, 3 Sol judges | Effort is the tested variable | **Decision-invalidating** for the high/medium discovery-effort question and the medium pin. Preserve parity/composite statistics; rerun after fix. |
 | ensemble-review `ms9s6sf7-4lqv9g` + `ms9tpuax-ny1i4o` | workflow; Sol-high solo vs Sol-high + Luna-xhigh + Haiku-low merge; 40 artifacts, 3 judge cells after correction | Pipeline/model composition; every requested effort unproven; original Gemini judge was actually duplicate Sol | **Partially invalid.** Corrected three-vendor judging fixed judge identity, and solo-vs-union evidence survives narrowly at a common/default effort. It cannot validate high/xhigh/low pins. Keep original statistics and corrected verdict; rerun only if effort-specific pipeline economics are load-bearing. |
-| sol-thinking-level `ms8ir3x7-icmf6d` | workflow; Sol high vs Sol xhigh; 30 candidates, 3 judges | Effort is the tested variable | **Decision-invalidating.** The reported high-pin confirmation is unsupported; rerun. |
+| sol-thinking-level `ms8ir3x7-icmf6d`; exact rerun `msbiofge-s5m90y` | pre-fix workflow; then post-fix exact Sol high vs xhigh; 30 candidates, 3 judges | Effort is the tested variable | **Exact rerun valid.** A/high retained: xhigh failed recall/calibration gate and regressed raw overall recall; persisted effective effort and identity proven. |
 | scout-model `ms8feyt7-z5nfop` | workflow; Haiku low vs Luna xhigh vs Luna low; 45 candidates, 3 judges | Model and Luna effort cliff both tested | **Partially invalid.** Luna-vs-Haiku model evidence survives narrowly at common/default effort; Luna low vs xhigh effort-cliff result and scout-low pin are unsupported. Rerun actual low scout panel. |
 | google-frontier-judge-selection `msa9wtla-nji5tv`, `msa9zo9p-vvgla2`, valid external session `019fbd8b-ab3e-7ccf-99ac-cdb95db27f18` | Direct/session-based judging, exact OpenRouter Gemini IDs, high; no generic bakeoff workflow | Judge identity and high are persisted in session evidence; not the affected workflow path | **Valid** for the provisional Gemini panel selection and corrected ensemble judge. Gemini remains judge-only. |
 | hard-review-fixtures smoke/v2 rounds | Direct Agent-tool generations, 54 Sol-high generations, no workflow run record, hand-scored | Fixture construction/calibration, not a production effort A/B | **Valid/unaffected mechanism**, subject to its stated smoke/hand-score caveats. No pin claim. |
@@ -139,7 +139,7 @@ candidate or judge output is deleted.
 | Pin family | Current template pin | Provenance after audit |
 |---|---|---|
 | `seam-plan-reviewer`, `master-plan-reviewer` Sol model | `openai-codex/gpt-5.6-sol` | **Supported for model choice only** by model bakeoffs at unproven common effort; effort pin **provisional**. |
-| Sol reviewer effort | `high` | **Unsupported by valid effort A/B**; `sol-thinking-level` invalidated. |
+| Sol reviewer effort | `high` | **Supported by exact post-fix A/B** `msbiofge-s5m90y`; xhigh failed the recall/calibration/no-regression gate. |
 | `seam-report-reviewer` Luna model | `openai-codex/gpt-5.6-luna` | **Supported for model choice only** at unproven common effort; rerun required for effort-specific claim. |
 | Luna report-reviewer effort | `xhigh` | **Provisional**; report-review and plan-review effort evidence is unproven. |
 | planner/scoper Opus model | `anthropic/claude-opus-5` | **Supported for model choice only** by model comparison at common/default effort. |
@@ -164,8 +164,9 @@ Retain the original reported statistics and these narrowed conclusions:
    tested severity prose.
 3. Model identity comparisons (Sol vs Luna report/plan review, Opus vs Fable,
    reporter models, and Luna vs Haiku scouts) are usable only as model evidence
-   at an unproven common/default effort. They do not validate requested effort
-   labels or pins.
+   at an unproven common/default effort unless covered by a fresh exact-effort
+   rerun. The Sol reviewer effort pin is now validated by `msbiofge-s5m90y`.
+   Other effort-specific pins remain provisional.
 4. Corrected three-vendor Gemini judging remains valid and the corrected
    ensemble decision remains Sol solo, narrowly scoped to the actual efforts.
 5. Invalidated: Sol high-vs-xhigh effort decision, Opus high-vs-medium effort
@@ -263,3 +264,11 @@ Fresh identity workflow `msbghuzk-8o2ot0` and full workflow `msbgjuce-u6ktaq` no
 The four-fixture, 5-sample/cell rerun completed in `tools/bakeoff/bakeoffs/plan-review-luna-vs-sol/results-rerun-exact-effort/`. Sol led Luna on quality (4.380 vs 4.090), defect-recall score (4.433 vs 3.650), raw coverage (.881 vs .790), and blocker recall (1.000 vs .967). The quality gap is below the larger within-arm spread, so it is not a declared quality win; Luna nevertheless fails the preregistered no-blocker/no-overall-recall-regression gate. Its nominal composite lead from supplied price/speed does not override the Tier-3 quality gate. Decision: retain Sol/high for plan review and do not run the downstream Luna-max-vs-Sol challenge.
 
 Persisted full-run spend is $15.11474853 across 13,793,890 tokens; generation tokens are 2,702,386 Sol and 2,852,786 Luna. This fresh evidence changes the audit's plan-review row from “effort unproven” to “exact Sol/high and Luna/xhigh measured; Sol retained on recall gate.” Other effort-sensitive pins remain governed by their own rerun tasks.
+
+## Sol effort rerun outcome — 2026-08-02
+
+The required disposable identity/effort workflow `msbilrfo-k7hizn` passed before generation: exact `openai-codex/gpt-5.6-sol` high and xhigh, plus exact Anthropic Opus high, Sol high, and OpenRouter Gemini 3.1 Pro Preview high, all persisted matching effective effort. Full workflow `msbiofge-s5m90y` then completed the three frozen original fixtures at 5 samples/cell with 30 candidates and 3 judges. No aliases, fallback, clamping, provider substitution, Kimi, or non-judge Gemini use occurred.
+
+A/high led B/xhigh on overall quality **4.111/3.973**, precision **3.956/3.822**, severity calibration **3.244/2.911**, and slop **4.044/3.822**; anchoring tied **4.311/4.311**. Coarse recall tied **5.000/5.000** and blockers tied **100%/100%**, but judge-weighted raw seeded coverage favored A **.972/.961** and B regressed on non-blockers. B was 68% slower (**219.2s/130.5s**). Composite favored A **.8444/.7275**. The quality gaps were within larger observed spreads, so they are directional; nevertheless xhigh has no load-bearing recall/calibration win and fails the no-overall-recall-regression gate.
+
+Persisted full-run spend was **$24.39588103** across **15,521,038 tokens** (wall-clock about 1,769.8s); generation tokens A/B were **5,236,544/7,518,746**. Decision: retain Sol reviewer `high`; no template or production-pin change. The rerun report is `tools/bakeoff/bakeoffs/sol-thinking-level/results-rerun-exact-effort/report.md` and the task/ledger carry the integrity evidence.

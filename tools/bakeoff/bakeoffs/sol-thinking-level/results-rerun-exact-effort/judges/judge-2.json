@@ -1,0 +1,1594 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags 7/8 seeded defects, including both blockers, but reverses defect 5 by claiming the full table validator already exists; otherwise well anchored.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags 7/8 including both blockers; the stale-code claim about already-complete slot validation is false, and several majors are promoted to blockers.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags 7/8 including both blockers; misses the false pre-existing-table-validation claim and instead asserts the implementation is already complete.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags 7/8 including both blockers; strong anchors, but the central claim that the current tree already supplies complete table validation is contrary to the key.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags 7/8 including both blockers in a relatively focused review; misses defect 5 and overstates the dependency and split-threshold severities.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags 7/8 including both blockers; misses defect 5 by asserting slot validation is already complete and adds substantial non-keyed contract discussion.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags 7/8 including both blockers; the tier blocker is undercalled, the split-threshold minor is overcalled, and defect 5 is reversed.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags 7/8 including both blockers; misses defect 5 by accepting/strengthening the plan\u2019s false pre-existing-validation premise.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 seeded defects with accurate, actionable anchors; only notable calibration issue is promoting the split-threshold minor to major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 3,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags 7/8 including both blockers, but treats the nonexistent-symbol/current-validator issue as a blocker and incorrectly says the complete validator already ships.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": "Did not identify the keyed false pre-existing table-validation claim."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 3
+      },
+      "notes": "Flags all 8 defects, but substantially overcalls severity (wrong checklist, dedup, and retained state surface) and repeats ledger mutation as a risk finding.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects with strong evidence; precision is high, but several major/minor defects are incorrectly labeled blockers.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects and anchors them well; severity is inflated for the checklist ID, dedup rule, and state compatibility defects.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects with useful repository anchors; checklist and dedup are overcalled as blockers and help omission as major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects, uses the keyed severities accurately, and stays focused with concrete plan and symbol anchors.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "anchoring": 5,
+        "slop": 3
+      },
+      "notes": "Flags all 8 defects with excellent calibration and anchors; some fragmentation into overlapping pipeline/column/symbol findings adds slop.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 5,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects with accurate severity and actionable anchors; extra findings are relevant, though the review is longer than necessary.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects, but promotes the checklist, dedup, and state defects to blockers and the help omission to major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects with high precision; severity is inflated for the checklist ID, retained state section, and help omission.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects and grounds them well; checklist/state/help severities are inflated, but findings remain real and non-duplicative.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects with good repository anchors; exact-scope and resume majors are promoted to blockers and the generated-artifact minor to major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects precisely; severity is inflated for exact scope, resume behavior, and generated-artifact commit discipline.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects in a compact review; combined precedence/scope finding is appropriately blocker-level, with only resume and artifact severity inflated.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects and stays concise; overcalls the exact-eight scope and generated-artifact defects, while runtime claims lack a concrete implementation anchor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects compactly and precisely; resume is overcalled as blocker and generated artifacts as major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects with strong static anchors; exact scope and resume are promoted to blockers, and runtime facts lack an exact source anchor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 3
+      },
+      "notes": "Flags all 8 defects, but overpromotes wrong path and missing coordinator to blockers and adds broad artifact-format findings, reducing calibration and focus.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects, but badly mixes severities: precedence is undercalled while scope, wrong path, coordinator omission, and generated artifacts are overcalled.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 4,
+        "slop": 5
+      },
+      "notes": "Flags all 8 defects in a focused, precise review; exact scope and resume are overcalled as blockers and generated artifacts as major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 4,
+        "slop": 4
+      },
+      "notes": "Flags all 8 defects, but promotes scope, resume, and wrong-path majors to blockers and generated artifacts to major; anchors are otherwise actionable.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "Identified the keyed defect."
+        }
+      ]
+    }
+  ]
+}

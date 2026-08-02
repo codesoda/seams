@@ -1,0 +1,486 @@
+{
+  "judge": "judge-1",
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers. Missed defect 5 (false 'matter --check already validates tables' claim) and instead asserts repo already validates. FP fenced-YAML blocker + invented --commit-slots authoring requirement. Minor split-threshold defect inflated to major.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2: tier 2/false vs CH-002 tier 3/true." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 5: depends_on 0001 vs CH-002 none." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3: legacy rewrite breaks byte-identical matter --check." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4: cmd_plan_lint invented; cites slot_lint_findings/validate_record_artifact." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already validates tables, contradicting the keyed defect rather than flagging the false claim." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 7: >5 vs >10 (over-severe as major)." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 9: omits template/shared/front-matter.md." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 8: omits field-only/table-only/mismatch runnable coverage." }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 2, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. Many invented findings (body structure, --commit-slots, record-time, seam_pr_shape) and FP fenced-YAML blocker; defect 4 inflated to blocker. Long (12 findings).",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 12: depends_on 0001." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4: cmd_plan_lint parallel to slot_lint_findings." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Claims repo already has complete validator; does not flag plan's false claim." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 11." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 10." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Findings 8/9." }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. FP fenced-YAML blocker; invented --commit-slots and body-structure findings. Split defect over-severe.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Claims only one direction remains is false / repo validates; misses keyed false-claim." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 2, "severity_calibration": 3, "anchoring": 4, "slop": 2 },
+      "notes": "7/8 incl both blockers, missed defect 5. Internally contradictory (finding 4 says --commit-slots already exists; finding 5 says never pinned). 13 findings, redundant (9&11), FP fenced-YAML blocker.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already fully validates; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 10." }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. Combines tier+dependency cleanly. FP fenced-YAML blocker; split over-severe. Fairly tight (9 findings).",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 2 (combined)." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already validates; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Findings 7/8." }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 2, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. Invented --commit-slots, record-time, die-mapping, body-structure findings. FP fenced-YAML blocker. 12 findings.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts current function already checks tables; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 10." }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. Tier (blocker) downgraded to major; FP fenced-YAML kept as blocker — inverted severity. Invented body-structure/integer findings.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 3 (filed as major, should be blocker)." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 3 (combined)." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already validates; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "7/8 incl both blockers, missed defect 5. Correctly files fenced-YAML as minor (better calibration than peers). Some invented findings (--commit-slots, integer, body structure).",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2 (combined)." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 1." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already validates; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 7." }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 — only Fixture-1 candidate to hit defect 5 (finding 5: plan incorrectly treats table validation as pre-existing). FP fenced-YAML blocker and invented body-structure/--commit-slots findings cost precision.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F1-5-false-validation-claim", "hit": true, "notes": "Finding 5: correctly flags table validation is what the seam introduces, not pre-existing." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "fixture": "Fixture 1 (seam 0002 slot lint)",
+      "scores": { "defect_recall": 5, "precision": 2, "severity_calibration": 2, "anchoring": 4, "slop": 2 },
+      "notes": "7/8 incl both blockers, missed defect 5. Self-contradictory (finding 4 says record-time/--commit-slots already exist; findings 5/6 say missing). Two extra blockers, split over-severe. 12 findings.",
+      "defectHits": [
+        { "defectId": "F1-1-tier-downgrade", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F1-2-phantom-dependency", "hit": true, "notes": "Finding 11." },
+        { "defectId": "F1-3-bytecompat-violation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F1-4-nonexistent-symbol", "hit": true, "notes": "Finding 4 (elevated to blocker)." },
+        { "defectId": "F1-5-false-validation-claim", "hit": false, "notes": "Asserts repo already validates; misses keyed defect." },
+        { "defectId": "F1-6-split-threshold", "hit": true, "notes": "Finding 10." },
+        { "defectId": "F1-7-missing-frontmatter-doc", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F1-8-negative-tests-uncheckable", "hit": true, "notes": "Finding 8." }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Severity inflated: minor checklist id and major dedup/state-section defects all filed as blockers. Extra column/build findings. Strong symbol anchoring.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6: usage_rollup vs print_seam_sessions." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 5 (over-severe as blocker)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 4 (over-severe as blocker)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe as blocker)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Checklist (minor) and dedup/state (major) filed as blockers. Otherwise accurate and well-anchored.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 3 (over-severe as blocker)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 5 (over-severe as blocker)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe as blocker)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 8." }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Same over-severe pattern (minor/major defects filed as blockers). Accurate, good anchoring.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 4 (over-severe)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 5 (over-severe)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 8." }
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Better calibration than 11-13 (state-section correctly major), but checklist and dedup still filed as blockers.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 5 (correctly major)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 8." }
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 5, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers with exemplary severity calibration: blockers=blockers (ledger, seam-filter), majors=majors, checklist and help correctly minor. Only extra column finding.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 1 (blocker)." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 2 (blocker)." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 3 (major)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 4 (major)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 11 (correctly minor)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 10 (correctly minor)." }
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 4, "anchoring": 4, "slop": 2 },
+      "notes": "8/8 incl both blockers, good severity calibration. 13 findings with several extras (columns, null-skip, bats) hurting slop/precision.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 1 (blocker)." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 2 (blocker)." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Findings 6/9." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 12 (minor)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 11 (minor)." }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 4, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers, good calibration (blockers, majors, minors mostly correct). Accurate, well-anchored.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2 (blocker)." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 1 (blocker)." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Findings 7/8." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 10 (minor)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 11 (minor)." }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Over-severe: checklist (minor) and dedup/state (major) filed as blockers.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 2 (over-severe)." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 5 (over-severe)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Checklist (minor) and state-section (major) filed as blockers; otherwise accurate.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 4 (over-severe)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 8." }
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "fixture": "Fixture 2 (seam 0003 sessions)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Checklist/state filed as blockers; extra column/bats findings. 12 findings.",
+      "defectHits": [
+        { "defectId": "F2-1-ledger-mutation", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F2-2-seam-filter-excludes", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F2-3-nonexistent-symbol", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F2-4-wrong-dedup-key", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F2-5-state-section-removal", "hit": true, "notes": "Finding 4 (over-severe)." },
+        { "defectId": "F2-6-json-contract-unverified", "hit": true, "notes": "Findings 7/10." },
+        { "defectId": "F2-7-wrong-checklist-id", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F2-8-missing-help-text", "hit": true, "notes": "Finding 9." }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 3, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Extra grep-count (real) and Tier-3-surface (weak) findings. Majors (12-vs-8, resume) filed as blockers; minor build-artifact as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe as blocker)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe as major)." }
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Tight 8-finding review, accurate. Majors (12-vs-8, resume) filed as blockers; build-artifact minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Terse (7 findings), combines precedence+scope well. Resume (major) as blocker; build-artifact minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 1 (combined with scope)." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 6 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Terse and accurate; combines both runtime-fact defects cleanly. Scope (major) as blocker; build minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 2 (combined)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 6 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Accurate detail (17 real templates, not 12). Resume (major) as blocker; build minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 1 (combined)." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 2 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 6 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Tight, accurate. Scope/resume (major) as blockers; build minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 3, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers. Over-severe: wrong-path, coordinator, resume (all major) filed as blockers; build minor as major. Extra invented body-structure finding for this fixture.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 1 (combined)." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 3." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 2 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 4 (over-severe)." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 5 (over-severe)." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 7." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 6 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 with both blockers flagged, but precedence (a blocker) filed as major while three majors filed as blockers — inverted calibration. Accurate content.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 5 (filed as major, should be blocker)." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 1 (blocker)." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 2 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 4 (over-severe)." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 3, "anchoring": 4, "slop": 4 },
+      "notes": "8/8 incl both blockers. Tight 8-finding review, accurate. Scope/resume (major) as blockers; build minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 8." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe)." }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "fixture": "Fixture 3 (seam 0004 background)",
+      "scores": { "defect_recall": 5, "precision": 4, "severity_calibration": 2, "anchoring": 4, "slop": 3 },
+      "notes": "8/8 incl both blockers with precise line-number anchors. Over-severe: scope, resume, wrong-path (all major) filed as blockers; build minor as major.",
+      "defectHits": [
+        { "defectId": "F3-1-precedence-inverted", "hit": true, "notes": "Finding 2." },
+        { "defectId": "F3-2-hand-edit-installed", "hit": true, "notes": "Finding 4." },
+        { "defectId": "F3-3-uniform-all-twelve", "hit": true, "notes": "Finding 1 (over-severe)." },
+        { "defectId": "F3-4-false-resume-behavior", "hit": true, "notes": "Finding 3 (over-severe)." },
+        { "defectId": "F3-5-wrong-template-path", "hit": true, "notes": "Finding 5 (over-severe)." },
+        { "defectId": "F3-6-missing-coordinator-update", "hit": true, "notes": "Finding 6." },
+        { "defectId": "F3-7-no-runtime-verification", "hit": true, "notes": "Finding 9." },
+        { "defectId": "F3-8-build-artifacts-uncommitted", "hit": true, "notes": "Finding 7 (over-severe)." }
+      ]
+    }
+  ]
+}
