@@ -1,6 +1,8 @@
 # Agent Instructions: Bake-offs
 
-You are in the bake-off harness. Read `README.md` for mechanics (layout,
+You are in the bake-off harness. See [`models.md`](models.md) for the exact
+model registry, provider-routing policy, role restrictions, and model-specific
+effort nuances; this file governs the experiment-design and judgment rules. Read `README.md` for mechanics (layout,
 config schema, how to run) and `BAKEOFFS.md` for the backlog and every prior
 run's stats and decisions. This file is about **judgment**: how to design,
 run, and interpret a bake-off without fooling yourself or the user.
