@@ -10,27 +10,64 @@ const cfg = args;
 if (!cfg || !Array.isArray(cfg.candidates) || !cfg.rubric || !cfg.answerKey || !cfg.outputFile) {
   throw new Error('shadow judge config requires candidates, rubric, answerKey, and outputFile');
 }
+if (/\/(judges|report\.md|mapping\.json)(\/|$)/.test(cfg.outputFile)) {
+  throw new Error('shadow output must not target official judges, report, or mapping paths');
+}
+if (cfg.candidates.some((candidate) => !candidate || !candidate.id || !candidate.file)) {
+  throw new Error('shadow judge candidates require explicit id and file');
+}
 if (!cfg.model || !cfg.thinking) throw new Error('shadow judge requires exact model and thinking');
+if (!/^[^/\s]+\/.+/.test(cfg.model) || cfg.model.includes('*') || cfg.model.includes(':')) {
+  throw new Error('shadow judge requires a provider-qualified model ID, not an alias or pattern: ' + cfg.model);
+}
+const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
+if (!efforts.includes(cfg.thinking)) throw new Error('unsupported shadow-judge thinking level: ' + cfg.thinking);
+if (cfg.model === 'kimi-r3' || /(^|\/)kimi-r3$/.test(cfg.model)) {
+  throw new Error('Kimi R3 alias is forbidden; provide a confirmed exact provider/model ID');
+}
+if (new Set(cfg.candidates.map((candidate) => candidate.id)).size !== cfg.candidates.length) {
+  throw new Error('shadow judge candidates must have unique IDs');
+}
 
 phase('Shadow judge');
+const criteria = Array.isArray(cfg.criteria) ? cfg.criteria : [];
+const scoreProperties = Object.fromEntries(
+  criteria.map((criterion) => [criterion, { type: 'integer', minimum: 1, maximum: 5 }])
+);
+const defectProperties = {
+  type: 'object',
+  required: ['defectId', 'hit', 'notes'],
+  properties: {
+    defectId: { type: 'string' },
+    hit: { type: 'boolean' },
+    notes: { type: 'string' },
+  },
+  additionalProperties: false,
+};
 const schema = {
   type: 'object',
-  required: ['candidates'],
+  required: ['model', 'thinking', 'candidates'],
   properties: {
+    model: { type: 'string', const: cfg.model },
+    thinking: { type: 'string', const: cfg.thinking },
     candidates: {
       type: 'array',
+      minItems: cfg.candidates.length,
+      maxItems: cfg.candidates.length,
       items: {
         type: 'object',
         required: ['candidate', 'scores', 'notes', 'defectHits'],
         properties: {
-          candidate: { type: 'string' },
-          scores: { type: 'object' },
+          candidate: { type: 'string', enum: cfg.candidates.map((candidate) => candidate.id) },
+          scores: { type: 'object', properties: scoreProperties, additionalProperties: false },
           notes: { type: 'string' },
-          defectHits: { type: 'array' },
+          defectHits: { type: 'array', items: defectProperties },
         },
+        additionalProperties: false,
       },
     },
   },
+  additionalProperties: false,
 };
 const listed = cfg.candidates.map((candidate) => '- ' + candidate.id + ': ' + candidate.file).join('\n');
 const result = await agent(
@@ -44,7 +81,10 @@ const result = await agent(
     listed,
     '',
     'Score every candidate independently against the rubric and answer key.',
+    'Return a JSON object with exactly these top-level fields: model=' + cfg.model + ', thinking=' + cfg.thinking + ', and candidates.',
+    'The model and thinking fields are required passthrough evidence and must exactly match the requested values.',
     'Return one result for every listed candidate with candidate, scores, notes, and defectHits.',
+    ...(criteria.length ? ['scores must contain exactly these rubric criteria: ' + criteria.join(', ') + '.'] : []),
     'defectHits must contain one row for every seeded defect in that candidate task; hit=true only when the artifact identifies the keyed problem.',
     'Do not read timing sidecars, official judge outputs, prior reports, or any other repository files.',
     'Write the JSON result to: ' + cfg.outputFile,

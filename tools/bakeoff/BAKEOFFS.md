@@ -72,7 +72,7 @@ ran before this convention (pre-2026-07-31) show "— (pre-convention)".
 | bugatti-driver | sonnet-5 vs opus-5 medium driving browser suites | model A/B | NOT this harness — Bugatti A/B on ftue/stripe/invite suites in cadence | `tasks/2026-07-31-bugatti-driver-ab.md` | external — ready | P2 |
 | report-reviewer-omission-nudge | Does the "enumerate decisions the plan left open" line fix luna's cross-domain omission blindness without precision cost? (queued 2026-07-31 by report-review-fixture decision 2; test-before-ship) | prompt A/B on luna-xhigh | 3 old report fixtures + hard task-report-1 | `tasks/2026-07-31-report-reviewer-omission-nudge.md` | ready (calibration-v2 done; note task-report-1 is recall-saturated for sol — fine for luna omission metric, but prefer running after vendor-diverse-judges) | P3 |
 | vendor-diverse-judges | Harness infra: per-judge model config so 3 judges buy independent signal (effective judge n≈1-2 today) | `workflows/bakeoff-flow.js` `judgeModels` + README/AGENTS docs | validated by piggybacking the next judged run | `tasks/2026-07-31-vendor-diverse-judges.md` | **done** — validated on ensemble-review | — |
-| shadow-judge-workflow | Reusable isolated workflow for calibrating a perspective judge (first candidate: exact Kimi R3) without changing official results | `workflows/shadow-judge-flow.js` + separate shadow output dirs | answer-key accuracy, independence, identity/effort persistence | `tasks/2026-08-02-shadow-judge-workflow.md` | **ready** | P2 |
+| shadow-judge-workflow | Reusable isolated workflow for calibrating a perspective judge (first candidate: exact Kimi R3) without changing official results | `workflows/shadow-judge-flow.js` + separate shadow output dirs | answer-key accuracy, independence, identity/effort persistence | `tasks/2026-08-02-shadow-judge-workflow.md` | **blocked** — exact Kimi R3 route unavailable/unconfirmed; setup shipped | P2 |
 | google-frontier-judge-selection | Which Google model should be the third frontier judge, and does a genuine Gemini pass change the ensemble-review verdict that mistakenly used Sol as judge 3? | 3.1 Pro Preview vs 3.5 Flash vs 3.6 Flash: 5 fixed shadow judgments/model, then winner judges all 40 | frozen ensemble artifacts + hidden key; manual hit adjudication, then corrected three-vendor synthesis | `tasks/2026-08-01-google-frontier-judge-selection.md` | **done** — 3.1 Pro Preview selected; corrected verdict still sol-high solo | — |
 
 Candidate ideas not yet worth a row: coordinator summarization quality (hard
@@ -81,6 +81,32 @@ Phase 3 — not this harness; a single-task code bakeoff here would duplicate it
 worse).
 
 ## Run history
+
+### 2026-08-02 — shadow-judge-workflow / Kimi R3 calibration — blocked closed-loop run
+
+- Setup shipped: `workflows/shadow-judge-flow.js` now provides an isolated,
+  schema-checked shadow judge requiring explicit blind `{id,file}` candidates,
+  frozen rubric/key, separate output, exact provider-qualified model, and
+  explicit effort. It rejects aliases/patterns, validates supported efforts, and
+  requires exact `model`/`thinking` passthrough fields in the output. The
+  official `workflows/bakeoff-flow.js` and all official Luna artifacts/results
+  remain unchanged.
+- Identity/privacy gate: `pi --list-models kimi-r3` returned no model. The
+  available catalog had Kimi K2/K2.5/K2.6/K2.7/K3, but no Kimi R3. Therefore
+  no exact provider-qualified R3 ID, live availability, pricing, or current
+  zero-data-retention policy was confirmed. No scoped/enabled model entry was
+  added, and no alias or substitute Kimi model was used.
+- Fail-closed result: no disposable five-effort workflow was launched, no
+  shadow judging was invoked, and no 8–12 candidate calibration or 40-artifact
+  expansion exists. Metrics are intentionally N/A; there are no run records,
+  costs, tokens, durations, accuracy, recall, precision, correlation, or
+  schema-reliability results to report. The official Luna decision is
+  unaffected. Retry only with an exact R3 route plus current availability,
+  pricing, and ZDR evidence.
+- Files changed: `tools/bakeoff/workflows/shadow-judge-flow.js`,
+  `tools/bakeoff/README.md`, `tools/bakeoff/AGENTS.md`, and this task/ledger
+  bookkeeping. No central audit update is warranted because no passthrough or
+  judge-panel evidence changed.
 
 ### 2026-08-02 — luna-max-review-effort rerun (`bakeoffs/luna-max-review-effort/results/`) — completed, keep xhigh
 

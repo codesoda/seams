@@ -57,6 +57,22 @@ answer-key-accurate signal; otherwise record it as unsuitable.
 - Existing official results remain byte-identical.
 - `git diff --check` passes.
 
-Append an `## Outcome` section with the implementation commit and calibration
-result when complete. Do not run the Kimi calibration as part of this setup
-work unless separately authorized with an exact provider/model and effort.
+## Outcome
+
+**2026-08-02 — blocked closed-loop calibration.** The reusable isolated flow
+was implemented in `tools/bakeoff/workflows/shadow-judge-flow.js` and committed as
+`chore(bakeoff): add fail-closed shadow judge calibration flow`. The
+workflow docs now distinguish it from `bakeoff-flow.js`. The flow rejects
+aliases/patterns, requires supported explicit effort, schema-validates every
+candidate result, and requires exact `model`/`thinking` fields in the shadow
+output.
+
+No Kimi R3 route was authorized or invoked. `pi --list-models kimi-r3` returned
+no model, and the available catalog exposed Kimi K2/K2.5/K2.6/K2.7/K3 entries,
+not Kimi R3. No exact provider-qualified R3 ID, availability, pricing, and
+zero-data-retention policy could therefore be confirmed. Per the fail-closed
+contract, no `enabledModels` entry was added, no five-effort disposable
+workflow was launched, and no shadow scores were generated or expanded to 40.
+The official Luna artifacts and results remain untouched. The ledger records
+this as blocked; rerun only after an exact R3 route and current ZDR evidence
+are supplied.

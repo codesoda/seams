@@ -62,9 +62,12 @@ run, and interpret a bake-off without fooling yourself or the user.
 ## Running
 
 - Launch via the pi workflow tool: `script` = the appropriate file under
-  `workflows/` (`bakeoff-flow.js` for official runs or `shadow-judge-flow.js`
-  for isolated judge calibration), `args` = parsed config. Run long workflows
-  with `background: true` and cap concurrency (~8) on big runs.
+  `workflows/` (`bakeoff-flow.js` for official generation/judging/synthesis or
+  `shadow-judge-flow.js` for isolated judge calibration), `args` = parsed
+  config. Run long workflows with `background: true` and cap concurrency (~8)
+  on big runs. Shadow runs must use a separate `results/shadow-<judge>-<run>/`
+  directory and never write official judge files, mappings, reports, or
+  synthesis inputs.
 - Archive before re-running: `mv results results-runN`. Never overwrite a
   run that produced a decision.
 - Budget expectation from history: ~0.35M tokens per candidate + judge
@@ -113,7 +116,11 @@ run, and interpret a bake-off without fooling yourself or the user.
   `enabledModels` only makes a model selectable. For proprietary artifacts,
   require a currently available zero-data-retention endpoint and enforce
   fail-closed routing (ZDR required, provider fallbacks disabled); re-check
-  endpoint policy immediately before each run.
+  endpoint policy immediately before each run. A shadow judge must have an
+  exact provider-qualified model ID—never an alias—and its dry-pass workflow
+  record must prove the exact provider/model and effective effort at every
+  supported level before judging. Stop on unavailable routes, fallback,
+  provider mismatch, clamping, or missing effort persistence.
 
 ## Interpreting results — the flags that matter
 

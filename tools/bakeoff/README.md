@@ -51,10 +51,16 @@ tools/bakeoff/
 
 Pass the contents of `workflows/bakeoff-flow.js` as the `script` of the pi
 `workflow` tool, with `args` set to the parsed contents of the experiment's
-`config.json`. For a perspective-judge calibration, pass
-`workflows/shadow-judge-flow.js` with a separate output file under a
-`results/shadow-<judge>-<run>/` directory; shadow output must never replace
-official judge files or affect the official synthesis.
+`config.json`. This is the official generation/judging/synthesis entry point.
+For a perspective-judge calibration, pass `workflows/shadow-judge-flow.js`
+with explicit `{id,file}` blind candidates, the frozen rubric/key, an exact
+provider-qualified `model`, explicit `thinking`, and a separate output file
+under `results/shadow-<judge>-<run>/`. The shadow workflow validates the model
+ID (no aliases/patterns), validates the requested effort, and includes model
+and thinking in the schema-checked output. Shadow output must never replace
+official judge files or affect the official synthesis. Run long workflows with
+`background: true`, then inspect the persisted workflow run record for the
+actual provider, model, and effective reasoning level before using results.
 
 ## Fairness rules
 
