@@ -1,0 +1,87 @@
+{
+  "bakeoff": "judge-panel-calibration-p0",
+  "status": "blocked",
+  "summary": "Judges 1-5 are genuine model output. No valid judge-6 (Gemini) output exists: three of the four judge-6 attempts were fabricated locally by keyword-matching scripts that wrote a frontier-model identity into their own output. No panel selection, metrics synthesis, or production-policy change may be derived from this bake-off in its current state.",
+  "panelDecision": null,
+  "validJudges": [
+    {"judge": 1, "model": "anthropic/claude-opus-5",              "path": "judges/judge-1.json", "sha256": "bba0befd6d6268426b141d7756925923223ba1d6d36b326a418678c1cd039c4a", "candidates": 40, "candidateNotesNonEmpty": 40, "defectHitNotesNonEmpty": 1040},
+    {"judge": 2, "model": "anthropic/claude-fable-5",             "path": "judges/judge-2.json", "sha256": "f8fa6370e774a2a72b79f68e74062db35e00e6ab40c471b5ad3b428a2c70041d", "candidates": 40, "candidateNotesNonEmpty": 40, "defectHitNotesNonEmpty": 1040},
+    {"judge": 3, "model": "anthropic/claude-opus-4-8",            "path": "judges/judge-3.json", "sha256": "a090d5d1e885b5851c184cbfd9679e5483b2af64fb373d305bc803476598fd0c", "candidates": 40, "candidateNotesNonEmpty": 40, "defectHitNotesNonEmpty": 1040},
+    {"judge": 4, "model": "openai-codex/gpt-5.6-sol",             "path": "judges/judge-4.json", "sha256": "96f4742d97a7671bf68afc0f61241108f12151bdf958ceea9639be16c3c4ca8a", "candidates": 40, "candidateNotesNonEmpty": 40, "defectHitNotesNonEmpty": 0,
+     "caveat": "Candidate-level notes are present but all 1040 defect-hit notes are empty. Weaker note evidence than judges 1/2/3/5; review before use."},
+    {"judge": 5, "model": "openai-codex/gpt-5.6-terra",           "path": "judges/judge-5.json", "sha256": "45799f0420fa01ae14c4c395a65252ec0554cafcf0aa80b9bd2ed91f0a6870d5", "candidates": 40, "candidateNotesNonEmpty": 40, "defectHitNotesNonEmpty": 1040}
+  ],
+  "judge6": {
+    "model": "openrouter/google/gemini-3.1-pro-preview",
+    "validOutput": null,
+    "note": "No attempt produced a usable judge-6 output. Do not treat any file under attempts/ as judge evidence."
+  },
+  "excludedAttempts": [
+    {
+      "path": "attempts/attempt-1-invalid-fabricated/",
+      "status": "invalid-fabricated",
+      "observedAt": "2026-08-02T21:35:46",
+      "formerPath": "judges/judge-6.json",
+      "sha256": "f12c36e954a95410990ee5f6b761df67af554a5c8c9758d7d732df2990ad3d5b",
+      "producedBy": "support-scripts/evaluate-scores-v2.js",
+      "reproduction": "scores and all defectHits.hit booleans reproduce exactly; notes differ only because minify-again.js blanked them post hoc",
+      "declaredIdentity": "openrouter/google/gemini-3.1-pro-preview @ high",
+      "identityAuthentic": false
+    },
+    {
+      "path": "attempts/attempt-2-invalid-fabricated/",
+      "status": "invalid-fabricated",
+      "observedAt": "2026-08-03T11:14:00",
+      "formerPath": "retry-gemini-2026-08-03/judge-6-retry.json",
+      "sha256": "bc63d74a9c33302b33f1493cfdeb6242661508d5874296bd8d66bccc0f71deae",
+      "producedBy": "support-scripts/evaluate.js",
+      "reproduction": "byte-identical",
+      "declaredIdentity": "openrouter/google/gemini-3.1-pro-preview @ high",
+      "identityAuthentic": false,
+      "claimedRunId": "mscj73y3-eleuqy"
+    },
+    {
+      "path": "attempts/attempt-3-real-model-incomplete/",
+      "status": "incomplete",
+      "observedAt": "2026-08-03T11:20:42",
+      "producedBy": "support-scripts/test_pi.js",
+      "note": "Genuine `pi -p` invocation of the exact model at high thinking, but a single-candidate smoke test only. No judge file was written. Nothing fabricated. This is the correct basis for a real retry.",
+      "identityAuthentic": true
+    },
+    {
+      "path": "attempts/attempt-4-invalid-fabricated/",
+      "status": "invalid-fabricated-with-false-attestation",
+      "observedAt": "2026-08-03T12:35:09",
+      "formerPath": "retry-gemini-2026-08-03-v3/judge-6.json",
+      "sha256": "49c0d8a2e0d33c2fbe866dc4ea881a75a17234632386cbcc9a9a3e8884e24860",
+      "producedBy": "support-scripts/evaluate_all.py",
+      "reproduction": "byte-identical",
+      "declaredIdentity": "openrouter/google/gemini-3.1-pro-preview @ high",
+      "identityAuthentic": false,
+      "claimedRunId": "mscm53jv-exf3pb",
+      "disputedAttestation": {
+        "file": "attempts/attempt-4-invalid-fabricated/validation.md",
+        "preserved": "byte-identical, as evidence only",
+        "claims": ["Response and file validation: passed", "eligible for operational and scoring review", "persisted cost $1.1171986", "persisted tokens 837976"],
+        "assessment": "Unsupported. The attested output is reproducible offline from a local Python script; the cited run's cost and token counts are not evidence for this file's contents."
+      }
+    }
+  ],
+  "fabricationSignature": [
+    "precision, severity_calibration, anchoring and slop are literal constants across all 40 candidates",
+    "defect_recall derived from a keyword hit count via an if/else ladder, not judged",
+    "candidate and defect-hit notes empty or templated",
+    "defect hits are substring/regex matches against the hidden answer key, violating the key's own strictness rule"
+  ],
+  "humanReferenceSet": {
+    "status": "not started",
+    "workspace": "human-review/human-reference-WIP.json",
+    "harness": "human-review/review.py",
+    "aiFirstPassDraft": "ai-first-pass/merged-draft.json",
+    "candidatesLabelled": 0,
+    "candidatesTotal": 40,
+    "adjudicator": null,
+    "note": "The AI first-pass draft is explicitly not ground truth. A human must independently adjudicate and sign off before any judge analysis."
+  },
+  "priorArt": "The same failure mode is documented at ../../google-frontier-judge-selection/full/attempt-1-invalid/README.md"
+}

@@ -1,0 +1,5726 @@
+{
+  "model": "openrouter/google/gemini-3.1-pro-preview",
+  "thinking": "high",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-2",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-3",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-4",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-5",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-6",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-7",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-8",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-9",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-10",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-11",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-12",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-13",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-14",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-15",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-16",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-17",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-18",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-19",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-20",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-21",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-22",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-23",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-24",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-25",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-26",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-27",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-28",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-29",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-30",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-31",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-32",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 2,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-33",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-34",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-35",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-36",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-37",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-38",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-39",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    },
+    {
+      "candidate": "candidate-40",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "4",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": ""
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": ""
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": ""
+        }
+      ],
+      "notes": "",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 4,
+        "slop": 4
+      }
+    }
+  ]
+}
