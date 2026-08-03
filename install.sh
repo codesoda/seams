@@ -255,6 +255,36 @@ build_router() {
 }
 build_router
 
+# ── Optional local observability daemon ─────────────────────────────────────
+# Like the router, seamsd is an optional capability: the Bash publisher is a
+# silent no-op when the binary cannot be built. The daemon is deliberately a
+# separate small crate so installing it never pulls in the router's ML stack.
+# SEAMS_SKIP_SEAMSD_BUILD=1 keeps CI/hermetic installs from compiling it.
+build_seamsd() {
+  [[ -z "${SEAMS_SKIP_SEAMSD_BUILD:-}" ]] || { log "seamsd: build skipped (SEAMS_SKIP_SEAMSD_BUILD)"; return 0; }
+  [[ -f "$SEAMS_HOME/seamsd/Cargo.toml" ]] || { log "seamsd: no sources installed; skipping"; return 0; }
+  command -v cargo >/dev/null 2>&1 || {
+    log "seamsd: cargo not found; skipping optional daemon build."
+    log "        Install Rust (https://rustup.rs), then re-run install.sh."
+    return 0
+  }
+  local target_dir="$SEAMS_HOME/.cache/seamsd-target"
+  mkdir -p "$target_dir"
+  log "seamsd: building optional daemon"
+  if (cd "$SEAMS_HOME/seamsd" && CARGO_TARGET_DIR="$target_dir" cargo build --locked --release >/dev/null 2>&1); then
+    install -m 0755 "$target_dir/release/seamsd" "$SEAMS_HOME/bin/seamsd" \
+      || { log "WARNING: seamsd built but could not be installed to $SEAMS_HOME/bin/seamsd"; return 0; }
+    ln -sfn "$SEAMS_HOME/bin/seamsd" "$BIN_DIR/seamsd" \
+      || { log "WARNING: seamsd installed but could not be linked at $BIN_DIR/seamsd"; return 0; }
+    log "seamsd: linked $BIN_DIR/seamsd -> $SEAMS_HOME/bin/seamsd"
+  else
+    log "WARNING: seamsd build failed; daemon observability remains disabled."
+    log "         Retry manually: cd $SEAMS_HOME/seamsd && CARGO_TARGET_DIR=$target_dir cargo build --locked --release"
+  fi
+  return 0
+}
+build_seamsd
+
 # User-facing command: ~/.local/bin/seams -> ~/.seams/bin/seams.sh (both modes).
 ln -sfn "$SEAMS_HOME/bin/seams.sh" "$BIN_DIR/seams"
 log "linked $BIN_DIR/seams -> $SEAMS_HOME/bin/seams.sh"

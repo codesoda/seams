@@ -11,7 +11,7 @@ set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
-emit() { [[ -f "$1" ]] && printf '%s\n' "$1"; }
+emit() { if [[ -f "$1" ]]; then printf '%s\n' "$1"; fi; return 0; }
 
 emit bin/seams.sh
 emit install.sh
@@ -24,6 +24,19 @@ emit router/Cargo.toml
 emit router/Cargo.lock
 emit router/README.md
 find router/src router/routes -type f ! -name '.DS_Store' | LC_ALL=C sort
+
+# Optional observability daemon sources. install.sh builds this small crate
+# best-effort when cargo is available; embedded web assets ship with it.
+emit seamsd/Cargo.toml
+emit seamsd/Cargo.lock
+emit seamsd/README.md
+emit seamsd/config.example.toml
+if [[ -d seamsd/src ]]; then
+  find seamsd/src -type f ! -name '.DS_Store' | LC_ALL=C sort
+fi
+if [[ -d seamsd/web ]]; then
+  find seamsd/web -type f ! -name '.DS_Store' | LC_ALL=C sort
+fi
 
 find template build -type f \
   ! -name '.DS_Store' \
