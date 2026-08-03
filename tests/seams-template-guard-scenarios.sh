@@ -4,8 +4,12 @@ export SEAMS_NO_DAEMON=1
 
 # Guards template/ and build/ against five stale pre-slot process phrases.
 # "before commit\b" deliberately excludes procedural "before committing" text.
-# The three slot-aware exemptions are content anchors, never path:line pins;
+# The seven slot-aware exemptions are content anchors, never path:line pins;
 # dead-anchor diagnostics keep that allowlist self-pruning when wording changes.
+# The four SIZING anchors came from the 3647030/cfbce23 de-biasing: they argue
+# *for* multi-slot seams, so they must say "one commit" to name the thing they
+# are arguing against. Rewording them to "a single commit" would evade the
+# pattern without earning the exemption — declare them instead.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-template-guard-scenarios.XXXXXX")"
@@ -22,6 +26,10 @@ assert_not_contains() { ! grep -Fq -e "$2" <<<"$1" || fail "$3: unexpectedly fou
 ANCHOR_ONE_COMMIT_LANDS='lands as one commit understood and verified on its own'
 ANCHOR_ONE_COMMIT_DEFAULT='one commit by default, or the declared Planned Commits sequence'
 ANCHOR_ONE_SEAM_PR="Usually one seam = one PR; its branch carries the seam's single commit"
+ANCHOR_ONE_COMMIT_SIZING_CEREMONY="A boundary drawn below one commit's"
+ANCHOR_ONE_COMMIT_SIZING_LEGIT='genuinely one commit is a legitimate single-commit seam'
+ANCHOR_ONE_COMMIT_SIZING_SELFCHECK='more than one commit, does it declare'
+ANCHOR_ONE_COMMIT_SIZING_UNDERSCOPE="for a fraction of one commit's work"
 
 run_guard() {
   [[ "$#" -gt 0 ]] || { printf 'guard requires at least one scan root\n' >&2; return 2; }
@@ -45,6 +53,10 @@ run_guard() {
   local -a anchor_rows=(
     "one-commit|$ANCHOR_ONE_COMMIT_LANDS"
     "one-commit|$ANCHOR_ONE_COMMIT_DEFAULT"
+    "one-commit|$ANCHOR_ONE_COMMIT_SIZING_CEREMONY"
+    "one-commit|$ANCHOR_ONE_COMMIT_SIZING_LEGIT"
+    "one-commit|$ANCHOR_ONE_COMMIT_SIZING_SELFCHECK"
+    "one-commit|$ANCHOR_ONE_COMMIT_SIZING_UNDERSCOPE"
     "one-seam-one-pr|$ANCHOR_ONE_SEAM_PR"
   )
 
@@ -97,11 +109,17 @@ printf 'PASS repo scan\n'
 # 2. All anchors are live, so only the planted stale-review branch may fail.
 stale_fixture="$TMP_ROOT/stale-phrase"
 mkdir -p "$stale_fixture"
-printf '%s\n%s\n%s\n%s\n' \
+# The planted stale phrase stays on line 4 — the diagnostic below pins it there,
+# so every added anchor appends after it.
+printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' \
   "$ANCHOR_ONE_COMMIT_LANDS" \
   "$ANCHOR_ONE_COMMIT_DEFAULT" \
   "$ANCHOR_ONE_SEAM_PR" \
-  'staged review before commit' >"$stale_fixture/stale.md"
+  'staged review before commit' \
+  "$ANCHOR_ONE_COMMIT_SIZING_CEREMONY" \
+  "$ANCHOR_ONE_COMMIT_SIZING_LEGIT" \
+  "$ANCHOR_ONE_COMMIT_SIZING_SELFCHECK" \
+  "$ANCHOR_ONE_COMMIT_SIZING_UNDERSCOPE" >"$stale_fixture/stale.md"
 out=''
 if out="$(run_guard "$stale_fixture" 2>&1)"; then
   fail 'stale-phrase fixture unexpectedly passed' "$out"
@@ -116,9 +134,13 @@ printf 'PASS stale-phrase rejection\n'
 # 3. Omit exactly the second one-commit anchor; no stale residual may exist.
 dead_fixture="$TMP_ROOT/dead-anchor"
 mkdir -p "$dead_fixture"
-printf '%s\n%s\n' \
+printf '%s\n%s\n%s\n%s\n%s\n%s\n' \
   "$ANCHOR_ONE_COMMIT_LANDS" \
-  "$ANCHOR_ONE_SEAM_PR" >"$dead_fixture/anchors.md"
+  "$ANCHOR_ONE_SEAM_PR" \
+  "$ANCHOR_ONE_COMMIT_SIZING_CEREMONY" \
+  "$ANCHOR_ONE_COMMIT_SIZING_LEGIT" \
+  "$ANCHOR_ONE_COMMIT_SIZING_SELFCHECK" \
+  "$ANCHOR_ONE_COMMIT_SIZING_UNDERSCOPE" >"$dead_fixture/anchors.md"
 out=''
 if out="$(run_guard "$dead_fixture" 2>&1)"; then
   fail 'dead-anchor fixture unexpectedly passed' "$out"

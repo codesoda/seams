@@ -362,10 +362,28 @@ scenario_guidance_help_and_options() {
   local repo out file body count id args
   repo="$(make_repo slot-guidance)"; body='# Six slots'
   out="$(author "$repo" "$body" plan --seam 1 --checklist CH-002 --slug six --tier 1 --title Six --commit-slots 6)" \
-    || fail "N>5 should be accepted" "$out"
+    || fail "N under the hard cap should be accepted" "$out"
   file="$repo/.seams/slot-guidance/0001-CH-002-six-plan.md"; matter_ok "$repo" "${file#"$repo"/}"
-  grep -Fq 'More than 5 rows ⇒ the' "$ROOT/template/shared/seam-plan-format.md" || fail "split guidance missing in source partial"
-  grep -Fq 'More than 5 rows ⇒ the' "$ROOT/build/pi/agents/seam-plan-reviewer.md" || fail "split guidance missing in generated reviewer"
+
+  # Split guidance is deliberately number-free (cfbce23): the prompts name no
+  # slot count, so assert the durable criterion instead of a figure.
+  grep -Fq 'the plan reviewer directs a split' "$ROOT/template/shared/seam-plan-format.md" || fail "split guidance missing in source partial"
+  grep -Fq 'the plan reviewer directs a split' "$ROOT/build/pi/agents/seam-plan-reviewer.md" || fail "split guidance missing in generated reviewer"
+  if grep -rq 'More than 5 rows' "$ROOT/template" "$ROOT/build"; then fail "slot count leaked back into the prompts"; fi
+
+  # SLOT_HARD_MAX backstop: silent below the ceiling, nudges above it, and the
+  # message never names the figure it enforces.
+  out="$(author "$repo" '# Ten' plan --seam 7 --checklist CH-002 --slug ten --tier 1 --title Ten --commit-slots 10)" \
+    || fail "the ceiling itself must be accepted" "$out"
+  if out="$(author "$repo" '# Eleven' plan --seam 8 --checklist CH-002 --slug eleven --tier 1 --title Eleven --commit-slots 11)"; then
+    fail "above the ceiling should be refused" "$out"
+  fi
+  assert_contains "$out" 'more slots than one seam can carry' "hard-max author nudge"
+  if grep -q '10' <<<"$out"; then fail "hard-max message must not publish the figure" "$out"; fi
+  assert_file_absent "$repo/.seams/slot-guidance/0008-CH-002-eleven-plan.md" "refused author is atomic"
+  file="$(write_slot_plan "$repo" 0009 11)"
+  if out="$(run "$repo" matter --check "${file#"$repo"/}")"; then fail "matter should refuse above the ceiling" "$out"; fi
+  assert_contains "$out" 'more slots than one seam can carry' "hard-max matter nudge"
 
   out="$($SEAMS help --full 2>&1)"; assert_contains "$out" '[--commit-slots <N> (plan only)]' "full help annotation"
   count="$(grep -o -- '--commit-slots' <<<"$out" | wc -l | tr -d ' ')"; assert_eq "$count" 1 "full help has one flag mention"
@@ -383,7 +401,7 @@ scenario_guidance_help_and_options() {
   assert_contains "$out" 'use --commit-slots <N>' "--set guidance"
   if out="$(author "$repo" '# Invalid' plan --seam 6 --checklist CH-002 --slug invalid-list --tier 1 --title Invalid --list commit_slots=3)"; then fail "--list commit_slots should fail" "$out"; fi
   assert_contains "$out" 'use --commit-slots <N>' "--list guidance"
-  echo "ok: >5 review guidance, help scoping, and every author option branch are covered"
+  echo "ok: number-free split guidance, SLOT_HARD_MAX backstop, help scoping, and every author option branch are covered"
 }
 
 write_slot_plan() {
