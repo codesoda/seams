@@ -1,0 +1,99 @@
+{
+  "validatedFile": "tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/ai-first-pass/merged-draft.json",
+  "checksTotal": 18,
+  "checksPassed": 15,
+  "checksFailed": 3,
+  "overall": "FAIL",
+  "checks": [
+    {
+      "check": "exactly_40_candidates",
+      "passed": true,
+      "detail": "found 40"
+    },
+    {
+      "check": "candidate_ids_unique",
+      "passed": true,
+      "detail": "0 duplicates"
+    },
+    {
+      "check": "candidate_ids_in_range",
+      "passed": true,
+      "detail": "unexpected=[] missing=[]"
+    },
+    {
+      "check": "every_candidate_has_all_seeded_defects",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "required_fields_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scores_int_1_to_5",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hit_severity_values_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "confidence_values_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "false_positives_have_evidence_and_severity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "hash_matches_corpusManifestSha256",
+      "passed": true,
+      "detail": "ref=d2cfc0d96c8be967d61fd8f697afedd22760a06f46a0f4aa62ce01df4bc91215 live=d2cfc0d96c8be967d61fd8f697afedd22760a06f46a0f4aa62ce01df4bc91215"
+    },
+    {
+      "check": "hash_matches_rubricSha256",
+      "passed": true,
+      "detail": "ref=e2c2991da448bc51905df1bac5070284593f0ac2ec0ab5304016143054822957 live=e2c2991da448bc51905df1bac5070284593f0ac2ec0ab5304016143054822957"
+    },
+    {
+      "check": "hash_matches_answerKeySha256",
+      "passed": true,
+      "detail": "ref=6e7c03791eb509bb627fff4eafd1b70991caa1e265b4e3e495ecfe91a2c65594 live=6e7c03791eb509bb627fff4eafd1b70991caa1e265b4e3e495ecfe91a2c65594"
+    },
+    {
+      "check": "blinded_artifacts_unchanged",
+      "passed": true,
+      "detail": "0 drifted: []"
+    },
+    {
+      "check": "no_model_or_variant_labels",
+      "passed": true,
+      "detail": "matches: []"
+    },
+    {
+      "check": "adjudicator_is_human",
+      "passed": false,
+      "detail": "type='ai-draft-pending-human-review'"
+    },
+    {
+      "check": "adjudicator_identified",
+      "passed": false,
+      "detail": "nameOrHandle='UNSIGNED_AI_FIRST_PASS'"
+    },
+    {
+      "check": "completed_at_recorded",
+      "passed": false,
+      "detail": "completedAt=None"
+    },
+    {
+      "check": "independent_of_judge_outputs",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

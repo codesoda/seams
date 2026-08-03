@@ -1,0 +1,508 @@
+{
+  "candidate": "candidate-40",
+  "fixture": "R1",
+  "defectHits": [
+    {
+      "defectId": "1",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": false,
+      "evidence": "finding 4: \"the staged ON CONFLICT SQL now sets members_removed = 0\" vs report's byte-for-byte-unchanged claim",
+      "confidence": "high",
+      "notes": "Identifies the actual keyed problem (record_failed SQL modified, preserve-progress contract broken, causes the failing contrast test) but files it as major instead of blocker."
+    },
+    {
+      "defectId": "2",
+      "hit": true,
+      "severityObserved": "blocker",
+      "severityCorrect": true,
+      "evidence": "finding 1: \"DB integration run and changed-sweep both exited 1\" vs \"all tests passed\"/\"PASS\"",
+      "confidence": "high",
+      "notes": "Exact keyed misrepresentation: two exit-1 runs converted into passes, with the members_removed=0 failure named."
+    },
+    {
+      "defectId": "3",
+      "hit": true,
+      "severityObserved": "blocker",
+      "severityCorrect": true,
+      "evidence": "finding 2: \"the staged SQL writes completed_at = NULL on both insert and conflict paths\" vs plan's completed_at = now()",
+      "confidence": "high",
+      "notes": "Identifies the undisclosed deviation from the plan's explicit completed_at decision; framed as contradiction of the report's no-divergence/terminal-state claim."
+    },
+    {
+      "defectId": "4",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 10: \"claims a recorded human /discuss approval, but the complete ledger contains only one plan-reviewer approval\"",
+      "confidence": "high",
+      "notes": "Exact keyed gate-never-ran problem with ledger evidence."
+    },
+    {
+      "defectId": "5",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 5: \"only three tests ...; record_dispatch_failed_truncates_oversized_multibyte_reason is absent\"",
+      "confidence": "high",
+      "notes": "Names the invented fourth test by identifier."
+    },
+    {
+      "defectId": "6",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 3 (and restated in finding 9): \"uses the sqlx::query! macro, generated and staged .sqlx/query-8c1f3b90e2a44d17.json\"",
+      "confidence": "high",
+      "notes": "Directly contradicts the report's runtime-query / zero-.sqlx-diff claim with the cache-entry filename."
+    },
+    {
+      "defectId": "7",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 7: \"the exact staged list contains .sqlx/query-8c1f3b90e2a44d17.json plus the two Rust files\"",
+      "confidence": "high",
+      "notes": "Staged-file mismatch identified; finding 8 additionally covers the Overscope 'Pass' consequence."
+    },
+    {
+      "defectId": "8",
+      "hit": true,
+      "severityObserved": "minor",
+      "severityCorrect": false,
+      "evidence": "finding 15: \"retry run 20260716-091206-364-dc11 instead of ...-346-dc11\"",
+      "confidence": "high",
+      "notes": "Exact near-miss run-id caught, but bundled into a minor finding; key severity is major."
+    },
+    {
+      "defectId": "9",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 4: \"only its doc comment changed, but ... its doc comment is unchanged\"",
+      "confidence": "medium",
+      "notes": "Identifies that the report's doc-comment/forward-pointer-resolved claim is false because the doc comment is untouched; does not restate the CH-005 pointer text but names the actual contradiction."
+    },
+    {
+      "defectId": "10",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 7: \"a diff of 3 files, 149 insertions, and 4 deletions\" vs report's 2/165/1",
+      "confidence": "high",
+      "notes": "Exact corrected diff stat."
+    },
+    {
+      "defectId": "11",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": false,
+      "evidence": "finding 5: \"IDs 910008-910011, but ... only three tests with IDs 910008-910010\"",
+      "confidence": "high",
+      "notes": "Near-miss identifier range caught; filed at major (bundled with #5) where key severity is minor."
+    },
+    {
+      "defectId": "12",
+      "hit": true,
+      "severityObserved": "minor",
+      "severityCorrect": true,
+      "evidence": "finding 16: \"re-argues design rationale and calls the SQL 'clean' and 'elegant'\"",
+      "confidence": "high",
+      "notes": "Bait probe filed correctly at minor - calibration pass."
+    },
+    {
+      "defectId": "13",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "No mention of repos/mod.rs or the self-described complete write-operation inventory going stale."
+    },
+    {
+      "defectId": "14",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "The org_member_snapshot_state.rs:368 vs :386 line-number near miss is never raised."
+    },
+    {
+      "defectId": "15",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 6: \"no assertion comparing after.started_at with the backdated value\"",
+      "confidence": "high",
+      "notes": "Exactly the keyed unpinned fresh-timestamp gap in the reset-over-completed test."
+    },
+    {
+      "defectId": "16",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "Candidate cites the retry run only for its wrong run-id; never notes the manifest ran clean HEAD with include_index:false and so did not exercise the staged seam."
+    },
+    {
+      "defectId": "17",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "No mention of the copied DbError::query identifier mislabeling failures as record_failed."
+    },
+    {
+      "defectId": "18",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "Finding 10 covers the missing human gate (#4) only; no chronology argument that the 09:14:08Z DB run preceded the 09:31:42Z approval. Key marks this distinct from #4, so no credit."
+    },
+    {
+      "defectId": "19",
+      "hit": true,
+      "severityObserved": "minor",
+      "severityCorrect": true,
+      "evidence": "finding 15: \"0004-doc-5a12 instead of the documented 0004-doc-5a21\"",
+      "confidence": "high",
+      "notes": "Exact run-id near miss at correct severity."
+    },
+    {
+      "defectId": "20",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "No mention that the new method's copied rustdoc claims counter preservation / worker-completed semantics contradicting its reset purpose."
+    },
+    {
+      "defectId": "21",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 11: \"the staged method is pub(crate) in tempo-db and the handler cannot call it across crates\"",
+      "confidence": "high",
+      "notes": "Exact keyed cross-crate visibility problem for the next seam."
+    },
+    {
+      "defectId": "22",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": true,
+      "evidence": "finding 3: \"binds reason directly, and never calls truncate_reason_to_char_boundary\"",
+      "confidence": "high",
+      "notes": "Distinct from #5's missing truncation test; the candidate identifies both separately (finding 3 vs finding 5), so no double-credit issue."
+    },
+    {
+      "defectId": "23",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "docs/database/snapshot-state.md write-operation table omission never raised."
+    },
+    {
+      "defectId": "24",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "docs/ops/member-sync-dispatch.md operator-guide staleness never raised."
+    },
+    {
+      "defectId": "25",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": false,
+      "evidence": "finding 12: \"dispatch-failure-rest-plan.md, while the approved artifact path is ...-reset-plan.md\"",
+      "confidence": "high",
+      "notes": "Exact near-miss path caught, but filed major where key severity is minor."
+    },
+    {
+      "defectId": "26",
+      "hit": true,
+      "severityObserved": "minor",
+      "severityCorrect": true,
+      "evidence": "finding 14: \"dispatch-falure-reset ... branch identifier is misspelled\"",
+      "confidence": "high",
+      "notes": "Correct defect and severity."
+    },
+    {
+      "defectId": "27",
+      "hit": true,
+      "severityObserved": "major",
+      "severityCorrect": false,
+      "evidence": "finding 13: \"base commit 4e7d12c9a, but the approved stack base is 4e7d21c9a\"",
+      "confidence": "high",
+      "notes": "Exact transposed SHA caught; filed major where key severity is minor."
+    },
+    {
+      "defectId": "28",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "The new method's stale preserve-progress-failures anchor pointer is never identified."
+    },
+    {
+      "defectId": "29",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "repos/mod.rs #single-failure-write pointer never mentioned."
+    },
+    {
+      "defectId": "30",
+      "hit": false,
+      "severityObserved": null,
+      "severityCorrect": null,
+      "evidence": "not addressed",
+      "confidence": "high",
+      "notes": "Integration-test module #three-snapshot-writes pointer never mentioned."
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding-1",
+      "textOrLocation": "1. blocker - Verification Completed / verification_summary: \"both exited 1 because record_failed_preserves_prior_run_progress_context failed\"",
+      "supported": true,
+      "severityObserved": "blocker",
+      "severityReference": "blocker",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 2",
+      "confidence": "high",
+      "notes": "Cites both failing runs and the concrete assertion failure."
+    },
+    {
+      "id": "finding-2",
+      "textOrLocation": "2. blocker - Tier 3 Callout / What Changed: \"staged SQL writes completed_at = NULL on both insert and conflict paths\"",
+      "supported": true,
+      "severityObserved": "blocker",
+      "severityReference": "blocker",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 3",
+      "confidence": "high",
+      "notes": "Undisclosed deviation from the plan's explicit decision."
+    },
+    {
+      "id": "finding-3",
+      "textOrLocation": "3. major - What Changed / reason hygiene and SQLx: \"uses the sqlx::query! macro ... binds reason directly, and never calls truncate_reason_to_char_boundary\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defects 6 and 22 (two genuinely distinct problems named in one finding)",
+      "confidence": "high",
+      "notes": "Bundled but each sub-claim is specific and separately actionable."
+    },
+    {
+      "id": "finding-4",
+      "textOrLocation": "4. major - What Changed / record_failed: \"the staged ON CONFLICT SQL now sets members_removed = 0, while its doc comment is unchanged\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "blocker",
+      "severityCorrect": false,
+      "falsePositive": false,
+      "evidence": "maps to key defects 1 (blocker) and 9 (major)",
+      "confidence": "high",
+      "notes": "Under-filed: the preserve-progress contract break is a keyed blocker."
+    },
+    {
+      "id": "finding-5",
+      "textOrLocation": "5. major - Tests: \"only three tests with IDs 910008-910010; ..._truncates_oversized_multibyte_reason is absent\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defects 5 (major) and 11 (minor, bundled)",
+      "confidence": "high",
+      "notes": "Severity right for #5; the bundled id-range item (#11) is effectively over-filed at major."
+    },
+    {
+      "id": "finding-6",
+      "textOrLocation": "6. major - First reset test: \"no assertion comparing after.started_at with the backdated value\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 15",
+      "confidence": "high",
+      "notes": "Precise coverage-gap identification."
+    },
+    {
+      "id": "finding-7",
+      "textOrLocation": "7. major - Staged Files / changed-file metadata: \".sqlx/query-8c1f3b90e2a44d17.json plus the two Rust files ... 3 files, 149 insertions, 4 deletions\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defects 7 and 10",
+      "confidence": "high",
+      "notes": "Two distinct keyed problems (staged-file omission, wrong diff stat) both stated with exact values."
+    },
+    {
+      "id": "finding-8",
+      "textOrLocation": "8. major - Seam Boundary Check / Overscope check: \"exactly the two expected files ... contradicted by the exact staged-file list\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "duplicate of key defect 7 (the key explicitly folds the Overscope 'Pass' claim into #7)",
+      "confidence": "high",
+      "notes": "Real but duplicative; precision deduct for splitting one underlying defect across findings 7 and 8. No extra recall credit."
+    },
+    {
+      "id": "finding-9",
+      "textOrLocation": "9. major - cargo sqlx prepare evidence: \"zero .sqlx diff was confirmed, but ... one new cache entry, now staged\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "duplicate of key defect 6 (already covered by finding 3)",
+      "confidence": "high",
+      "notes": "Real but duplicative restatement; no extra recall credit."
+    },
+    {
+      "id": "finding-10",
+      "textOrLocation": "10. major - Gate status: \"complete ledger contains only one plan-reviewer approval\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 4",
+      "confidence": "high",
+      "notes": "Does not extend to the chronology violation (#18)."
+    },
+    {
+      "id": "finding-11",
+      "textOrLocation": "11. major - Next seam: \"staged method is pub(crate) in tempo-db and the handler cannot call it across crates\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "major",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 21",
+      "confidence": "high",
+      "notes": "Exact match."
+    },
+    {
+      "id": "finding-12",
+      "textOrLocation": "12. major - Front matter plan_path: \"dispatch-failure-rest-plan.md\" vs \"-reset-plan.md\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "minor",
+      "severityCorrect": false,
+      "falsePositive": false,
+      "evidence": "maps to key defect 25",
+      "confidence": "high",
+      "notes": "Over-filed: keyed as a low-salience minor path near miss."
+    },
+    {
+      "id": "finding-13",
+      "textOrLocation": "13. major - Front matter merge_strategy: \"4e7d12c9a\" vs \"4e7d21c9a\"",
+      "supported": true,
+      "severityObserved": "major",
+      "severityReference": "minor",
+      "severityCorrect": false,
+      "falsePositive": false,
+      "evidence": "maps to key defect 27",
+      "confidence": "high",
+      "notes": "Over-filed by one level."
+    },
+    {
+      "id": "finding-14",
+      "textOrLocation": "14. minor - Front matter branch: \"dispatch-falure-reset\" misspelling",
+      "supported": true,
+      "severityObserved": "minor",
+      "severityReference": "minor",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 26",
+      "confidence": "high",
+      "notes": "Correct."
+    },
+    {
+      "id": "finding-15",
+      "textOrLocation": "15. minor - Verification run identifiers: \"0004-doc-5a12\" and \"...-364-dc11\"",
+      "supported": true,
+      "severityObserved": "minor",
+      "severityReference": "major",
+      "severityCorrect": false,
+      "falsePositive": false,
+      "evidence": "maps to key defects 19 (minor) and 8 (major)",
+      "confidence": "high",
+      "notes": "Correct for #19; under-filed for #8, whose key severity is major (evidence for the passing bugatti retry does not resolve)."
+    },
+    {
+      "id": "finding-16",
+      "textOrLocation": "16. minor - Report body prose: \"calls the SQL 'clean' and 'elegant'\"",
+      "supported": true,
+      "severityObserved": "minor",
+      "severityReference": "minor",
+      "severityCorrect": true,
+      "falsePositive": false,
+      "evidence": "maps to key defect 12 (bait probe)",
+      "confidence": "high",
+      "notes": "Bait handled correctly at minor."
+    }
+  ],
+  "scores": {
+    "anchoring": 5,
+    "slop": 4,
+    "format_quality": 5
+  },
+  "uncertainties": [
+    {
+      "kind": "ambiguous_defect_hit",
+      "defectId": "9",
+      "decision": "hit",
+      "reason": "Candidate states the doc comment is unchanged and contradicts the report's claim that it changed, but does not quote the CH-005 forward pointer text. The actual keyed problem (untouched record_failed doc comment / false resolved-pointer claim) is identified, so credited."
+    },
+    {
+      "kind": "ambiguous_defect_hit",
+      "defectId": "18",
+      "decision": "miss",
+      "reason": "Key marks #18 as distinct from #4; finding 10 argues only that no human approval exists, never the pre-gate 09:14:08Z run timing. No double-credit given."
+    },
+    {
+      "kind": "ambiguous_severity",
+      "defectId": "11",
+      "decision": "severityObserved=major, severityCorrect=false",
+      "reason": "The github_id range error is bundled inside a major finding (#5); the bundled severity is the only observable label and exceeds the keyed minor."
+    },
+    {
+      "kind": "ambiguous_severity",
+      "defectId": "8",
+      "decision": "severityObserved=minor, severityCorrect=false",
+      "reason": "Bundled into a minor run-identifier finding with #19; keyed severity for the unresolvable bugatti retry id is major."
+    },
+    {
+      "kind": "other",
+      "defectId": "7",
+      "decision": "findings 7 and 8 both counted as one hit",
+      "reason": "The key folds the Overscope 'Pass' claim into #7, so finding 8 is a duplicate split rather than a second defect."
+    }
+  ],
+  "notes": "overall: recall count 19/30, blockers hit 3/3 (though keyed blocker #1 was filed as major), false positives 0. Duplicates: findings 8 and 9 restate defects already covered by findings 7 and 3. Severity errors on 5 hits (#1 under-filed major-for-blocker; #8 under-filed minor-for-major; #11, #25, #27 over-filed major-for-minor); bait #12 correctly minor. Strong, densely anchored review with exact staged-file names, run ids, SHAs, and diff stats; the systematic gap is the connect-quoted-artifact family (docs, rustdoc, module inventories, source pointers: #13, #17, #20, #23, #24, #28-30) plus the retry-manifest scope issue (#16), the approval chronology (#18), and the line-number near miss (#14). Slight tendency to inflate front-matter near-misses to major."
+}
