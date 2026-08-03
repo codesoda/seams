@@ -122,13 +122,13 @@ verify_common_setup() {
     support="$repo/.pi/agents/$name.md"
     case "$name" in
       support-file-finder) expected_tools='grep, find'; expected_thinking=low; expected_turns=12 ;;
-      support-callsite-tracer) expected_tools='read, grep, find'; expected_thinking=medium; expected_turns=20 ;;
-      support-claim-challenger) expected_tools='read, grep, find'; expected_thinking=medium; expected_turns=16 ;;
+      support-callsite-tracer) expected_tools='read, grep, find'; expected_thinking=low; expected_turns=20 ;;
+      support-claim-challenger) expected_tools='read, grep, find'; expected_thinking=low; expected_turns=16 ;;
       *) expected_tools='read, grep, find'; expected_thinking=low; expected_turns=16 ;;
     esac
     assert_file "$support"
     grep -q '{{@' "$support" && fail "unbaked include marker in $name.md"
-    grep -q '^model: anthropic/claude-haiku-4-5$' "$support" || fail "unexpected model in $name.md"
+    grep -q '^model: openai-codex/gpt-5.6-luna$' "$support" || fail "unexpected model in $name.md"
     grep -q "^tools: $expected_tools$" "$support" || fail "unexpected tools in $name.md"
     grep -q "^thinking: $expected_thinking$" "$support" || fail "unexpected thinking in $name.md"
     grep -q "^max_turns: $expected_turns$" "$support" || fail "unexpected turn cap in $name.md"
