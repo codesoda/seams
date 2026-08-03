@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Optional `seamsd` daemon and live web board.** Loopback HTTP ingest/SSE,
+  persistent project/seam registry with retention and startup command-log
+  catch-up, read-only Git enrichment, embedded static UI, and
+  `start|stop|status|publish|logs` CLI. `seams` now auto-starts/publishes
+  best-effort, supports `seams daemon`, `daemon = false` / `SEAMS_NO_DAEMON`,
+  terminal session summaries, and stable `state --json` / `progress --json`
+  APIs. A new daemon start opens the embedded board in the default browser
+  (`--no-open` supports CI/headless use). Optional daemon-side sound mappings
+  can play a configured file for exact stage transitions, destination stages,
+  lifecycle changes, new projects, or any accepted change. Project swimlanes
+  are persistently collapsible with compact details; drawer seams display their
+  latest seam-message timestamp and sort newest-first. Seam drawers separate
+  seam-specific metadata/artifacts/verifications/events from project/worktree
+  context, and an allowlisted bounded endpoint powers a wide, full-height text
+  viewer for plan, report, record, and verification files. The installer builds
+  it optionally. CI tests and builds Apple Silicon (`aarch64-apple-darwin`)
+  binaries.
+
 ## [0.4.0] - 2026-07-31
 
 Everything accumulated since the 0.3 cut — plus the 0.1.x backlog below that
