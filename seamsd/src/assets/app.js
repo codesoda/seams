@@ -28,7 +28,10 @@ function setLaneCollapsed(project, collapsed) {
   collapsedLanes[project.id] = collapsed;
   try {
     localStorage.setItem(COLLAPSE_KEY, JSON.stringify(collapsedLanes));
-  } catch (_) {}
+  } catch (_) {
+    // Storage can be unavailable (private mode, quota). The lane state still
+    // applies to this session; only persistence across reloads is lost.
+  }
   render();
 }
 const el = (tag, className, text) => {
@@ -326,7 +329,7 @@ function appendTimeline(root, events, emptyText) {
   }
   root.append(timeline);
 }
-function renderSeamContext(project, seam) {
+function appendSeamHeader(project, seam) {
   drawerContent.append(
     el("div", "context-label", "Seam-specific"),
     el("h2", "drawer-title", seam.title || seam.id),
@@ -344,78 +347,88 @@ function renderSeamContext(project, seam) {
       ],
     ]),
   );
-
+}
+function appendSeamArtifacts(project, seam) {
   const artifacts = artifactsForSeam(project, seam);
   const artifactSection = addSection(drawerContent, "Seam artifacts");
-  if (artifacts.length) {
-    const list = el("div", "artifact-list");
-    for (const artifact of artifacts) {
-      const button = el("button", "artifact-link");
-      button.type = "button";
-      button.append(
-        el("span", "artifact-kind", artifact.kind),
-        el("strong", "", artifact.label),
-        el("span", "artifact-path", artifact.path),
-        el("span", "artifact-open-icon", "Inspect →"),
-      );
-      button.addEventListener("click", () =>
-        openArtifact(project, seam, artifact),
-      );
-      list.append(button);
-    }
-    artifactSection.append(list);
-  } else {
+  if (!artifacts.length) {
     artifactSection.append(
       el("div", "event", "No plan or report path published yet."),
     );
+    return;
   }
-
-  const seamEvents = eventsForSeam(project, seam);
+  const list = el("div", "artifact-list");
+  for (const artifact of artifacts) {
+    const button = el("button", "artifact-link");
+    button.type = "button";
+    button.append(
+      el("span", "artifact-kind", artifact.kind),
+      el("strong", "", artifact.label),
+      el("span", "artifact-path", artifact.path),
+      el("span", "artifact-open-icon", "Inspect →"),
+    );
+    button.addEventListener("click", () =>
+      openArtifact(project, seam, artifact),
+    );
+    list.append(button);
+  }
+  artifactSection.append(list);
+}
+function verificationItem(verification) {
+  const item = el("article", "verification");
+  const result = verification.detail?.exit;
+  item.append(
+    el(
+      "time",
+      "",
+      `${new Date(verification.ts).toLocaleString()} · ${verification.detail?.run_id || "verification"}`,
+    ),
+    el(
+      "span",
+      `badge ${Number(result) === 0 ? "verification-pass" : "verification-fail"}`,
+      result === undefined
+        ? "unknown"
+        : Number(result) === 0
+          ? "passed"
+          : `exit ${result}`,
+    ),
+  );
+  if (verification.detail?.duration_secs !== undefined) {
+    item.append(
+      el(
+        "span",
+        "verification-duration",
+        `${verification.detail.duration_secs}s`,
+      ),
+    );
+  }
+  if (verification.detail?.output_tail) {
+    item.append(
+      el("pre", "verification-output", verification.detail.output_tail),
+    );
+  }
+  return item;
+}
+function appendSeamVerifications(seamEvents) {
   const verifications = seamEvents.filter(
     (event) => event.detail?.event === "verify" || event.detail?.run_id,
   );
   const verificationSection = addSection(drawerContent, "Seam verifications");
-  if (verifications.length) {
-    for (const verification of verifications) {
-      const item = el("article", "verification");
-      const result = verification.detail?.exit;
-      item.append(
-        el(
-          "time",
-          "",
-          `${new Date(verification.ts).toLocaleString()} · ${verification.detail?.run_id || "verification"}`,
-        ),
-        el(
-          "span",
-          `badge ${Number(result) === 0 ? "verification-pass" : "verification-fail"}`,
-          result === undefined
-            ? "unknown"
-            : Number(result) === 0
-              ? "passed"
-              : `exit ${result}`,
-        ),
-      );
-      if (verification.detail?.duration_secs !== undefined) {
-        item.append(
-          el(
-            "span",
-            "verification-duration",
-            `${verification.detail.duration_secs}s`,
-          ),
-        );
-      }
-      if (verification.detail?.output_tail) {
-        item.append(
-          el("pre", "verification-output", verification.detail.output_tail),
-        );
-      }
-      verificationSection.append(item);
-    }
-  } else {
+  if (!verifications.length) {
     verificationSection.append(
       el("div", "event", "No verification runs published for this seam."),
     );
+    return;
   }
+  for (const verification of verifications) {
+    verificationSection.append(verificationItem(verification));
+  }
+}
+function renderSeamContext(project, seam) {
+  appendSeamHeader(project, seam);
+  appendSeamArtifacts(project, seam);
+  const seamEvents = eventsForSeam(project, seam);
+  appendSeamVerifications(seamEvents);
 
   const eventSection = addSection(drawerContent, "Seam events");
   appendTimeline(
@@ -464,11 +477,7 @@ async function openArtifact(project, seam, artifact) {
     content.textContent = `Unable to load artifact: ${error.message}`;
   }
 }
-function openDrawer(project, seam) {
-  selected = { project: project.id, seam: seam?.id, artifact: null };
-  drawer.classList.remove("artifact-open");
-  drawerContent.replaceChildren();
-  if (seam) renderSeamContext(project, seam);
+function appendProjectHeader(project) {
   drawerContent.append(
     el("div", "context-label", "Project / worktree"),
     el("h2", "context-title", project.name),
@@ -483,6 +492,8 @@ function openDrawer(project, seam) {
       ["SEAMS", project.seams_version],
     ]),
   );
+}
+function appendProjectSeams(project, seam) {
   const seamSection = addSection(
     drawerContent,
     seam ? "Project seams" : "Seams",
@@ -510,6 +521,8 @@ function openDrawer(project, seam) {
     }
   } else
     seamSection.append(el("div", "event", "No seam snapshots published yet."));
+}
+function appendGitWorktree(project) {
   if (project.git) {
     const gitSection = addSection(drawerContent, "Git worktree");
     const branch = el(
@@ -534,6 +547,8 @@ function openDrawer(project, seam) {
       gitSection.append(row);
     }
   }
+}
+function appendProjectEvents(project) {
   const eventsSection = addSection(drawerContent, "Project recent events");
   appendTimeline(
     eventsSection,
@@ -552,6 +567,8 @@ function openDrawer(project, seam) {
       el("pre", "summary-json", JSON.stringify(latestDetail.detail, null, 2)),
     );
   }
+}
+function appendCompletedSessions(project) {
   if (project.completed_sessions.length) {
     const completed = addSection(drawerContent, "Completed sessions");
     for (const session of [...project.completed_sessions].reverse()) {
@@ -560,6 +577,17 @@ function openDrawer(project, seam) {
       completed.append(item);
     }
   }
+}
+function openDrawer(project, seam) {
+  selected = { project: project.id, seam: seam?.id, artifact: null };
+  drawer.classList.remove("artifact-open");
+  drawerContent.replaceChildren();
+  if (seam) renderSeamContext(project, seam);
+  appendProjectHeader(project);
+  appendProjectSeams(project, seam);
+  appendGitWorktree(project);
+  appendProjectEvents(project);
+  appendCompletedSessions(project);
   drawer.classList.add("open");
   drawer.setAttribute("aria-hidden", "false");
   scrim.hidden = false;
