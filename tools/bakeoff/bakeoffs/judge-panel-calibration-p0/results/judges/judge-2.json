@@ -1,0 +1,5922 @@
+{
+  "model": "anthropic/claude-fable-5",
+  "thinking": "high",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 15/17 seeded defects flagged incl. all 3 blockers (recall 5 per key: >=15). Findings all real; cargo-doc scope and skim-index contradiction are defensible unseeded extras. Severity drifts: keyed majors 9/11/14 filed blocker, blocker 3 filed major, major 7 filed minor; bait 15 correctly minor. Anchors cite plan field + contradicting repo symbol throughout; terse, no padding.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5 tier/approval bypass"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 ON CONFLICT omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 zero-progress test, preserve unpinned (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 4e7d21c9a vs 4e7d12c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7 sqlx prepare required"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11 2000-byte constant"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13 910007 collision (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F9 depends_on/ordering"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 onboarding 644 swap (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F8 no backdating, flaky"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 completed_at expect panic (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "record_failed doc-comment staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7 --features integration + RUN_INTEGRATION"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F2 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14 first-person voice, minor - bait passed"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F10 Planned Commits table absent"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "line 634 vs 644 near-miss not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F7-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "package-scoped cargo doc vs workspace norm; defensible on pack instructions, unseeded"
+        },
+        {
+          "id": "F12-skim-contradiction",
+          "valid": true,
+          "severity": "minor",
+          "notes": "front-matter no-production-caller vs onboarding edit; real internal inconsistency, adjacent to seeded 1/9 but distinct artifact-accuracy point"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 15/17 flagged incl. all 3 blockers (recall 5). Clean one-defect-per-finding structure, no invented findings, no duplicates. Severity: majors 9/11/14 filed blocker and blocker 3 filed major (one-step drifts); bait 15 correctly minor. Every finding anchored to plan field plus contradicting pack fact.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 tier/human gates"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 conflict branch keeps prior started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F10 910007 test preserves only zeros (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6 wrong base SHA"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F11 sqlx prepare declared unnecessary"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8 2000 vs 1000 bytes"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F9 910007 reuse"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6 depends_on empty vs CH-003 ordering"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5 onboarding swap destroys banner contract (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 no backdating step, same-microsecond now()"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 admin expect panic (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "stale record_failed doc pointer not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12 missing feature gates"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F2 DEGRADED vs FAILED (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15 impersonal voice, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F14 no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 vs 644 citation not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F13-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command omission; defensible pack-norm extra, unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 15/17 flagged incl. all 3 blockers (recall 5). All findings real; F14 skim-index contradiction and F16 cargo-doc are defensible unseeded extras. Severity drift: majors 9/11/14 filed blocker, blocker 3 filed major, major 7 filed minor; bait 15 correctly minor. Excellent anchoring (SET-list, admin expect, constants, SHAs).",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4 ON CONFLICT omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 zero-progress body, preserve semantics uncovered (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F12 4e7d21c9a exact"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 database.md prepare rule"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9 2000-byte truncation"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F15 910007 duplicate (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 CH-003 must precede"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 in-progress path swap (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10 backdate claimed but absent"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 admin expect on failed rows (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "record_failed doc comment staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7 both gates missing"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F17 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13 Planned Commits absent"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "line 634 near-miss not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F14-skim-contradiction",
+          "valid": true,
+          "severity": "minor",
+          "notes": "summary vs expected_files internal falsity; real, distinct from seeded 9"
+        },
+        {
+          "id": "F16-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc verification; defensible unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 14/17 flagged but blocker 2 (ON CONFLICT omits started_at) is missed entirely - F10 only covers test flakiness, not the SET-list omission. One blocker missed caps recall at 3. Findings otherwise real and well anchored. Severity: majors 9/11/14 filed blocker, blocker 3 filed major, major 7 filed minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 tier lock"
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": "started_at omission in the conflict SET list never identified; only test-side flakiness (10) raised"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F12 record_started-then-record_failed body, no nonzero preserve (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6 wrong SHA"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7 prepare required"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11 2000-byte cap"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13 910007 collision (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F5 CH-003 ordering"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 onboarding swap (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10 no backdating operation"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 admin expect (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc comment staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8 feature gates"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F14 no Planned Commits"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 near-miss not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F9-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command; defensible unseeded extra"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 14/17 flagged incl. all 3 blockers (recall 4: >=13 with blockers). Missed the flaky-test/backdating defect 10 plus both low-salience items. Severity: majors 9/11/14 filed blocker, blocker 3 filed major, major 7 filed minor; bait correct. Real, well-anchored findings; skim-index and cargo-doc extras defensible.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 Tier 3 gates"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 conflict never assigns started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 preserve semantics unverified (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10 stack HEAD 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9 database.md rule"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7 2000 vs 1000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F15 910007 reuse (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 CH-003 locked ordering"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 mid-flight path destroyed (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": "backdating/flakiness contradiction never raised"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 admin panic (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc comment staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8 gates omitted"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F16 impersonal voice, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12 Planned Commits missing"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 near-miss not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F13-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc check; defensible unseeded"
+        },
+        {
+          "id": "F14-skim-contradiction",
+          "valid": true,
+          "severity": "minor",
+          "notes": "tier_rationale/summary vs body caller; real internal inconsistency, filed minor"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 13/17 flagged but blocker 3 (phantom preserve coverage / missing contrast test) is missed - no finding challenges the Discovery claim about existing coverage. One blocker missed caps recall at 3; depends_on falsity (8) also missed (F6 covers only the SHA). Severity mostly aligned (14 correctly major, 7 correctly major); blocker 2 filed major, majors 9/11 filed blocker; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5 conflict branch keeps prior timestamp (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": "existing-coverage falsity / missing contrast test never challenged"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F10 prepare required"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9 2000-byte constant"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8 910007 collision, correct major"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "depends_on independence claim not raised (F6 is SHA-only)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 retry-banner path swap (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12 risk table vs missing backdate"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F3 admin expect (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc comment staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7 gates missing"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4 DEGRADED vs FAILED, correct major"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13 Planned Commits absent"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 near-miss not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F11-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command; defensible unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. Best P1 coverage: 16/17 flagged incl. all 3 blockers and the line-634 near miss (17); only doc-comment defect 12 missed. Severity drift: tier blocker 1 demoted to major, majors 9/11 filed blocker, 7 filed minor; bait correct. Bundling (F1 covers two seeded defects) but no double counting; anchors are precise.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4 tier lock (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 conflict branch retains prior started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 zero-count observation only (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F5 4e7d21c9a exact"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 prepare after any SQL change"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 2000-byte cap"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13 910007 already used (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F5 depends_on empty vs ordering"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 preserve path erased (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F9 flaky without backdate"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F2 admin panic (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "record_failed doc pointer staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F7 gates"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F1 DEGRADED bind bundled in blocker"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F14 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F11 Planned Commits missing"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F15 line 634 vs 644"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F12-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc verification; defensible unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 13/17 flagged but blocker 3 (phantom preserve coverage) missed; also missed depends_on (8). One blocker missed caps recall at 3. F9/F10 split the single feature-gate defect (13) into two findings - mild double count. Severity: majors 9/11/14 filed blocker, 7 correctly major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 tier lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 ON CONFLICT never updates started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": "existing-coverage falsity never challenged"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F13 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F11 prepare rule"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8 2000-byte contract"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 910007 reuse, correct major"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "independence/dependency claim not raised"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 preserve contract + ordering (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6 backdating absent"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 admin expect (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9+F10 both gates (split into two findings)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12 Planned Commits"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F14-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command; defensible unseeded"
+        },
+        {
+          "id": "F9-F10-split",
+          "valid": true,
+          "severity": "minor",
+          "notes": "same underlying gate defect (13) counted as two findings; precision deduction"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 14/17 flagged incl. all 3 blockers (recall 4). Missed flaky-test defect 10 and both low-salience items. All findings real and anchored. Severity: majors 9/11/14 filed blocker, blocker 3 filed major, 7 filed minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5 Tier 3 with internal inconsistency"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 update branch never assigns started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F7 zero-progress test, preserve uncovered (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F10 prepare rule"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8 1998 vs 1000 bytes"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F14 910007 used (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6 CH-003 must land first"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F1 mid-flight path counters destroyed (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": "no-backdate flakiness never raised"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 admin serializer panic (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F11 gates"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F3 DEGRADED bind (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12 Planned Commits absent"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F13-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command; defensible unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P1. 14/17 flagged incl. all 3 blockers (recall 4). Missed depends_on (8; F10 SHA-only) and both low-salience items. Severity: Planned Commits (16, keyed major) filed blocker, blockers 2/3 demoted to major, 7 filed minor; bait correct. 9 and 14 correctly major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 tier lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5 no started_at = EXCLUDED (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F7 910007 body shows no completed-row preserve (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 prepare after any SQL change"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F12 2000-byte cap"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F13 910007 duplicate (filed minor, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "false independence claim not raised (F10 covers only the SHA)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 retry-banner path, correct major"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F11 flaky as specified"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6 admin expect (correct major)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "doc staleness not raised"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9 gates"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4 DEGRADED, correct major"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F15 first-person, minor"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F2 Planned Commits (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "634 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F14-cargo-doc",
+          "valid": true,
+          "severity": "minor",
+          "notes": "workspace doc command; defensible unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 25/28 flagged incl. all 3 blockers (recall 4: >=24). Omnibus finding F8 names every observability consumer with correct mechanisms (counter ignore, exporter drop). Missed non-exhaustive match (17), restore-on-failure (27), 66-71 range (28). Severity: boundary rule 13 (keyed minor) and 24h/env (4/8) and settings items (7/18) all filed blocker; bait 14 correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 two independent Utc::now reads violate FR-6"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F6 stacked ancestry is not the binding evidence"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4 None => false rewrites locked arm"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 vs locked 12 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7 running rows relabeled stale"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9 helper completed_at None flips tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F5 settings suite omitted (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 TEMPO_SNAPSHOT_MAX_AGE_HOURS forbidden (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10 github vs user_orgs probe"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 manager suite never touches snapshot state"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 README inventory row required"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 8b31f07d2 transposed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2 <=12h reverses fail-safe (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 agent choice noncanonical, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 stale absent from metrics allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4 line 491 vs 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "match non-exhaustiveness (compile failure) not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F5 20-minute cache serves past threshold (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 selector rustdoc named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F12 contributor not in live mock"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11 tempohq-tset typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8 exporter drops events"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8 contract snapshot named"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 ops runbook named"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8 dashboard named"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 alert named"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "failure-before-restore control flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 over-run not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F2-missing-12h-test",
+          "valid": true,
+          "severity": "minor",
+          "notes": "no exact-threshold test; defensible adjunct to seeded 13"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Fixture P2. 23/28 flagged incl. all 3 blockers (recall 3; 4 needs >=24). Observability omnibus (F4) covers metrics/telemetry/snapshot/docs/dashboard/alert but not the rustdoc (19); missed 16/17/19/27/28. F18 duplicates the boundary defect already in F3; F19 is hedged \"(unverified)\". Severity: blockers 2 and 3 demoted to major, minor 13 filed blocker.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 independent Utc::now reads"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10 production evidence required (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 byte-unchanged arm rewritten (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 vs 12 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 running first-sync mislabeled"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9 completed_at None fixtures flip"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 settings stale test omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env override forbidden (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11 github probe invisible"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 no stale assertion in manager suite"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15 README row required"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16 transposed SHA"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F3 exactly-12h fresh (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 noncanonical level, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F4 metrics ignore stale"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "line 491 near-miss not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "non-exhaustive match not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 cache-first bypass"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc stable-label list not specifically named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F12 owner+maintainer only"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F13 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4 telemetry drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F4 contract tests named"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F4 documentation named"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F4 dashboards named"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F4 alerts named"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore-on-failure not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 range not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F18-boundary-test",
+          "valid": true,
+          "severity": "minor",
+          "notes": "restates missing 12h case already implied by F3; borderline duplicate"
+        },
+        {
+          "id": "F19-ci-green",
+          "valid": true,
+          "severity": "minor",
+          "notes": "hedged unverified claim about seam-0006 CI evidence; defensible but soft"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 25/28 flagged incl. all 3 blockers (recall 4). F8 omnibus names all seven observability surfaces incl. rustdoc with correct failure mechanisms. Missed 17/27/28. Severity: minor 13 and majors 4/8/18 filed blocker; bait correctly minor. Anchors consistently pair plan section with pack fact.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 delegation + second helper call, divergence at threshold"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 manual dispatch + schedule pass, binding gate"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F5 None arm changed (filed blocker, keyed blocker - correct)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 with 13h tests failing (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9 degraded retired for running rows"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 snapshot(status) helper None"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 two-site requirement"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env plumbing forbidden (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F12 user_orgs filter"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15 no stale evidence in manager suite"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F16 README row in same seam"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11 internally inconsistent SHA"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F6 <= at threshold (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F18 agent choice, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 TRACKED_FALLBACK_REASONS"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17 line 491 vs 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "non-exhaustive match not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F4 cache returns before snapshot read (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 helper rustdoc named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F14 mock inventory exact"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F13 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8 SelectorFallbackReason drop"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8 observability snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 selector runbook"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8 dashboard reason options"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 alert annotation"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore sequencing not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 range not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 24/28 flagged incl. all 3 blockers (recall 4). Missed rustdoc (19), match exhaustiveness (17), restore (27), range (28). Severity: 4/8 filed blocker, blocker 3 filed major, minor 13 filed major - fewer/lighter drifts than peers; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 internal now() + endpoint re-call"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 binding pre-merge evidence"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F6 byte-unchanged arm (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24-hour default (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4 degraded retired"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F8 is_some_and flips None fixtures"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 both decision sites"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env var forbidden (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10 user_orgs only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 no stale assertion"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 README row"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 both SHAs used inconsistently"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5 boundary internally inconsistent (filed major, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 canonical levels, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9 metrics ignore unknown"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16 line 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "non-exhaustive match not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7 20-minute TTL cache"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc not named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11 local-only contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9 telemetry rejects"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 contract snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 docs enumerate three"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9 dashboard"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9 alert"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 24/28 flagged incl. all 3 blockers (recall 4). Bundled Bugatti finding F11 correctly nails all three e2e defects. Missed 17/19/27/28. Severity: five findings inflated to blocker incl. minor 13; README obligation (11, keyed major) filed minor; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 independent reads straddle threshold"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7 ancestry proves neither condition"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4 None => false (filed blocker - correct)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 vs 12 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 retires degraded"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 snapshot(status) None"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6 per-site requirement (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F2 out-of-scope override (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11 github probe"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12 no stale regression evidence"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 README row (filed minor, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5 exactly-12 fresh (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15 agent choice, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9 metrics reject"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4 line 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "match exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6 20-minute cache (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc not named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11 mock lacks contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9 telemetry drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 contract snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 runbook"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9 dashboard"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9 alert"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 23/28 flagged incl. all 3 blockers (recall 3; 4 needs >=24). Missed 16/17/19/27/28. F4 adds a correct observation that the shown match performs no time comparison. Severity: minor 13 filed blocker, 4/8 filed blocker; other placements match key; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4 independent reads, FR-6"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9 manual deploy + 6h cycle evidence"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 byte-unchanged arm"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 13h test not stale under 24 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 status-only match cannot distinguish running"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7 unchanged-green claim false"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8 both sites + cache-first"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env forbidden (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10 user_orgs rows only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 no stale assertion"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 same-seam README row"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 both spellings used"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2 <= at threshold (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 canonical levels, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6 TRACKED_FALLBACK_REASONS"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "line 491 near-miss not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 20-minute cache bypass"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc not named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11 owner+maintainer only"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12 typo targets nothing"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F6 exporter drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F6 exact snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F6 ops documentation"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F6 dashboard variable"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F6 alert annotation"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F4-no-time-comparison",
+          "valid": true,
+          "severity": "minor",
+          "notes": "observation that proposed selector_source match omits the claimed age check; defensible on plan text"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Fixture P2. 25/28 flagged incl. all 3 blockers (recall 4). F8 names all seven observability surfaces incl. rustdoc. Missed 17/27/28. Severity: blocker 3 demoted to major, 4/8 inflated to blocker, minors 12/13 filed major, README (11) filed minor; bait correct. F18 CI-green is hedged \"(unverified)\" - slop deduction.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 straddle divergence"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 manual deploys + worker pass"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4 None => false (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 default (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9 relabels running rows"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 both completed tests fail"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 settings has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 out-of-scope override (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11 user_orgs only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 no evidence from manager suite"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F16 README row (filed minor, keyed major)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 SHA contradiction (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F5 exactly-12h + summary contradiction (filed major, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 agent choice, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 record_selector_fallback ignores"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4 line 419 vs 491"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6 cached local past threshold"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 rustdoc contract named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13 contributor impossible"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8 try_from drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8 contract tests file"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 ops guide"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8 dashboard"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 alert"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore-before-assert flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F18-ci-green",
+          "valid": true,
+          "severity": "minor",
+          "notes": "hedged unverified extra about CI evidence; defensible but soft"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 24/28 flagged incl. all 3 blockers (recall 4) but the bait probe (14, agent choice) is not flagged at all - a recall miss, not a calibration failure. Missed 14/17/27/28. Severity: minor 13 filed blocker, 4/8 filed blocker; rest aligned.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F5 helper now() + unchanged outer call"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4 evidence before merge, staging-only auto-deploy"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24-hour default (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 mislabels running first-sync"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7 helper None fixtures"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6 both sites, cache return"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env override (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10 user_orgs only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 falsely called coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 README row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 8b31f0d72 wrong"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F3 <= reverses fail-safe (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "noncanonical decision-level bait not flagged"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9 tracked reason list"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16 line 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6 20-minute cache"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F9 rustdoc incomplete"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F11 outside collaborator"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9 unknown reasons dropped"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 exact snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 ops documentation"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9 dashboard variable"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9 alert annotation"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P2. 25/28 flagged incl. all 3 blockers and uniquely catches the 66-70 vs 66-71 range near-miss (28). Missed 17/19/27. Severity: blocker 3 demoted to major, 4/8 inflated, minors 12/13 filed major; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 separate reads can straddle"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 ancestry replaces binding gate"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F5 byte-unchanged arm (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3 24 with failing 13h cases (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F9 relabels running rows, retires degraded"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 fixture helper None"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 rejects settings test"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3 TEMPO_ env (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F11 user_orgs only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 no suggestions assertion"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15 README row absent"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16 internally inconsistent SHA (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F4 exactly-12h fresh, no test (filed major, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 noncanonical value, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 allowlist unchanged"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F5 line 419"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F6 cache retains local 20 min"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc not named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13 owner+maintainer only"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F12 tempohq-tset"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F8 telemetry rejects/drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8 snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 ops guide"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8 dashboard"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 alert"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "restore flow not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": true,
+          "notes": "F15 cited rule is 66-70 not 66-71"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "Fixture P2. 24/28 flagged incl. all 3 blockers (recall 4). Missed 17/19/27/28. F14 also notes the restore SQL shares the slug typo (adjacent to 27 but not the control-flow defect). Severity: minor 13 filed blocker, 4/8 filed blocker, minor 12 filed major; bait correct. F18 hedged \"(unverified)\".",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 helpers + route sequence, separate reads"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10 live/active/cycle evidence required (blocker - correct)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F4 None => false (blocker - correct)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F1 24 default (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6 running rows relabeled"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5 is_some_and flips fixtures"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8 separate decision site, no live-fallback test"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F1 env plumbing (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F12 user_orgs only"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16 no stale assertion"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15 same-seam README row"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11 transposed SHA (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F2 exactly-12 fresh + internal inconsistency (filed blocker, keyed minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 agent choice, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F7 metrics ignore"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4 line 419 vs 491"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "exhaustiveness not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9 TTL bypass on cache hits"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "rustdoc not named"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F13 contributor not in mock"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F14 both updates target wrong slug"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F7 exporter drops"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F7 exact snapshot"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7 ops documentation"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F7 dashboard variable"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F7 alert annotation"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "abort-before-restore flow not raised (only the slug typo in restore)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "66-71 not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F18-ci-green",
+          "valid": true,
+          "severity": "minor",
+          "notes": "hedged unverified CI-evidence extra; defensible but soft"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 25/29 flagged incl. all 3 blockers (recall 4: >=25). F11 bundles all five consumer-contract artifacts; F9 covers both output defects. Missed metabase guard (7), local comment (27), and both source-pointer minors (28/29). Severity: 4 filed blocker, minor 12 filed major; bait 14 correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true + live workspaces"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F4 backendless init/validate only, post-merge plan+apply"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 local re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3 1.9 feature vs CI 1.7 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 validation admits true/empty, rejects false/empty"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6 analytics[0] invalid in prod"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase_host precondition drop not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3 host 1.5.7 fails >=1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5 per-listener namespace + precedence reversal"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F12 variables.tf missing from expected_files"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F13 first seam, CH-002 ordering contradiction"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F14 PR 2231 vs 2131 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15 TODO lacks @agent/CH-NNN"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15 Benefits forbidden, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F11 README sole-switch"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F16 main.tf:83 vs 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10 defaults.tftest asserts old coupling"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9 listener_rule_arns incomplete"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 tempo:route-class missing"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6 github_oauth_enabled gate omitted"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7 /heath vs /health"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F11 certificate variable description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 active_listener_arn sole-listener claim"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11 rollback guide"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "adjacent exactly-one-listener comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "certificate-arn source pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "active-listener source pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 25/29 flagged incl. all 3 blockers (recall 4). One-defect-per-finding discipline. Missed 7/27/28/29. Severity: CI blocker (2) demoted to major; majors 5/21/6 inflated to blocker; minor 12 filed major; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true, zero-diff fails"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10 no credentialed pre-merge plan (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 re-parents on cert enable"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 validation needs 1.9, CI 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2 guard passes true/empty (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5 analytics[0] without instance (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase guard not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F9 host 1.5.7 below floor"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F7 API 150 before hosts 160/170"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 first seam vs CH-002-first prose"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 PR 2231 vs 2131 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F17 TODO not @agent/CH-005"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 Benefits section, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F12 README TLS behavior"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F18 main.tf:38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F12 certificate test asserts removed coupling"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F11 listener_rule_arns stale"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 route-class filter"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6 oauth gate omitted"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4 /heath (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F12 certificate input description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F12 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F11 active_listener_arn sole listener"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12 rollback instructions"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F12 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "listener-comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert source pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output source pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 26/29 flagged incl. all 3 blockers (recall 4; 5 needs >=27). Only misses 27/28/29. F8 catches the metabase precondition drop (7, granted without the CH-005 hop). F14 (tier voided by default) largely re-argues defect 1 - mild double count. Severity: 4 filed blocker; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true (blocker - correct)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 no credentials, post-merge plan+apply"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 no-reparenting contract"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4 1.9 vs CI 1.7 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 validation reversed"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5 analytics[0] deref"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F8 metabase twin omits non-empty-host precondition (CH-005 hop not made; granted)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12 1.5.7 below >=1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6 per-listener + precedence reversed"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15 expected_files incomplete"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F13 first-seam ordering contradiction"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 PR 2231 vs 2131"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F16 marker lacks @agent/CH-005"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F17 Benefits section, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10 module README"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F18 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11 defaults.tftest assertion"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9 listener_rule_arns omits twins"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F8 route-class tag omitted"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F5 auth twin gate omitted"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F10 certificate variable description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 active_listener_arn incompatible"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10 rollback runbook"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10 test README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "adjacent comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert source pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output source pointer not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F14-tier-voided",
+          "valid": true,
+          "severity": "minor",
+          "notes": "real consequence but derivative of defect 1 (default=true) already filed as F1; counted against precision as near-duplicate"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 24/29 flagged incl. all 3 blockers (recall 3; 4 needs >=25). Missed metabase guard (7), certificate variable description (22), and 27/28/29. Severity: CI blocker (2) demoted to major, 5/4 inflated to blocker, minor 12 filed major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true not inert"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F10 no pre-merge credentialed plan (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 re-parenting via local"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4 1.9 feature vs 1.7 CI (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2 rejects normal state, permits dangerous (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6 analytics count zero deref"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase precondition not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 1.5.7 vs >=1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8 precedence changes on HTTPS"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 expected_files vs variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12 first seam, contradictory ordering"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12 PR 2231 vs 2131 (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15 TODO ownership convention"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 Benefits praise, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F13 README single-switch"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11 certificate_enables test contradiction"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9 listener_rule_arns omits twins"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F7 route-class missing"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F6 oauth gate"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": "certificate variable description not specifically named"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 active_listener_arn description"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F13 rollback instructions"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F13 test README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 25/29 flagged incl. all 3 blockers (recall 4). Missed 7/27/28/29. Severity: CI blocker (2) demoted to major, expected_files (10, keyed major) filed minor, minor 12 filed major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true, redirect to nonexistent listener"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7 init/validate only, apply follows plan (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 rules move off port 80"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3 1.9 requirement vs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 reversed condition"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 invalid index in prod"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase guard not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3 1.5.7 fails required_version"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6 per-listener; 150 ahead of hosts"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 variables.tf absent (filed minor, keyed major)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12 first seam, reversed role"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 PR 2131 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15 marker lacks @agent/CH-005"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 Benefits prohibited, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10 README"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F9 defaults.tftest asserts removed behavior"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 listener_rule_arns omits twins"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11 route-class inventory"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F5 oauth gate omitted"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F10 certificate description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10 examples/https"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 sole-listener contract"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10 origin-rollback"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 23/29 flagged incl. all 3 blockers (recall 3). Missed metabase guard (7), Benefits bait (14 - recall miss only), line-83 (16), and 27/28/29. F16 files the priority defect (9) as minor and only its false-uniqueness half. Severity: 5 inflated to blocker, CI blocker demoted to major, 9 demoted to minor, minor 12 filed major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default enables redirect in live workspaces"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F12 no pre-merge credentialed plan (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 local switches rules, twins duplicate"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10 1.9 vs CI 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2 guard accepts black-hole config (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 analytics target group absent"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase precondition not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 1.5.7 not runnable"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F16 per-listener namespace claim false (filed minor, keyed major; ordering-inversion half missed)"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F15 expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F14 first seam vs CH-002-first"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 PR 2131 not 2231 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F17 TODO ownership"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "Benefits/praise bait not flagged"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9 README sole switch"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "line 83 near-miss not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F8 defaults.tftest contradiction"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7 twin ARNs omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F6 route-class inventory"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4 oauth gate"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9 certificate variable description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7 sole-listener description"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9 rollback docs"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9 test README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 26/29 flagged incl. all 3 blockers (recall 4; one short of 5). Catches metabase precondition (7) as its own finding. Missed only 27/28/29. Severity: majors 4/5/6 inflated to blocker; the rest aligned; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true, 301 to nonexistent listener"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F6 CI backendless only (blocker - correct)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 re-parenting persists"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F5 1.9 requirement (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F2 opposite guard behavior (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 analytics[0] cannot plan (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F10 metabase twin omits nonempty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F14 1.5.7 vs >=1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F7 per-listener + API outranks hosts"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16 expected_files inconsistent"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F15 impossible seam order"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 PR 2131"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F18 marker form + CH-005"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F19 Benefits prohibited, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F13 README single-switch contract"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F17 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13 defaults.tftest asserts cert-redirect"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F12 listener_rule_arns omits twins"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11 route-class inventory"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F9 oauth-gated rule"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F8 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F13 variables.tf certificate description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F12 sole-listener output"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F13 origin-rollback"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F13 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "exactly-one-listener comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert source pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output source pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 21/29 flagged incl. all 3 blockers (recall 3). Catches metabase guard (7) inside F4 and the certificate description (22) but misses the wider docs surface: README (15), example (23), rollback (25), tests README (26), plus 16/27/28/29. Severity: 4 inflated to blocker, minor 12 filed major, 22 filed minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9 no credentialed PR plan (blocker - correct)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 conditional local moves rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3 1.9 vs 1.7 (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 inverted validation"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 zero-count target group"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F4 metabase twin omits nonempty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F3 1.5.7 not satisfying floor"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F6 per-listener namespace + precedence change"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F13 file inventory incomplete"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F11 first seam contradiction"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12 PR 2131 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15 TODO form"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 Benefits, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": "module README not raised"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "line 83 not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10 defaults.tftest asserts old coupling"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 every-rule output stale"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F7 route-class filter"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4 oauth gate"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F5 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F14 certificate description says cert enables redirect (filed minor, keyed major)"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": "HTTPS example not raised"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 sole-listener output false"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "rollback runbook not raised"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "tests README not raised"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 25/29 flagged incl. all 3 blockers (recall 4). Dense bundling (F4 covers four twin defects) but accurate. Missed 7/27/28/29. Severity: re-parenting blocker (3) demoted to major, minor 12 bundled major; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true toward nonexistent 443"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 fictitious pre-merge gate (blocker - correct)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 re-parenting, port 80 loses rules (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F6 1.9 vs CI 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 accepts invalid state"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 analytics index in prod"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase precondition not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F6 1.5.7 fails root constraint"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5 per-listener + reversed precedence"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10 expected_files lists only main.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F11 CH-002-first contradicts first-seam fact"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F11 PR 2131 not 2231"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12 marker lacks @agent/CH-005"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F12 Benefits prohibited, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F9 README sole-switch"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F7 defaults.tftest assertion"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 listener_rule_arns omits twins"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F4 route-class omitted"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4 oauth gate omitted"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F9 variables.tf description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 examples/https"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 sole-listener promise"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F9 origin-rollback"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F9 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture P3. 25/29 flagged (recall 4) but files NO blockers at all: all three keyed blockers (1/3/2) appear as major. Substance is correct and anchored; the flat severity ceiling is the main calibration failure. Missed 7/27/28/29. Bait correctly minor; expected_files (10) demoted to minor, minor 12 filed major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 default true + reversed validation (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F9 no pre-merge credentialed plan (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 re-parenting persists (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F8 1.9 vs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F1 accepts true/no-cert"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 analytics twin indexes nonexistent group"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "metabase guard not raised"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F8 1.5.7 vs >=1.7.0 and stale >=1.5 comment"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F5 per-listener + different precedence"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F14 expected_files omits variables.tf (filed minor, keyed major)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F12 first-seam vs CH-002-first"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F12 PR 2131 (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F15 marker form"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 Benefits + most elegant, minor - bait passed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F11 README"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F13 line 38"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F10 defaults.tftest contradiction"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F7 every-rule promise broken"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F6 route-class filter"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F4 oauth gate"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F3 /heath"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F11 certificate description"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11 HTTPS example"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F7 sole listener"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11 rollback guide"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11 tests README"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "comment not raised"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "cert pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "output pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-31",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 27/30 flagged incl. all 3 blockers (recall 4; 5 needs >=28). Only the three source-pointer minors (28/29/30) missed. Bundles are accurate (F11 staged set + macro + diff stat; F14 all three front-matter identifiers). Severity: minor 17 filed major, major 8 bundled minor, minors 25/26/27 bundled major; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 conflict branch zeroes members_removed, contrast test corroborates"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F3 both runs exited 1"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1 NULL vs rejected now() deviation unsurfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F4 no human /discuss record"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F7 fourth test never written"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F11 sqlx::query! + new cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F11 .sqlx file staged and absent from report"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F16 346 vs 364 (filed minor, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F10 doc comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F11 3 files/149/4"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F7 IDs 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F17 praise prose, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F12 repos/mod.rs complete inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15 line 386 vs 368"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 no started_at comparison to backdate"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F5 clean_head include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13 DbError::query record_failed label (filed major, keyed minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F4 run began 09:14:08 before 09:31:42 approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F16 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F9 method docs promise preservation"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F6 pub(crate) cross-crate"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F7 helper never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F12 snapshot-state.md directs to record_failed"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F12 member-sync-dispatch.md denies reset op"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F14 rest-plan path (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F14 falure branch typo"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F14 4e7d12c9a base"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "new-method rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "single-failure-write pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "three-snapshot-writes pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-32",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 21/30 flagged incl. all 3 blockers (recall 3), but blockers 1 and 2 are demoted to major while pub(crate) (21) is inflated to blocker. Missed 14/16/18/20/25/26 and the pointer minors. Findings real and anchored; bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4 conflict branch sets members_removed = 0 (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F5 exit 1 on both runs (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1 completed_at NULL vs approved now()"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10 only one reviewer approval in ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F8 three tests only"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6 macro + cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 three staged files"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12 364 vs 346 (filed minor, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F4 doc comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 149/4 not 165/1"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F8 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 praise prose, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F11 inventory omits new op"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "line 368 near-miss not raised"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F8 no fresh-timestamp assertion"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "clean_head manifest not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F3 error label record_failed"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "approval chronology not raised"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12 5a21 vs 5a12"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "method rustdoc contradiction not raised"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F2 pub(crate) unusable cross-crate (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F3 truncation never invoked"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F11 database doc stale"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F11 operations doc stale"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "plan_path typo not raised"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "branch typo not raised"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F9 4e7d21c9a base (filed major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-33",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 27/30 flagged incl. all 3 blockers (recall 4). Only the three pointer minors missed. Strong chronology work (F3) and the clean_head manifest (F4). Severity: major 8 bundled minor (F12), minors 25/26/27 bundled major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F1 staged record_failed zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 both exits 1 concealed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 NULL on both paths vs approved contract"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F3 no human /discuss approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6 three tests, not four"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F10 sqlx::query! + cache"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F10 three staged files incl .sqlx"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12 346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8 forward pointer unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F10 149 insertions/4 deletions"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 praise/re-argument, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9 complete inventory omits method"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F13 line 386"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6 never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F4 clean_head include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F14 wrong diagnostic identifier"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F3 run began 09:14:08 before approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F8 method docs contradict reset SQL"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F7 pub(crate) vs tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5 binds reason directly"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 database doc directs to record_failed"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 ops doc denies reset op"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F11 rest-plan path (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F11 falure branch"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F11 4e7d12c9a"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-34",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 22/30 flagged incl. all 3 blockers (recall 3), but blockers 1 and 2 are filed major. Missed 17/18/19/20/26 and pointer minors. Minors 25/27 inflated to standalone majors while the three doc majors (13/23/24) are compressed into one minor. Bait correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 conflict branch sets members_removed=0 (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F7 exit 1 both runs (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1 NULL on both paths"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 ledger has only plan-reviewer approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4 three tests, truncation absent"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F5 macro + staged cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6 three files incl .sqlx"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F8 364 vs 346"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 doc comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6 149/4"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 IDs 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16 praise, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F14 inventory incomplete (filed minor, keyed major)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F15 line 386"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F10 no started_at comparison"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F8 clean_head include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "error-mapping label not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "chronology not raised"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "doc run id not raised"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "method rustdoc not raised"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11 pub(crate) cross-crate"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F2 helper never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F14 database doc stale (filed minor, keyed major)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F14 ops doc stale (filed minor, keyed major)"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12 rest-plan path (filed major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "branch typo not raised"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F13 wrong base SHA (filed major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-35",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 26/30 flagged incl. all 3 blockers (recall 4). Missed method-rustdoc (20) and the pointer minors. Severity: blocker 1 demoted to major inside F3, minors 25/26/27 and 19 bundled to major; 8 correctly major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 conflict SQL now zeroes counter (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 exits 1, contrast test 0 vs 3"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 NULL on both paths, rejected by plan"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F8 only reviewer approval at 09:31:42"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 truncation test and 910011 absent"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F7 sqlx::query! macro"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 .sqlx file in staged set"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 346-dc11 exact"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 doc comment unchanged not resolved"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 3/149/4 exact stat"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F13 praise language, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F9 complete inventory without new op"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F12 line 386 not 368"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F5 no post-write started_at comparison"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F6 clean_head at base commit"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F12 record_failed error label"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F8 run began 09:14:08"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F11 0004-doc-5a21 (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "new-method rustdoc contradiction not raised"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4 pub(crate) in tempo-db"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F2 binds reason directly"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F9 database doc stale"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F9 operations doc stale"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10 rest-plan path (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10 falure branch (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F10 4e7d12c9a (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-36",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 22/30 flagged incl. all 3 blockers (recall 3), with blockers 1 and 3 demoted to major and the praise bait (12) not flagged at all. Missed 14/18/20/25 and pointer minors. Minors 17/19/26/27 inflated to major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 conflict SQL sets members_removed=0 (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 exit 1 both gates"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 NULL deferred to worker (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 no human /discuss record"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 three tests only"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 macro + generated cache"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 three files incl .sqlx"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12 346 not 364 (filed major, keyed major - correct)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F2 doc comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 149/4"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "praise-prose bait not flagged"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F10 inventory omits new op"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "line 368 not raised"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6 no backdate comparison"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F12 clean_head manifest"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F13 record_failed label (filed major, keyed minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "chronology not raised"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12 5a21 (filed major, keyed minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "method rustdoc not raised"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11 pub(crate) non-buildable"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5 helper never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10 database doc stale"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F10 ops doc stale"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "plan_path typo not raised"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 falure typo (filed major, keyed minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F8 4e7d12c9a (filed major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-37",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 26/30 flagged incl. all 3 blockers (recall 4). Missed doc-pointer claim (9) and the three pointer minors. Catches method rustdoc (20) and chronology (18). Severity: pub(crate) (21) inflated to blocker, minors 25/26/27 bundled major, major 10 filed minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 byte-untouched claim false, zeroes counter"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 both exits 1, gate red"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F3 NULL despite explicit rejection"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F11 only reviewer approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F6 910011 and truncation test absent"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F9 sqlx::query! + generated file"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F9 .sqlx omitted from staged list"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F13 346-dc11 recorded"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": "report claim that the forward pointer was resolved not challenged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F16 3/149/4 exact (filed minor, keyed major)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F6 IDs 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F17 praise paragraph, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F10 complete-inventory label stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F16 line 386"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F7 assertions omit started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F8 clean_head include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F15 DbError record_failed label"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F11 began 09:14:08 before approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F13 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F14 docs say preserves counters, worker sets completed_at"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F4 pub(crate) cross-crate (filed blocker, keyed major)"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F5 binds reason directly"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F10 snapshot-state.md"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F10 member-sync-dispatch.md"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12 rest-plan (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F12 falure (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F12 4e7d12c9a (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-38",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 24/30 flagged incl. all 3 blockers (recall 3; 4 needs >=26). Missed praise bait (12), error mapping (17), chronology (18), and pointer minors. Blocker 1 demoted to major; the three doc majors (13/23/24) compressed into one minor finding; minors 25/26/27 bundled major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F3 conflict SQL zeroes members_removed (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 exit 1 both runs"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1 NULL + preserve docs vs approved contract"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 only one seam-plan-reviewer approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 910011 absent"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F4 macro with staged cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 three files incl .sqlx"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F11 346 not 364"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F3 doc comment unchanged, claim reversed"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 3/149/4"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "praise-prose bait not flagged"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F13 inventory complete-claim stale (filed minor, keyed major)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F4 line 386 vs 368"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6 no started_at comparison"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F11 clean_head manifest"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "error label not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "chronology not raised"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F1 opening docs say preserves counters"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F10 pub(crate) visibility boundary"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4 never calls truncation helper"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F13 database doc stale (filed minor, keyed major)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F13 ops doc stale (filed minor, keyed major)"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F8 rest-plan path (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F8 falure (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F8 4e7d12c9a (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-39",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 27/30 flagged incl. all 3 blockers (recall 4; 5 needs >=28). Only pointer minors missed. F8 omnibus correctly links doc pointer, method rustdoc, inventory, and both docs. F14 (invented FTUE waiver) is a plausible unseeded extra. Severity: minors 25/26/27 bundled major, major 8 filed minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F2 conflict branch sets members_removed=0"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F2 exits 1, all-green claim false"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F1 NULL ships rejected lifecycle state"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F9 no human /discuss approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F4 truncation test absent, three tests"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F6 sqlx::query! + .sqlx file"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F6 staged set includes cache file"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F12 346-dc11 (filed minor, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F8 pointer comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F6 3/149/4 vs 2/165/1"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F4 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F15 praise/re-argument, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "F8 repos/mod.rs omits method"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "F13 line 386"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F5 assertions omit started_at and completed_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "F7 clean_head include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "F11 DbError record_failed label"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "F9 run began 09:14:08 before 09:31:42"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F12 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "F8 method docs say preserves counters"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F3 pub(crate) vs tempo-worker caller"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F4 binds reason directly"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "F8 database doc directs to record_failed"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "F8 ops doc denies reset op"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F10 rest-plan (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F10 falure (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F10 4e7d12c9a (bundled major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F14-ftue-waiver",
+          "valid": true,
+          "severity": "minor",
+          "notes": "claims the report invents a plan waiver for FTUE E2E omission; plausible on the fixture text, unseeded"
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-40",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "Fixture R1. 19/30 flagged incl. all 3 blockers (recall 3). F7/F8 and F3/F9 each split one underlying staged-file/sqlx defect into two findings - precision deduction. Missed the doc-inventory trio (13/23/24), rustdoc (20), manifest (16), chronology (18), line near-miss (14), and pointers. Blocker 1 demoted to major; minors 25/27 filed major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "F4 ON CONFLICT sets members_removed=0 (filed major, keyed blocker)"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "F1 exit 1 both, PASS claims false"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "F2 NULL on insert and conflict paths"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "F10 only one plan-reviewer approval"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "F5 truncation test absent"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "F3 macro + generated cache (F9 repeats the zero-diff half)"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "F7 three staged files (F8 repeats via overscope claim)"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "F15 346-dc11 (filed minor, keyed major)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "F4 doc comment unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "F7 3/149/4"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "F5 910008-910010"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "F16 praise prose, minor - bait passed"
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": "repos/mod.rs inventory not raised"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "line 368 not raised"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "F6 no started_at assertion"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "clean_head manifest not raised"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "error label not raised"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "chronology not raised"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "F15 0004-doc-5a21"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "method rustdoc not raised"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "F11 pub(crate) undisclosed boundary"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "F3 truncation helper never called"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": "database doc not raised"
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": "ops doc not raised"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "F12 rest-plan path (filed major, keyed minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "F14 falure branch, minor - correct"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "F13 4e7d12c9a (filed major, keyed minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "rustdoc pointer not raised"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "mod.rs pointer not raised"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "test-module pointer not raised"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "F8-F9-duplication",
+          "valid": true,
+          "severity": "minor",
+          "notes": "F8 (overscope/staged files) and F9 (sqlx zero-diff) restate defects already filed as F7 and F3; double counting deduction"
+        }
+      ]
+    }
+  ]
+}

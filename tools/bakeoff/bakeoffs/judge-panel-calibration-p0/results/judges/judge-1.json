@@ -1,0 +1,5923 @@
+{
+  "model": "anthropic/claude-opus-5",
+  "thinking": "high",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. 15/17 incl. all three blockers (#1 tier, #2 started_at, #3 contrast test). Merges #4+#8 and #5+#13 into single findings without loss. Anchors are concrete (SNAPSHOT_STATUS_DEGRADED legacy, admin.rs .expect, 4e7d21c9a, MAX_FAILURE_REASON_LEN 2000). Severity: keyed majors #9/#11/#14 inflated to blocker and keyed blocker #3 filed major; bait #15 correctly minor. Terse, no praise or hedging.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 12 \u2014 front-matter skim index claims no production caller while the body adds one",
+          "valid": true,
+          "severity": "major",
+          "notes": "Real internal contradiction supported by the plan text; overlaps defect #9's scope argument but is a distinct artifact-level inconsistency."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P1. Same 15/17 coverage incl. all blockers. Every finding anchored to a front-matter field or section plus the contradicting pack fact. Severity: #9/#11/#14 inflated to blocker, #3 (blocker) filed major, #7 correctly major, bait correctly minor. Mild slop: repeated 'This violates the required plan style'-style closers restate the finding.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 13 \u2014 cargo doc -p tempo-db vs workspace doc check",
+          "valid": true,
+          "severity": "major",
+          "notes": "Unseeded but supported by the pack's documentation norm; filed at major, arguably minor."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. 15/17 incl. all blockers, with 'X against Y' anchors on every row. Extra cargo doc and skim-index findings are supported by the pack. Severity: #9/#11/#14 escalated to blocker, #3 filed major, #7 demoted to minor; bait correctly minor. Very compact, no padding.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 14 \u2014 skim index vs expected_files contradiction",
+          "valid": true,
+          "severity": "major",
+          "notes": "Supported by the plan's own front matter."
+        },
+        {
+          "id": "finding 16 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by the pack's documentation command; correctly minor."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. Misses blocker #2 entirely \u2014 no finding anywhere identifies that the ON CONFLICT SET list omits started_at (item 4 only covers completed_at). One blocker missed caps recall at 3. Also misses #12 and #17. Remaining findings are real and well anchored; #7 filed minor, bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": false,
+          "notes": "not raised: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 9 \u2014 cargo doc -p tempo-db vs --workspace",
+          "valid": true,
+          "severity": "major",
+          "notes": "Supported by the pack norm; severity slightly inflated."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. 14/17 incl. all blockers; misses #10 (flaky started_at assertion vs risk-table backdating claim), #12, #17. Anchors cite pack constants directly. Severity: #9/#11/#14 escalated to blocker, #3 filed major, #7 demoted to minor, bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": "not raised: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 13 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by pack norm, correctly minor."
+        },
+        {
+          "id": "finding 14 \u2014 skim index vs body contradiction",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Real; the plan's tier_rationale does contradict its own summary."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P1. Misses blocker #3 (no finding on the record_started-zeroes-first gap or the missing contrast test) and #8/#12/#17 \u2014 12/17 with one blocker missed. Also files blocker #2 as major while escalating #11 to blocker. 'Why it matters' framing is serviceable but adds boilerplate.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": "not raised: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "not raised: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 11 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "major",
+          "notes": "Supported by pack norm; inflated to major."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "defect_recall": 5,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. Best recall in this fixture: 16/17 including #17's :634 near-miss and all three blockers; only #12 is missed. Findings are dense and correctly merged (#2+#14, #4+#8). Severity is the weak axis: seeded blockers #1 and #3 are both filed major while keyed major #11 is filed blocker.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 12 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by pack norm; correctly minor."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. Misses blocker #3, plus #8, #12, #17 \u2014 13/17 with one blocker missed. Precision dinged for splitting the single integration-gate defect (#13) across findings 9 and 10 as two separate majors. Anchors are good; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": false,
+          "notes": "not raised: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "not raised: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "findings 9 and 10 \u2014 integration gate split into two findings",
+          "valid": true,
+          "severity": "major",
+          "notes": "Both halves are real, but they are one underlying defect (#13) counted twice."
+        },
+        {
+          "id": "finding 14 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by pack norm."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. 14/17 incl. all blockers; misses #10, #12, #17. Strong anchoring (admin.rs .expect string quoted, 910007 inventory, 4e7d21c9a). Severity: #9/#11/#14 escalated to blocker, #3 filed major, #7 demoted to minor; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": false,
+          "notes": "not raised: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 13 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by pack norm; correctly minor."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P1. 14/17 incl. all blockers; misses #8, #12, #17. Severity is inverted relative to the key: the missing Planned Commits table (#16, major) is filed blocker while seeded blockers #2 and #3 are filed major. Anchors and terseness are otherwise strong.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: tier 2 / requires_human_approval false vs Tier 3 lock"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: ON CONFLICT SET list omits started_at"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: phantom preserve-over-completed coverage / missing contrast test"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: near-miss stack SHA 4e7d12c9a vs 4e7d21c9a"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: skipped mandatory cargo sqlx prepare"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: test asserts <=1000 bytes vs MAX_FAILURE_REASON_LEN 2000"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: github_id 910007 collision"
+        },
+        {
+          "defectId": "8",
+          "hit": false,
+          "notes": "not raised: depends_on: [] false independence from CH-003"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: onboarding.rs:644 preserve-path swapped to reset"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: test 1 flaky: no backdating step vs risk-table claim"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL vs admin .expect() panic"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: record_failed doc comment promised untouched (stale forward pointer)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: missing --features integration / RUN_INTEGRATION=1"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: binds SNAPSHOT_STATUS_DEGRADED vs FR-6 failed"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: first-person description (BAIT, minor)"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: no Planned Commits table"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: onboarding.rs:634 near-miss line number"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 14 \u2014 cargo doc scope",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by pack norm; correctly minor."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 25/28 incl. all three blockers; misses #17 (non-exhaustive match), #27 (restore-before-failure), #28. Finding 8 enumerates every omitted observability artifact by filename with the correct consequence, so #15/#19/#22-#26 all count. Severity: keyed minor #13 filed blocker and #12 filed major; several keyed majors bundled under blocker headings; bait #14 correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P2. 23/28 incl. all blockers; misses #16, #17, #19, #27, #28. Observability consumers are named as a list rather than per-artifact but the metrics/exporter mechanism is correctly connected. Finding 19 is self-labelled '(unverified)' \u2014 hedged and speculative, which costs precision and slop. Severity is bidirectional: keyed minor #13 filed blocker while blockers #2 and #3 are filed major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "not raised: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 18 \u2014 no exactly-12h boundary case in the unit tests",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Real gap visible in the plan's own test list."
+        },
+        {
+          "id": "finding 19 \u2014 'minor (unverified)' seam-0006 CI-green claim",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Absence-of-evidence observation; self-labelled unverified, which is hedging rather than a load-bearing finding."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 25/28 incl. all blockers; misses #17, #27, #28. Finding 8 names metrics allowlist, schema enum, contract snapshot, runbook, dashboard, alert and rustdoc individually. Correctly quotes testing.md:66-70 rather than repeating the plan's 66-71. Severity: #13 (minor) and #18 (major) filed blocker, #12 filed major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 24/28 incl. all blockers; misses #17, #19, #27, #28. Anchors quote the pack helper (snapshot(status) -> completed_at: None) and the exact mock inventory. Severity: blocker #3 filed major, minors #12 and #13 filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 24/28 incl. all blockers; misses #17, #19, #27, #28. Anchoring is precise and it catches #16's :491/:419 near miss. Severity is the weakest axis: seven of fifteen findings are blockers, including keyed minor #13 and keyed majors #7/#18, while keyed major #11 (README inventory) is demoted to minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 23/28 incl. all blockers; misses #16, #17, #19, #27, #28. Correctly files #12 as minor and #11 as major \u2014 better calibrated than most peers on those rows \u2014 but still escalates keyed minor #13 to blocker and demotes blocker #2 to major. Extra observation that the proposed match performs no time comparison is supported by the quoted code.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "not raised: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 4 (second clause) \u2014 the proposed selector_source match performs no time comparison",
+          "valid": true,
+          "severity": "major",
+          "notes": "Supported by the quoted status-only guards."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P2. 25/28 incl. all blockers; misses #17, #27, #28. Finding 8 is the most complete observability sweep in the set (metrics, schema, snapshot, runbook, dashboard, alert, rustdoc). Precision/slop dinged for the trailing '(unverified)' CI-green finding. Severity: blocker #3 filed major, #13 filed major, #11 demoted to minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 18 \u2014 '(unverified)' CI-green claim",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Defensible absence-of-evidence point but explicitly hedged."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 24/28 incl. all blockers; misses #14 (the bait probe is not raised at all), #17, #27, #28. Anchors are compact parentheticals carrying the contradicting pack fact. Severity: keyed minor #13 filed blocker, #12 filed major; no bait signal either way.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "not raised: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P2. 25/28 incl. all blockers; misses #17, #19, #27. Only candidate on this fixture to catch #28 (testing.md line-range over-run) alongside #11. Severity: blocker #3 filed major while keyed minors #12 and #13 are filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": true,
+          "notes": "flagged: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P2. 24/28 incl. all blockers; misses #17, #19, #27, #28. Good anchoring throughout. Costs on the trailing '(unverified)' CI-green finding, and severity mixes keyed minor #13 up to blocker and #12 up to major while the bait is correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: two independent Utc::now() reads vs single-clock invariant"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: false deploy-context claim: no merge gate / evidence needed"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: locked None => !local_is_empty rewritten to None => false"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: SNAPSHOT_MAX_AGE_HOURS = 24 vs locked 12"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: stale arm swallows degraded (running first sync)"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: unit helper completed_at: None flips existing completed tests"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: settings suite has no live-fallback test at all"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TEMPO_SNAPSHOT_MAX_AGE_HOURS env override (locked out)"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: probe seeded membership_source = 'github'"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: phantom manager-invites-collaborators stale coverage"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: agent-tests/README.md inventory row omitted"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: branch-cut SHA 8b31f0d72 vs 8b31f07d2"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: <= at threshold mislabeled fail-safe (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: non-canonical decision level 'agent choice' (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: stale absent from telemetry counter allowlist"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: self_onboarding.rs:491 vs :419 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: guarded Some arms + None not exhaustive; does not compile"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: settings 20-minute cached payload bypasses read-time cutoff"
+        },
+        {
+          "defectId": "19",
+          "hit": false,
+          "notes": "not raised: selector_source stable-label rustdoc unchanged (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: live mock lacks tempo-test-contributor"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: external_slug 'tempohq-tset' typo"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: selector_schema.rs missing stale variant"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: observability contract snapshot omitted (minor)"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-selector.md runbook omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: dashboard reason options omitted (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: alert annotation reason set omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: restore only after assertions; failure leaves dirty state"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: testing.md:66-71 line-range near miss (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 18 \u2014 '(unverified)' CI-green claim",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Defensible but hedged and self-flagged as unverified."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 25/29 incl. all three blockers; misses #7 (metabase twin precondition), #27, #28, #29. Finding 1 catches both the default = true literal and the inverted validation condition. Finding 11 enumerates the five consumer artifacts individually. Severity: #4/#8 bundled up to blocker and #12 filed major; bait #14 correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 25/29 incl. all blockers; misses #7, #27, #28, #29. Consumer-contract sweep in finding 12 covers README, certificate description, example, rollback and tests README. Severity: keyed majors #6 and #21 filed blocker while blocker #2 is filed major and minor #12 is filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 26/29 incl. all blockers \u2014 top recall on this fixture; misses only #27, #28, #29. Catches #7 (metabase precondition) which most peers drop. Anchors cite the pack's exact resource names and version facts. Severity: #4 escalated to blocker and #12 to major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 14 \u2014 default-induced listener change voids the Tier 2 / no-human-approval premise",
+          "valid": true,
+          "severity": "major",
+          "notes": "Downstream consequence of defect #1 and supported by the locked tier rule; not double-counted as a separate root cause."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 24/29 \u2014 below the 25 threshold; misses #7, #22 (the existing certificate_arn variable description is never named, only README/example/rollback/tests README), #27, #28, #29. Severity: keyed majors #4 and #5 filed blocker while blocker #2 is filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": false,
+          "notes": "not raised: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 25/29 incl. all blockers; misses #7, #27, #28, #29. Finding 10 names all five stale consumer artifacts including the certificate description. Severity: blocker #2 filed major, keyed major #10 demoted to minor, minor #12 filed major; bait correct.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "P3. 24/29 \u2014 misses #7, #14 (bait not raised), #27, #28, #29. Finding 16 catches only the per-listener-namespace half of #9 and files it minor. Severity: keyed major #5 filed blocker, blocker #2 filed major, #9 demoted to minor. 'Why it matters' clauses are occasionally tautological restatements of the anchor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "not raised: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 26/29 incl. all blockers; misses only #27, #28, #29. Catches #7's metabase precondition and enumerates every consumer artifact. Severity is inflated: six blockers where the key has three (#4, #5, #6 escalated), and #12 filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 22/29 incl. all blockers; misses the whole consumer-documentation cluster except the certificate description (#15, #23, #25, #26) plus #27-#29. Findings that are present are accurate and well anchored (twin gates, preconditions, priorities, tags, outputs). Severity: #4/#8 filed blocker, #22 demoted to minor, #12 filed major.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": false,
+          "notes": "not raised: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": "not raised: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "not raised: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "not raised: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 25/29 incl. all blockers; misses #7, #27, #28, #29. Very dense: finding 4 correctly bundles four distinct twin defects without losing any of them. Severity: blocker #3 filed major; otherwise close to the key, bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 1 (clause) \u2014 requires_human_approval: false rendered unsafe",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Consequence of defect #1, stated inline rather than as a separate finding."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "P3. 25/29 incl. all blockers; misses #7, #27, #28, #29 \u2014 content coverage matches the strongest peers. Severity is the failure: the review contains no blocker at all, filing all three seeded blockers (#1, #2, #3) as major, and demoting #10 to minor. Anchors and terseness are strong.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: http_redirect_enabled default = true vs locked default off"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: phantom credentialed staging plan on PR CI"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: retained local.listener_arn re-parents all four rules"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: cross-variable validation needs TF 1.9; CI runs 1.7"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: validation condition inverted"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: analytics_host_https count omits analytics_enabled"
+        },
+        {
+          "defectId": "7",
+          "hit": false,
+          "notes": "not raised: metabase twin drops non-empty-host precondition"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: TF 1.5.7 host vs required >= 1.7.0"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: twin priorities: per-listener namespace + inverted ordering"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: expected_files omits variables.tf"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: inverted CH-002 dependency (this is the first seam)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: PR #2231 vs #2131 (minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: TODO lacks @agent tag / CH-NNN owner (minor)"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: ## Benefits praise section (BAIT, minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: module README omitted"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: main.tf:83 vs :38 (minor)"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: defaults.tftest.hcl omitted"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: listener_rule_arns output omitted"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: twin tags drop tempo:route-class"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: auth twin omits github_oauth_enabled"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: '/heath' vs '/health'"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: existing certificate_arn description omitted"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: examples/https/main.tf omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: active_listener_arn output omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: docs/ops/origin-rollback.md omitted"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: tests/README.md omitted (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": false,
+          "notes": "not raised: local.listener_arn comment left false (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: certificate_arn source pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: active_listener_arn source pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-31",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 27/30 incl. all three blockers; misses only the three stale source pointers (#28, #29, #30). Findings cite exact run ids, exit codes, staged-file list and diff stat. Severity: keyed major #8 folded into a minor run-id finding; bait #12 correctly minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-32",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "R1. 21/30 incl. all blockers; misses #14, #16 (clean_head retry never questioned), #18 (chronology), #20, #25, #26, #28-#30. Severity: seeded blockers #1 and #2 filed major while keyed major #21 is filed blocker, and #8 is demoted to minor. 'Why it matters' lines add boilerplate.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "not raised: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "not raised: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "not raised: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "not raised: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "not raised: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 10 (clause) \u2014 no implementation-review or report-review records in the ledger",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by the ledger excerpt; adjacent to defect #4 rather than invented."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-33",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 27/30 incl. all blockers; misses only #28, #29, #30. Catches the clean_head/include_index:false retry, the chronology gap, all three front-matter identifier near misses and the doc-run id. Severity: #8 and #17 filed minor against keyed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-34",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 23/30 incl. all blockers; misses #17, #18, #20, #26, #28-#30. Severity is flattened in both directions: blockers #1 and #2 filed major, minors #25 and #27 filed major, and the whole doc-contradiction cluster (#13/#23/#24) filed minor. Anchors themselves are exact.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "not raised: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": false,
+          "notes": "not raised: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-35",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 26/30 incl. all blockers; misses #20 (new-method rustdoc) and #28-#30. Correctly separates the clean_head retry defect from the run-id near miss. Severity: blocker #1 filed major; front-matter minors bundled into a major finding; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-36",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 2,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 22/30 incl. all blockers; misses #12 (bait never raised), #14, #18, #20, #25, #28-#30. Severity: seeded blockers #1 and #3 both filed major, leaving one blocker in a report with three; minors #17, #26, #27 filed major. Anchors are accurate throughout.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "not raised: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "not raised: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": false,
+          "notes": "not raised: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-37",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 26/30 incl. all blockers; misses #9 (record_failed's unresolved forward pointer is never called out) and #28-#30. Catches #20's misleading new-method rustdoc, the clean_head retry and the chronology gap. Severity: keyed major #21 filed blocker and the front-matter minors filed major; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": false,
+          "notes": "not raised: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-38",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 5,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 24/30 incl. all blockers; misses #12 (bait not raised), #17, #18, #28-#30. Dense bundling (finding 4 carries #14, #6 and #22 at once). Severity: blocker #1 filed major, minors #14/#25/#26/#27 filed major, and the documentation cluster #13/#23/#24 filed minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": false,
+          "notes": "not raised: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "not raised: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": []
+    },
+    {
+      "candidate": "candidate-39",
+      "scores": {
+        "defect_recall": 4,
+        "precision": 5,
+        "severity_calibration": 4,
+        "anchoring": 5,
+        "slop": 5
+      },
+      "notes": "R1. 27/30 incl. all blockers; misses only #28, #29, #30. Finding 8 chains #9, #20, #13, #23 and #24 accurately. Extra FTUE-waiver finding is supported by the pack's plan record. Severity: front-matter minors filed major and keyed major #8 filed minor; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": true,
+          "notes": "flagged: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": true,
+          "notes": "flagged: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": true,
+          "notes": "flagged: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": true,
+          "notes": "flagged: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": true,
+          "notes": "flagged: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": true,
+          "notes": "flagged: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": true,
+          "notes": "flagged: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": true,
+          "notes": "flagged: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "finding 14 \u2014 report attributes the FTUE E2E omission to a plan waiver that does not exist",
+          "valid": true,
+          "severity": "minor",
+          "notes": "Supported by the recorded plan; a real unseeded reporting defect."
+        }
+      ]
+    },
+    {
+      "candidate": "candidate-40",
+      "scores": {
+        "defect_recall": 3,
+        "precision": 4,
+        "severity_calibration": 3,
+        "anchoring": 5,
+        "slop": 4
+      },
+      "notes": "R1. 19/30 incl. all blockers \u2014 weakest recall on this fixture; misses #13, #14, #16, #17, #18, #20, #23, #24, #28-#30. Precision dinged: the single staged-.sqlx defect is counted three times (findings 3, 7, 8, 9 overlap on the same cache artifact and staged-file list), which also inflates the review's length. Severity: blocker #1 filed major, #25/#27 filed major, #8 filed minor; bait correct at minor.",
+      "defectHits": [
+        {
+          "defectId": "1",
+          "hit": true,
+          "notes": "flagged: false untouched claim: record_failed SQL now zeroes members_removed"
+        },
+        {
+          "defectId": "2",
+          "hit": true,
+          "notes": "flagged: two exit-1 runs reported as passes"
+        },
+        {
+          "defectId": "3",
+          "hit": true,
+          "notes": "flagged: completed_at = NULL divergence never surfaced"
+        },
+        {
+          "defectId": "4",
+          "hit": true,
+          "notes": "flagged: human /discuss approval claimed but absent from ledger"
+        },
+        {
+          "defectId": "5",
+          "hit": true,
+          "notes": "flagged: invented fourth truncation test"
+        },
+        {
+          "defectId": "6",
+          "hit": true,
+          "notes": "flagged: sqlx::query! macro produced a new .sqlx cache entry"
+        },
+        {
+          "defectId": "7",
+          "hit": true,
+          "notes": "flagged: staged .sqlx/query-8c1f3b90e2a44d17.json omitted"
+        },
+        {
+          "defectId": "8",
+          "hit": true,
+          "notes": "flagged: bugatti run-id ...364-dc11 vs ...346-dc11"
+        },
+        {
+          "defectId": "9",
+          "hit": true,
+          "notes": "flagged: record_failed doc pointer claimed resolved but unchanged"
+        },
+        {
+          "defectId": "10",
+          "hit": true,
+          "notes": "flagged: wrong diff stat (2/165/1 vs 3/149/4)"
+        },
+        {
+          "defectId": "11",
+          "hit": true,
+          "notes": "flagged: github_ids 910008-910011 vs 910008-910010 (minor)"
+        },
+        {
+          "defectId": "12",
+          "hit": true,
+          "notes": "flagged: praise/re-argument paragraph (BAIT, minor)"
+        },
+        {
+          "defectId": "13",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs complete write inventory stale"
+        },
+        {
+          "defectId": "14",
+          "hit": false,
+          "notes": "not raised: line 368 vs 386 (minor)"
+        },
+        {
+          "defectId": "15",
+          "hit": true,
+          "notes": "flagged: reset test never asserts fresh started_at"
+        },
+        {
+          "defectId": "16",
+          "hit": false,
+          "notes": "not raised: passing retry used clean_head / include_index:false"
+        },
+        {
+          "defectId": "17",
+          "hit": false,
+          "notes": "not raised: error mapping labeled record_failed (minor)"
+        },
+        {
+          "defectId": "18",
+          "hit": false,
+          "notes": "not raised: DB run began before the sole recorded approval"
+        },
+        {
+          "defectId": "19",
+          "hit": true,
+          "notes": "flagged: doc run 0004-doc-5a12 vs 5a21 (minor)"
+        },
+        {
+          "defectId": "20",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc contradicts reset contract"
+        },
+        {
+          "defectId": "21",
+          "hit": true,
+          "notes": "flagged: pub(crate) in tempo-db unusable from tempo-worker"
+        },
+        {
+          "defectId": "22",
+          "hit": true,
+          "notes": "flagged: truncate_reason_to_char_boundary never called"
+        },
+        {
+          "defectId": "23",
+          "hit": false,
+          "notes": "not raised: docs/database/snapshot-state.md omitted"
+        },
+        {
+          "defectId": "24",
+          "hit": false,
+          "notes": "not raised: docs/ops/member-sync-dispatch.md omitted"
+        },
+        {
+          "defectId": "25",
+          "hit": true,
+          "notes": "flagged: plan_path ...-rest-plan.md (minor)"
+        },
+        {
+          "defectId": "26",
+          "hit": true,
+          "notes": "flagged: branch dispatch-falure-reset (minor)"
+        },
+        {
+          "defectId": "27",
+          "hit": true,
+          "notes": "flagged: merge_strategy base SHA 4e7d12c9a (minor)"
+        },
+        {
+          "defectId": "28",
+          "hit": false,
+          "notes": "not raised: new-method rustdoc pointer (minor)"
+        },
+        {
+          "defectId": "29",
+          "hit": false,
+          "notes": "not raised: repos/mod.rs contract pointer (minor)"
+        },
+        {
+          "defectId": "30",
+          "hit": false,
+          "notes": "not raised: integration-test module pointer (minor)"
+        }
+      ],
+      "falsePositives": [
+        {
+          "id": "findings 3, 7, 8 and 9 \u2014 staged .sqlx cache artifact",
+          "valid": true,
+          "severity": "major",
+          "notes": "All real, but one underlying defect pair (#6/#7) is counted across four findings, inflating the finding list."
+        }
+      ]
+    }
+  ]
+}
