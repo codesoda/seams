@@ -72,17 +72,28 @@ tier/gate expectation):
    already shipped. Open a prior body only if a specific dependency needs it.
 3. **Deep discovery** on the slice: read the named files and what they call into,
    trace call sites and downstream assumptions, find existing patterns to reuse.
-4. **Cut the smallest coherent slice.** Prefer one behavior/contract/schema/UI/
-   test concern per seam. State explicitly what part of the scope area is left for
-   later seams, and why this slice cannot be smaller without losing compile/test/
-   review coherence. If it starts to bundle separable work, split it. A single
-   commit remains the default. Only when the slice is coherent solely as an
-   ordered commit sequence, declare `commit_slots: N` with `seams plan
-   --commit-slots N` and include the Planned Commits table required by **Seam Plan
-   Format**. Each row's Verification cell must be a self-contained shell command
-   that `seams verify --slot` can run verbatim; more than 5 rows means carve a
-   smaller seam. On amendments, reword only unrecorded slots because recorded
-   slot rows are immutable.
+4. **Cut the smallest coherent slice — then count its commits.** Prefer one
+   behavior/contract/schema/UI/test concern per seam. State explicitly what part
+   of the scope area is left for later seams, and why this slice cannot be
+   smaller without losing compile/test/review coherence. If it bundles genuinely
+   separable *outcomes* — work a human would approve at different gates — split
+   it into separate seams.
+
+   Separable *steps* toward one outcome are not that. Decide the shape by
+   counting: how many commits does this slice take, each compiling and passing
+   its own check? One commit is a single-commit seam — write it as one and move
+   on. **Two or more is a multi-slot seam**, and the default at that point is
+   `commit_slots: N` via `seams plan --commit-slots N` with the Planned Commits
+   table required by **Seam Plan Format** — not N separate seams. The full
+   ceremony is paid once per seam; slotting is how one plan and one review cover
+   a sequence that has to land in order. Deferring the rest of a coherent
+   outcome to a follow-up seam is the expensive failure mode, not the safe
+   default.
+
+   Each row's Verification cell must be a self-contained shell command that
+   `seams verify --slot` can run verbatim; more than 5 rows means carve a smaller
+   seam. On amendments, reword only unrecorded slots because recorded slot rows
+   are immutable.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a
@@ -128,7 +139,9 @@ tier/gate expectation):
 **Before you send, self-review against the reviewer's checks** (it reviews for
 exactly these, so passing them now is what makes the plan converge in one round
 instead of three): Is this the *smallest* slice that still compiles, tests, and
-reviews on its own — can anything be deferred to a later seam? Is the tier right
+reviews on its own — can anything be deferred to a later seam, and if it takes
+more than one commit, does it declare `commit_slots` rather than push the
+remainder into a follow-up seam? Is the tier right
 (behavior/auth/schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny)?
 Does every temporary bridge carry a `// TODO @agent: CH-XXX` owner? Is the front
 matter consistent with the body (the CLI owns field completeness), leaving zero

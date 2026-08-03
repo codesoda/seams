@@ -97,11 +97,24 @@ the plan may raise a tier but never lower it without re-approval. If the
 eventual plan contradicts your boundary, the coordinator supersedes this scope
 and re-carves; never stretch a scope to fit a plan.
 
-If the outcome can land only as an ordered commit sequence, flag that shape in
-the scope body or `known_unknowns` and expect the plan to consider
-`commit_slots`; slot slicing is the planner's call. An outcome that
-needs more than 5 commits is too big for one seam, so carve it smaller — the cap bounds
-seams, not `CH-NNN` items.
+**Carve to the largest slice that still reviews as one plan.** The ceremony —
+plan, review rounds, human gate, report, report review, second human gate — is
+paid once per *seam*, not once per commit. A boundary drawn below one commit's
+worth of work therefore pays full price for a fraction of the value. Ask first
+how many commits the outcome takes, not how small the boundary can be made.
+
+Name that shape in the scope body: the expected commit sequence, one line each,
+in order. Two or more lines means you expect the planner to declare
+`commit_slots` — state that expectation rather than leaving it implicit. The
+exact rows, files, and verification commands stay the planner's call, and the
+planner may disagree with your count.
+
+The bound is coherence, not size: the slice must be one reviewable outcome a
+human can approve at a single gate. An outcome needing more than 5 commits
+exceeds that and must be carved smaller — the cap bounds seams, not `CH-NNN`
+items. An outcome that is genuinely one commit is a legitimate single-commit
+seam; do not inflate it. But never split a natural three-commit outcome into
+three seams just to keep each boundary small.
 
 # Reference Material
 

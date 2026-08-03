@@ -91,9 +91,20 @@ verified** section may contain only checks you performed first-hand.
   grounded in code evidence, not hand-waving?
 - **Scope discipline / smallest slice** — is this the smallest commit-sized slice
   that can be reviewed and verified independently? `CH-NNN` IDs are traceability
-  tags, not proof the whole scope area should be one seam.
+  tags, not proof the whole scope area should be one seam. The floor is one
+  commit: "smaller" below that is not a virtue, it is ceremony without payload.
 - **Overscope** — request changes if it bundles separable behavior/schema/
-  contract/CI/UI/docs/test work that could be separate commits.
+  contract/CI/UI/docs/test work that belongs in separate *seams* — distinct
+  outcomes a human would approve at different gates. Work that is separable only
+  as ordered *commits* toward one outcome is a slot question, not an overscope
+  finding: direct it to `commit_slots`, never to a split.
+- **Underscope / missing slots** — request changes if the plan pays a full seam
+  cycle for a fraction of one commit's work, or defers to a follow-up seam work
+  that belongs in this one as a later slot. A seam whose whole diff is one small
+  accessor, type, or constant, and whose named next seam completes the same
+  outcome, should be one multi-slot seam instead. Ask the counting question the
+  planner should have asked: how many commits does this outcome take? More than
+  one with `commit_slots` absent is a finding.
 - **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
   is independently verifiable, the order is sound, every Planned Commits
   Verification cell is an exact self-contained command, and no more than 5 rows
