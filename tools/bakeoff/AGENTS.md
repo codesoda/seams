@@ -78,8 +78,10 @@ run, and interpret a bake-off without fooling yourself or the user.
 
 ### Judge identity, shadow judges, and data handling
 
-- The current three-vendor **frontier judge panel**, when those exact models
-  are available, is:
+- The current three-vendor **frontier judge panel is provisional pending the
+  P0 judge-panel calibration** in `tasks/2026-08-03-p0-judge-panel-calibration.md`.
+  Until that task is executed and approved, when those exact models are
+  available, the operational panel is:
   1. `anthropic/claude-opus-4-8`
   2. `openai-codex/gpt-5.6-sol`
   3. `openrouter/google/gemini-3.1-pro-preview` (selected by

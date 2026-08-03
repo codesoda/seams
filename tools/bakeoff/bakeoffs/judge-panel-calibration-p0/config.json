@@ -1,0 +1,71 @@
+{
+  "status": "CALIBRATION_BLOCKED_SCHEMA_RELIABILITY",
+  "name": "judge-panel-calibration-p0",
+  "description": "P0 frozen calibration of exact frontier judge candidates. This skeleton is not executable until identity, effort, price, privacy, corpus hashes, human reference annotations, panel policy, and user approval gates are complete.",
+  "samplesPerCell": 5,
+  "judges": 6,
+  "judgeModels": [
+    "anthropic/claude-opus-5",
+    "anthropic/claude-fable-5",
+    "anthropic/claude-opus-4-8",
+    "openai-codex/gpt-5.6-sol",
+    "openai-codex/gpt-5.6-terra",
+    "openrouter/google/gemini-3.1-pro-preview"
+  ],
+  "thinking": "high",
+  "judgePanel": "nonstandard",
+  "panelJustification": "Approved calibration study required to compare six exact candidate judges before selecting a standard panel; launch is blocked until explicit user approval is recorded.",
+  "userApproval": { "approved": true, "scope": "all six exact high-effort judge dry passes and full P0 calibration if every gate passes", "recordedInConversation": true },
+  "resultsDir": "tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results",
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "concurrency": 8,
+  "background": true,
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "tasks": [
+    { "id": "task-plan-1", "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md" },
+    { "id": "task-plan-2", "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md" },
+    { "id": "task-plan-3", "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md" },
+    { "id": "task-report-1", "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-report-1.md" }
+  ],
+  "corpus": {
+    "state": "UNHASHED_FROZEN_INPUTS_REQUIRED",
+    "candidateArtifacts": "FROZEN_BLINDED_MULTI_GENERATOR_ARTIFACTS_REQUIRED",
+    "humanReferenceSet": "REQUIRED_BEFORE_JUDGING",
+    "orderingSeed": null,
+    "mapping": null,
+    "inputHashes": null
+  },
+  "identityGate": {
+    "required": true,
+    "dryPassRunIds": ["msbpudmf-elul9a"],
+    "geminiRetryRunIds": ["mscj73y3-eleuqy", "mscm53jv-exf3pb"],
+    "allCandidatesMustPassBeforeJudging": true,
+    "rejectAliasesFallbackClampingMismatchAndMissingEffort": true,
+    "geminiRole": "judge-only",
+    "kimi": "forbidden"
+  },
+  "pricingAndPrivacy": {
+    "state": "RECHECK_REQUIRED_BEFORE_LAUNCH",
+    "directSubscriptionPrices": null,
+    "geminiOpenRouterPrice": { "inputPerMillion": 2, "outputPerMillion": 12, "sourceCaptured": "design-time web search; re-verify" },
+    "zdrRequiredForProprietaryArtifacts": false,
+    "zdrEvidence": null
+  },
+  "selectionPolicy": {
+    "minimumVendorsWherePractical": 3,
+    "minimumJudgmentsPerModelPerFixture": 5,
+    "standardPanelSizeHypothesis": 3,
+    "panelSizeMustBeEvidenceSelected": true,
+    "majorityIsNotGroundTruth": true,
+    "smallGapsWithinAdjudicationNoiseAreParity": true
+  }
+}
