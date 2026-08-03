@@ -18,6 +18,7 @@ Baseline (pre 2026-07-29, 59 plans / 9 issues): T1 avg 109, T2 avg 204,
 T3 avg 334 lines; T3 24% code-fenced; Code Changes + Test Plan + Design
 Decisions = 65% of T3 volume; cross-plan verbatim overlap ~3%.
 """
+
 import argparse
 import glob
 import os
@@ -63,7 +64,7 @@ def parse(path):
                 m = re.match(r"^(\w+):\s*(.*)$", l)
                 if m:
                     fm[m.group(1)] = m.group(2).strip().strip('"')
-            body = "\n".join(lines[end + 1:])
+            body = "\n".join(lines[end + 1 :])
     return fm, body
 
 
@@ -74,7 +75,7 @@ def norm(text):
 
 def shingles(text, n=8):
     w = norm(text).split()
-    return set(tuple(w[i:i + n]) for i in range(len(w) - n + 1))
+    return set(tuple(w[i : i + n]) for i in range(len(w) - n + 1))
 
 
 def sections(body):
@@ -92,7 +93,7 @@ def stats(v):
     if not v:
         return "n/a"
     v = sorted(v)
-    return f"median {100*v[len(v)//2]:.1f}%  mean {100*sum(v)/len(v):.1f}%  max {100*v[-1]:.1f}%"
+    return f"median {100 * v[len(v) // 2]:.1f}%  mean {100 * sum(v) / len(v):.1f}%  max {100 * v[-1]:.1f}%"
 
 
 def main():
@@ -119,12 +120,24 @@ def main():
                 infence, fence = not infence, fence + 1
             elif infence:
                 fence += 1
-        data.append(dict(path=p, fm=fm, body=body, secs=sections(body),
-                         issue=fm.get("issue", "?"), tier=fm.get("tier", "?"),
-                         nlines=len(nonblank), fenced=fence, sh=shingles(body)))
+        data.append(
+            dict(
+                path=p,
+                fm=fm,
+                body=body,
+                secs=sections(body),
+                issue=fm.get("issue", "?"),
+                tier=fm.get("tier", "?"),
+                nlines=len(nonblank),
+                fenced=fence,
+                sh=shingles(body),
+            )
+        )
 
     window = f"since={args.since or 'beginning'} until={args.until or 'now'}"
-    print(f"Plans: {len(data)} ({window}); total nonblank body lines: {sum(d['nlines'] for d in data)}")
+    print(
+        f"Plans: {len(data)} ({window}); total nonblank body lines: {sum(d['nlines'] for d in data)}"
+    )
     if not data:
         return
 
@@ -136,14 +149,16 @@ def main():
         tot = sum(d["nlines"] for d in sub)
         fence = sum(d["fenced"] for d in sub)
         over = sum(1 for d in sub if d["nlines"] > GUIDELINE[tier])
-        print(f"\nTier {tier}: {len(sub)} plans, avg {tot//len(sub)} lines "
-              f"(guideline {GUIDELINE[tier]}; {over} over), code-fenced {100*fence/tot:.0f}%")
+        print(
+            f"\nTier {tier}: {len(sub)} plans, avg {tot // len(sub)} lines "
+            f"(guideline {GUIDELINE[tier]}; {over} over), code-fenced {100 * fence / tot:.0f}%"
+        )
         agg = Counter()
         for d in sub:
             for name, lines in d["secs"].items():
                 agg[canon(name)] += len([l for l in lines if l.strip()])
         for name, n in agg.most_common(10):
-            print(f"  {n:6d}  {100*n/tot:5.1f}%  {name}")
+            print(f"  {n:6d}  {100 * n / tot:5.1f}%  {name}")
 
     print("\n=== 'None'-only sections (candidates already omissible) ===")
     none_ct, sec_ct = Counter(), Counter()
@@ -152,10 +167,14 @@ def main():
             c = canon(name)
             content = " ".join(l.strip() for l in lines if l.strip())
             sec_ct[c] += 1
-            if len(content) < 80 and ("none" in content.lower() or "unchanged" in content.lower() or not content):
+            if len(content) < 80 and (
+                "none" in content.lower()
+                or "unchanged" in content.lower()
+                or not content
+            ):
                 none_ct[c] += 1
     for name, n in none_ct.most_common(8):
-        print(f"  {name}: {n}/{sec_ct[name]} ({100*n/sec_ct[name]:.0f}%)")
+        print(f"  {name}: {n}/{sec_ct[name]} ({100 * n / sec_ct[name]:.0f}%)")
 
     print("\n=== Verbatim overlap (8-word shingle containment) ===")
     within, cross = [], []
@@ -187,10 +206,14 @@ def main():
                 mp.append(len(d["sh"] & msh) / len(d["sh"]))
     print(f"  restating master plan ({len(mp)} resolvable): {stats(mp)}")
 
-    print("\n=== Top repeated lines (>=5 plans; format ceremony vs real duplication) ===")
+    print(
+        "\n=== Top repeated lines (>=5 plans; format ceremony vs real duplication) ==="
+    )
     line_ct = Counter()
     for d in data:
-        for l in set(norm(l) for l in d["body"].splitlines() if len(norm(l).split()) >= 4):
+        for l in set(
+            norm(l) for l in d["body"].splitlines() if len(norm(l).split()) >= 4
+        ):
             line_ct[l] += 1
     for l, n in line_ct.most_common(10):
         if n >= 5:
