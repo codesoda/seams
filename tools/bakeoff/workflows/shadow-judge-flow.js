@@ -89,7 +89,7 @@ const result = await agent(
     'defectId MUST be a STRING, hit MUST be a BOOLEAN, and notes MUST be a STRING.',
     'NEVER use a key named defect. NEVER emit a numeric defect ID. NEVER omit notes.',
     'defectHits must contain one row for every seeded defect in that candidate task; hit=true only when the artifact identifies the keyed problem.',
-    'Before responding, self-check every defectHits item against that exact shape.'
+    'Before responding, self-check every defectHits item against that exact shape.',
     'Do not read timing sidecars, official judge outputs, prior reports, or any other repository files.',
     'Write the JSON result to: ' + cfg.outputFile,
     'Return the same JSON after writing it.',
