@@ -134,7 +134,10 @@ pub fn interpret_arch(
 /// Extract the first balanced `{...}` object from text (the model sometimes
 /// pads whitespace; be tolerant of surroundings, strict about content).
 fn extract_first_json_object(raw: &str) -> Option<String> {
-    let start = raw.find('{')?;
+    const OBJECT_OPEN: char = '{';
+    const OBJECT_CLOSE: char = '}';
+
+    let start = raw.find(OBJECT_OPEN)?;
     let mut depth = 0usize;
     let mut in_string = false;
     let mut escaped = false;
@@ -151,8 +154,8 @@ fn extract_first_json_object(raw: &str) -> Option<String> {
         }
         match ch {
             '"' => in_string = true,
-            '{' => depth += 1,
-            '}' => {
+            OBJECT_OPEN => depth += 1,
+            OBJECT_CLOSE => {
                 depth -= 1;
                 if depth == 0 {
                     return Some(raw[start..start + offset + ch.len_utf8()].to_string());
@@ -300,7 +303,7 @@ mod tests {
         serde_json::from_str(include_str!(
             "../tests/fixtures/route-input-tier3-implementation.json"
         ))
-        .unwrap()
+        .expect("tier3 implementation fixture must parse as RouteInput")
     }
 
     #[test]
@@ -383,7 +386,8 @@ mod tests {
     #[test]
     fn prompt_matches_model_card_template_golden() {
         let routes = RouteSet::builtin();
-        let user = build_user_message(&input(), &routes).unwrap();
+        let user = build_user_message(&input(), &routes)
+            .expect("builtin route set must render the model-card user message");
         assert!(user.starts_with(
             "You are a helpful assistant designed to find the best suited route.\nYou are provided with route description within <routes></routes> XML tags:\n<routes>\n[{\"name\":\"file_test_discovery\""
         ));

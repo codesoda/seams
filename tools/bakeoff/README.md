@@ -44,6 +44,14 @@ if it turned out to be a mistake.
 Intermediates that are byte-reproducible from a preserved script plus frozen
 inputs do not need preserving; say so in the attempt README instead.
 
+`bakeoffs/**` is excluded from the repo's code-quality gate (see the root
+`.aislopignore`). Experiment output is data: preserved attempts must stay
+byte-identical to match their `provenance.json` sha256, so a linter pointed at
+them would only ever pressure someone into editing evidence. The harness that
+*runs* experiments (`workflows/`) and cross-cutting tooling (`tools/*.py`) stay
+gated — a broken workflow script is a real defect, and one such syntax error was
+found this way.
+
 ## config.json schema
 
 ```json

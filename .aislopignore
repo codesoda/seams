@@ -1,0 +1,15 @@
+# Paths excluded from the aislop quality gate.
+#
+# Bake-off experiment output is data, not source. Everything under
+# tools/bakeoff/bakeoffs/<experiment>/ is either (a) an artifact preserved as
+# evidence or (b) a helper script written for one run and kept beside it.
+# tools/bakeoff/AGENTS.md requires failed and excluded attempts to be preserved
+# **byte-identical** under results/attempts/<n>-<status>/, indexed by sha256 in
+# provenance.json, precisely so a later session can tell a fabricated judge file
+# from a real one. Linting those trees would pressure an agent into editing
+# evidence to satisfy a style rule — the exact failure mode the rule exists to
+# prevent.
+#
+# Still gated: tools/bakeoff/workflows/ (the harness that runs experiments) and
+# tools/*.py (cross-cutting corpus tooling).
+tools/bakeoff/bakeoffs/**
