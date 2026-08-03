@@ -1,5 +1,9 @@
 // Shadow-judge workflow. It scores fixed blinded artifacts without changing
 // official judge outputs, reports, mappings, or decisions.
+//
+// `args`, `agent`, and `phase` are injected by the pi workflow runtime that
+// executes this file as a `script`; they are not imports.
+/* global args, agent, phase */
 export const meta = {
   name: 'shadow_judge',
   description: 'Run one perspective judge against fixed blinded bake-off artifacts',

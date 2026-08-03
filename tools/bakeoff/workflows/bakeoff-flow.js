@@ -1,6 +1,10 @@
 // Generic A/B bake-off workflow. Pass this file's contents as the `script`
 // of the pi workflow tool, with `args` = the parsed config.json of the
 // experiment (see tools/bakeoff/README.md).
+//
+// `args`, `agent`, `parallel`, `phase`, and `log` are injected by the pi
+// workflow runtime that executes this file as a `script`; they are not imports.
+/* global args, agent, parallel, phase, log */
 export const meta = {
   name: 'bakeoff',
   description: 'A/B bake-off: generate artifacts per variant, blind-judge against a rubric, synthesize a verdict',
