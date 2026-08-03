@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  SEAMS_NO_DAEMON: "1"
+  SEAMS_SKIP_ROUTER_BUILD: "1"
+  SEAMS_SKIP_SEAMSD_BUILD: "1"
+
+jobs:
+  macos-arm64:
+    name: macOS ARM64 build and test
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: brew install yq
+
+      - name: Install Rust ARM64 target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Check shell syntax
+        run: |
+          bash -n bin/seams.sh install.sh build.sh bin/gen-manifest.sh tests/*.sh
+
+      - name: Run Bash scenario suite
+        run: tests/run-all-scenarios.sh
+
+      - name: Check seamsd formatting
+        working-directory: seamsd
+        run: cargo fmt --check
+
+      - name: Lint seamsd
+        working-directory: seamsd
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test seamsd
+        working-directory: seamsd
+        run: cargo test --locked
+
+      - name: Test web UI behavior and formatting
+        run: |
+          npx --yes prettier@3.6.2 --check seamsd/src/assets/app.js
+          node seamsd/tests/web_ui.js
+
+      - name: Build seamsd for Apple Silicon
+        working-directory: seamsd
+        run: cargo build --locked --release --target aarch64-apple-darwin
+
+      - name: Smoke-test seamsd lifecycle and web API
+        env:
+          SEAMSD_HOME: ${{ runner.temp }}/seamsd-smoke
+        run: |
+          set -euo pipefail
+          bin="$PWD/seamsd/target/debug/seamsd"
+          cargo build --locked --manifest-path seamsd/Cargo.toml
+          "$bin" start --port 0 --no-open
+          trap '"$bin" stop >/dev/null 2>&1 || true' EXIT
+          "$bin" status
+          mkdir -p "$RUNNER_TEMP/smoke-project"
+          "$bin" publish --project "$RUNNER_TEMP/smoke-project" --main-root "$RUNNER_TEMP/smoke-project" --event heartbeat
+          port="$(cat "$SEAMSD_HOME/seamsd.port")"
+          curl --fail --silent --show-error "http://127.0.0.1:$port/api/projects" | grep -q 'smoke-project'
+          curl --fail --silent --show-error "http://127.0.0.1:$port/" | grep -qi '<html'
+          "$bin" stop
+          trap - EXIT
+
+      - name: Test router fast tier
+        working-directory: router
+        run: cargo test --locked
+
+      - name: Build router for Apple Silicon with Metal
+        working-directory: router
+        run: cargo build --locked --release --target aarch64-apple-darwin --features metal
+
+      - name: Verify Apple Silicon artifacts
+        run: |
+          file seamsd/target/aarch64-apple-darwin/release/seamsd | grep -q 'arm64'
+          file router/target/aarch64-apple-darwin/release/router | grep -q 'arm64'
+
+      - name: Upload Apple Silicon binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: seams-macos-arm64
+          if-no-files-found: error
+          path: |
+            seamsd/target/aarch64-apple-darwin/release/seamsd
+            router/target/aarch64-apple-darwin/release/router
