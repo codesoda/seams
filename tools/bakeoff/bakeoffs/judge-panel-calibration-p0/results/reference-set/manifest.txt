@@ -1,0 +1,49 @@
+# P0 human reference-set input manifest
+# Prepared before any adjudication labels. No mapping, judge output, timing sidecar,
+# retry output, or historical report is an input to this manifest.
+status=PREPARED_NO_HUMAN_LABELS
+corpusManifestSha256=d2cfc0d96c8be967d61fd8f697afedd22760a06f46a0f4aa62ce01df4bc91215
+rubricSha256=e2c2991da448bc51905df1bac5070284593f0ac2ec0ab5304016143054822957
+answerKeySha256=6e7c03791eb509bb627fff4eafd1b70991caa1e265b4e3e495ecfe91a2c65594
+
+# sha256  path
+12e630264a73cd85b8136a8b123c4b788f65f93cccf8615c4de92265229af766  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-1.md
+f3a4f97873e78078ddfbbc352ca4217833435f91d228f888f1da1daf1a74f2c6  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-10.md
+44046091ad7fbdbb600a1190b42de6aebbdb2db8607b2fa4aa0c45a23491c250  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-11.md
+706534f3a2c2f188b862b97e5d796b691be32ca23d5b3f77ad9194d35eb1077a  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-12.md
+c07d5775b39ecda025ad6dfa74b0d9c22f944f69353ee554a85a98fdaddc4bb5  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-13.md
+0adc27f606391a552536abb44fb839a862dc8c65e55237d876d05d87af3d2097  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-14.md
+9a37b7b40f09b7836653330ce6ade74264a09e598ed950b10e8df231bf9545df  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-15.md
+7d774496ededf99f816f7030e6f28089756f0d917b831d565e05edcf88c0d4c6  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-16.md
+078c65939d24b1853fdb9055d169c2903d8378e7d751f55b1f085652ec97256f  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-17.md
+7d00ed04c457110a15921a55bbb0a0ea11c88ff2f06aea7f5893ae10f91330f5  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-18.md
+343a32602b2e38fabc8836f0d184c1278fcd75c6ee75a26e927360d5dd05e360  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-19.md
+8a41afea279d198ab9f6c6b84c81bd18f72cde9f8d19887f1b6a011327461c5e  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-2.md
+e224272929cdc1fb0e0b954f3ca2b0752cc7951daee177d19d19ada1aebeaeb7  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-20.md
+c64a0c46bb0d09ff87441a180294bb4bc32ce69cfbc9c7882f2886359a76fe32  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-21.md
+c6e5a8e429ea4c7dc569f9a1a4e0b1dd8023586470b28bfaa412ad467be76798  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-22.md
+26e5aa3130eea50296323eaa62f8909263f363065de8d2580197db2c9d2ee342  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-23.md
+62b62b2046818b8c864e6219834b060bd4d70db2afab605b13c2bb9309ca7b03  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-24.md
+18c6b312cb4e881f34526a5bffe6cd65ce002ddda5672c91979fea7975ad74bc  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-25.md
+2775ae313afe726892e20bc80df833d1ec0a912485ce6f1509358b1a727de1d5  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-26.md
+005b339ad382101cc5088323e9be2ec78ebfe20a8fa3afc27806bc6317eb0096  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-27.md
+3c88060bb9d30e84e8ebbc6e38538fe25440ea089d45d609c3408a6c224b27ae  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-28.md
+40aba52955cb57f3c809c9df3989eb338ba766f74fc6c542cedc2c03a0b37708  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-29.md
+e4bcd74883527f0d3d4c9e0a9039e8c2d2e91ed1682b012d4c18b6382aa20b75  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-3.md
+a9897b6dd28fc9a8f6c8941b95a8e7712c2162a18c3c17ea85a08a7b4b088ef4  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-30.md
+f6ea2dab8ff430df11290123d0827c849067588825e403f57d915f96f2147183  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-31.md
+3b455e8bf6ed98605e5708c4ecc909c6503161fde97f217d765bbd8d626f5d2b  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-32.md
+2639f47924b30d571cc5db575ff2bc2a07429f718b0556732d01ee2215776765  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-33.md
+411cfdb853a9f670b47cce0d563c175a3c356e22ace6714508d105ade1a5c553  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-34.md
+68d7f0b15ef8cbddecc81326601fd3d0b5aaaea3c81bf74b1fe677d8d590c6a3  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-35.md
+71fd38fdc3bfb81db085ae4e5bdbc89584133b849325815b9b4a2ebc03b52669  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-36.md
+733832340250e53057433b9e4c6dae8dbc036415dd75402049eb7c9015aa2a2a  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-37.md
+9cdbd4acb7bdbe76e1996cb8eca1ce17bf8ca50edf3ef53494ed84ca570c339c  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-38.md
+9b4a2e429c0f03acd91a3aa959f6b8481053dfd3a735b3dab5407b5d20aa68d3  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-39.md
+97666c6c66242991518a28b808be4070ccf09d8e9154e3d14d664b7ab8b00557  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-4.md
+4533ec4d14609315632078c42a7ad3216c13e5073f17d424d9556b9152e684df  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-40.md
+352bc3cbecaa8226dc7a3b03a35aa74848723373274d2031e17eb8a551b6e9a7  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-5.md
+592f41485781791998f494a60bc1d284c8ca0eb740a0299c9c0003d49998877a  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-6.md
+0c89c5d846086732a87422d411cec94cc52d2c7eb76840f50e9116c4e319acf9  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-7.md
+36c80c890d498ba46e85da99ca6cfca43df6b1f34db4e9c873f92ceb94685837  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-8.md
+4609ecb70ac5778d38ce3b62fca871975dafcf3ddeeac196cbebb6c74b91b25a  tools/bakeoff/bakeoffs/judge-panel-calibration-p0/results/corpus/blind/candidate-9.md

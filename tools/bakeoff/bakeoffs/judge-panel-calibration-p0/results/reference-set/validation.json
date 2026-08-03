@@ -1,0 +1,35 @@
+{
+  "status": "BLOCKED_INCOMPLETE_HUMAN_REFERENCE",
+  "complete": false,
+  "validatedAt": "2026-08-03",
+  "checks": {
+    "exactly40UniqueCandidateIds": { "passed": false, "actual": 0, "expected": 40 },
+    "candidateIdsInAllowedRange": { "passed": true, "actualLabeledIds": [] },
+    "allSeededDefectsPresent": { "passed": false, "status": "not_run_without_human_labels" },
+    "defectFieldTypesAndValues": { "passed": false, "status": "not_run_without_human_labels" },
+    "requiredCandidateFields": { "passed": false, "status": "not_run_without_human_labels" },
+    "rubricScoresOn1To5Scale": { "passed": false, "status": "not_run_without_human_labels" },
+    "falsePositiveEvidenceAndSeverity": { "passed": false, "status": "no_findings_adjudicated" },
+    "prohibitedInputsUsed": { "passed": true, "judgeOutputs": false, "mappings": false, "timingSidecars": false, "historicalReports": false },
+    "manifestHashesMatchFrozenCorpus": { "passed": true, "checkedCandidates": 40 },
+    "candidateToVariantOrModelLabelsAbsent": { "passed": true },
+    "humanAdjudicationCompleted": { "passed": false, "completedCandidates": 0, "expectedCandidates": 40 }
+  },
+  "missingLabels": {
+    "candidates": 40,
+    "seededDefectHits": "all",
+    "findingsAndFalsePositives": "all",
+    "severity": "all",
+    "anchoring": "all",
+    "slop": "all",
+    "formatQuality": "all",
+    "uncertainties": "all",
+    "humanAdjudicatorIdentity": true
+  },
+  "blockers": [
+    "The required adjudicator must be a person; this AI session cannot truthfully provide human ground-truth labels.",
+    "No human sign-off or approved human identifier is present."
+  ],
+  "nextAction": "Have an approved human independently adjudicate candidates 1 through 40, then rerun the complete validator before freezing.",
+  "synthesisOrPanelSelectionRun": false
+}

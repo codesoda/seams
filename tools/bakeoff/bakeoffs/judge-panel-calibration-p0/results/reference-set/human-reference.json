@@ -1,0 +1,24 @@
+{
+  "status": "INCOMPLETE_NO_HUMAN_ADJUDICATION",
+  "referenceVersion": "p0-human-reference-v1",
+  "adjudicator": {
+    "type": "not-performed",
+    "nameOrHandle": null,
+    "completedAt": null,
+    "independentOfJudgeOutputs": false
+  },
+  "corpusManifestSha256": "d2cfc0d96c8be967d61fd8f697afedd22760a06f46a0f4aa62ce01df4bc91215",
+  "rubricSha256": "e2c2991da448bc51905df1bac5070284593f0ac2ec0ab5304016143054822957",
+  "answerKeySha256": "6e7c03791eb509bb627fff4eafd1b70991caa1e265b4e3e495ecfe91a2c65594",
+  "expectedCandidateIds": [
+    "candidate-1", "candidate-2", "candidate-3", "candidate-4", "candidate-5",
+    "candidate-6", "candidate-7", "candidate-8", "candidate-9", "candidate-10",
+    "candidate-11", "candidate-12", "candidate-13", "candidate-14", "candidate-15",
+    "candidate-16", "candidate-17", "candidate-18", "candidate-19", "candidate-20",
+    "candidate-21", "candidate-22", "candidate-23", "candidate-24", "candidate-25",
+    "candidate-26", "candidate-27", "candidate-28", "candidate-29", "candidate-30",
+    "candidate-31", "candidate-32", "candidate-33", "candidate-34", "candidate-35",
+    "candidate-36", "candidate-37", "candidate-38", "candidate-39", "candidate-40"
+  ],
+  "candidates": []
+}
