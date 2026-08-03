@@ -113,9 +113,9 @@ files/symbols, and minimal verification command. Rows are exactly `c1` through
 The table is required for every plan that declares `commit_slots`, for any N
 including 1. Omission is legal only for legacy plans with no `commit_slots`
 field. Field-without-table, table-without-field, and a mismatched pair are each
-rejected by `seams matter --check` and at record time. More than 5 rows ⇒ the
-plan reviewer directs a split; this is review guidance, not a CLI limit, and
-the CLI accepts any N ≥ 1.
+rejected by `seams matter --check` and at record time. Row count itself is a
+review judgment rather than a target: the plan reviewer directs a split when the
+sequence stops being one outcome a human can approve at a single gate.
 
 Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical

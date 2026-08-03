@@ -102,7 +102,7 @@ Dependency-ordered **outcomes** with stable IDs for traceability (seam reports
 cite these in `checklist_ids`). Each: an outcome with verifiable acceptance
 criteria and an affected-area hint. Prefer additive/independently-shippable
 outcomes (each could in principle land without breaking the system).
-Scope areas stay outcome-level: no `commit_slots` or Planned Commits tables in a master plan — slot slicing is per-seam planner work, and the 5-slot cap bounds seams, not CH items.
+Scope areas stay outcome-level: no `commit_slots` or Planned Commits tables in a master plan — slot slicing is per-seam planner work, and slots bound a seam, not a CH item.
 
 - [ ] **CH-001 — {outcome}.** Acceptance: {verifiable criteria}. Likely touches:
   {areas/crates/files}. (Refs: FR-1, FR-2)

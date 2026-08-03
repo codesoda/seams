@@ -107,8 +107,10 @@ verified** section may contain only checks you performed first-hand.
   one with `commit_slots` absent is a finding.
 - **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
   is independently verifiable, the order is sound, every Planned Commits
-  Verification cell is an exact self-contained command, and no more than 5 rows
-  are present; otherwise direct a split. On amendment rounds, use
+  Verification cell is an exact self-contained command, and the sequence is
+  still one outcome a human can approve at a single gate rather than several
+  bolted together; direct a split only when it is not. Row count alone is never
+  the finding — name the incoherence. On amendment rounds, use
   `seams record --show <plan>` to compare recorded rows with their immutable `slot_row`
   snapshots: only unrecorded rows may change.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
@@ -495,9 +497,9 @@ files/symbols, and minimal verification command. Rows are exactly `c1` through
 The table is required for every plan that declares `commit_slots`, for any N
 including 1. Omission is legal only for legacy plans with no `commit_slots`
 field. Field-without-table, table-without-field, and a mismatched pair are each
-rejected by `seams matter --check` and at record time. More than 5 rows ⇒ the
-plan reviewer directs a split; this is review guidance, not a CLI limit, and
-the CLI accepts any N ≥ 1.
+rejected by `seams matter --check` and at record time. Row count itself is a
+review judgment rather than a target: the plan reviewer directs a split when the
+sequence stops being one outcome a human can approve at a single gate.
 
 Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical

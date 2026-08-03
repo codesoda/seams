@@ -50,7 +50,7 @@ pre-define seams. Your top-level questions:
 4. Are **Scope Areas** expressed as **outcomes, not seams**? Flag any area that
    prescribes step-by-step implementation, hard-codes a seam breakdown, or puts
    commit slots or slot tables inside a scope area — that over-constrains dynamic
-   seam-carving. The 5-slot cap bounds seams, not CH items. Each area should have
+   seam-carving. Slots bound a seam, not a CH item. Each area should have
    **verifiable**
    acceptance criteria (not "works correctly"), an affected-area hint, be ordered
    foundational-first, prefer additive/independently-shippable units, and be

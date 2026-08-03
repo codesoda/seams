@@ -110,11 +110,12 @@ exact rows, files, and verification commands stay the planner's call, and the
 planner may disagree with your count.
 
 The bound is coherence, not size: the slice must be one reviewable outcome a
-human can approve at a single gate. An outcome needing more than 5 commits
-exceeds that and must be carved smaller — the cap bounds seams, not `CH-NNN`
-items. An outcome that is genuinely one commit is a legitimate single-commit
-seam; do not inflate it. But never split a natural three-commit outcome into
-three seams just to keep each boundary small.
+human can approve at a single gate. Judge it by that test alone — there is no
+commit count to aim for. An outcome whose sequence outgrows a single gate must
+be carved smaller; slots bound a seam, not a `CH-NNN` item. An outcome that is
+genuinely one commit is a legitimate single-commit seam; do not inflate it. But
+never split a natural three-commit outcome into three seams just to keep each
+boundary small.
 
 # Reference Material
 

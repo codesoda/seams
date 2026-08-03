@@ -1602,6 +1602,12 @@ plan_slot_table() {
   ' "$1"
 }
 
+# Backstop only. The prompts carry no slot number on purpose: a planner counts
+# commits by coherence, not against a target. This ceiling catches a runaway
+# slice, and its message nudges toward re-carving without publishing a figure to
+# design against.
+SLOT_HARD_MAX=10
+
 slots_declared_n() {
   [[ "${1:-}" =~ ^[0-9]+$ ]] && printf '%s' "$((10#$1))" || printf '0'
 }
@@ -1827,6 +1833,9 @@ slot_lint_findings() {
       bad=1
     elif [[ ! "$value" =~ ^[0-9]+$ ]]; then
       printf 'commit_slots must be a plain decimal integer (got '\''%s'\'')\n' "$value"
+      bad=1
+    elif (( 10#$value > SLOT_HARD_MAX )); then
+      printf 'commit_slots: %s is more slots than one seam can carry — reconsider whether this is a single reviewable outcome, or carve it smaller\n' "$value"
       bad=1
     else
       valid_n="$((10#$value))"
@@ -2724,6 +2733,7 @@ cmd_author() {
   if [[ "$commit_slots_set" == 1 ]]; then
     [[ "$artifact_kind" == "seam_plan" ]] || die "--commit-slots applies to seam plans only"
     [[ "$commit_slots" =~ ^[1-9][0-9]*$ ]] || die "--commit-slots must be an integer >= 1"
+    (( 10#$commit_slots <= SLOT_HARD_MAX )) || die "--commit-slots $commit_slots is more slots than one seam can carry — reconsider whether this is a single reviewable outcome, or carve it smaller"
   fi
   if [[ "$artifact_kind" == "seam_plan" ]]; then
     case "$seam_kind" in ""|implementation|plan_only) ;; *) die "--seam-kind must be implementation or plan_only" ;; esac

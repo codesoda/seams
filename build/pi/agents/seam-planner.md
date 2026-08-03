@@ -121,9 +121,11 @@ tier/gate expectation):
    default.
 
    Each row's Verification cell must be a self-contained shell command that
-   `seams verify --slot` can run verbatim; more than 5 rows means carve a smaller
-   seam. On amendments, reword only unrecorded slots because recorded slot rows
-   are immutable.
+   `seams verify --slot` can run verbatim. Let the outcome set the row count —
+   there is no target to hit. When the sequence grows past what one plan can
+   pin and one review can hold, that is the signal to carve a smaller seam, not
+   to keep adding rows. On amendments, reword only unrecorded slots because
+   recorded slot rows are immutable.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a
@@ -478,9 +480,9 @@ files/symbols, and minimal verification command. Rows are exactly `c1` through
 The table is required for every plan that declares `commit_slots`, for any N
 including 1. Omission is legal only for legacy plans with no `commit_slots`
 field. Field-without-table, table-without-field, and a mismatched pair are each
-rejected by `seams matter --check` and at record time. More than 5 rows ⇒ the
-plan reviewer directs a split; this is review guidance, not a CLI limit, and
-the CLI accepts any N ≥ 1.
+rejected by `seams matter --check` and at record time. Row count itself is a
+review judgment rather than a target: the plan reviewer directs a split when the
+sequence stops being one outcome a human can approve at a single gate.
 
 Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical

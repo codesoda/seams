@@ -91,9 +91,11 @@ tier/gate expectation):
    default.
 
    Each row's Verification cell must be a self-contained shell command that
-   `seams verify --slot` can run verbatim; more than 5 rows means carve a smaller
-   seam. On amendments, reword only unrecorded slots because recorded slot rows
-   are immutable.
+   `seams verify --slot` can run verbatim. Let the outcome set the row count —
+   there is no target to hit. When the sequence grows past what one plan can
+   pin and one review can hold, that is the signal to carve a smaller seam, not
+   to keep adding rows. On amendments, reword only unrecorded slots because
+   recorded slot rows are immutable.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a

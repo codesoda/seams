@@ -77,8 +77,10 @@ verified** section may contain only checks you performed first-hand.
   one with `commit_slots` absent is a finding.
 - **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
   is independently verifiable, the order is sound, every Planned Commits
-  Verification cell is an exact self-contained command, and no more than 5 rows
-  are present; otherwise direct a split. On amendment rounds, use
+  Verification cell is an exact self-contained command, and the sequence is
+  still one outcome a human can approve at a single gate rather than several
+  bolted together; direct a split only when it is not. Row count alone is never
+  the finding — name the incoherence. On amendment rounds, use
   `seams record --show <plan>` to compare recorded rows with their immutable `slot_row`
   snapshots: only unrecorded rows may change.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
