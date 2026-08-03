@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Guards template/ and build/ against five stale pre-slot process phrases.
 # "before commit\b" deliberately excludes procedural "before committing" text.

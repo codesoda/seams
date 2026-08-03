@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Hermetic FR-13 lifecycle walk. Every lifecycle mutation and every executed
 # check — intermediate slot rows, the verifier-owned final-slot smoke check,

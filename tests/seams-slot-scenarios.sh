@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Hermetic coverage for commit-slot declaration, canonical table parsing, and
 # the compatibility boundary for legacy artifacts.

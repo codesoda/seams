@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Hermetic coverage for cmd_author body validation and its large-body
 # performance guard. Each scenario uses temporary git repositories.

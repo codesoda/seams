@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Scenario tests for the SEAMS setup contract. They simulate the deterministic
 # pre-seeding of .seams/seams.toml, run `seams setup`, then verify the resulting
@@ -294,8 +295,8 @@ test_lean_help() {
   grep -q 'seams <command|url|"question">' <<<"$out" || fail "lean help should open with the command index" "$out"
   grep -q 'prefer `seams` directly' <<<"$out" || fail "lean help should demote setup to a scripts/CI escape hatch" "$out"
   grep -q 'seams help --full' <<<"$out" || fail "lean help should point at help --full" "$out"
-  # Budget raised 1500 -> 1700 when `route` and `usage` joined the index (gh-11).
-  [[ "${#out}" -lt 1700 ]] || fail "lean help should stay compact (<1700 bytes, got ${#out})"
+  # Budget raised 1700 -> 1800 when the optional `daemon` control joined the index.
+  [[ "${#out}" -lt 1800 ]] || fail "lean help should stay compact (<1800 bytes, got ${#out})"
   full="$("$SEAMS" help --full 2>/tmp/seams-scenario-helpfull.err)" || fail "seams help --full exited non-zero"
   [[ -z "$(cat /tmp/seams-scenario-helpfull.err)" ]] || fail "seams help --full must not write to stderr"
   grep -q 'Install model' <<<"$full" || fail "help --full should contain the full prose" "$full"

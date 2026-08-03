@@ -2,6 +2,9 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# Never leak a resident per-user daemon from hermetic scenario runs. The
+# dedicated daemon suite explicitly unsets this while using a stub binary.
+export SEAMS_NO_DAEMON=1
 shopt -s nullglob
 suites=("$ROOT"/tests/seams-*-scenarios.sh)
 count="${#suites[@]}"

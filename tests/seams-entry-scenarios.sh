@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Scenario coverage for the URL-first universal entry point (CH-006,
 # CH-011–CH-014) and session hints (CH-015/CH-016). Each scenario uses its own

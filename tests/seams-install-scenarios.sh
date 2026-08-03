@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Install integrity scenarios (issue #7: 'Installer integrity').
 # Also covers local-clone mode: it must COPY a snapshot into ~/.seams (never
@@ -15,6 +16,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 # Hermetic: never compile the router crate inside scenario installs (the
 # skip path itself is asserted in the local-clone scenario below).
 export SEAMS_SKIP_ROUTER_BUILD=1
+export SEAMS_SKIP_SEAMSD_BUILD=1
 
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-install-scenarios.XXXXXX")"
 trap 'rm -rf "$TMP_ROOT"' EXIT
@@ -110,6 +112,7 @@ done
 [[ -x "$LOCAL_HOME/bin/seams.sh" ]] || fail "local-installed seams.sh must be executable"
 # Router: sources ship in the payload; the build is explicitly skipped here.
 assert_contains "$out" "router: build skipped" "router build honors SEAMS_SKIP_ROUTER_BUILD"
+assert_contains "$out" "seamsd: build skipped" "daemon build honors SEAMS_SKIP_SEAMSD_BUILD"
 assert_file "$LOCAL_HOME/router/Cargo.toml"
 assert_file "$LOCAL_HOME/router/routes/seams-v1.json"
 [[ -e "$LOCAL_HOME/bin/router" ]] && fail "skipped build must not install a router binary"

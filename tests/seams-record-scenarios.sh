@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Hermetic scenario coverage for the consolidated durable-state command:
 # `seams record` + the append-only records ledger. Each scenario uses its own

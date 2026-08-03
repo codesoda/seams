@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export SEAMS_NO_DAEMON=1
 
 # Hermetic scenario coverage for gh-11 Phase 3: the seam_scope artifact
 # (carve output) and `seams route` shadow-mode recording. The router binary is
