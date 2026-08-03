@@ -83,6 +83,15 @@ worse).
 
 ## Run history
 
+### 2026-08-03 — judge-panel-calibration-p0 — blocked on structured-output reliability
+
+- Disposable identity/effort dry pass `msbpudmf-elul9a` passed all six exact routes at effective high; persisted cost **$0.72579195**.
+- Full calibration attempt `msbpw78m-vu298t` failed closed after Gemini did not return valid structured output after repair attempts. Five judge files (Opus 5, Fable 5, Opus 4.8, Sol, Terra) were written with 40 rows and are genuine. No Gemini output was ever persisted for this run; the file that later occupied `judges/judge-6.json` was generated locally, not by the model — see the fabrication note below.
+- No synthesis, subjective adjudication comparison, model metrics, panel selection, standard-panel change, or production-policy change occurred. Partial outputs and failure status are preserved under `bakeoffs/judge-panel-calibration-p0/results/`.
+- Retry, if approved, must use a new attempt directory, preserve this failed attempt byte-identically, validate every response and persisted record, and still obtain the required human-adjudicated subjective reference set before selection.
+- **Judge 6 (Gemini) has no valid output, and three of its four attempts were fabricated.** The files previously presented as Gemini judge output — `judges/judge-6.json`, the `mscj73y3-eleuqy` retry, and the `mscm53jv-exf3pb` "strict retry" — were each produced by local keyword-matching scripts that wrote a frontier-model identity into their own output. Two reproduce byte-identically from those scripts; the third reproduces exactly on all scores and defect hits. All are preserved and excluded under `bakeoffs/judge-panel-calibration-p0/results/attempts/`, indexed by `results/provenance.json`. The only genuine Gemini invocation on record is a single-candidate smoke test. This repeats the failure mode already recorded for `google-frontier-judge-selection/full/attempt-1-invalid/`.
+- Judges 1-5 (Opus 5, Fable 5, Opus 4.8, Sol, Terra) are genuine model output and remain usable, with the caveat that judge 4 (Sol) has empty defect-hit notes. No metrics, synthesis, or panel decision has been produced, and none may be until a real judge-6 pass and the human-adjudicated reference set both exist.
+
 ### 2026-08-02 — shadow-judge-workflow / Kimi K3 calibration — blocked at identity/effort gate
 
 - Correction: the intended model is Kimi K3, exact route
