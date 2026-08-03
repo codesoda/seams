@@ -230,7 +230,7 @@ git_local_ignore_global() {
 # that exec away (run → pi, setup → worktree shell) flush explicitly first
 # with exit=0: the CLI's own work succeeded and handed off. Nested/internal
 # calls pass a leading --no-log and are skipped. Never fatal.
-LOG_ARMED=0 LOG_TS="" LOG_CMD="" LOG_ARGS="" LOG_CWD="" LOG_BRANCH="" LOG_FILE="" LOG_START_US=""
+LOG_ARMED=0 LOG_TS="" LOG_CMD="" LOG_ARGS="" LOG_CWD="" LOG_BRANCH="" LOG_FILE="" LOG_START_US="" LOG_TERMINAL_EMITTED=0
 
 # Microsecond wall clock: EPOCHREALTIME (bash 5+; always six decimals), else
 # whole seconds. Either way the math below yields milliseconds.
@@ -257,13 +257,25 @@ log_invocation_flush() {
   local code="${1:-0}"
   [[ "$LOG_ARMED" == 1 ]] || return 0
   LOG_ARMED=0
-  local end_us dur_ms
+  local end_us dur_ms version row seam="" logged=0
   end_us="$(now_us)"
   dur_ms=$(( (end_us - LOG_START_US) / 1000 )); [[ "$dur_ms" -lt 0 ]] && dur_ms=0
-  TS="$LOG_TS" CMD="$LOG_CMD" AGENT="${AGENT:-}" ARGS="$LOG_ARGS" CWD="$LOG_CWD" BRANCH="$LOG_BRANCH" \
-  CODE="$code" DUR="$dur_ms" VER="$(version_string 2>/dev/null || true)" \
+  version="$(version_string 2>/dev/null || true)"
+  row="$(TS="$LOG_TS" CMD="$LOG_CMD" AGENT="${AGENT:-}" ARGS="$LOG_ARGS" CWD="$LOG_CWD" BRANCH="$LOG_BRANCH" \
+    CODE="$code" DUR="$dur_ms" VER="$version" \
     yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH),"exit":env(CODE),"duration_ms":env(DUR),"version":strenv(VER)}' \
-    >> "$LOG_FILE" 2>/dev/null || true
+    2>/dev/null || true)"
+  if [[ -n "$row" ]] && { printf '%s\n' "$row" >> "$LOG_FILE"; } 2>/dev/null; then logged=1; fi
+
+  # The command log is also the daemon heartbeat stream. Publishing is always
+  # best-effort and detached; a missing or unhealthy optional daemon can never
+  # delay or fail the command. done/cleanup emit authoritative terminal events
+  # at their mutation sites, so do not follow those with an ordinary command
+  # event (which would correctly be interpreted as a new session).
+  if [[ "$logged" == 1 && "$LOG_TERMINAL_EMITTED" != 1 ]]; then
+    if [[ "$LOG_ARGS" =~ (^|[[:space:]])--seam(=|[[:space:]])([0-9]+) ]]; then seam="${BASH_REMATCH[3]}"; fi
+    daemon_publish command "$LOG_CWD" "$LOG_CMD" "$seam" "$row" async || true
+  fi
   return 0
 }
 
@@ -289,13 +301,14 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
   summary   one-line seam summary
-  set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild)
+  set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild|daemon)
   get       read a seams.toml key
   hint      append or manage session hints
   ask       log a context request; prints where to look
   state     durable stage + legal record commands [--expect]
   status    basic setup/session status
   cleanup   archive artifacts, remove scaffolding [--force] [-y]
+  daemon    control the optional local observability daemon
 Flags (any command): --agent <type>  --no-log  --version  --ifset <key>
 Full prose: seams help --full    Per-command: seams <cmd> --help
 USAGE
@@ -351,9 +364,10 @@ Usage:
   seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
                         Block until PR CI is terminal; print one CI_RESULT line
                         (exit 0 green, 1 failing, 2 timeout, 3 error)
-  seams progress [--mermaid]
+  seams progress [--mermaid|--json]
                         Cross-seam rollup: shipped / in flight / anomalies /
-                        next. --mermaid emits a fenced status-board flowchart
+                        next. --json emits the stable seams.progress.v1 API;
+                        --mermaid emits a fenced status-board flowchart
                         (one node per seam, depends_on edges, state classes)
   seams info <seam_id> [--mermaid]
                         One seam: plan+report meta, file links, diffstat.
@@ -362,16 +376,18 @@ Usage:
                         derived, never stored; paste into /discuss or a PR body
   seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
   seams summary <id>    One-line factual summary of a seam (for handoffs)
-  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow|rebuild;
+  seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow|rebuild|daemon;
                         rebuild=true re-bakes project agent prompts on every
                         'seams state', so installed prompt upgrades reach the
                         next specialist launch mid-session)
   seams get <key>       Read a seams.toml field
   seams ask "<q>"       Log a context request; point to where to look (no lookup)
-  seams state           Print phase + durable restart stage + legal records
+  seams state [--json]  Print phase + durable restart stage + legal records.
+                        --json emits the stable seams.state.v1 API
                         (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
   seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y)
+  seams daemon <args>   Delegate to seamsd (start|stop|status|publish|logs)
   seams --help          Show the short command index
   seams help --full     Show this full help
   seams --version       Print the seams version (+ clone SHA when available)
@@ -387,6 +403,8 @@ Global flags (any command):
 Environment:
   SEAMS_NO_RUN=1        Intake stops after provisioning instead of starting the
                         coordinator (for scripts and tests)
+  SEAMS_NO_DAEMON=1     Disable daemon start/publishes (required in CI/tests).
+                        Projects may also set `daemon = false` in seams.toml.
 
 Lifecycle hooks (.seams/hooks.toml):
   Optional [[hook]] entries bind shell-command lists to lifecycle events:
@@ -443,6 +461,91 @@ project_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd -P
 }
 
+# ── Optional seamsd observability daemon ─────────────────────────────────────
+# The shell side intentionally stays dumb: it resolves checkout identity and
+# emits bounded best-effort events. The daemon owns inference, retention,
+# persistence, and git enrichment. SEAMS_NO_DAEMON and seams.daemon=false are
+# hard opt-outs so tests/CI never create a resident user process.
+seamsd_path() {
+  if [[ -x "$SEAMS_HOME/bin/seamsd" ]]; then printf '%s' "$SEAMS_HOME/bin/seamsd"
+  else command -v seamsd 2>/dev/null || return 1
+  fi
+}
+
+daemon_allowed() {
+  local root="${1:-}" enabled="true"
+  [[ -z "${SEAMS_NO_DAEMON:-}" ]] || return 1
+  seamsd_path >/dev/null || return 1
+  if [[ -n "$root" && -f "$root/.seams/seams.toml" ]]; then
+    # A malformed/unreadable config must fail closed: an explicit opt-out may
+    # be present even when an unrelated TOML line is broken.
+    enabled="$(yq -p toml -oy -r '.seams.daemon' "$root/.seams/seams.toml" 2>/dev/null)" || return 1
+  fi
+  case "$(printf '%s' "$enabled" | tr '[:upper:]' '[:lower:]')" in 0|false|no|off) return 1 ;; esac
+  return 0
+}
+
+daemon_main_root() {
+  local root="$1" common
+  common="$(git -C "$root" rev-parse --git-common-dir 2>/dev/null || true)"
+  [[ -n "$common" ]] || { printf '%s' "$root"; return 0; }
+  case "$common" in /*) : ;; *) common="$root/$common" ;; esac
+  common="$(cd "$common" 2>/dev/null && pwd -P || true)"
+  [[ -n "$common" ]] && dirname "$common" || printf '%s' "$root"
+}
+
+daemon_snapshot() {
+  local root="$1" state_json progress_json
+  state_json="$(cd "$root" && run_state --json 2>/dev/null || printf '{}')"
+  progress_json="$(cd "$root" && cmd_progress --json 2>/dev/null || printf '{}')"
+  STATE_JSON="$state_json" PROGRESS_JSON="$progress_json" yq -n -o json -I0 \
+    '(strenv(STATE_JSON) | from_json) * {"progress":(strenv(PROGRESS_JSON) | from_json),"seams":(strenv(PROGRESS_JSON) | from_json | .seams)}' \
+    2>/dev/null || printf '%s' "$state_json"
+}
+
+# daemon_publish <kind> <project_root> <event> <seam> <detail-json> <async|sync>
+daemon_publish() {
+  local kind="$1" root="$2" event="${3:-}" seam="${4:-}" detail="${5:-}" mode="${6:-async}"
+  [[ -n "$detail" ]] || detail='{}'
+  daemon_allowed "$root" || return 0
+  local main name payload version daemon_bin; main="$(daemon_main_root "$root")"; name="$(basename "$main")"
+  version="$(version_string 2>/dev/null || true)"; daemon_bin="$(seamsd_path)"
+  payload="$(EVENT="$event" DETAIL="$detail" yq -n -o json -I0 \
+    '{"event":strenv(EVENT)} * (strenv(DETAIL) | from_json)' 2>/dev/null || printf '{"event":"%s"}' "$event")"
+  local -a pub=("$daemon_bin" publish --project "$root" --main-root "$main" --project-name "$name" \
+    --seams-version "$version" --event "$kind" --json "$payload")
+  [[ -n "$seam" ]] && pub+=(--seam "$seam")
+  [[ "$kind" == "command" ]] && pub+=(--command "$event" --agent "${AGENT:-}")
+  if [[ "$mode" == "sync" ]]; then
+    "${pub[@]}" </dev/null >/dev/null 2>&1 || true
+  else
+    ( "${pub[@]}" </dev/null >/dev/null 2>&1 || true ) &
+  fi
+  return 0
+}
+
+daemon_auto_start() {
+  local root="$1" daemon_bin
+  daemon_allowed "$root" || return 0
+  daemon_bin="$(seamsd_path)"
+  # Serialize start then registration inside the detached helper so the first
+  # session_start cannot race runtime-file/port discovery. The coordinator
+  # itself proceeds immediately and remains independent of daemon health.
+  (
+    "$daemon_bin" start </dev/null >/dev/null 2>&1 || exit 0
+    local snapshot="{}"
+    snapshot="$(daemon_snapshot "$root")"
+    daemon_publish hook "$root" session_start "" "$snapshot" sync || true
+  ) &
+}
+
+cmd_daemon() {
+  local daemon_bin; daemon_bin="$(seamsd_path 2>/dev/null || true)"
+  [[ -n "$daemon_bin" ]] || die "seamsd is not installed; reinstall SEAMS with Rust/cargo available or build seamsd manually"
+  log_invocation_flush 0
+  exec "$daemon_bin" "$@"
+}
+
 # ── Lifecycle hooks (.seams/hooks.toml) ──────────────────────────────────────
 # run_hooks <event> <root> [seam_id] [artifact_rel] [stage]
 # Reads [[hook]] entries whose .event matches and runs each entry's `run`
@@ -472,6 +575,17 @@ run_hooks() {
   local event="$1" root="$2" seam_id="${3:-}" artifact="${4:-}" stage="${5:-}"
   local hf="${SEAMS_HOOKS_FILE:-$root/.seams/hooks.toml}"
   HOOKS_FEEDBACK=""
+
+  # Lifecycle events are authoritative daemon milestones even when the project
+  # has no user hooks configured. Rich state is computed only here (never by a
+  # daemon timer), because `seams state` may intentionally re-bake prompts.
+  if [[ "$event" != "session_start" ]] && daemon_allowed "$root"; then
+    local snapshot="{}" daemon_kind="hook" daemon_mode="sync"
+    snapshot="$(daemon_snapshot "$root")"
+    [[ "$event" == "session_done" ]] && daemon_kind="terminal"
+    daemon_publish "$daemon_kind" "$root" "$event" "$seam_id" "$snapshot" "$daemon_mode" || true
+  fi
+
   [[ -f "$hf" ]] || return 0
   local matches n i cn j c on_fail tmo rc ts issue out_tmp out_lines
   matches="$(EV="$event" yq -p toml -o json -I0 '[.hook // [] | .[] | select(.event == strenv(EV))]' "$hf" 2>/dev/null || printf '[]')"
@@ -1086,10 +1200,10 @@ fm_load() {
 
 # ── Single-read seams.toml loader ─────────────────────────────────────────────
 # One yq -p toml call fills all TOML_* fields (vs one yq per field).
-TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD=""
+TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD="" TOML_DAEMON=""
 load_toml() {
   local cf="$1/.seams/seams.toml"
-  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD=""
+  TOML_ISSUE="" TOML_PLAN="" TOML_PREFIX="" TOML_DONE="" TOML_WORKFLOW="" TOML_REBUILD="" TOML_DAEMON=""
   [[ -f "$cf" ]] || return 1
   {
     read -r TOML_ISSUE || true
@@ -1098,8 +1212,9 @@ load_toml() {
     read -r TOML_DONE || true
     read -r TOML_WORKFLOW || true
     read -r TOML_REBUILD || true
+    read -r TOML_DAEMON || true
   } < <(yq -p toml -oy -r \
-    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // ""), (.seams.workflow // ""), (.seams.rebuild // "")' \
+    '(.seams.issue // ""), (.seams.plan // ""), (.seams.branch_prefix // ""), (.seams.done // ""), (.seams.workflow // ""), (.seams.rebuild // ""), ((.seams.daemon | tostring) // "true")' \
     "$cf" 2>/dev/null) || true
   return 0
 }
@@ -2506,6 +2621,17 @@ cmd_record() {
   record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row"
   usage_autocollect "$root"   # every lifecycle transition sweeps session usage
   artifact_stage "$root" "$rel"
+  # Record transitions carry a rich state snapshot, still strictly
+  # event-triggered (never daemon-polled). This gives the drawer durable stage
+  # and current-seam facts even when command/agent inference is ambiguous.
+  if daemon_allowed "$root"; then
+    local record_snapshot record_detail record_seam
+    record_snapshot="$(daemon_snapshot "$root")"
+    record_seam="$(fm_get "$file" '.seam_id')"
+    record_detail="$(SNAPSHOT="$record_snapshot" RECORD_TYPE="$rtype" OUTCOME="$outcome" TARGET="$target" ARTIFACT_REL="$rel" \
+      yq -n -o json -I0 '(strenv(SNAPSHOT) | from_json) * {"record":strenv(RECORD_TYPE),"outcome":strenv(OUTCOME),"target":strenv(TARGET),"artifact":strenv(ARTIFACT_REL)}')"
+    daemon_publish state "$root" record "$record_seam" "$record_detail" sync || true
+  fi
   printf 'recorded %s:%s for %s\nstage: %s\n' "$rtype" "$outcome" "$rel" "$STAGE"
   # Defined semantic (issue #7): approved_with_notes is an APPROVAL whose notes
   # bind the next stage's owner. Notes that would edit the approved artifact
@@ -2848,6 +2974,14 @@ cmd_verify() {
     else
       printf 'record it: copy the verified legal command from seams state — first pass targets the seam plan; FR-15 repair targets the seam report — and bind --evidence %s\n' "$run_id"
     fi
+  fi
+  if daemon_allowed "$root"; then
+    local verify_tail verify_detail
+    verify_tail="$(tail -n 30 "$tmp_out" 2>/dev/null || true)"
+    verify_detail="$(RUN_ID="$run_id" EXIT_CODE="$code" DURATION="$dur" EVIDENCE_REL="$rel" \
+      DIGEST_VALUE="$digest" OUTPUT_LINES="$out_lines" OUTPUT_TAIL="$verify_tail" \
+      yq -n -o json -I0 '{"stage":"verifying","run_id":strenv(RUN_ID),"exit":env(EXIT_CODE),"duration_secs":env(DURATION),"evidence":strenv(EVIDENCE_REL),"digest":strenv(DIGEST_VALUE),"output_lines":env(OUTPUT_LINES),"output_tail":strenv(OUTPUT_TAIL)}')"
+    daemon_publish state "$root" verify "$seam" "$verify_detail" sync || true
   fi
   rm -f "$tmp_out"
   return "$code"
@@ -3707,10 +3841,11 @@ latest_incomplete_seam_id() {
 }
 
 run_state() {
-  local expect=""
+  local expect="" json=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --expect) expect="${2:-}"; [[ -n "$expect" ]] || die "--expect requires a stage name"; shift 2 ;;
+      --json) json=1; shift ;;
       --agent) shift 2 ;;
       *) die "unknown state option: $1" ;;
     esac
@@ -3855,7 +3990,40 @@ run_state() {
 
   if [[ -n "$expect" ]]; then
     [[ "$stage" == "$expect" ]] || die "expected stage '$expect' but the durable stage is '$stage'"
-    printf 'stage: %s\n' "$stage"
+    if [[ "$json" != 1 ]]; then printf 'stage: %s\n' "$stage"; return 0; fi
+  fi
+
+  # Stable agent-facing API. Text and JSON are projections of the exact same
+  # variables computed above; adding fields is compatible, renaming/removing
+  # these v1 keys is not.
+  if [[ "$json" == 1 ]]; then
+    local current_json="null" focus_json="null" branch_value
+    if [[ "$inprog" == 1 ]]; then
+      current_json="$(CUR="$cur" TITLE="$title" TIER="$tier" STAGE_VALUE="${status:-}" DISPLAY_STATUS="${slot_label:-${status:-}}" COMMIT_VALUE="$commit_disp" \
+        yq -n -o json -I0 '{"id":strenv(CUR),"title":strenv(TITLE),"tier":strenv(TIER),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE)}')"
+    fi
+    if [[ -n "$focus_rel" ]]; then
+      focus_json="$(FOCUS_REL="$focus_rel" FOCUS_KIND="$focus_kind" \
+        yq -n -o json -I0 '{"artifact":strenv(FOCUS_REL),"kind":strenv(FOCUS_KIND)}')"
+    fi
+    branch_value="$(git branch --show-current 2>/dev/null || true)"
+    ROOT="$root" ISSUE="$issue" PHASE="$phase" STAGE_VALUE="$stage" NEXT_ACTION="$next_action" \
+    DONE_VALUE="$done_truthy" CURRENT_JSON="$current_json" FOCUS_JSON="$focus_json" \
+    PLAN_VALUE="$plan" BRANCH_VALUE="$branch_value" BRANCH_PREFIX_VALUE="$branch_prefix" \
+      yq -n -o json -I0 '{
+        "schema":"seams.state.v1",
+        "project_root":strenv(ROOT),
+        "issue":strenv(ISSUE),
+        "phase":strenv(PHASE),
+        "stage":strenv(STAGE_VALUE),
+        "next_action":strenv(NEXT_ACTION),
+        "done":(strenv(DONE_VALUE) == "1"),
+        "current_seam":(strenv(CURRENT_JSON) | from_json),
+        "focus":(strenv(FOCUS_JSON) | from_json),
+        "master_plan":strenv(PLAN_VALUE),
+        "branch":strenv(BRANCH_VALUE),
+        "branch_prefix":strenv(BRANCH_PREFIX_VALUE)
+      }'
     return 0
   fi
 
@@ -3979,13 +4147,15 @@ progress_mermaid() {
 }
 
 cmd_progress() {
-  local mermaid=0 arg
+  local mermaid=0 json=0 arg
   for arg in "$@"; do
     case "$arg" in
       --mermaid) mermaid=1 ;;
+      --json) json=1 ;;
       *) die "unknown progress option: $arg" ;;
     esac
   done
+  [[ "$mermaid" == 0 || "$json" == 0 ]] || die "--mermaid and --json are mutually exclusive"
   local root dir issue plan; root="$(project_root)"; cd "$root"
   load_toml "$root" || true
   issue="$TOML_ISSUE"; plan="$TOML_PLAN"
@@ -4007,14 +4177,18 @@ cmd_progress() {
     fi
   done
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
-  local research_done="" n_res=0 kind
-  local pf rf commit tier title ch stg slot_label ns plrel rprel
+  local research_done="" n_res=0 kind json_rows=""
+  local pf rf commit tier title ch stg stage_code slot_label ns plrel rprel disposition
   local mm="" deps dline mm_cls mm_stat
   for id in ${ids[@]+"${ids[@]}"}; do
     pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
     if [[ -z "$src" ]]; then
       superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1))
       [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"superseded"$'\t'"?"$'\t'$'\t'"superseded"$'\t'$'\n'
+      if [[ "$json" == 1 ]]; then
+        json_rows+="$(ID="$id" yq -n -o json -I0 '{"id":strenv(ID),"title":"","tier":"","kind":"","state":"superseded","stage":"done","display_status":"superseded","commit":"","checklist":"","plan":"","report":""}')"
+        json_rows+=", "
+      fi
       continue
     fi
     # depends_on lives in plan front matter (the effective source may be the
@@ -4035,30 +4209,48 @@ cmd_progress() {
     commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
-    mm_cls=""; mm_stat=""
+    mm_cls=""; mm_stat=""; disposition=""; stage_code="$STAGE"; stg="$STAGE"
     if seam_is_complete "$root" "$dir" "$id"; then
       if [[ "$kind" == "research" ]]; then
         research_done+="${research_done:+, }$id \"$title\""; n_res=$((n_res+1))
-        mm_cls=done; mm_stat="research ✓"
+        mm_cls=done; mm_stat="research ✓"; disposition="research_done"; stage_code="done"; stg="done"
       else
         shipped+="$(printf '%-6s %-9s %-5s %-11s %s' "$id" "${ch:--}" "${tier:-?}" "$commit" "$title")"$'\n'; n_ship=$((n_ship+1))
-        mm_cls=done; mm_stat="✓ $commit"
+        mm_cls=done; mm_stat="✓ $commit"; disposition="shipped"; stage_code="done"; stg="done"
       fi
     elif [[ "$kind" != "research" && -n "$max_shipped" && "$id" < "$max_shipped" ]]; then
       anomalies+="$(printf '%s  %s  \"%s\"\n      incomplete while a later seam is shipped — reconcile review, commit, or handoff state.\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "$plrel" "$rprel")"$'\n'; n_anom=$((n_anom+1))
-      mm_cls=anomaly; mm_stat="incomplete — later seam shipped"
+      mm_cls=anomaly; mm_stat="incomplete — later seam shipped"; disposition="anomaly"
     else
-      stg="$STAGE"; [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
+      [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
       [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
       slot_label="$(slot_stage_label)"; [[ -n "$slot_label" ]] && stg="$slot_label"
       inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
-      mm_cls=pending; mm_stat="$stg"
+      mm_cls=pending; mm_stat="$stg"; disposition="in_flight"
+    fi
+    if [[ "$json" == 1 ]]; then
+      json_rows+="$(ID="$id" TITLE="$title" TIER="$tier" KIND="$kind" DISPOSITION="$disposition" STAGE_VALUE="$stage_code" DISPLAY_STATUS="$stg" \
+        COMMIT_VALUE="$commit" CHECKLIST="$ch" PLAN_REL="$plrel" REPORT_REL="$rprel" \
+        yq -n -o json -I0 '{"id":strenv(ID),"title":strenv(TITLE),"tier":strenv(TIER),"kind":strenv(KIND),"state":strenv(DISPOSITION),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE),"checklist":strenv(CHECKLIST),"plan":strenv(PLAN_REL),"report":strenv(REPORT_REL)}')"
+      json_rows+=", "
     fi
     [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"$mm_cls"$'\t'"${tier:-?}"$'\t'"$title"$'\t'"$mm_stat"$'\t'"$deps"$'\n'
   done
   if [[ "$mermaid" == 1 ]]; then
     [[ -n "$mm" ]] || die "no seams to render yet"
     printf '%s' "$mm" | progress_mermaid
+    return 0
+  fi
+  if [[ "$json" == 1 ]]; then
+    json_rows="${json_rows%, }"
+    ISSUE="$issue" ROOT="$root" PLAN_VALUE="$plan" NEXT_SEAM="$next_seam" ROWS="[$json_rows]" \
+    N_SHIP="$n_ship" N_FLY="$n_fly" N_ANOM="$n_anom" N_SUPER="$n_super" N_RES="$n_res" \
+      yq -n -o json -I0 '{
+        "schema":"seams.progress.v1","project_root":strenv(ROOT),"issue":strenv(ISSUE),
+        "master_plan":strenv(PLAN_VALUE),"next_seam":strenv(NEXT_SEAM),
+        "counts":{"shipped":env(N_SHIP),"in_flight":env(N_FLY),"anomalies":env(N_ANOM),"superseded":env(N_SUPER),"research_done":env(N_RES)},
+        "seams":(strenv(ROWS) | from_json)
+      }'
     return 0
   fi
   [[ -n "$shipped" ]] || shipped=$'(none yet)\n'; [[ -n "$inflight" ]] || inflight=$'(none)\n'
@@ -4366,7 +4558,7 @@ all_non_superseded_seams_complete() {
 # touch toml structure. Keys: plan|done|issue|branch_prefix.
 cmd_set() {
   local key="${1:-}" val="${2:-}"
-  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix|workflow|rebuild)"
+  [[ -n "$key" ]] || die "usage: seams set <key> <value>   (key: plan|done|issue|branch_prefix|workflow|rebuild|daemon)"
   local root cf; root="$(project_root)"; cf="$root/.seams/seams.toml"
   [[ -f "$cf" ]] || die "no .seams/seams.toml (run 'seams setup' first)"
   case "$key" in
@@ -4393,9 +4585,16 @@ cmd_set() {
       # Session wrap-up: one full usage sweep so the reflection corpus is
       # complete even if incremental collects were missed along the way.
       if [[ "$b" == "true" ]]; then
+        LOG_TERMINAL_EMITTED=1
         ( usage_collect "$root" 1 1 ) 2>/dev/null || true
         run_hooks session_done "$root"
         emit_hooks_feedback
+      elif daemon_allowed "$root"; then
+        # Explicit reopening is ordered and high-resolution; do not rely on the
+        # rounded command-log timestamp to reopen a lane in the same second.
+        local reopen_snapshot
+        reopen_snapshot="$(daemon_snapshot "$root")"
+        daemon_publish state "$root" session_start "" "$reopen_snapshot" sync || true
       fi ;;
     issue)
       [[ -n "$val" ]] || die "usage: seams set issue <value>"
@@ -4416,7 +4615,15 @@ cmd_set() {
         *) die "rebuild must be true/false (got: $val)" ;;
       esac
       yq -p toml -o toml -i ".seams.rebuild = $rb" "$cf"; log "rebuild = $rb (agent prompts re-bake automatically on every 'seams state' while true)" ;;
-    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix, workflow, rebuild)" ;;
+    daemon)
+      local db
+      case "$(printf '%s' "${val:-true}" | tr '[:upper:]' '[:lower:]')" in
+        true|1|yes|on) db=true ;;
+        false|0|no|off) db=false ;;
+        *) die "daemon must be true/false (got: $val)" ;;
+      esac
+      yq -p toml -o toml -i ".seams.daemon = $db" "$cf"; log "daemon = $db" ;;
+    *) die "unknown key '$key' (allowed: plan, done, issue, branch_prefix, workflow, rebuild, daemon)" ;;
   esac
 }
 
@@ -4669,6 +4876,18 @@ USAGE
     if [[ "$dry" == "1" ]]; then printf '[seams] dry-run: ' >&2; printf '%q ' "$@" >&2; printf '\n' >&2; else "$@"; fi
   }
 
+  # Publish the terminal summary before any archive/removal. This synchronous
+  # best-effort call is bounded inside seamsd and preserves the final facts even
+  # when the worktree itself is about to disappear.
+  local terminal_detail final_progress="{}"
+  final_progress="$(cd "$target" && cmd_progress --json 2>/dev/null || printf '{}')"
+  terminal_detail="$(ISSUE="$(seams_issue "$target")" DONE="$done_truthy" DRY="$dry" PROGRESS_JSON="$final_progress" \
+    yq -n -o json -I0 '{"issue":strenv(ISSUE),"done":(strenv(DONE) == "1"),"dry_run":(strenv(DRY) == "1"),"progress":(strenv(PROGRESS_JSON) | from_json)}' 2>/dev/null || printf '{}')"
+  if [[ "$dry" != "1" ]]; then
+    LOG_TERMINAL_EMITTED=1
+    daemon_publish terminal "$target" cleanup "" "$terminal_detail" sync || true
+  fi
+
   # ── Archive artifacts before deleting (learning corpus) ────────────────────
   # Copy the whole .seams/ state plus the master plan into a persistent,
   # per-session folder under ~/.seams/archive. Copy-then-delete: originals are
@@ -4753,6 +4972,9 @@ run_coordinator() {
   [[ -f "$prompt_file" ]] || die "coordinator agent not found at $prompt_file; run 'seams setup' first"
   command -v pi >/dev/null 2>&1 || die "pi not found in PATH. Install Pi first from https://pi.dev, then re-run 'seams'."
 
+  # Idempotent and detached: coordinator startup never waits for the optional
+  # daemon. The hook publish below registers this checkout once it is ready.
+  daemon_auto_start "$root"
   run_hooks session_start "$root"
 
   # Split YAML front matter from the body (front matter = lines between the
@@ -5257,6 +5479,7 @@ case "$cmd" in
   state) shift; run_state "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;
+  daemon) shift; cmd_daemon "$@" ;;
   "") run ;;
   *) route_entry "$@" ;;
 esac

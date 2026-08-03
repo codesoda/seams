@@ -32,6 +32,12 @@
 # hooks.toml, which takes precedence and is linked instead. An existing local
 # file is never clobbered. All examples below are commented out — hooks are
 # strictly opt-in.
+#
+# seamsd integration is built into the hook dispatcher, not expressed as a
+# user hook: each lifecycle event is published best-effort when the optional
+# daemon is installed and enabled. This remains true with an empty/missing
+# hooks.toml. Disable it with `daemon = false` in seams.toml or
+# `SEAMS_NO_DAEMON=1` (tests/CI).
 
 ## setup_start — fires early in `seams setup`, right after the worktree and
 ## config are resolved but before agents/extension provisioning. On a first
