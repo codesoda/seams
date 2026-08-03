@@ -22,10 +22,27 @@ tools/bakeoff/
     tasks/<id>.md             # self-contained task prompt(s)
     results/
       blind/candidate-N.md    # generated artifacts, blinded
-      judges/judge-N.json     # per-judge scores
+      judges/judge-N.json     # per-judge scores — model output ONLY
       mapping.json            # candidate -> variant (written at synthesis)
       report.md               # final verdict
+      provenance.json         # what is valid, what is excluded, and why
+      attempts/<n>-<status>/  # excluded runs, preserved as evidence
+        README.md             #   why excluded + how to reproduce the finding
+        support-scripts/      #   any helper script the attempt used
 ```
+
+Larger experiments may nest the corpus (`results/corpus/blind/...`) when a
+single results dir would be unreadable; keep the leaf names above.
+
+**Every file an experiment produces belongs under its own `bakeoffs/<experiment>/`
+directory.** Never leave analysis scripts, prompt dumps, intermediate JSON, or
+scratch output at the repository root or in `tools/`. `tools/*.py` is reserved
+for cross-cutting corpus tooling that is not tied to one experiment. A helper
+written for one run goes in that run's `support-scripts/`, even — especially —
+if it turned out to be a mistake.
+
+Intermediates that are byte-reproducible from a preserved script plus frozen
+inputs do not need preserving; say so in the attempt README instead.
 
 ## config.json schema
 

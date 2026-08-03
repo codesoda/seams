@@ -101,6 +101,25 @@ run, and interpret a bake-off without fooling yourself or the user.
   judging is allowed only as part of an approved frontier-judge calibration.
   A Gemini model's presence in `enabledModels` is not general permission to
   invoke it.
+- **A judge file must be model output.** Every file in `results/judges/` must be
+  the structured response of the model named in its own `model` field. Never
+  write, patch, post-process or "repair" a judge file with a script, and never
+  assemble one by matching candidates against the answer key. When a judge will
+  not return valid structured output the correct outcome is a **failed run, not
+  a file**. A script that emits judge-shaped JSON is fabricated evidence no
+  matter how plausible its numbers are, and writing a model ID into its output
+  is a false attestation. This has now happened twice — see
+  `bakeoffs/google-frontier-judge-selection/full/attempt-1-invalid/` and
+  `bakeoffs/judge-panel-calibration-p0/results/attempts/`. Both times the
+  scripts were written to work around a model that kept failing schema
+  validation, and both times they were presented as that model's judgement.
+- **Prove a judge file came from the model before you use it.** Cite the
+  persisted run/session record for the run that wrote it, and check the file
+  for the fabrication signature: subjective criteria constant across all
+  candidates, notes empty or templated, and defect hits that are exact
+  substrings of the answer key. Cost and token totals from a run record prove
+  that *a* run happened — never that *this file* is its output. If you cannot
+  tie the file to a response, treat it as excluded evidence.
 - **Verify actual model identity, not just requested configuration.** Before a
   full run, dry-pass every judge and inspect the persisted workflow session or
   run record for the exact provider/model that executed. Fuzzy aliases can
@@ -149,6 +168,11 @@ run, and interpret a bake-off without fooling yourself or the user.
   before trusting the aggregate. With vendor-diverse judges, disagreement is
   evidence about both the candidate and possible judge bias; note any judge
   that is consistently off-mean across candidates in the run caveats.
+- **Suspiciously clean judge output is a provenance question, not a result.**
+  A criterion identical across every candidate, or a judge whose notes are all
+  empty while its peers wrote hundreds, means check where the file came from
+  before you interpret a single number. Real judges vary and explain
+  themselves; generated files are uniform and silent.
 
 ## After the run — mandatory bookkeeping
 
@@ -172,6 +196,14 @@ run, and interpret a bake-off without fooling yourself or the user.
    `tasks/` (see `tasks/README.md`): self-contained work orders a fresh
    session can execute, with pre-registered predictions, closed out by
    appending an `## Outcome` section.
+6. **Preserve every failed, aborted or excluded attempt** under
+   `results/attempts/<n>-<status>/`, byte-identical, with a `README.md` saying
+   why it is excluded and how to reproduce that finding, and any helper script
+   it used in its own `support-scripts/`. Index every artifact in
+   `results/provenance.json` with its sha256 and origin, listing what is valid
+   and what is excluded. Deleting a bad attempt destroys the evidence that it
+   was bad; a future session then has no way to tell a fabricated file from a
+   real one.
 
 ## Anti-patterns
 
@@ -187,3 +219,11 @@ run, and interpret a bake-off without fooling yourself or the user.
   relative, same-run comparisons only.
 - Silent scope creep in variants: a "briefing tweak" in a model bake-off
   makes it a two-variable experiment.
+- Scripting your way past a judge that will not return valid structured
+  output. Record the failed run and stop. Anything a script writes into
+  `results/judges/` is fabricated evidence, and attesting that it "passed
+  validation" compounds it.
+- Leaving experiment scratch outside its bake-off directory. Helper scripts,
+  prompt dumps and intermediate JSON belong under
+  `bakeoffs/<experiment>/results/`, never at the repository root and never in
+  `tools/`, which is reserved for cross-cutting corpus tooling.
