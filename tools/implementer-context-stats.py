@@ -82,6 +82,27 @@ def content_bytes(c):
     )
 
 
+def pct(part, total):
+    return f"{100 * part / total:.0f}%"
+
+
+def read_events(path):
+    """Yield parsed JSONL records, skipping lines the writer left truncated."""
+    with open(path) as fh:
+        for line in fh:
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+
+def session_name(path):
+    for o in read_events(path):
+        if o.get("type") == "session_info":
+            return o.get("name")
+    return None
+
+
 def analyze(f):
     calls, edited, pend, name = {}, set(), [], None
     s = Counter()
@@ -89,11 +110,7 @@ def analyze(f):
     expl_before = 0
     first_edit = False
     dumps = []
-    for line in open(f):
-        try:
-            o = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for o in read_events(f):
         if o.get("type") == "session_info" and not name:
             name = o.get("name")
         if o.get("type") != "message":
@@ -156,12 +173,7 @@ def main():
     groups = {"impl": [], "plan": []}
     for d in SESS_DIRS:
         for f in sorted(glob.glob(d + "/*.jsonl")):
-            name = None
-            for line in open(f):
-                o = json.loads(line)
-                if o.get("type") == "session_info":
-                    name = o.get("name")
-                    break
+            name = session_name(f)
             if not name:
                 continue
             n = name.lower()
@@ -202,14 +214,11 @@ def main():
         for f in groups[g]:
             name, s, tests, eb, dumps = analyze(f)
             t = s["total"] or 1
-
-            def p(k):
-                return f"{100 * s[k] / t:.0f}%"
-
             print(
-                f"{(name or '')[:32]:32} {t / 1024:6.0f} {p('tr_artifact'):>6} "
-                f"{p('tr_code_read_edited'):>7} {p('tr_code_read_other'):>6} {p('tr_search'):>6} "
-                f"{p('tr_test'):>6} {p('tr_git'):>5} {p('tr_seams_cli'):>6} {len(tests):3d} {eb:5d}"
+                f"{(name or '')[:32]:32} {t / 1024:6.0f} {pct(s['tr_artifact'], t):>6} "
+                f"{pct(s['tr_code_read_edited'], t):>7} {pct(s['tr_code_read_other'], t):>6} "
+                f"{pct(s['tr_search'], t):>6} {pct(s['tr_test'], t):>6} {pct(s['tr_git'], t):>5} "
+                f"{pct(s['tr_seams_cli'], t):>6} {len(tests):3d} {eb:5d}"
             )
             agg.update(s)
             alltests += tests

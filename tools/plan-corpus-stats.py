@@ -53,8 +53,13 @@ def canon(name):
     return "Other"
 
 
+def read_text(path):
+    with open(path, errors="replace") as fh:
+        return fh.read()
+
+
 def parse(path):
-    txt = open(path, errors="replace").read()
+    txt = read_text(path)
     fm, body = {}, txt
     lines = txt.splitlines()
     if lines and lines[0].strip() == "---":
@@ -75,7 +80,7 @@ def norm(text):
 
 def shingles(text, n=8):
     w = norm(text).split()
-    return set(tuple(w[i : i + n]) for i in range(len(w) - n + 1))
+    return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
 
 
 def sections(body):
@@ -96,22 +101,16 @@ def stats(v):
     return f"median {100 * v[len(v) // 2]:.1f}%  mean {100 * sum(v) / len(v):.1f}%  max {100 * v[-1]:.1f}%"
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("root")
-    ap.add_argument("--since", help="only plans with created_at >= this date")
-    ap.add_argument("--until", help="only plans with created_at <= this date")
-    args = ap.parse_args()
-
-    root = os.path.expanduser(args.root)
+def load_plans(root, since, until):
+    """Parse every seam plan under root, keeping those inside the date window."""
     paths = sorted(glob.glob(f"{root}/**/.seams/*/*-plan.md", recursive=True))
     data = []
     for p in paths:
         fm, body = parse(p)
         created = fm.get("created_at", "")
-        if args.since and created < args.since:
+        if since and created < since:
             continue
-        if args.until and created > args.until:
+        if until and created > until:
             continue
         nonblank = [l for l in body.splitlines() if l.strip()]
         infence, fence = False, 0
@@ -121,26 +120,22 @@ def main():
             elif infence:
                 fence += 1
         data.append(
-            dict(
-                path=p,
-                fm=fm,
-                body=body,
-                secs=sections(body),
-                issue=fm.get("issue", "?"),
-                tier=fm.get("tier", "?"),
-                nlines=len(nonblank),
-                fenced=fence,
-                sh=shingles(body),
-            )
+            {
+                "path": p,
+                "fm": fm,
+                "body": body,
+                "secs": sections(body),
+                "issue": fm.get("issue", "?"),
+                "tier": fm.get("tier", "?"),
+                "nlines": len(nonblank),
+                "fenced": fence,
+                "sh": shingles(body),
+            }
         )
+    return data
 
-    window = f"since={args.since or 'beginning'} until={args.until or 'now'}"
-    print(
-        f"Plans: {len(data)} ({window}); total nonblank body lines: {sum(d['nlines'] for d in data)}"
-    )
-    if not data:
-        return
 
+def report_tiers(data):
     print("\n=== Per-tier: length vs guideline, code-fence share, section shares ===")
     for tier in ["1", "2", "3"]:
         sub = [d for d in data if d["tier"] == tier]
@@ -160,6 +155,8 @@ def main():
         for name, n in agg.most_common(10):
             print(f"  {n:6d}  {100 * n / tot:5.1f}%  {name}")
 
+
+def report_empty_sections(data):
     print("\n=== 'None'-only sections (candidates already omissible) ===")
     none_ct, sec_ct = Counter(), Counter()
     for d in data:
@@ -176,6 +173,8 @@ def main():
     for name, n in none_ct.most_common(8):
         print(f"  {name}: {n}/{sec_ct[name]} ({100 * n / sec_ct[name]:.0f}%)")
 
+
+def report_overlap(data):
     print("\n=== Verbatim overlap (8-word shingle containment) ===")
     within, cross = [], []
     for i, a in enumerate(data):
@@ -201,23 +200,44 @@ def main():
         wt = d["path"].split("/.seams/")[0]
         f = os.path.join(wt, pd)
         if pd and os.path.exists(f) and d["sh"]:
-            msh = shingles(open(f, errors="replace").read())
+            msh = shingles(read_text(f))
             if msh:
                 mp.append(len(d["sh"] & msh) / len(d["sh"]))
     print(f"  restating master plan ({len(mp)} resolvable): {stats(mp)}")
 
+
+def report_repeated_lines(data):
     print(
         "\n=== Top repeated lines (>=5 plans; format ceremony vs real duplication) ==="
     )
     line_ct = Counter()
     for d in data:
-        for l in set(
-            norm(l) for l in d["body"].splitlines() if len(norm(l).split()) >= 4
-        ):
+        for l in {norm(l) for l in d["body"].splitlines() if len(norm(l).split()) >= 4}:
             line_ct[l] += 1
     for l, n in line_ct.most_common(10):
         if n >= 5:
             print(f"  {n:3d}x  {l[:100]}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root")
+    ap.add_argument("--since", help="only plans with created_at >= this date")
+    ap.add_argument("--until", help="only plans with created_at <= this date")
+    args = ap.parse_args()
+
+    data = load_plans(os.path.expanduser(args.root), args.since, args.until)
+    window = f"since={args.since or 'beginning'} until={args.until or 'now'}"
+    print(
+        f"Plans: {len(data)} ({window}); total nonblank body lines: {sum(d['nlines'] for d in data)}"
+    )
+    if not data:
+        return
+
+    report_tiers(data)
+    report_empty_sections(data)
+    report_overlap(data)
+    report_repeated_lines(data)
 
 
 if __name__ == "__main__":
