@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SEAMS board</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <div><span class="mark">S</span><h1>SEAMS</h1><span class="subtitle">live work board</span></div>
+    <div class="connection"><span id="connection-dot"></span><span id="connection-text">connecting</span></div>
+  </header>
+  <main>
+    <div id="summary" class="summary"></div>
+    <div id="board" aria-live="polite"><div class="empty">Loading projects…</div></div>
+  </main>
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" aria-label="Project details" aria-hidden="true">
+    <button id="drawer-close" class="close" aria-label="Close details">×</button>
+    <div id="drawer-content"></div>
+  </aside>
+  <script src="/app.js" defer></script>
+</body>
+</html>

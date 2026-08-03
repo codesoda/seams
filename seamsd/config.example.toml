@@ -1,0 +1,37 @@
+# seamsd configuration. Changes take effect after `seamsd stop && seamsd start`.
+
+[retention]
+active_secs = 1800
+idle_hours = 4
+cold_days = 2
+evict_days = 14
+events_max_mb = 20
+snapshot_debounce_ms = 2000
+
+[sound]
+# Sound playback is opt-in. Set enabled=true and configure one or more paths.
+enabled = false
+# default = "/absolute/path/to/change.wav"
+
+[sound.transitions]
+# Special events and accepted changes that remain in the same stage.
+# new-project = "/absolute/path/to/new-project.wav"
+# change = "/absolute/path/to/change.wav"
+# "status:active->done" = "/absolute/path/to/done.wav"
+
+# Destination-stage slots. These play whenever the project enters that stage.
+# scoping = "/absolute/path/to/scoping.wav"
+# planning = "/absolute/path/to/planning.wav"
+# plan-review = "/absolute/path/to/plan-review.wav"
+# implementing = "/absolute/path/to/implementing.wav"
+# verifying = "/absolute/path/to/verifying.wav"
+# e2e-verifying = "/absolute/path/to/e2e-verifying.wav"
+# reporting = "/absolute/path/to/reporting.wav"
+# report-reviewing = "/absolute/path/to/report-reviewing.wav"
+# merging = "/absolute/path/to/merging.wav"
+# ci-watching = "/absolute/path/to/ci-watching.wav"
+# done = "/absolute/path/to/done.wav"
+
+# Exact transitions override destination-stage slots. Add any from->to pair.
+# "planning->plan-review" = "/absolute/path/to/ready-for-review.wav"
+# "plan-review->implementing" = "/absolute/path/to/approved.wav"
