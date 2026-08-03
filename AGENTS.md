@@ -3,6 +3,25 @@
 Orientation for agents working in this repo (the SEAMS distribution itself —
 not a project that *uses* SEAMS).
 
+## Bake-offs live under `tools/bakeoff/`
+
+If you are designing, running, judging, analysing or recording a bake-off,
+**read `tools/bakeoff/AGENTS.md` and `tools/bakeoff/README.md` in full before
+your first write.** Pi loads context files at startup from the repo root and
+upwards only, so `tools/bakeoff/AGENTS.md` is *not* in your context unless you
+open it (or run an extension such as `pi-subdir-context`). Assume you have not
+seen it.
+
+Two rules from that file, restated here because both have been violated and
+both were expensive:
+
+- **Judge outputs must be model output.** Never write, patch, post-process or
+  "repair" a file in `results/judges/` with a script. A judge that will not
+  return valid structured output produces a *failed run*, not a file.
+- **Everything an experiment produces stays inside
+  `tools/bakeoff/bakeoffs/<experiment>/`** — helper scripts, prompt dumps and
+  intermediate JSON included. Never at the repo root, never in `tools/`.
+
 ## Editing agent prompts: `template/` is source, `build/` is generated
 
 **Never hand-edit `build/`.** It is compiled output. Edit the sources under
