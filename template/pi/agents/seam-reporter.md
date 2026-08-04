@@ -45,7 +45,11 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    separable work outside the slice, report the scope problem instead of papering
    over it. Per **Seam Report Format**, cite every slot's `seams verify` run-id;
    its `committed` record binds the evidence, and `seams record --show <plan>`
-   lists those records.
+   lists those records. Compare each record's `slot_row` snapshot with the plan's
+   current table: where the implementer re-cut unrecorded slots, the report
+   carries the **as-built** — what each slot actually landed, how that differs
+   from the planned row, and why. Divergence is a thing to state plainly, not a
+   fault to hide; an unexplained re-cut is what the reviewer will bounce.
 2. **Author the report section-by-section into a draft file** — never as one
    monolithic generation. `write` a skeleton (headings only) to
    `.seams/{issue}/.draft-NNNN-report.md`, then fill **one section per `edit`

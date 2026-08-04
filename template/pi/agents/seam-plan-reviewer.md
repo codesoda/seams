@@ -76,13 +76,17 @@ verified** section may contain only checks you performed first-hand.
   planner should have asked: how many commits does this outcome take? More than
   one with `commit_slots` absent is a finding.
 - **Commit-slot coherence** — when `commit_slots` is declared, confirm each slot
-  is independently verifiable, the order is sound, every Planned Commits
-  Verification cell is an exact self-contained command, and the sequence is
-  still one outcome a human can approve at a single gate rather than several
-  bolted together; direct a split only when it is not. Row count alone is never
-  the finding — name the incoherence. On amendment rounds, use
-  `seams record --show <plan>` to compare recorded rows with their immutable `slot_row`
-  snapshots: only unrecorded rows may change.
+  is independently verifiable in principle, the order is sound, every Planned
+  Commits Verification cell is a self-contained command the CLI can run verbatim,
+  and the sequence is still one outcome a human can approve at a single gate
+  rather than several bolted together; direct a split only when it is not. Row
+  count alone is never the finding — name the incoherence. Review the slicing as
+  the planner's expected shape, not as an executable contract: the implementer
+  may re-cut unrecorded slots in flight, so do not bounce a plan for cells that
+  could plausibly shift during implementation. On amendment rounds, recorded rows
+  may legitimately differ from their `slot_row` snapshots (`seams record --show
+  <plan>`) — the snapshot is the record of what was committed against, the
+  divergence is a note for the report to explain, and it is not a finding.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Human Summary accuracy** — it is the only surface the Tier 3 human gate

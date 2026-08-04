@@ -59,7 +59,7 @@ anything that diverged.
 
 ## Seam Boundary Check
 
-- **Approved slice**: the slice from the approved plan (single commit, or its declared Planned Commits).
+- **Approved slice**: the scope and boundary the human approved. On a `commit_slots` plan the Planned Commits table is the planner's expected shape, not part of that approval.
 - **Implemented slice**: whether the reviewed diff (staged; multi-slot: cumulative) stays inside it.
 - **Checklist remainder**: parts of the checklist IDs left for later seams.
 - **Overscope check**: `Pass`, or explain separable work that should be split

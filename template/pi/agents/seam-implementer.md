@@ -62,8 +62,15 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    with that evidence. Copy every exact record command from `seams state`. Leave
    the final slot **uncommitted** — stage it only if/when the coordinator
    explicitly asks (the Guardrails staging rule); never commit it yourself. If the
-   slicing proves wrong,
-   stop and amend unrecorded slots per **SEAMS Process** Mid-Implementation Divergence.
+   slicing proves wrong, you have discretion over the **unrecorded** slots: move
+   work between them and resequence what lands where, to match what the code
+   actually shows, without returning to review. That discretion is bounded — you
+   may not add scope, weaken any slot's reviewed check, or touch a recorded slot.
+   Changing the *number* of slots is not yours to make: slot ids are positional
+   and the CLI holds you until exactly `N-1` are recorded, so a merge or split
+   means editing `commit_slots`, which stales approval — stop and flag it per
+   **SEAMS Process** Mid-Implementation Divergence. Report every re-cut and its
+   reason in your handoff so the report can carry it as-built.
 4. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,
    tenant scoping, Sentry on new error paths. (Tier 1/2 skip this list.)

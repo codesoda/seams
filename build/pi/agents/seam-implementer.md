@@ -73,8 +73,15 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    with that evidence. Copy every exact record command from `seams state`. Leave
    the final slot **uncommitted** — stage it only if/when the coordinator
    explicitly asks (the Guardrails staging rule); never commit it yourself. If the
-   slicing proves wrong,
-   stop and amend unrecorded slots per **SEAMS Process** Mid-Implementation Divergence.
+   slicing proves wrong, you have discretion over the **unrecorded** slots: move
+   work between them and resequence what lands where, to match what the code
+   actually shows, without returning to review. That discretion is bounded — you
+   may not add scope, weaken any slot's reviewed check, or touch a recorded slot.
+   Changing the *number* of slots is not yours to make: slot ids are positional
+   and the CLI holds you until exactly `N-1` are recorded, so a merge or split
+   means editing `commit_slots`, which stales approval — stop and flag it per
+   **SEAMS Process** Mid-Implementation Divergence. Report every re-cut and its
+   reason in your handoff so the report can carry it as-built.
 4. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,
    tenant scoping, Sentry on new error paths. (Tier 1/2 skip this list.)
@@ -233,7 +240,7 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 ### Phase B: Implement and Review
 
-6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved slot list; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
+6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved plan; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
 7. **Run verification** -- smallest loop giving meaningful confidence. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
 8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
 9. **Stage** only files in this seam (multi-slot: the final slot's files).
@@ -300,7 +307,9 @@ If the implementer realises mid-implementation the approved plan is wrong -- dif
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
-Slot slicing is the exception, because the Planned Commits table is the planner's expected shape rather than part of what the human approved. One record still closes one slot -- no record closes two at once, and no merge-range form exists. But if implementation shows the slicing is wrong (too fine, too coarse, wrong order), the implementer may **re-cut the unrecorded slots in flight**, provided the seam's scope is unchanged and every commit still carries its own verification evidence; the seam report explains the divergence. Amending the plan text stales approval and routes back to review, as any plan edit does. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
+Slot slicing is a partial exception, because the Planned Commits table is the planner's expected shape rather than part of what the human approved. If implementation shows the slicing is wrong, the implementer may **re-cut the unrecorded slots in flight** -- move work between them, resequence what lands where -- without re-review, provided the seam's scope is unchanged, every commit still carries its own verification evidence, and no slot's reviewed check is weakened. The rows will then diverge from the ledger's `slot_row` snapshots; that divergence is an advisory note, and the seam report explains it.
+
+The **number** of slots is not free in the same way. Slot ids are positional (`c1..cN` in order) and the CLI holds implementation at `slot_commit` until exactly `N-1` intermediate slots are recorded, so merging or splitting slots means editing `commit_slots` -- a plan edit, which stales approval and routes back to review like any other. Re-cut what goes *in* the slots freely; changing *how many* costs a review round. One record still closes one slot -- no record closes two at once, and no merge-range form exists. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
 
 ## Deferred Cleanup
 

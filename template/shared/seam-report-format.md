@@ -1,6 +1,6 @@
 # Seam Report Format
 
-Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved slot list; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved plan; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
 
 On a multi-slot seam with a recorded intermediate slot the report covers the **cumulative diff** -- every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state). A `commit_slots: 1` seam records no intermediate slot, so its reviewed diff degrades to the ordinary staged diff -- identical to a legacy single-commit seam. One report for the whole seam; never a report per slot.
 
@@ -97,6 +97,8 @@ Omit the whole section when nothing was consulted beyond the plan's citations
 Every file staged for this seam, relative to repo root.
 
 Multi-slot seams: list the final slot's staged files; earlier slots are already committed -- the review scope is still the cumulative diff.
+
+Where the implementer re-cut unrecorded slots, state the **as-built**: what each slot actually landed against what its planned row said, its churn (`git show --stat <sha>`), and why the slicing changed. The ledger's `slot_row` snapshot is the record of what each commit was made against; a divergence between it and the plan's current table is expected and explained here, never repaired by editing history.
 
 ### Verification Completed
 

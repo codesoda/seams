@@ -56,7 +56,11 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    separable work outside the slice, report the scope problem instead of papering
    over it. Per **Seam Report Format**, cite every slot's `seams verify` run-id;
    its `committed` record binds the evidence, and `seams record --show <plan>`
-   lists those records.
+   lists those records. Compare each record's `slot_row` snapshot with the plan's
+   current table: where the implementer re-cut unrecorded slots, the report
+   carries the **as-built** — what each slot actually landed, how that differs
+   from the planned row, and why. Divergence is a thing to state plainly, not a
+   fault to hide; an unexplained re-cut is what the reviewer will bounce.
 2. **Author the report section-by-section into a draft file** — never as one
    monolithic generation. `write` a skeleton (headings only) to
    `.seams/{issue}/.draft-NNNN-report.md`, then fill **one section per `edit`
@@ -158,7 +162,7 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 # Seam Report Format
 
-Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved slot list; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
+Written **after implementation**, reviewed by the seam report reviewer before the final commit and any publication (on a `commit_slots` seam, intermediate slot commits are local-only pre-publication work products sanctioned by the approved plan; review still precedes the final commit, the push, and the PR). Documents what actually changed, what was verified, how to review it.
 
 On a multi-slot seam with a recorded intermediate slot the report covers the **cumulative diff** -- every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state). A `commit_slots: 1` seam records no intermediate slot, so its reviewed diff degrades to the ordinary staged diff -- identical to a legacy single-commit seam. One report for the whole seam; never a report per slot.
 
@@ -255,6 +259,8 @@ Omit the whole section when nothing was consulted beyond the plan's citations
 Every file staged for this seam, relative to repo root.
 
 Multi-slot seams: list the final slot's staged files; earlier slots are already committed -- the review scope is still the cumulative diff.
+
+Where the implementer re-cut unrecorded slots, state the **as-built**: what each slot actually landed against what its planned row said, its churn (`git show --stat <sha>`), and why the slicing changed. The ledger's `slot_row` snapshot is the record of what each commit was made against; a divergence between it and the plan's current table is expected and explained here, never repaired by editing history.
 
 ### Verification Completed
 
@@ -377,7 +383,7 @@ anything that diverged.
 
 ## Seam Boundary Check
 
-- **Approved slice**: the slice from the approved plan (single commit, or its declared Planned Commits).
+- **Approved slice**: the scope and boundary the human approved. On a `commit_slots` plan the Planned Commits table is the planner's expected shape, not part of that approval.
 - **Implemented slice**: whether the reviewed diff (staged; multi-slot: cumulative) stays inside it.
 - **Checklist remainder**: parts of the checklist IDs left for later seams.
 - **Overscope check**: `Pass`, or explain separable work that should be split

@@ -75,7 +75,11 @@ ones, never re-litigating settled rounds.
   slot SHA against branch HEAD with `git merge-base --is-ancestor <sha> HEAD`;
   ancestry is between commits only. Verify the staged final slot separately
   against the report's final-slot file list and the cumulative diff, then audit
-  slot evidence with `seams record --show <plan>` per **Review Process**.
+  slot evidence with `seams record --show <plan>` per **Review Process**. Where a
+  recorded `slot_row` snapshot differs from the plan's current table the
+  implementer re-cut that slicing: check the report explains it and that scope
+  and verification held, but the divergence itself is **not** a defect. A missing
+  or hand-waved explanation is the finding — the re-cut is not.
 - **Verification** — real and proportionate; every non-trivial new branch has a
   test; Bugatti cited with run IDs + evidence paths when required.
 - **Deferred cleanup** — every temporary bridge has a `// TODO @agent: CH-XXX`
