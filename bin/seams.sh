@@ -1669,12 +1669,18 @@ slot_row_print() {
     '{ printf "%sscope:        %s\n%sfiles:        %s\n%sverification: %s\n", ind, $2, ind, $3, ind, $4 }'
 }
 
-slot_snapshot_findings() {
-  local root="$1" rel="$2" plan_file="$3" slots_n="$4" table="" slot sha current snapshot count=0
+# ADVISORY. The Planned Commits table is the planner's intent; the ledger
+# slot_row snapshot is the record of what actually happened, and it is
+# self-contained -- it already carries the row the commit was made against.
+# Requiring the two to keep agreeing would freeze intent against the moment of
+# most information (an implementer in the code, re-cutting unrecorded slots),
+# which is exactly what the plan approval no longer covers. Divergence is
+# reported and explained in the seam report, never repaired.
+slot_drift_findings() {
+  local root="$1" rel="$2" plan_file="$3" table="" slot sha current snapshot
   if table="$(plan_slot_table "$plan_file")"; then :; else table=""; fi
   while IFS=$'\t' read -r slot sha; do
     [[ -n "$slot" ]] || continue
-    count=$((count + 1))
     if current="$(slot_row_from "$table" "$slot" 2>/dev/null)"; then
       snapshot="$(slot_row_snapshot "$root" "$rel" "$slot")"
       if [[ "$current" != "$snapshot" ]]; then
@@ -1684,17 +1690,30 @@ slot_snapshot_findings() {
       printf 'recorded slot %s has no row in the current Planned Commits table\n' "$slot"
     fi
   done < <(slot_committed_rows "$root" "$rel")
+  return 0
+}
+
+# BLOCKING. Declaring fewer slots than are already committed would orphan a
+# recorded commit. That is ledger integrity, not intent, so it stays fatal.
+slot_floor_findings() {
+  local root="$1" rel="$2" slots_n="$3" slot sha count=0
+  while IFS=$'\t' read -r slot sha; do
+    [[ -n "$slot" ]] || continue
+    count=$((count + 1))
+  done < <(slot_committed_rows "$root" "$rel")
   if (( slots_n < count + 1 )); then
     printf 'commit_slots: %s is below the floor (%s slots recorded; commit_slots must be >= %s)\n' "$slots_n" "$count" "$((count + 1))"
   fi
   return 0
 }
 
+# Only structural invalidity (lint) and the recorded-slot floor may block. Row
+# drift is advisory and routes to slot_drift_findings.
 slot_block_findings() {
-  local root="$1" rel="$2" plan_file="$3" slots_n="$4" lint="" snapshots=""
+  local root="$1" rel="$2" plan_file="$3" slots_n="$4" lint="" floor=""
   if lint="$(slot_lint_findings "$plan_file")"; then :; fi
-  snapshots="$(slot_snapshot_findings "$root" "$rel" "$plan_file" "$slots_n")"
-  { [[ -n "$lint" ]] && printf '%s\n' "$lint"; [[ -n "$snapshots" ]] && printf '%s\n' "$snapshots"; } | sed '/^$/d'
+  floor="$(slot_floor_findings "$root" "$rel" "$slots_n")"
+  { [[ -n "$lint" ]] && printf '%s\n' "$lint"; [[ -n "$floor" ]] && printf '%s\n' "$floor"; } | sed '/^$/d'
   return 0
 }
 
@@ -1954,7 +1973,7 @@ artifact_stage() {
   ART_REQ_HUMAN=0
   if [[ "$ART_KIND" == "master_plan" ]]; then ART_REQ_HUMAN=1
   elif [[ "$ART_TIER" == "3" || "$FM_requires_human_approval" == "true" ]]; then ART_REQ_HUMAN=1; fi
-  RELATED_PLAN_REL=""; RELATED_REPORT_REL=""; SLOT_NEXT=""; SLOT_DONE=""; SLOT_TOTAL=""; SLOT_BLOCK_FINDINGS=""
+  RELATED_PLAN_REL=""; RELATED_REPORT_REL=""; SLOT_NEXT=""; SLOT_DONE=""; SLOT_TOTAL=""; SLOT_BLOCK_FINDINGS=""; SLOT_DRIFT_FINDINGS=""
   if [[ "$ART_KIND" == "seam_plan" && -n "$seam_id" && -n "$dir" ]]; then
     rfile="$(seam_report_file "$dir" "$seam_id")"
     if [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}"; then RELATED_REPORT_REL="${rfile#"$root"/}"; fi
@@ -1983,6 +2002,10 @@ artifact_stage() {
       elif [[ "$LC_HANDOFF" != "complete" ]]; then STAGE=handoff
       else STAGE=master_plan_approved; fi ;;
     seam_plan)
+      # Advisory, so it is computed for every stage and never gates one.
+      if [[ -n "$(slot_committed_rows "$root" "$rel")" ]]; then
+        SLOT_DRIFT_FINDINGS="$(slot_drift_findings "$root" "$rel" "$file")"
+      fi
       if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
       elif [[ -n "$(slot_committed_rows "$root" "$rel")" ]] && \
            SLOT_BLOCK_FINDINGS="$(slot_block_findings "$root" "$rel" "$file" "$slots_n")" && \
@@ -3166,6 +3189,9 @@ cmd_evidence() {
 matter_check_file() {
   local f="$1" bad=0 artifact tier kind required id title issue cl
   _mc() { printf '  FAIL %s\n' "$1"; bad=$((bad + 1)); }
+  # Advisory channel: reported, never fatal, so a file carrying only notes
+  # still lints clean and still prints '  ok'.
+  _mcn() { printf '  note %s\n' "$1"; }
   if ! front_matter_is_closed "$f"; then
     _mc "front matter must open with '---' on line 1 and close with a matching '---' line"
     return 1
@@ -3230,17 +3256,21 @@ matter_check_file() {
     done <<<"$slot_findings"
   fi
   if [[ "$artifact" == "seam_plan" ]]; then
-    local root canonical_root canonical_file rel slots_n snapshot_findings
+    local root canonical_root canonical_file rel slots_n floor_findings drift_findings
     root="$(project_root)"; canonical_root="$(cd "$root" && pwd -P)"
     canonical_file="$(canonical_regular_file "$f" 2>/dev/null || true)"
     if [[ -n "$canonical_file" && "$canonical_file" == "$canonical_root"/* && -f "$(records_ledger "$root")" ]]; then
       rel="${canonical_file#"$canonical_root"/}"
       if [[ -n "$(slot_committed_rows "$root" "$rel")" ]]; then
         slots_n="$(slots_declared_n "$(fm_get "$f" '.commit_slots')")"
-        snapshot_findings="$(slot_snapshot_findings "$root" "$rel" "$f" "$slots_n")"
+        floor_findings="$(slot_floor_findings "$root" "$rel" "$slots_n")"
         while IFS= read -r finding; do
           [[ -n "$finding" ]] && _mc "$finding"
-        done <<<"$snapshot_findings"
+        done <<<"$floor_findings"
+        drift_findings="$(slot_drift_findings "$root" "$rel" "$f")"
+        while IFS= read -r finding; do
+          [[ -n "$finding" ]] && _mcn "$finding"
+        done <<<"$drift_findings"
       fi
     fi
   fi
@@ -4077,6 +4107,11 @@ EOF
     printf '\n## Slot Contract Blocked\n'
     printf '%s\n' "$SLOT_BLOCK_FINDINGS" | sed 's/^/  /'
     printf '  restore the plan bytes exactly (byte-exact restoration restores the approved digest and resumes the loop), or record superseded; the sanctioned repair lane ships with FR-15\n'
+  fi
+  if [[ -n "$focus_rel" && -n "$SLOT_DRIFT_FINDINGS" ]]; then
+    printf '\n## Slot Notes (advisory; the loop is not blocked)\n'
+    printf '%s\n' "$SLOT_DRIFT_FINDINGS" | sed 's/^/  /'
+    printf '  the ledger snapshot is the record of what was committed. The table is the plan'"'"'s intent, and re-cutting unrecorded slots in flight is legitimate -- explain the divergence in the seam report.\n'
   fi
   if [[ -n "$focus_rel" && -n "$focus_kind" ]]; then
     printf '\n## Legal Records (the only mutations allowed right now)\n'

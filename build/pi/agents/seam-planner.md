@@ -124,8 +124,9 @@ tier/gate expectation):
    `seams verify --slot` can run verbatim. Let the outcome set the row count —
    there is no target to hit. When the sequence grows past what one plan can
    pin and one review can hold, that is the signal to carve a smaller seam, not
-   to keep adding rows. On amendments, reword only unrecorded slots because
-   recorded slot rows are immutable.
+   to keep adding rows. The table is your expected shape, not a contract: the
+   implementer may re-cut unrecorded slots once it is in the code, and each
+   recorded slot keeps its own ledger snapshot of what was actually committed.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a
@@ -346,7 +347,7 @@ If the implementer realises mid-implementation the approved plan is wrong -- dif
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
-Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+Slot slicing is the exception, because the Planned Commits table is the planner's expected shape rather than part of what the human approved. One record still closes one slot -- no record closes two at once, and no merge-range form exists. But if implementation shows the slicing is wrong (too fine, too coarse, wrong order), the implementer may **re-cut the unrecorded slots in flight**, provided the seam's scope is unchanged and every commit still carries its own verification evidence; the seam report explains the divergence. Amending the plan text stales approval and routes back to review, as any plan edit does. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
 
 ## Deferred Cleanup
 
@@ -488,7 +489,7 @@ Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical
 cell form.
 
-Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded its row is **immutable**: the record persists a canonical `slot_row` snapshot and the CLI rejects further plan-side records while the current row disagrees with it -- restore the row verbatim or supersede the seam. A mid-loop amendment may reword only **unrecorded** slots, and `commit_slots` may not drop below recorded intermediate slots + 1; the edit stales approval and routes back to review, while recorded slot records survive re-approval.
+Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded, the ledger holds a canonical `slot_row` snapshot of the row it was committed against. **That snapshot is the record and never changes; the table itself stays editable.** A later divergence between row and snapshot is reported as a note, not a block -- re-cutting unrecorded slots in flight is legitimate, and the seam report explains it. `commit_slots` may not drop below recorded intermediate slots + 1, because that would orphan a recorded commit. Any edit stales approval and routes back to review, while recorded slot records survive re-approval.
 
 ### Proposed Plan Changes
 
@@ -675,7 +676,7 @@ plan assumptions. Not a reading list of files or instruction docs consulted.
   which surface makes the seam Tier 1, 2, or 3.
 - **Gate impact**: name the plan and report gates that tier requires. Tier 3:
   reviewer approval plus a `/discuss` human plan approval before implementation
-  (on a multi-slot plan that approval covers the declared slot list), and
+  (that approval covers the seam's scope and tier, not the slot particulars), and
   report-reviewer approval plus a `/discuss` human approval before the
   final commit and any publication (see **Review Process**).
 - **Risk alignment**: how the risk matrix below supports the tier. If high only

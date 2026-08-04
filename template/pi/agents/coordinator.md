@@ -478,8 +478,8 @@ question (or `seams setup` from scripts/CI), then stop.
 implement + before final commit/publication.**
 
 Tier 1/2 proceed on reviewer approval (human review is async). **Tier 3** needs
-explicit human approval — before implementation (plan — on a multi-slot plan the
-approval covers the declared slot list) and
+explicit human approval — before implementation (plan — that approval covers the
+seam's scope and tier, never the slot particulars) and
 before the final commit and any publication (report) — via `/discuss`. You open and drive the session; the user
 should not run it manually.
 

@@ -749,23 +749,30 @@ scenario_stale_snapshot_floor_and_legacy_shape() {
   assert_contains "$out" 'slot_row_hash does not match' "stale row hash"
   fresh_run="$(capture_slot "$repo" 0001 c1)" || fail "fresh capture"
   run "$repo" record "$rel" --outcome committed --slot c1 --source "commit:$c1" --evidence "$fresh_run" >/dev/null || fail "fresh completion"
+  # Row drift on a RECORDED slot is advisory (#40): the table is the plan's
+  # intent, the ledger snapshot is the record. Editing it stales the approved
+  # digest and reopens review -- ordinary digest binding -- but must never brick
+  # the seam into a supersede-only corner.
   original="$TMP_ROOT/recorded-plan"; cp "$file" "$original"
   sed -i.bak 's/| c1 | changed scope /| c1 | edited recorded /' "$file"; rm -f "$file.bak"
-  state="$(run "$repo" state)"; assert_contains "$state" 'stage:        slot_blocked' "snapshot blocked stage"
-  assert_contains "$state" "recorded slot c1's current table row does not match" "snapshot state finding"
-  assert_contains "$state" 'byte-exact restoration' "blocked remedy"
-  assert_eq "$(grep -c '^  seams record' <<<"$state")" 1 "blocked state one command"
-  assert_contains "$state" '--outcome superseded' "blocked supersede only"
-  if out="$(run "$repo" record "$rel" --outcome approved --source agent-session:nope)"; then fail "approval while blocked" "$out"; fi
-  assert_contains "$out" "recorded slot c1's current table row does not match" "blocked record finding"
-  assert_contains "$out" '--outcome superseded' "blocked record legal list"
-  if out="$(run "$repo" record "$rel" --outcome committing --slot c2 --source agent-session:nope)"; then fail "slot intent while blocked" "$out"; fi
-  assert_contains "$out" '--outcome superseded' "blocked slot intent legal list"
-  if out="$(run "$repo" record "$rel" --outcome committed --slot c1 --source "commit:$c1")"; then fail "same-SHA completion while blocked" "$out"; fi
-  assert_contains "$out" "recorded slot c1's current table row does not match" "blocked no-op is fail closed"
-  if out="$(run "$repo" matter --check "$rel")"; then fail "matter should report snapshot mismatch" "$out"; fi
-  assert_contains "$out" "recorded slot c1's current table row does not match" "matter snapshot finding"
-  cp "$original" "$file"; out="$(run "$repo" state)"; assert_contains "$out" 'stage:        slot_commit' "byte restoration resumes"
+  state="$(run "$repo" state)"
+  if grep -q 'stage:        slot_blocked' <<<"$state"; then fail "row drift must not block" "$state"; fi
+  assert_contains "$state" '## Slot Notes' "drift advisory section"
+  assert_contains "$state" "recorded slot c1's current table row does not match" "drift state finding"
+  assert_contains "$state" 'explain the divergence in the seam report' "drift advisory remedy"
+  if grep -Fq 'byte-exact restoration' <<<"$state"; then fail "drift must not demand byte restoration" "$state"; fi
+  # The crux of the contract change: re-approval is legal where only supersede was.
+  out="$(run "$repo" matter --check "$rel")" || fail "matter should pass with only a drift note" "$out"
+  assert_contains "$out" "  note recorded slot c1's current table row does not match" "matter drift note channel"
+  assert_contains "$out" '  ok' "drift note still lints clean"
+  out="$(run "$repo" record "$rel" --outcome approved --source agent-session:slot-review-3)" || fail "re-approval after recorded-row drift" "$out"
+  out="$(run "$repo" record "$rel" --outcome started --source agent-session:slot-implementer-3)" || fail "restart after recorded-row drift" "$out"
+  assert_contains "$out" 'stage: slot_commit' "drifted seam resumes its slot loop"
+  slot_commit_cycle "$repo" "$rel" 0001 c2 >/dev/null
+  # Byte restoration still clears the divergence -- it is now one route, not the only one.
+  cp "$original" "$file"; out="$(run "$repo" state)"
+  if grep -Fq "recorded slot c1's current table row does not match" <<<"$out"; then fail "restored bytes should clear the drift note" "$out"; fi
+  if grep -q '## Slot Notes' <<<"$out"; then fail "restored bytes should leave no slot notes" "$out"; fi
 
   # Removing a recorded row is statically invalid yet must route through slot_blocked.
   broken="$TMP_ROOT/row-deleted"; cp "$file" "$broken"; sed '/^| c1 /d' "$broken" >"$file"
@@ -785,11 +792,16 @@ scenario_stale_snapshot_floor_and_legacy_shape() {
   repo="$(make_repo slot-legacy-shape)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 3)"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel"; slot_commit_cycle "$repo" "$rel" 0001 c1 >/dev/null
   sed -i.bak '/^commit_slots:/d; /^## Planned Commits/,$d' "$file"; rm -f "$file.bak"
   if out="$(run "$repo" record "$rel" --outcome approved --source agent-session:nope)"; then fail "legacy shape with recorded slot" "$out"; fi
-  assert_contains "$out" 'recorded slot c1 has no row' "legacy shape missing row"
+  # The floor is what blocks here. The missing row is advisory and must NOT
+  # appear in the blocking list -- that separation is the whole point of #40.
   assert_contains "$out" 'commit_slots: 0 is below the floor' "legacy shape floor"
-  assert_contains "$(run "$repo" state)" 'stage:        slot_blocked' "legacy shape state controlled"
+  if grep -Fq 'recorded slot c1 has no row' <<<"$out"; then fail "missing row must not block" "$out"; fi
+  state="$(run "$repo" state)"
+  assert_contains "$state" 'stage:        slot_blocked' "legacy shape state controlled"
+  assert_contains "$state" 'recorded slot c1 has no row' "legacy shape missing row is advisory"
   if matter="$(run "$repo" matter --check "$rel")"; then fail "legacy shape matter should fail" "$matter"; fi
-  assert_contains "$matter" 'recorded slot c1 has no row' "legacy shape matter finding"
+  assert_contains "$matter" '  FAIL commit_slots: 0 is below the floor' "legacy shape matter floor is fatal"
+  assert_contains "$matter" '  note recorded slot c1 has no row' "legacy shape matter missing row is a note"
 
   # Floor survives a statically valid shrink.
   repo="$(make_repo slot-floor)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 4)"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel"

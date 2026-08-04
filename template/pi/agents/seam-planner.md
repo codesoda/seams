@@ -94,8 +94,9 @@ tier/gate expectation):
    `seams verify --slot` can run verbatim. Let the outcome set the row count —
    there is no target to hit. When the sequence grows past what one plan can
    pin and one review can hold, that is the signal to carve a smaller seam, not
-   to keep adding rows. On amendments, reword only unrecorded slots because
-   recorded slot rows are immutable.
+   to keep adding rows. The table is your expected shape, not a contract: the
+   implementer may re-cut unrecorded slots once it is in the code, and each
+   recorded slot keeps its own ledger snapshot of what was actually committed.
 5. **Classify the tier** for this slice per **Approval Tiers** (if unsure,
    Tier 3). Keep Tier 3 slices tiny.
    **Directional check before detail**: if the master plan leaves a

@@ -71,7 +71,7 @@ These apply to all reviews regardless of tier:
 - **Tier classification** -- is the tier correct for what this seam does?
 - **Deferred cleanup** -- are all `// TODO @agent: CH-XXX` markers present and valid?
 - **No fabrication** -- are verification results real, not guessed?
-- **Slot-evidence audit** (multi-slot seams) -- via `seams record --show` on the seam plan: every intermediate slot carries its two-phase `committing`/`committed` records, each `committed` binds `commit:<sha>` and a resolvable `seams verify` run-id as evidence, and each recorded `slot_row` snapshot still matches the plan's Planned Commits row.
+- **Slot-evidence audit** (multi-slot seams) -- via `seams record --show` on the seam plan: every intermediate slot carries its two-phase `committing`/`committed` records, and each `committed` binds `commit:<sha>` and a resolvable `seams verify` run-id as evidence. Each record's `slot_row` snapshot is the authority for what that commit was made against; where it diverges from the plan's current table the seam report explains the re-cut, and the divergence itself is not a finding.
 - **Bugatti coverage** -- did the seam consider bugatti? Were runs cited with run IDs and evidence paths?
 - **Ownership boundaries** -- responsibilities sit in the right layer (provider-specific derivations in backend/API read models not frontend; tenant scoping in repository/bootstrap primitives not ad hoc route SQL; identity semantics behind backend contracts not UI inference). Apply the repair-or-defer rule in the **Boundary Drift Rules**.
 

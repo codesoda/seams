@@ -121,7 +121,7 @@ Use a four-column header and separator row. Escape a literal pipe in a cell as
 `\|`. Surrounding backticks are optional and are stripped from the canonical
 cell form.
 
-Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded its row is **immutable**: the record persists a canonical `slot_row` snapshot and the CLI rejects further plan-side records while the current row disagrees with it -- restore the row verbatim or supersede the seam. A mid-loop amendment may reword only **unrecorded** slots, and `commit_slots` may not drop below recorded intermediate slots + 1; the edit stales approval and routes back to review, while recorded slot records survive re-approval.
+Each row's Verification cell is the exact command `seams verify --seam <id> --slot c<k>` executes verbatim -- a self-contained shell command, not prose. Once a slot is recorded, the ledger holds a canonical `slot_row` snapshot of the row it was committed against. **That snapshot is the record and never changes; the table itself stays editable.** A later divergence between row and snapshot is reported as a note, not a block -- re-cutting unrecorded slots in flight is legitimate, and the seam report explains it. `commit_slots` may not drop below recorded intermediate slots + 1, because that would orphan a recorded commit. Any edit stales approval and routes back to review, while recorded slot records survive re-approval.
 
 ### Proposed Plan Changes
 

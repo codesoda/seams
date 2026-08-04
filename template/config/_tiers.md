@@ -35,7 +35,7 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Examples**: Auth flow behavior changes, schema migrations, resolution logic changes, anything that changes what the database looks like after a user action, billing or payment logic, permission changes.
 
-**Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins. On a multi-slot plan that approval covers the declared slot list (the Planned Commits table).
+**Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins. That approval covers the seam's scope, boundary and tier -- not the particulars of the Planned Commits table, which is the planner's expected shape and may be re-cut in flight.
 
 **Report gate**: Reviewer approves the report, then the coordinator asks the human for explicit approval before the final commit and any publication (push or PR). Intermediate slot commits are local-only work products sanctioned by the approved slot list; nothing is pushed or published before this gate.
 

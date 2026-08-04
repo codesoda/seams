@@ -97,7 +97,7 @@ If the implementer realises mid-implementation the approved plan is wrong -- dif
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
-Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+Slot slicing is the exception, because the Planned Commits table is the planner's expected shape rather than part of what the human approved. One record still closes one slot -- no record closes two at once, and no merge-range form exists. But if implementation shows the slicing is wrong (too fine, too coarse, wrong order), the implementer may **re-cut the unrecorded slots in flight**, provided the seam's scope is unchanged and every commit still carries its own verification evidence; the seam report explains the divergence. Amending the plan text stales approval and routes back to review, as any plan edit does. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
 
 ## Deferred Cleanup
 

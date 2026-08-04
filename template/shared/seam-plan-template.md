@@ -70,7 +70,7 @@ plan assumptions. Not a reading list of files or instruction docs consulted.
   which surface makes the seam Tier 1, 2, or 3.
 - **Gate impact**: name the plan and report gates that tier requires. Tier 3:
   reviewer approval plus a `/discuss` human plan approval before implementation
-  (on a multi-slot plan that approval covers the declared slot list), and
+  (that approval covers the seam's scope and tier, not the slot particulars), and
   report-reviewer approval plus a `/discuss` human approval before the
   final commit and any publication (see **Review Process**).
 - **Risk alignment**: how the risk matrix below supports the tier. If high only
