@@ -26,7 +26,15 @@ set examples
   review.py set 12 --score anchoring=3 --score slop=4
   review.py set 12 --finding finding-19 --false-positive false
 """
-import argparse, json, os, re, shutil, subprocess, sys, datetime
+
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESULTS = os.path.abspath(os.path.join(HERE, ".."))
@@ -34,16 +42,32 @@ REPO = os.path.abspath(os.path.join(HERE, "../../../../../.."))
 DRAFT = os.path.join(RESULTS, "ai-first-pass/merged-draft.json")
 WIP = os.path.join(HERE, "human-reference-WIP.json")
 BLIND = os.path.join(RESULTS, "corpus/blind")
-KEY = os.path.join(REPO, "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md")
+KEY = os.path.join(
+    REPO, "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md"
+)
 REF_OUT = os.path.join(RESULTS, "reference-set/human-reference.json")
 VALIDATOR = os.path.join(RESULTS, "ai-first-pass/validate_reference.py")
 
 EXPECTED = {"P1": 17, "P2": 28, "P3": 29, "R1": 30}
-FIXTURE_OF = lambda n: "P1" if n <= 10 else "P2" if n <= 20 else "P3" if n <= 30 else "R1"
-KEY_SECTION = {"P1": "Fixture P1", "P2": "Fixture P2", "P3": "Fixture P3", "R1": "Fixture R1"}
+FIXTURE_OF = lambda n: (
+    "P1" if n <= 10 else "P2" if n <= 20 else "P3" if n <= 30 else "R1"
+)
+KEY_SECTION = {
+    "P1": "Fixture P1",
+    "P2": "Fixture P2",
+    "P3": "Fixture P3",
+    "R1": "Fixture R1",
+}
 
-C = {"h": "\033[1;36m", "g": "\033[32m", "r": "\033[31m", "y": "\033[33m",
-     "d": "\033[2m", "b": "\033[1m", "x": "\033[0m"}
+C = {
+    "h": "\033[1;36m",
+    "g": "\033[32m",
+    "r": "\033[31m",
+    "y": "\033[33m",
+    "d": "\033[2m",
+    "b": "\033[1m",
+    "x": "\033[0m",
+}
 if not sys.stdout.isatty():
     C = {k: "" for k in C}
 
@@ -76,28 +100,47 @@ def key_defects(fixture):
     """Parse the answer-key table rows for one fixture."""
     txt = open(KEY).read()
     start = txt.index("## " + KEY_SECTION[fixture])
-    nxt = [m.start() for m in re.finditer(r"^## ", txt[start + 3:], re.M)]
+    nxt = [m.start() for m in re.finditer(r"^## ", txt[start + 3 :], re.MULTILINE)]
     end = start + 3 + nxt[0] if nxt else len(txt)
     rows = []
     for line in txt[start:end].splitlines():
-        m = re.match(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*(.+?)\s*\|$", line)
+        m = re.match(
+            r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*(.+?)\s*\|$", line
+        )
         if m:
-            rows.append({"id": m.group(1), "severity": m.group(2).strip(),
-                         "location": m.group(3).strip(), "defect": m.group(4).strip()})
+            rows.append(
+                {
+                    "id": m.group(1),
+                    "severity": m.group(2).strip(),
+                    "location": m.group(3).strip(),
+                    "defect": m.group(4).strip(),
+                }
+            )
     return rows
 
 
 def cmd_init(a):
     if os.path.exists(WIP) and not a.force:
-        sys.exit(f"WIP already exists: {WIP}\nUse --force to overwrite (loses your edits).")
+        sys.exit(
+            f"WIP already exists: {WIP}\nUse --force to overwrite (loses your edits)."
+        )
     if a.blank:
         doc = load(DRAFT)
         doc["referenceVersion"] = "p0-human-reference-v1-WIP"
         for c in doc["candidates"]:
             n = EXPECTED[c["fixture"]]
-            c["defectHits"] = [{"defectId": str(i), "hit": None, "severityObserved": None,
-                                "severityCorrect": None, "evidence": "", "confidence": "",
-                                "notes": ""} for i in range(1, n + 1)]
+            c["defectHits"] = [
+                {
+                    "defectId": str(i),
+                    "hit": None,
+                    "severityObserved": None,
+                    "severityCorrect": None,
+                    "evidence": "",
+                    "confidence": "",
+                    "notes": "",
+                }
+                for i in range(1, n + 1)
+            ]
             c["findings"] = []
             c["scores"] = {"anchoring": None, "slop": None, "format_quality": None}
             c["uncertainties"] = []
@@ -110,8 +153,12 @@ def cmd_init(a):
         for c in doc["candidates"]:
             c["humanReviewed"] = False
         src = "seeded from AI draft"
-    doc["adjudicator"] = {"type": "human", "nameOrHandle": "", "completedAt": None,
-                          "independentOfJudgeOutputs": True}
+    doc["adjudicator"] = {
+        "type": "human",
+        "nameOrHandle": "",
+        "completedAt": None,
+        "independentOfJudgeOutputs": True,
+    }
     save(doc, WIP)
     print(f"{C['g']}Created{C['x']} {WIP}\n  mode: {src}\n  next: review.py show 1")
 
@@ -120,7 +167,9 @@ def cmd_show(a):
     n = a.n
     fx = FIXTURE_OF(n)
     art = os.path.join(BLIND, f"candidate-{n}.md")
-    print(f"{C['h']}{'='*78}\n CANDIDATE-{n}   fixture {fx}   ({EXPECTED[fx]} seeded defects)\n{'='*78}{C['x']}")
+    print(
+        f"{C['h']}{'=' * 78}\n CANDIDATE-{n}   fixture {fx}   ({EXPECTED[fx]} seeded defects)\n{'=' * 78}{C['x']}"
+    )
     print(f"\n{C['b']}--- ARTIFACT ---{C['x']}\n")
     print(open(art).read().rstrip())
     print(f"\n{C['b']}--- ANSWER KEY: {fx} ---{C['x']}\n")
@@ -136,11 +185,17 @@ def cmd_show(a):
         print(f"\n{C['b']}--- DRAFT LABELS (candidate-{n}) ---{C['x']}\n")
         hits = [h for h in c["defectHits"] if h.get("hit")]
         miss = [h for h in c["defectHits"] if h.get("hit") is False]
-        print(f"recall {len(hits)}/{EXPECTED[fx]}   scores {c['scores']}   "
-              f"reviewed={c.get('humanReviewed')}")
+        print(
+            f"recall {len(hits)}/{EXPECTED[fx]}   scores {c['scores']}   "
+            f"reviewed={c.get('humanReviewed')}"
+        )
         print(f"\n{C['g']}HITS{C['x']}")
         for h in hits:
-            flag = f" {C['r']}[sev wrong: {h['severityObserved']}]{C['x']}" if h.get("severityCorrect") is False else ""
+            flag = (
+                f" {C['r']}[sev wrong: {h['severityObserved']}]{C['x']}"
+                if h.get("severityCorrect") is False
+                else ""
+            )
             lc = f" {C['y']}[LOW CONF]{C['x']}" if h.get("confidence") == "low" else ""
             print(f"  #{h['defectId']:>2} {h.get('severityObserved')}{flag}{lc}")
             print(f"      {C['d']}ev: {str(h.get('evidence'))[:160]}{C['x']}")
@@ -151,15 +206,21 @@ def cmd_show(a):
         if fps:
             print(f"\n{C['r']}FALSE POSITIVES{C['x']}")
             for f in fps:
-                print(f"  {f['id']} [{f.get('severityObserved')}] {str(f.get('textOrLocation'))[:120]}")
+                print(
+                    f"  {f['id']} [{f.get('severityObserved')}] {str(f.get('textOrLocation'))[:120]}"
+                )
         if c["uncertainties"]:
             print(f"\n{C['y']}UNCERTAINTIES (drafter knew it was guessing){C['x']}")
             for u in c["uncertainties"]:
-                print(f"  [{u.get('kind')}] defect {u.get('defectId')} -> {u.get('decision')}")
+                print(
+                    f"  [{u.get('kind')}] defect {u.get('defectId')} -> {u.get('decision')}"
+                )
                 print(f"      {C['d']}{str(u.get('reason'))[:220]}{C['x']}")
-        print(f"\n{C['d']}notes: {c.get('notes','')}{C['x']}")
-    print(f"\n{C['h']}{'='*78}{C['x']}")
-    print(f"edit:  review.py set {n} --defect ID --hit true|false [--severity S] [--evidence '...']")
+        print(f"\n{C['d']}notes: {c.get('notes', '')}{C['x']}")
+    print(f"\n{C['h']}{'=' * 78}{C['x']}")
+    print(
+        f"edit:  review.py set {n} --defect ID --hit true|false [--severity S] [--evidence '...']"
+    )
     print(f"done:  review.py mark {n}")
 
 
@@ -247,11 +308,15 @@ def cmd_mark(a):
     save(doc, WIP)
     done = sum(1 for x in doc["candidates"] if x.get("humanReviewed"))
     print(f"{C['g']}marked candidate-{a.n} reviewed{C['x']}  ({done}/40)")
-    nxt = next((x["candidate"] for x in doc["candidates"] if not x.get("humanReviewed")), None)
+    nxt = next(
+        (x["candidate"] for x in doc["candidates"] if not x.get("humanReviewed")), None
+    )
     if nxt:
         print(f"next: review.py show {nxt.split('-')[1]}")
     else:
-        print("all 40 reviewed -> review.py signoff --name \"you\"  then  review.py build")
+        print(
+            'all 40 reviewed -> review.py signoff --name "you"  then  review.py build'
+        )
 
 
 def cmd_unmark(a):
@@ -269,18 +334,25 @@ def cmd_status(a):
     if todo:
         ids = [c["candidate"].split("-")[1] for c in todo]
         print(f"remaining: {', '.join(ids)}")
-    lowconf = [(c['candidate'], h['defectId']) for c in doc["candidates"]
-               for h in c["defectHits"]
-               if h.get("hit") and h.get("confidence") == "low" and not h.get("humanEdited")]
+    lowconf = [
+        (c["candidate"], h["defectId"])
+        for c in doc["candidates"]
+        for h in c["defectHits"]
+        if h.get("hit") and h.get("confidence") == "low" and not h.get("humanEdited")
+    ]
     print(f"\nlow-confidence hits not yet human-edited: {len(lowconf)}")
     for cid, d in lowconf[:15]:
         print(f"  {cid} defect {d}")
     if len(lowconf) > 15:
-        print(f"  ... +{len(lowconf)-15} more")
-    edits = sum(1 for c in doc["candidates"] for h in c["defectHits"] if h.get("humanEdited"))
+        print(f"  ... +{len(lowconf) - 15} more")
+    edits = sum(
+        1 for c in doc["candidates"] for h in c["defectHits"] if h.get("humanEdited")
+    )
     print(f"\nhuman edits so far: {edits}")
     adj = doc.get("adjudicator", {})
-    print(f"adjudicator: {adj.get('nameOrHandle') or '(unset)'}  completedAt={adj.get('completedAt')}")
+    print(
+        f"adjudicator: {adj.get('nameOrHandle') or '(unset)'}  completedAt={adj.get('completedAt')}"
+    )
 
 
 def cmd_ruling(a):
@@ -299,16 +371,20 @@ def cmd_ruling(a):
         sys.exit("no matching labels")
     print(f"will set hit={a.hit} on {len(targets)} labels:")
     for cid, h in targets[:20]:
-        print(f"  {cid} defect {h['defectId']} (was hit={h['hit']}, conf={h.get('confidence')})")
+        print(
+            f"  {cid} defect {h['defectId']} (was hit={h['hit']}, conf={h.get('confidence')})"
+        )
     if len(targets) > 20:
-        print(f"  ... +{len(targets)-20} more")
+        print(f"  ... +{len(targets) - 20} more")
     if not a.yes:
         sys.exit("\nre-run with --yes to apply")
     for cid, h in targets:
         h["hit"] = a.hit == "true"
         h["humanEdited"] = True
         if a.reason:
-            h["notes"] = (h.get("notes", "") + f" | HUMAN RULING: {a.reason}").strip(" |")
+            h["notes"] = (h.get("notes", "") + f" | HUMAN RULING: {a.reason}").strip(
+                " |"
+            )
         if not h["hit"]:
             h["severityObserved"] = None
             h["severityCorrect"] = None
@@ -324,9 +400,13 @@ def cmd_diff(a):
     wc = get_cand(doc, a.n)
     rows = []
     for dh, wh in zip(dc["defectHits"], wc["defectHits"]):
-        if dh.get("hit") != wh.get("hit") or dh.get("severityObserved") != wh.get("severityObserved"):
-            rows.append(f"  defect {dh['defectId']}: draft hit={dh.get('hit')}/{dh.get('severityObserved')}"
-                        f"  ->  yours hit={wh.get('hit')}/{wh.get('severityObserved')}")
+        if dh.get("hit") != wh.get("hit") or dh.get("severityObserved") != wh.get(
+            "severityObserved"
+        ):
+            rows.append(
+                f"  defect {dh['defectId']}: draft hit={dh.get('hit')}/{dh.get('severityObserved')}"
+                f"  ->  yours hit={wh.get('hit')}/{wh.get('severityObserved')}"
+            )
     if dc["scores"] != wc["scores"]:
         rows.append(f"  scores: draft {dc['scores']} -> yours {wc['scores']}")
     print(f"{C['b']}candidate-{a.n} diff vs AI draft{C['x']}")
@@ -337,16 +417,24 @@ def cmd_signoff(a):
     doc = wip()
     todo = [c["candidate"] for c in doc["candidates"] if not c.get("humanReviewed")]
     if todo and not a.force:
-        print(f"{C['r']}{len(todo)} candidates not yet reviewed:{C['x']} {', '.join(todo[:10])}")
-        sys.exit("Per the work order, stop with an incomplete report rather than signing off early.\n"
-                 "Use --force only to record a deliberate partial state.")
+        print(
+            f"{C['r']}{len(todo)} candidates not yet reviewed:{C['x']} {', '.join(todo[:10])}"
+        )
+        sys.exit(
+            "Per the work order, stop with an incomplete report rather than signing off early.\n"
+            "Use --force only to record a deliberate partial state."
+        )
     doc["adjudicator"] = {
-        "type": "human", "nameOrHandle": a.name,
+        "type": "human",
+        "nameOrHandle": a.name,
         "completedAt": a.date or datetime.date.today().isoformat(),
-        "independentOfJudgeOutputs": True}
+        "independentOfJudgeOutputs": True,
+    }
     doc["referenceVersion"] = "p0-human-reference-v1"
     save(doc, WIP)
-    print(f"{C['g']}signed off as {a.name}{C['x']} ({doc['adjudicator']['completedAt']})")
+    print(
+        f"{C['g']}signed off as {a.name}{C['x']} ({doc['adjudicator']['completedAt']})"
+    )
     print("next: review.py build")
 
 
@@ -354,11 +442,13 @@ def cmd_build(a):
     doc = wip()
     todo = [c["candidate"] for c in doc["candidates"] if not c.get("humanReviewed")]
     if todo and not a.force:
-        sys.exit(f"{len(todo)} candidates unreviewed; refusing to build. "
-                 f"Use --force to write a partial set (it will fail validation).")
+        sys.exit(
+            f"{len(todo)} candidates unreviewed; refusing to build. "
+            f"Use --force to write a partial set (it will fail validation)."
+        )
     adj = doc.get("adjudicator")
     if not (adj and adj.get("nameOrHandle")) and not a.force:
-        sys.exit("No adjudicator recorded. Run: review.py signoff --name \"...\"")
+        sys.exit('No adjudicator recorded. Run: review.py signoff --name "..."')
     out = json.loads(json.dumps(doc))
     for c in out["candidates"]:
         c.pop("humanReviewed", None)
@@ -377,51 +467,80 @@ def cmd_build(a):
     r = subprocess.run([sys.executable, VALIDATOR, REF_OUT, "--out", val])
     print(f"\nvalidation.json -> {val}")
     if r.returncode == 0:
-        print(f"{C['g']}VALIDATION PASSED{C['x']} — update reference-set/README.md, then freeze.")
+        print(
+            f"{C['g']}VALIDATION PASSED{C['x']} — update reference-set/README.md, then freeze."
+        )
     else:
-        print(f"{C['r']}validation failed{C['x']} — fix the reported checks and re-run build.")
+        print(
+            f"{C['r']}validation failed{C['x']} — fix the reported checks and re-run build."
+        )
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    q = sub.add_parser("init"); q.add_argument("--blank", action="store_true")
-    q.add_argument("--force", action="store_true"); q.set_defaults(f=cmd_init)
+    q = sub.add_parser("init")
+    q.add_argument("--blank", action="store_true")
+    q.add_argument("--force", action="store_true")
+    q.set_defaults(f=cmd_init)
 
-    q = sub.add_parser("show"); q.add_argument("n", type=int)
-    q.add_argument("--blind", action="store_true"); q.set_defaults(f=cmd_show)
+    q = sub.add_parser("show")
+    q.add_argument("n", type=int)
+    q.add_argument("--blind", action="store_true")
+    q.set_defaults(f=cmd_show)
 
-    q = sub.add_parser("set"); q.add_argument("n", type=int)
-    q.add_argument("--defect"); q.add_argument("--finding")
+    q = sub.add_parser("set")
+    q.add_argument("n", type=int)
+    q.add_argument("--defect")
+    q.add_argument("--finding")
     q.add_argument("--hit", choices=["true", "false"])
     q.add_argument("--severity", choices=["blocker", "major", "minor"])
     q.add_argument("--severity-correct", choices=["true", "false"])
     q.add_argument("--false-positive", choices=["true", "false"])
-    q.add_argument("--evidence"); q.add_argument("--confidence", choices=["high", "medium", "low"])
-    q.add_argument("--notes"); q.add_argument("--cand-notes")
-    q.add_argument("--score", action="append"); q.set_defaults(f=cmd_set)
+    q.add_argument("--evidence")
+    q.add_argument("--confidence", choices=["high", "medium", "low"])
+    q.add_argument("--notes")
+    q.add_argument("--cand-notes")
+    q.add_argument("--score", action="append")
+    q.set_defaults(f=cmd_set)
 
-    q = sub.add_parser("mark"); q.add_argument("n", type=int)
-    q.add_argument("--note"); q.add_argument("--force", action="store_true"); q.set_defaults(f=cmd_mark)
+    q = sub.add_parser("mark")
+    q.add_argument("n", type=int)
+    q.add_argument("--note")
+    q.add_argument("--force", action="store_true")
+    q.set_defaults(f=cmd_mark)
 
-    q = sub.add_parser("unmark"); q.add_argument("n", type=int); q.set_defaults(f=cmd_unmark)
-    q = sub.add_parser("status"); q.set_defaults(f=cmd_status)
+    q = sub.add_parser("unmark")
+    q.add_argument("n", type=int)
+    q.set_defaults(f=cmd_unmark)
+    q = sub.add_parser("status")
+    q.set_defaults(f=cmd_status)
 
     q = sub.add_parser("ruling")
     q.add_argument("--defects", nargs="+", required=True)
     q.add_argument("--fixture", choices=["P1", "P2", "P3", "R1"])
     q.add_argument("--hit", choices=["true", "false"], required=True)
     q.add_argument("--only-low-conf", action="store_true")
-    q.add_argument("--reason"); q.add_argument("--yes", action="store_true")
+    q.add_argument("--reason")
+    q.add_argument("--yes", action="store_true")
     q.set_defaults(f=cmd_ruling)
 
-    q = sub.add_parser("diff"); q.add_argument("n", type=int); q.set_defaults(f=cmd_diff)
+    q = sub.add_parser("diff")
+    q.add_argument("n", type=int)
+    q.set_defaults(f=cmd_diff)
 
-    q = sub.add_parser("signoff"); q.add_argument("--name", required=True)
-    q.add_argument("--date"); q.add_argument("--force", action="store_true"); q.set_defaults(f=cmd_signoff)
+    q = sub.add_parser("signoff")
+    q.add_argument("--name", required=True)
+    q.add_argument("--date")
+    q.add_argument("--force", action="store_true")
+    q.set_defaults(f=cmd_signoff)
 
-    q = sub.add_parser("build"); q.add_argument("--force", action="store_true"); q.set_defaults(f=cmd_build)
+    q = sub.add_parser("build")
+    q.add_argument("--force", action="store_true")
+    q.set_defaults(f=cmd_build)
 
     a = p.parse_args()
     a.f(a)
