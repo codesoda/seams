@@ -11,15 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Optional `seamsd` daemon and live web board.** Loopback HTTP ingest/SSE,
   persistent project/seam registry with retention and startup command-log
   catch-up, read-only Git enrichment, embedded static UI, and
-  `start|stop|status|publish|logs` CLI. `seams` now auto-starts/publishes
+  `start|open|stop|status|publish|logs` CLI. `seams` now auto-starts/publishes
   best-effort, supports `seams daemon`, `daemon = false` / `SEAMS_NO_DAEMON`,
   terminal session summaries, and stable `state --json` / `progress --json`
   APIs. A new daemon start opens the embedded board in the default browser
-  (`--no-open` supports CI/headless use). Optional daemon-side sound mappings
+  (`--no-open` supports CI/headless use), and `seamsd open` reopens the board
+  of an already-running daemon without restarting it (`--print` emits the URL
+  instead, `--no-start` refuses to start a stopped daemon). Optional daemon-side sound mappings
   can play a configured file for exact stage transitions, destination stages,
   lifecycle changes, new projects, or any accepted change. Project swimlanes
   are persistently collapsible with compact details; drawer seams display their
-  latest seam-message timestamp and sort newest-first. Seam drawers separate
+  latest seam-message timestamp and sort newest-first. Seam cards and drawers
+  show a per-second runtime counter from the seam's first observation (a
+  collapsed lane's compact row carries the current seam's counter), frozen
+  at its total once the seam ends and backfilled from the event log for seams
+  that predate start tracking. Seam drawers separate
   seam-specific metadata/artifacts/verifications/events from project/worktree
   context, and an allowlisted bounded endpoint powers a wide, full-height text
   viewer for plan, report, record, and verification files. The installer builds

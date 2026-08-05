@@ -102,6 +102,98 @@ fn detached_start_opens_the_web_ui_by_default() {
     );
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn open_reopens_the_ui_of_a_running_daemon() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let home = tempdir().unwrap();
+    let tools = home.path().join("tools");
+    let capture = home.path().join("opened-url");
+    fs::create_dir(&tools).unwrap();
+    let opener = tools.join("open");
+    fs::write(
+        &opener,
+        "#!/bin/sh\nprintf '%s\\n' \"$1\" > \"$SEAMSD_OPEN_CAPTURE\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&opener, fs::Permissions::from_mode(0o755)).unwrap();
+    let path = format!(
+        "{}:{}",
+        tools.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+
+    // A stopped daemon must not be started when the caller opted out.
+    let refused = Command::new(binary())
+        .env("SEAMSD_HOME", home.path())
+        .args(["open", "--no-start"])
+        .output()
+        .unwrap();
+    assert_eq!(refused.status.code(), Some(1));
+    assert_eq!(String::from_utf8(refused.stdout).unwrap(), "stopped\n");
+    assert!(!capture.exists());
+
+    assert!(
+        Command::new(binary())
+            .env("SEAMSD_HOME", home.path())
+            .args(["start", "--port", "0", "--no-open"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let expected = format!(
+        "http://127.0.0.1:{}",
+        fs::read_to_string(home.path().join("seamsd.port"))
+            .unwrap()
+            .trim()
+    );
+
+    // The already-running daemon is reused: same port, no restart.
+    let opened = Command::new(binary())
+        .env("SEAMSD_HOME", home.path())
+        .env("SEAMSD_OPEN_CAPTURE", &capture)
+        .env("PATH", &path)
+        .arg("open")
+        .output()
+        .unwrap();
+    assert!(
+        opened.status.success(),
+        "{}",
+        String::from_utf8_lossy(&opened.stderr)
+    );
+    for _ in 0..100 {
+        if capture.is_file() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(fs::read_to_string(&capture).unwrap().trim(), expected);
+
+    // `--print` is the headless/scripting path and launches no browser.
+    fs::remove_file(&capture).unwrap();
+    let printed = Command::new(binary())
+        .env("SEAMSD_HOME", home.path())
+        .env("SEAMSD_OPEN_CAPTURE", &capture)
+        .env("PATH", &path)
+        .args(["open", "--print"])
+        .output()
+        .unwrap();
+    assert!(printed.status.success());
+    assert_eq!(String::from_utf8(printed.stdout).unwrap().trim(), expected);
+    thread::sleep(Duration::from_millis(50));
+    assert!(!capture.exists());
+
+    assert!(
+        Command::new(binary())
+            .env("SEAMSD_HOME", home.path())
+            .arg("stop")
+            .status()
+            .unwrap()
+            .success()
+    );
+}
+
 #[test]
 fn stopped_status_is_clear_and_nonzero() {
     let home = tempdir().unwrap();

@@ -161,6 +161,11 @@ pub struct Seam {
     pub plan: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub report: Option<String>,
+    /// First time this daemon observed the seam. Optional because snapshots
+    /// written before the field existed have none; `catchup::backfill_seam_starts`
+    /// recovers what the event log still holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_seen: Option<DateTime<Utc>>,
     pub last_activity: DateTime<Utc>,
 }
 
@@ -577,6 +582,7 @@ fn upsert_seam(
             checklist: None,
             plan: None,
             report: None,
+            first_seen: Some(now),
             last_activity: now,
         };
         apply_seam_patch(&mut seam, patch);

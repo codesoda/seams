@@ -60,6 +60,56 @@ const elapsed = (value) => {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
   return `${Math.floor(seconds / 86400)}d`;
 };
+const pad = (value) => String(value).padStart(2, "0");
+// Clock-shaped duration for the running counters: MM:SS, then H:MM:SS, then
+// Dd H:MM:SS. Seconds stay visible at every scale so a live badge is always
+// visibly moving.
+const duration = (from, to) => {
+  const total = Math.max(
+    0,
+    Math.floor(((to === null ? Date.now() : new Date(to).getTime()) -
+      new Date(from).getTime()) / 1000),
+  );
+  const seconds = total % 60;
+  const minutes = Math.floor(total / 60) % 60;
+  const hours = Math.floor(total / 3600) % 24;
+  const days = Math.floor(total / 86400);
+  if (days) return `${days}d ${hours}:${pad(minutes)}:${pad(seconds)}`;
+  if (hours) return `${hours}:${pad(minutes)}:${pad(seconds)}`;
+  return `${pad(minutes)}:${pad(seconds)}`;
+};
+const SEAM_FINISHED = new Set(["shipped", "research_done", "superseded"]);
+const seamFinished = (seam) =>
+  seam.stage === "done" || SEAM_FINISHED.has(seam.state);
+// Live counters are re-timed every second without a full re-render, so drawer
+// scroll position and artifact viewers survive the tick. Lane nodes are
+// discarded by render(); drawer nodes by the next drawer open.
+let laneTickers = [];
+let drawerTickers = [];
+function runtimeNode(seam, className) {
+  if (!seam.first_seen) {
+    const unknown = el("span", className, "--:--");
+    unknown.setAttribute(
+      "title",
+      "Started before this daemon recorded seam start times.",
+    );
+    return unknown;
+  }
+  const finished = seamFinished(seam);
+  const until = finished ? seam.last_activity : null;
+  const node = el("span", className, duration(seam.first_seen, until));
+  node.setAttribute(
+    "title",
+    `${finished ? "Ran" : "Running"} since ${new Date(seam.first_seen).toLocaleString()}`,
+  );
+  if (!finished) node.dataset.runtimeSince = seam.first_seen;
+  return node;
+}
+function tick() {
+  for (const node of [...laneTickers, ...drawerTickers]) {
+    node.textContent = duration(node.dataset.runtimeSince, null);
+  }
+}
 async function load() {
   try {
     const [projectResponse, stageResponse] = await Promise.all([
@@ -93,6 +143,7 @@ async function load() {
 }
 function render() {
   board.replaceChildren();
+  laneTickers = [];
   const values = Object.values(projects).sort(
     (a, b) => new Date(b.last_activity) - new Date(a.last_activity),
   );
@@ -180,10 +231,22 @@ function renderCompact(project) {
   const compact = el("button", "lane-compact");
   const current = project.current_seam;
   const latest = latestEvent(project);
+  // A collapsed lane shows no cards, so the compact row carries the current
+  // seam's counter in their place. current_seam holds only id/title/stage, so
+  // the tracked seam has to be resolved for its start time. An empty cell
+  // keeps the grid aligned when the lane has no current seam.
+  const tracked = current
+    ? project.seams.find((item) => item.id === current.id)
+    : null;
+  const runtime = tracked
+    ? runtimeNode(tracked, "compact-runtime")
+    : el("span", "compact-runtime", "");
+  if (runtime.dataset.runtimeSince) laneTickers.push(runtime);
   compact.type = "button";
   compact.setAttribute("aria-label", `Open ${project.name} details`);
   compact.append(
     el("span", "badge stage", project.stage),
+    runtime,
     el(
       "span",
       "compact-seam",
@@ -229,7 +292,11 @@ function renderCard(project, seam) {
     badges.append(
       el("span", "badge review", `review ${project.review_rounds}`),
     );
-  badges.append(el("span", "badge", elapsed(project.stage_started)));
+  // The seam's own runtime, not the lane's stage clock: every card in a lane
+  // shares that clock, which says nothing about the individual seam.
+  const runtime = runtimeNode(seam, "badge runtime");
+  if (runtime.dataset.runtimeSince) laneTickers.push(runtime);
+  badges.append(runtime);
   card.append(badges);
   const latest = latestEvent(project);
   if (latest) card.append(el("div", "event", latest.summary));
@@ -287,7 +354,12 @@ function detailGrid(fields) {
   const grid = el("div", "detail-grid");
   for (const [label, value] of fields) {
     const cell = el("div", "detail-cell");
-    cell.append(el("b", "", label), document.createTextNode(value || "—"));
+    cell.append(
+      el("b", "", label),
+      value && typeof value === "object"
+        ? value
+        : document.createTextNode(value || "—"),
+    );
     grid.append(cell);
   }
   return grid;
@@ -330,6 +402,8 @@ function appendTimeline(root, events, emptyText) {
   root.append(timeline);
 }
 function appendSeamHeader(project, seam) {
+  const runtime = runtimeNode(seam, "detail-runtime");
+  if (runtime.dataset.runtimeSince) drawerTickers.push(runtime);
   drawerContent.append(
     el("div", "context-label", "Seam-specific"),
     el("h2", "drawer-title", seam.title || seam.id),
@@ -337,6 +411,8 @@ function appendSeamHeader(project, seam) {
     detailGrid([
       ["Stage", seam.stage],
       ["Status", seam.display_status || seam.state],
+      [seamFinished(seam) ? "Total runtime" : "Running for", runtime],
+      ["Started", seam.first_seen ? new Date(seam.first_seen).toLocaleString() : ""],
       ["Kind", seam.kind],
       ["Tier", seam.tier],
       ["Checklist", seam.checklist],
@@ -440,6 +516,7 @@ function renderSeamContext(project, seam) {
 }
 async function openArtifact(project, seam, artifact) {
   selected = { project: project.id, seam: seam.id, artifact };
+  drawerTickers = [];
   drawer.classList.add("open", "artifact-open");
   drawer.setAttribute("aria-hidden", "false");
   scrim.hidden = false;
@@ -580,6 +657,7 @@ function appendCompletedSessions(project) {
 }
 function openDrawer(project, seam) {
   selected = { project: project.id, seam: seam?.id, artifact: null };
+  drawerTickers = [];
   drawer.classList.remove("artifact-open");
   drawerContent.replaceChildren();
   if (seam) renderSeamContext(project, seam);
@@ -594,6 +672,7 @@ function openDrawer(project, seam) {
 }
 function closeDrawer() {
   selected = null;
+  drawerTickers = [];
   drawer.classList.remove("open", "artifact-open");
   drawer.setAttribute("aria-hidden", "true");
   scrim.hidden = true;
@@ -619,6 +698,7 @@ function connect() {
 }
 load();
 connect();
+setInterval(tick, 1000);
 setInterval(() => {
   if (Object.keys(projects).length) render();
 }, 30000);

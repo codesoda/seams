@@ -43,6 +43,15 @@ enum Commands {
         #[arg(long)]
         no_open: bool,
     },
+    /// Open the web UI of the running daemon in the default browser.
+    Open {
+        /// Print the URL instead of opening a browser.
+        #[arg(long)]
+        print: bool,
+        /// Fail instead of starting a stopped daemon.
+        #[arg(long)]
+        no_start: bool,
+    },
     /// Stop the running daemon.
     Stop,
     /// Show daemon discovery and health information.
@@ -90,6 +99,7 @@ pub async fn run() -> Result<u8> {
             start(paths, foreground, port.unwrap_or(0), !no_open).await?;
             Ok(0)
         }
+        Commands::Open { print, no_start } => open(paths, print, no_start).await,
         Commands::Stop => {
             stop(&paths).await?;
             Ok(0)
@@ -197,6 +207,28 @@ async fn start(paths: Paths, foreground: bool, port: u16, open_ui: bool) -> Resu
         }
         tokio::time::sleep(Duration::from_millis(25)).await;
     }
+}
+
+/// Show the board of an already-running daemon. Unlike `start`, this is an
+/// explicit user request, so a failed browser launch is a real error rather
+/// than a best-effort warning.
+async fn open(paths: Paths, print_only: bool, no_start: bool) -> Result<u8> {
+    if !daemon::is_running(&paths)? {
+        if no_start {
+            println!("stopped");
+            return Ok(1);
+        }
+        // Let this command own the browser launch so success and failure are
+        // reported the same way whether or not a start was needed.
+        start(paths.clone(), false, 0, false).await?;
+    }
+    let port = read_port(&paths)?;
+    if print_only {
+        println!("{}", crate::browser::ui_url(port));
+    } else {
+        crate::browser::open_ui(port)?;
+    }
+    Ok(0)
 }
 
 fn open_ui_best_effort(paths: &Paths, port: u16) {

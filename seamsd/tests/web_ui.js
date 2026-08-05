@@ -126,11 +126,13 @@ context.fixture = {
     {
       id: 'old', title: 'Older seam', stage: 'planning', state: 'in_flight',
       display_status: 'planning', tier: '2', kind: 'implementation', checklist: 'CH-001',
-      plan: 'docs/old-plan.md', last_activity: '2026-08-01T00:00:00Z',
+      plan: 'docs/old-plan.md', first_seen: '2026-08-01T00:00:00Z',
+      last_activity: '2026-08-01T00:00:00Z',
     },
     {
       id: 'new', title: 'Newest seam', stage: 'planning', state: 'in_flight',
-      report: 'docs/new-report.md', last_activity: '2026-08-02T00:00:00Z',
+      report: 'docs/new-report.md', first_seen: '2026-08-02T00:00:00Z',
+      last_activity: '2026-08-02T00:00:00Z',
     },
   ],
   recent_events: [
@@ -158,11 +160,73 @@ assert.equal(JSON.parse(storage['seamsd.collapsed-projects.v1'])['/repo'], true)
 
 context.collapsedLane = vm.runInContext('renderLane(fixture, 0)', context);
 assert.equal(context.collapsedLane.className.includes('collapsed'), true);
-assert.equal(context.collapsedLane.children[1].className, 'lane-compact');
-assert.equal(context.collapsedLane.children[1].children[0].textContent, 'planning');
-assert.equal(context.collapsedLane.children[1].children[1].textContent, 'Newest seam');
-assert.equal(context.collapsedLane.children[1].children[2].textContent, 'verification passed');
+const compact = context.collapsedLane.children[1];
+assert.equal(compact.className, 'lane-compact');
+assert.equal(compact.children[0].textContent, 'planning');
+assert.equal(compact.children[2].textContent, 'Newest seam');
+assert.equal(compact.children[3].textContent, 'verification passed');
 assert.equal(context.collapsedLane.children.at(-1).hidden, true);
+// A collapsed lane hides its cards, so the compact row carries the current
+// seam's live counter in their place.
+assert.equal(compact.children[1].className, 'compact-runtime');
+assert.equal(compact.children[1].dataset.runtimeSince, '2026-08-02T00:00:00Z');
+compact.children[1].textContent = 'stale';
+vm.runInContext('tick()', context);
+assert.match(compact.children[1].textContent, /^(\d+d )?(\d+:)?[0-5]\d:[0-5]\d$/);
+
+// Without a current seam the cell stays empty so the compact grid keeps its
+// column alignment.
+context.laneless = { ...context.fixture, current_seam: null };
+const lanelessCompact = vm.runInContext('renderCompact(laneless)', context);
+assert.equal(lanelessCompact.children[1].className, 'compact-runtime');
+assert.equal(lanelessCompact.children[1].textContent, '');
+assert.equal(lanelessCompact.children[2].textContent, '2 seams');
+
+// Runtime counters. duration() is asserted against fixed endpoints so the
+// wall clock cannot make the suite flaky; live counters are asserted by shape.
+const durationOf = (from, to) =>
+  vm.runInContext(`duration(${JSON.stringify(from)}, ${JSON.stringify(to)})`, context);
+assert.equal(durationOf('2026-08-01T00:00:00Z', '2026-08-01T00:00:09Z'), '00:09');
+assert.equal(durationOf('2026-08-01T00:00:00Z', '2026-08-01T00:59:09Z'), '59:09');
+assert.equal(durationOf('2026-08-01T00:00:00Z', '2026-08-01T01:02:03Z'), '1:02:03');
+assert.equal(durationOf('2026-08-01T00:00:00Z', '2026-08-03T03:04:05Z'), '2d 3:04:05');
+assert.equal(durationOf('2026-08-01T00:00:09Z', '2026-08-01T00:00:00Z'), '00:00');
+
+const LIVE = /^(\d+d )?(\d+:)?[0-5]\d:[0-5]\d$/;
+context.runningSeam = context.fixture.seams[0];
+context.finishedSeam = {
+  id: 'shipped', title: 'Shipped seam', stage: 'done', state: 'shipped',
+  first_seen: '2026-08-01T00:00:00Z', last_activity: '2026-08-01T01:02:03Z',
+};
+context.untrackedSeam = {
+  id: 'untracked', title: 'Pre-runtime seam', stage: 'planning', state: 'in_flight',
+  last_activity: '2026-08-01T00:00:00Z',
+};
+const runtimeBadge = expression => {
+  const badges = vm.runInContext(expression, context).children[1];
+  const badge = badges.children.at(-1);
+  assert.ok(badge.className.includes('runtime'), 'runtime badge is the last card badge');
+  return badge;
+};
+const liveBadge = runtimeBadge('renderCard(fixture, runningSeam)');
+assert.match(liveBadge.textContent, LIVE);
+assert.equal(liveBadge.dataset.runtimeSince, '2026-08-01T00:00:00Z');
+// A finished seam freezes at its total instead of counting on forever.
+const frozenBadge = runtimeBadge('renderCard(fixture, finishedSeam)');
+assert.equal(frozenBadge.textContent, '1:02:03');
+assert.equal(frozenBadge.dataset.runtimeSince, undefined);
+// A seam that predates start tracking reports unknown, never a false zero.
+const unknownBadge = runtimeBadge('renderCard(fixture, untrackedSeam)');
+assert.equal(unknownBadge.textContent, '--:--');
+assert.equal(unknownBadge.dataset.runtimeSince, undefined);
+
+// Only live counters tick, and ticking rewrites text without a re-render.
+liveBadge.textContent = 'stale';
+frozenBadge.textContent = 'frozen';
+vm.runInContext('tick()', context);
+assert.match(liveBadge.textContent, LIVE);
+assert.equal(frozenBadge.textContent, 'frozen');
+assert.match(script, /setInterval\(tick, 1000\)/);
 
 vm.runInContext('openDrawer(fixture)', context);
 const drawer = nodeFor('#drawer-content');
@@ -184,6 +248,12 @@ const verificationSection = drawer.children.find(node =>
   node.className === 'drawer-section' && node.children[0]?.textContent === 'Seam verifications');
 assert.ok(artifactSection, 'seam artifact section rendered');
 assert.ok(verificationSection, 'seam verification section rendered');
+const detailCells = drawer.children.find(node => node.className === 'detail-grid').children;
+const runningCell = detailCells.find(cell => cell.children[0].textContent === 'Running for');
+assert.ok(runningCell, 'drawer labels the counter as running for an unfinished seam');
+assert.match(runningCell.children[1].textContent, LIVE);
+assert.equal(runningCell.children[1].dataset.runtimeSince, '2026-08-01T00:00:00Z');
+assert.ok(detailCells.some(cell => cell.children[0].textContent === 'Started'));
 assert.equal(verificationSection.children[1].className, 'verification');
 assert.equal(verificationSection.children[1].children.at(-1).textContent, 'ok');
 const artifactButton = artifactSection.children[1].children[0];

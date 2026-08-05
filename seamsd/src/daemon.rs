@@ -30,8 +30,9 @@ pub async fn run_foreground(paths: Paths, requested_port: u16, open_ui: bool) ->
     let mut registry = persistence::load_snapshot(&paths.state)?;
     let recovered_outbox = crate::catchup::recover_outbox(&paths, &mut registry)?;
     let recovered_commands = crate::catchup::recover(&mut registry);
+    let backfilled_seams = crate::catchup::backfill_seam_starts(&paths.events, &mut registry);
     retention::refresh(&mut registry, &config.retention, chrono::Utc::now());
-    if recovered_outbox + recovered_commands > 0 {
+    if recovered_outbox + recovered_commands + backfilled_seams > 0 {
         persistence::save_snapshot(&paths.state, &registry)?;
     }
     fs::write(&paths.pid, format!("{}\n", std::process::id()))?;
@@ -45,7 +46,7 @@ pub async fn run_foreground(paths: Paths, requested_port: u16, open_ui: bool) ->
     log_line(
         &paths,
         &format!(
-            "started pid={} port={port} recovered_outbox={recovered_outbox} recovered_commands={recovered_commands}",
+            "started pid={} port={port} recovered_outbox={recovered_outbox} recovered_commands={recovered_commands} backfilled_seams={backfilled_seams}",
             std::process::id()
         ),
     );

@@ -7,19 +7,31 @@ bounded local history, and serves a live board over loopback HTTP.
 ```sh
 cargo build --release
 ./target/release/seamsd start
+./target/release/seamsd open
 ./target/release/seamsd status
 ./target/release/seamsd publish --project "$PWD" --event heartbeat
 ./target/release/seamsd stop
 ```
 
 On a new start, `seamsd` opens the embedded web UI in the default browser. Use
-`start --no-open` for CI/headless use. The selected loopback URL is also printed
+`start --no-open` for CI/headless use. Because `start` is a cheap no-op when the
+daemon is already running, it will not reopen a closed tab; `seamsd open` does
+that against the running daemon, starting one first only if none is running
+(`--no-start` refuses instead, exiting 1 like `status`). `seamsd open --print`
+emits the URL and launches no browser. The selected loopback URL is also printed
 by `seamsd status`. The default port is chosen by the OS, so it can change after
 a restart; pass `start --port N` for a fixed development port.
 
 The board updates automatically over `/api/events` server-sent events and
-reloads its snapshot on reconnect. Project swimlanes can be collapsed while
-retaining compact stage, seam, event, and Git details; collapse preferences are
+reloads its snapshot on reconnect. Each seam card and seam drawer carries a
+runtime counter (`MM:SS`, `H:MM:SS`, `Dd H:MM:SS`) that ticks once a second
+without re-rendering the board; it counts from the first time the daemon
+observed the seam and freezes at the total once the seam is shipped,
+superseded, or research-done. Seams recorded before start times were tracked
+get one recovered from the event log at startup, clamped to their own session;
+where the capped log no longer proves a start, the counter reads `--:--` rather
+than a false zero. Project swimlanes can be collapsed while
+retaining compact stage, seam, runtime, event, and Git details; collapse preferences are
 stored in the browser. Drawer seams show their latest seam-message timestamp
 and are sorted newest-first. Opening a seam card puts seam metadata, plan/report
 artifacts, verification runs/output, and seam events in a clearly labeled top

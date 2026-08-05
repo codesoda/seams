@@ -6,7 +6,7 @@
 //! watcher and never invokes SEAMS or any project code.
 
 use std::{
-    collections::VecDeque,
+    collections::{BTreeMap, BTreeSet, VecDeque},
     fs::{self, File, OpenOptions},
     io::BufRead,
     io::BufReader,
@@ -100,6 +100,68 @@ pub fn recover_outbox(paths: &Paths, registry: &mut Registry) -> Result<usize> {
         fs::remove_file(batch.processing)?;
     }
     Ok(recovered)
+}
+
+/// Give seams recorded before start times were tracked the earliest start the
+/// durable event log still proves, and return how many were filled.
+///
+/// The log is size-capped, so a recovered start is a lower bound rather than
+/// the true one; a seam whose opening events have already been evicted stays
+/// unset and is reported as unknown instead of as zero. A start is never
+/// placed before the session that owns the seam, so a reused seam id cannot
+/// inherit a previous session's runtime.
+pub fn backfill_seam_starts(events: &Path, registry: &mut Registry) -> usize {
+    let missing: BTreeSet<(&str, &str)> = registry
+        .projects
+        .iter()
+        .flat_map(|(lane, project)| {
+            project
+                .seams
+                .iter()
+                .filter(|seam| seam.first_seen.is_none())
+                .map(move |seam| (lane.as_str(), seam.id.as_str()))
+        })
+        .collect();
+    if missing.is_empty() {
+        return 0;
+    }
+    let Ok(file) = File::open(events) else {
+        return 0;
+    };
+
+    let mut earliest: BTreeMap<(String, String), DateTime<Utc>> = BTreeMap::new();
+    for line in BufReader::new(file).lines().map_while(Result::ok) {
+        let Ok(event) = serde_json::from_str::<PublishEvent>(&line) else {
+            continue;
+        };
+        // Only an explicit seam attribution is trustworthy here; inferring one
+        // from free-form detail could credit a seam with another's start.
+        let (Some(seam), Some(ts)) = (event.seam.as_deref(), event.ts) else {
+            continue;
+        };
+        let lane = event.main_root.as_ref().unwrap_or(&event.project_root);
+        if !missing.contains(&(lane.as_str(), seam)) {
+            continue;
+        }
+        earliest
+            .entry((lane.clone(), seam.to_owned()))
+            .and_modify(|current| *current = (*current).min(ts))
+            .or_insert(ts);
+    }
+
+    let mut filled = 0;
+    for (lane, project) in &mut registry.projects {
+        for seam in &mut project.seams {
+            if seam.first_seen.is_some() {
+                continue;
+            }
+            if let Some(start) = earliest.get(&(lane.clone(), seam.id.clone())) {
+                seam.first_seen = Some((*start).max(project.session_started));
+                filled += 1;
+            }
+        }
+    }
+    filled
 }
 
 /// Apply unseen rows from known project command logs and return their count.
@@ -353,6 +415,97 @@ mod tests {
         assert!(!paths.outbox.exists());
         assert!(paths.state.exists());
         assert_eq!(recover_outbox(&paths, &mut registry).unwrap(), 0);
+    }
+
+    #[test]
+    fn backfills_seam_starts_from_the_event_log_only_where_provable() {
+        let directory = tempdir().unwrap();
+        let log = directory.path().join("events.jsonl");
+        let event = |seam: &str, ts: i64, lane: &str| {
+            format!(
+                "{}\n",
+                serde_json::to_string(&PublishEvent {
+                    project_root: lane.into(),
+                    main_root: Some(lane.into()),
+                    project_name: None,
+                    seams_version: None,
+                    ts: Some(Utc.timestamp_opt(ts, 0).unwrap()),
+                    kind: "command".into(),
+                    command: Some("plan".into()),
+                    agent: None,
+                    seam: Some(seam.into()),
+                    detail: serde_json::json!({}),
+                })
+                .unwrap()
+            )
+        };
+        fs::write(
+            &log,
+            format!(
+                "{}{}{}{}not json\n",
+                event("0001", 4_000, "lane"),
+                event("0001", 9_000, "lane"),
+                // Same seam id in another lane must not leak across projects.
+                event("0002", 1_000, "other"),
+                // Predates the session that owns the seam.
+                event("0003", 100, "lane"),
+            ),
+        )
+        .unwrap();
+
+        let mut registry = Registry::default();
+        let mut project = initial(Path::new("/repo")).projects.remove("lane").unwrap();
+        project.session_started = Utc.timestamp_opt(3_000, 0).unwrap();
+        let seam = |id: &str| crate::model::Seam {
+            id: id.to_owned(),
+            title: None,
+            stage: "planning".into(),
+            state: "in_flight".into(),
+            display_status: None,
+            tier: None,
+            kind: None,
+            commit: None,
+            checklist: None,
+            plan: None,
+            report: None,
+            first_seen: None,
+            last_activity: Utc.timestamp_opt(9_000, 0).unwrap(),
+        };
+        let mut known = seam("0004");
+        known.first_seen = Some(Utc.timestamp_opt(8_000, 0).unwrap());
+        project.seams = vec![
+            seam("0001"),
+            seam("0002"),
+            seam("0003"),
+            known,
+            seam("0005"),
+        ];
+        registry.projects.insert("lane".into(), project);
+
+        // Only 0001 and 0003 are provable in this lane.
+        assert_eq!(backfill_seam_starts(&log, &mut registry), 2);
+        let seams = &registry.projects["lane"].seams;
+        // Earliest, not latest, of the seam's own events.
+        assert_eq!(
+            seams[0].first_seen,
+            Some(Utc.timestamp_opt(4_000, 0).unwrap())
+        );
+        // Another lane's event cannot supply this seam's start.
+        assert_eq!(seams[1].first_seen, None);
+        // Clamped forward to the owning session.
+        assert_eq!(
+            seams[2].first_seen,
+            Some(Utc.timestamp_opt(3_000, 0).unwrap())
+        );
+        // An already-known start is never rewritten.
+        assert_eq!(
+            seams[3].first_seen,
+            Some(Utc.timestamp_opt(8_000, 0).unwrap())
+        );
+        // No evidence left in the capped log: unknown, not zero.
+        assert_eq!(seams[4].first_seen, None);
+        // A second pass neither re-fills nor invents starts.
+        assert_eq!(backfill_seam_starts(&log, &mut registry), 0);
     }
 
     #[test]
