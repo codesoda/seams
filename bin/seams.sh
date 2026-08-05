@@ -387,7 +387,7 @@ Usage:
                         (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
   seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y)
-  seams daemon <args>   Delegate to seamsd (start|stop|status|publish|logs)
+  seams daemon <args>   Delegate to seamsd (start|open|stop|status|publish|logs)
   seams --help          Show the short command index
   seams help --full     Show this full help
   seams --version       Print the seams version (+ clone SHA when available)
@@ -1923,6 +1923,168 @@ slot_lint_findings() {
   [[ "$bad" == 0 ]]
 }
 
+# Emit a seam plan's body (front matter stripped, fenced code blocks dropped).
+# Code fences are contracts (signatures, SQL, schemas) and must never be linted
+# as prose — a migration that legitimately says "DROP COLUMN" is not a claim.
+plan_prose_body() {
+  awk '
+    NR == 1 && /^---[[:space:]]*$/ { in_fm = 1; next }
+    in_fm && /^---[[:space:]]*$/ { in_fm = 0; next }
+    in_fm { next }
+    /^[[:space:]]*```/ { in_fence = !in_fence; next }
+    in_fence { next }
+    { print }
+  ' "$1"
+}
+
+# Count non-blank words inside a given "## <heading>" section of the body.
+plan_section_words() {
+  plan_prose_body "$1" | awk -v want="## $2" '
+    $0 == want { in_sec = 1; next }
+    in_sec && /^## / { in_sec = 0 }
+    in_sec { n += NF }
+    END { print n + 0 }
+  '
+}
+
+# NB: counts rather than `grep -q`. Under this script's `set -o pipefail`, a
+# `grep -q` short-circuits and SIGPIPEs the upstream awk, so the pipeline
+# reports failure even on a match — which would report every compliant plan as
+# missing its required section. `grep -c` consumes all input, so it cannot.
+plan_has_section() {
+  local n
+  n="$(plan_prose_body "$1" | grep -cE "^## $2[[:space:]]*$" || true)"
+  [[ "${n:-0}" -gt 0 ]]
+}
+
+# ── Plan body lint: the mechanically-checkable half of plan review ────────────
+# Every check here was a repeat finding in a real 33-seam review corpus, where
+# plan review averaged 2.4 rounds per seam and ~38% of the 213 objections were
+# mechanical. A model round-trip is 40-70 minutes of wall clock; these are
+# milliseconds, and unlike a reviewer they never miss and never disagree.
+# Deliberately NOT here: "is this claim about the code true" (the largest single
+# category at 29%). That one is not decidable from the document — it is a
+# grounding duty in the planner prompt plus the support-claim-challenger pass,
+# and a heuristic gate for it measured ~70% false positives on the same corpus.
+plan_lint_findings() {
+  local f="$1" bad=0 artifact
+  artifact="$(fm_get "$f" '.artifact')"
+  [[ "$artifact" == "seam_plan" ]] || return 0
+
+  # Deliberately NOT checked: "this plan_only seam promises a report gate it can
+  # never reach" — a real repeat finding (0002/0013/0025 of the source corpus),
+  # but not decidable from the text. A plan_only seam is almost always a
+  # master-plan amendment whose body is mostly *quoted* proposed plan text about
+  # other seams, which legitimately discusses their reports. Every phrasing that
+  # separated the seam's own claims from its quoted payload still produced false
+  # positives on edit-instruction prose, and the corpus holds only corrected
+  # artifacts, so no true positive was demonstrable. It stays a reviewer's call.
+
+  # A. Slot Verification cells must be commands `seams verify --slot` can run
+  # verbatim, not prose labels or cross-references to another slot.
+  #
+  # The `TODO ...` cells that `seams plan --commit-slots N` scaffolds when the
+  # body has no Planned Commits table are exempt: that scaffold is a deliberate
+  # authoring affordance (see tests/seams-slot-scenarios.sh scenario_authoring),
+  # and failing it here would make the flag unusable. Filling it stays the
+  # author's job and the reviewer's check.
+  local verify_findings
+  verify_findings="$(plan_slot_table "$f" 2>/dev/null | awk -F '\t' '
+    {
+      row++
+      if (NF != 4) next
+      cmd = $4
+      if (cmd == "") next
+      if (cmd ~ /^TODO( |$)/) next   # CLI-generated scaffold, not authored prose
+      # Strip leading VAR=value environment assignments before judging the head.
+      probe = cmd
+      while (match(probe, /^[A-Za-z_][A-Za-z0-9_]*=([^ "]*|"[^"]*")[[:space:]]+/)) {
+        probe = substr(probe, RSTART + RLENGTH)
+      }
+      split(probe, tok, /[[:space:]]+/)
+      head = tok[1]
+      # Deliberately no token-count rule: `true` and `:` are single-token
+      # runnable commands (and appear as fixtures), while the single-token
+      # failures that matter are already caught by the label and prose rules
+      # below. On 32 real plans a token-count rule caught nothing the others
+      # missed, so it was pure false-positive surface.
+      if (head ~ /^[Vv][0-9]+$/) {
+        printf "Planned Commits row %d: verification %s references a verification label instead of giving the command — `seams verify --slot` runs this cell verbatim\n", row, "'\''" cmd "'\''"
+        next
+      }
+      # Bare leading run/rerun/verify is prose ("run the db suite"). Real
+      # commands lead with the tool — `cargo run`, `pnpm run`, `./run` — so
+      # none of those are affected.
+      if (tolower(head) ~ /^(see|same|as|per|repeat|then|and|also|all|both|each|the|a|an|use|using|run|rerun|verify|confirm|ensure|check|manual|manually|tbd|todo|n\/a|na|none)$/) {
+        printf "Planned Commits row %d: verification %s reads as prose, not a command — `seams verify --slot` runs this cell verbatim\n", row, "'\''" cmd "'\''"
+        next
+      }
+      if (head !~ /^[A-Za-z_.\/~][A-Za-z0-9_.\/+-]*$/) {
+        printf "Planned Commits row %d: verification %s does not start with a command or path\n", row, "'\''" cmd "'\''"
+      }
+    }
+  ')"
+  if [[ -n "$verify_findings" ]]; then
+    printf '%s\n' "$verify_findings"
+    bad=1
+  fi
+
+  # B. A dependency-manifest edit without its lockfile is an incomplete file
+  # list: the implementer lands a lockfile churn nobody planned, and CI is where
+  # that gets discovered.
+  local ef lock_findings=""
+  # NB: `[]?` alone. `// empty` is jq syntax that mikefarah/yq rejects at lex
+  # time, and with stderr discarded the failure is invisible: $ef comes back
+  # empty and the check silently never fires.
+  ef="$(fm_block "$f" | yq -p yaml -oy -r '.expected_files[]?' 2>/dev/null || true)"
+  if [[ -n "$ef" ]]; then
+    local manifest lockfile
+    while IFS='|' read -r manifest lockfile; do
+      [[ -n "$manifest" ]] || continue
+      if grep -qE "(^|/)${manifest//./\\.}\$" <<<"$ef" && ! grep -qE "(^|/)${lockfile//./\\.}\$" <<<"$ef"; then
+        lock_findings+="expected_files changes $manifest but omits its companion $lockfile"$'\n'
+      fi
+    done <<'MANIFESTS'
+Cargo.toml|Cargo.lock
+package.json|pnpm-lock.yaml
+MANIFESTS
+  fi
+  if [[ -n "$lock_findings" ]]; then
+    printf '%s' "$lock_findings"
+    bad=1
+  fi
+
+  [[ "$bad" == 0 ]]
+}
+
+# Advisory plan checks: printed at author time, never fatal.
+#
+# The Human Summary is a real template contract (seam-plan-template.md) and a
+# real review cost — 19 of 213 objections in the source corpus. But the half a
+# document can be checked for is only *presence*, and presence self-corrected:
+# seams 0001-0006 of that project lacked the section; all 26 seams from 0007 on
+# had it. The expensive half — a summary that contradicts the design it
+# summarizes — is not decidable here at all. So this warns (cheap when wrong)
+# and the planner's grounding self-review plus the reviewer own the rest.
+plan_lint_warnings() {
+  local f="$1" artifact tier seam_kind hs_words
+  artifact="$(fm_get "$f" '.artifact')"
+  [[ "$artifact" == "seam_plan" ]] || return 0
+  tier="$(fm_get "$f" '.tier')"
+  seam_kind="$(fm_get "$f" '.seam_kind')"
+  [[ "$tier" == "3" || "$seam_kind" == "plan_only" ]] || return 0
+
+  if ! plan_has_section "$f" 'Human Summary'; then
+    printf "warning: no '## Human Summary' section — the human gate reads it standalone, and a '## Tier 3 Callout'-style rename does not satisfy it\n"
+    return 0
+  fi
+  hs_words="$(plan_section_words "$f" 'Human Summary')"
+  if (( hs_words < 40 )); then
+    printf "warning: '## Human Summary' is only %s words — a human should be able to read it alone and understand what ships and why it is (or is not) risky\n" "$hs_words"
+  fi
+  return 0
+}
+
 # Static identity validation only. Lifecycle facts live in the records ledger,
 # never in front matter, so no lifecycle fields are read (or accepted) here.
 validate_record_artifact() {
@@ -2862,6 +3024,13 @@ cmd_author() {
     if ! author_slot_findings="$(slot_lint_findings "$tmp")"; then
       die "slot contract violation(s) in $tmp:"$'\n'"$author_slot_findings"
     fi
+    # Mechanical plan-review findings, refused here rather than 40-70 minutes
+    # later in a review round. Every one is deterministic and locally fixable;
+    # the draft file survives, so the fix is an edit and a re-run.
+    local author_plan_findings
+    if ! author_plan_findings="$(plan_lint_findings "$tmp")"; then
+      die "plan lint finding(s) — fix these before review (your draft file is untouched):"$'\n'"$author_plan_findings"
+    fi
   fi
   local vkind; vkind="$(fm_get "$tmp" '.artifact')"
   [[ "$vkind" == "$artifact_kind" ]] || die "composed artifact type '$vkind' != expected '$artifact_kind'"
@@ -2880,6 +3049,9 @@ cmd_author() {
   elif (( body_lines > guideline )); then
     printf 'warning: body is %d nonblank lines; Tier %s guideline is ~%d (Writing Style) — cut non-load-bearing detail before review\n' "$body_lines" "$tier" "$guideline"
   fi
+  # Advisory plan checks land in the author's context at the moment it can still
+  # act, same as the length soft band above.
+  [[ "$artifact_kind" == "seam_plan" ]] && plan_lint_warnings "$path"
   [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
   printf 'stage: %s\n' "$STAGE"
   return 0

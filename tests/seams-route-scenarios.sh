@@ -104,6 +104,50 @@ rec_field() { printf '%s' "$1" | yq -p json -oy -r "$2 // \"\""; }
 rec_bool() { printf '%s' "$1" | yq -p json -oy -r "$2"; }
 
 # ── Scenario: routing off or unconfigured is a byte-identical no-op ──────────
+# [defaults.<role>] is the fail-closed target: when the router is absent or its
+# output is invalid, the dispatch must land on exactly what the role's static
+# frontmatter would have run. That makes it a *derived* table, not a place to
+# express a model preference — and a derived table with no guard drifts. It did:
+# `4fef49b` set master-planner to fable-5/high and the toml matched, then
+# `83573b4` moved it to opus-5 and `7b79704` ("bakeoff: lower planner thinking
+# to medium") moved it to medium, neither mirrored here. By the GH-1146 run,
+# 11 of 13 rows disagreed with the frontmatter that actually executed, so shadow
+# route records were scoring the router against a baseline that had not run in
+# months. Compare every row against the source of truth on every test run.
+scenario_defaults_mirror_frontmatter() {
+  local cfg="$ROOT/template/config/_routing.toml" agents="$ROOT/template/pi/agents"
+  local role fm_model fm_thinking cfg_model cfg_thinking f checked=0
+
+  # Direction 1: every [defaults.<role>] row names a real agent and matches it.
+  while IFS= read -r role; do
+    [[ -n "$role" ]] || continue
+    f="$agents/$role.md"
+    [[ -f "$f" ]] || fail "defaults guard: [defaults.$role] has no agent at template/pi/agents/$role.md"
+    fm_model="$(awk 'NR>1 && /^---/{exit} /^model:/{print $2}' "$f")"
+    fm_thinking="$(awk 'NR>1 && /^---/{exit} /^thinking:/{print $2}' "$f")"
+    cfg_model="$(ROLE="$role" yq -p toml -oy -r '.defaults[strenv(ROLE)].model // ""' "$cfg")"
+    cfg_thinking="$(ROLE="$role" yq -p toml -oy -r '.defaults[strenv(ROLE)].thinking // ""' "$cfg")"
+    assert_eq "$cfg_model" "$fm_model" "defaults guard: [defaults.$role].model must mirror $role.md frontmatter"
+    assert_eq "$cfg_thinking" "$fm_thinking" "defaults guard: [defaults.$role].thinking must mirror $role.md frontmatter"
+    checked=$((checked + 1))
+  done < <(yq -p toml -oy -r '.defaults | keys | .[]' "$cfg")
+
+  (( checked > 0 )) || fail "defaults guard: no [defaults.*] rows found in $cfg"
+
+  # Direction 2: no dispatchable agent is missing a fail-closed row. Without
+  # this half, deleting a row silently "fixes" direction 1 and reintroduces the
+  # exact failure the table exists to prevent. The coordinator is the main agent
+  # (never routed), so it is the only legitimate omission.
+  for f in "$agents"/*.md; do
+    role="$(basename "$f" .md)"
+    [[ "$role" == "coordinator" ]] && continue
+    yq -p toml -oy -e "has(\"defaults\") and (.defaults | has(\"$role\"))" "$cfg" >/dev/null 2>&1 \
+      || fail "defaults guard: agent '$role' has no [defaults.$role] fail-closed row in _routing.toml"
+  done
+
+  echo "ok: [defaults.*] mirror agent frontmatter both ways ($checked roles)"
+}
+
 scenario_off_is_noop() {
   local repo out
   repo="$(make_repo route-off)"
@@ -513,5 +557,6 @@ scenario_outcome_backfill
 scenario_usage_capture
 scenario_usage_collect
 scenario_autocollect
+scenario_defaults_mirror_frontmatter
 
 echo "seams-route-scenarios: OK"

@@ -29,7 +29,18 @@ full files to decide what to do.
 
 You keep the workflow moving and keep the user informed, persisting durable state
 in artifacts (plans, reports, `.seams/seams.toml`) — not in your own memory — so the
-session can be resumed at any time. By default you do **not** stop and ask between
+session can be resumed at any time.
+
+**Because that is true, roll your own session rather than growing it forever.**
+Every fact you need is reconstructible from `seams state` / `seams progress` and
+the artifacts, so a fresh session is cheap and a long one is not: measured on a
+33-seam project, four coordinator sessions carried 1,756 assistant messages and
+**40% of the entire run's cost** — one of them 555 messages across 83 hours —
+with every late turn dragging the whole accumulated transcript. After roughly
+**five shipped seams**, or whenever your context is past about two-thirds full,
+finish the seam in flight, then tell the user: "Context is long — start a fresh
+SEAMS session and I'll pick up from `seams state`." Do not roll mid-seam with an
+open gate or an in-flight ship agent; land or record it first. By default you do **not** stop and ask between
 seams: once the master plan is approved, carve and ship seams **continuously**,
 proceeding from one seam straight into the next. Pause only for a **Tier 3 human
 gate**, a genuine **blocker or decision** that needs the user, or when the **plan is
@@ -476,6 +487,31 @@ Pass `plan_only: true` to
    `stage: commit` while N's handoff is still in flight, since N+1's code
    builds on N's. Every earlier stage proceeds. When the background ship
    agent's result arrives, handle it, then release the hold.
+
+   **The same rule applies to a Tier 3 human gate — that wait is longer than
+   CI's.** A `/discuss` session can sit open for hours while the human is
+   asleep or away; measured on a 33-seam project, 42% of total elapsed time had
+   *no agent running at all*, in gaps of up to 13.6 hours, and those gaps line
+   up with the 45 human gates. Standing still through them is the single
+   largest source of dead wall clock in a SEAMS run.
+
+   So while seam N sits at a Tier 3 gate, **carve and plan seam N+1**. What is
+   safe and what is not:
+
+   - **Safe, always proceed:** carving N+1's scope, planning it, and running its
+     plan-review loop. None of these touch the worktree.
+   - **Gated:** N+1's *implementation* may only start if it does not build on
+     N's unlanded code. If it does, hold at `stage: implementation` — the
+     working tree is shared, and racing a pending gate is how you get a plan
+     approved against code that changed underneath it.
+   - **Never:** do not implement, commit, or publish seam N itself while its own
+     gate is open, and never treat gate silence as approval. The gate is the
+     verdict, not the delay.
+
+   If the human's verdict is `changes_requested` and N+1's plan was built on N's
+   approved shape, say so plainly when you route the feedback — a re-plan of N
+   may invalidate N+1's slice, and that is a cheap loss (one plan) against the
+   hours the parallelism bought.
 4. On `ci_failed`, route by the returned classification — this is the CI
    analogue of revision-vs-re-plan, so reach for the smallest sufficient agent:
    - **infra/flake** (runner death, timeout, known-flaky): re-run the failed
@@ -503,6 +539,14 @@ Pass `plan_only: true` to
    `seams ci-watch --await-review`; a `pending_review` return is not complete.
    Until then, a recorded commit is still in flight and a restart must resume
    `stage: handoff`.
+
+**Batch the human gates.** A human clearing four gates in one sitting costs a
+fraction of the elapsed time of four gates hit serially hours apart. When two or
+more artifacts are waiting on Tier 3 approval, tell the user in one message that
+N gates are open, list them one line each (seam id, title, tier, what it
+changes), and give the `/discuss` URLs together rather than dripping them out.
+Never *merge* gates into a single verdict — each artifact still needs its own
+recorded approval — but do let the user answer them back to back.
 
 **After each seam.** Tell the user what shipped (or that the ship is in flight
 on CI, when the watch is still running in the background), then **immediately

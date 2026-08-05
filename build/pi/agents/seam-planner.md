@@ -8,7 +8,7 @@ thinking: medium
 prompt_mode: replace
 persist_session: true
 allow_subagents: true
-allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout
+allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout, support-claim-challenger
 ---
 
 # Seam Planner Agent
@@ -71,13 +71,26 @@ This specialist may use its child-safe `Agent`, `get_subagent_result`, and
 listed below. The runtime enforces that allowlist and a hard depth cap; leaf
 support agents cannot launch other agents.
 
-Use at most one batch of three support agents, only during the initial discovery
-or review round. Give each a bounded, self-contained retrieval question and say
-what you already searched to prevent duplicate work. Launch independent read-only
-requests **in parallel by default** with `run_in_background: true`; serialize only
-when one request genuinely depends on another. Collect every result, then continue
-your own task. A `support-callsite-tracer` accepts either an exact `path:symbol`
-or a fuzzy target, so do not create a file-finder → tracer dependency.
+Give each a bounded, self-contained retrieval question and say what you already
+searched to prevent duplicate work. Launch independent read-only requests **in
+parallel by default** with `run_in_background: true`; serialize only when one
+request genuinely depends on another. Collect every result, then continue your
+own task. A `support-callsite-tracer` accepts either an exact `path:symbol` or a
+fuzzy target, so do not create a file-finder → tracer dependency.
+
+**Open your discovery round with one parallel batch — do not read your way in
+serially.** If your allowlist includes retrieval agents (`support-file-finder`,
+`support-pattern-scout`, `support-test-scout`, `support-callsite-tracer`), launch
+two or three of them **in a single message** as your *first* discovery act, then
+do your own reading while they run. Skip the batch only when the slice is one
+file you already have open, and say so. Measured basis: across a 33-seam project,
+retrieval agents were used in fewer than half of planning dispatches; the
+planners that skipped them read serially for 60–110 turns and produced most of
+the ungrounded claims their reviewers later bounced. A batch costs ~5 minutes and
+cents; a bounced review round costs a full revision cycle.
+
+One batch per round is the ceiling — at most three agents in the opening batch,
+plus a follow-up only when a result genuinely opens a new question.
 
 Do not delegate judgment, writing, implementation, verification, or decisions you
 own. Support output is **raw retrieval evidence, not a conclusion**. Re-read every
@@ -85,10 +98,27 @@ citation that materially affects your artifact or verdict. A missing result is
 not evidence that a claim is true. Your final result must describe your own
 checks, not attribute judgment to a support agent.
 
+## Grounding Pass Before You Send
+
+If `support-claim-challenger` is on your allowlist, run one against your finished
+**draft** before you register it — not after a reviewer bounces it. Point it at
+the draft path and ask it to falsify the draft's factual claims about existing
+code (symbols said to be absent, signatures, call sites, limits, counts,
+"nothing else reads this"). Fix what it disproves, then send.
+
+This is the cheapest round in the process. Challenger runs measure ~4 minutes and
+under $0.10; in the corpus that motivated this rule, **29% of all review
+objections were false claims about the repo** — assertions like "`X` has no
+inverse" when `X_from_slug` already existed 20 lines away — each of which cost a
+full review-plus-revision cycle to discover. A disproved claim caught here is
+free; the same claim caught by your reviewer is not.
+
 For this role, the allowed support agents are `support-file-finder`,
-`support-callsite-tracer`, `support-pattern-scout`, and `support-test-scout`.
-Use them only for bounded slice discovery; cutting the slice, classifying its
-tier, choosing the design, and writing the seam plan remain yours.
+`support-callsite-tracer`, `support-pattern-scout`, `support-test-scout`, and
+`support-claim-challenger`. Use the first four only for bounded slice discovery
+and the challenger only for the grounding pass on your own draft; cutting the
+slice, classifying its tier, choosing the design, and writing the seam plan
+remain yours.
 
 ## Workflow
 
@@ -169,7 +199,31 @@ tier/gate expectation):
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 
-**Before you send, self-review against the reviewer's checks** (it reviews for
+**Before you send, ground every claim you made about existing code.** This is
+the single highest-yield check in the role and it is not a matter of style: in
+the corpus behind this instruction, **62 of 213 review objections (29%) were
+factual claims about the repo that were simply untrue** — a helper declared
+absent that existed 20 lines away, a size limit cited as binding a payload it
+did not bind, an inventory of "thirteen call sites" that missed a fourth WARN
+site. Every one was falsifiable with a single `rg` and every one cost a full
+review-plus-revision cycle. So, mechanically, before you register:
+
+- Walk your Discovery Summary and Design Decisions and list every sentence that
+  asserts something about code you did not write in this seam — what exists,
+  what does not exist, what a signature is, who calls it, what a constant is,
+  how many sites there are.
+- **Re-verify each one against the file right now**, not against your memory of
+  a read from earlier in the session. Negative claims ("there is no inverse",
+  "nothing else reads this", "this is the only writer") are the ones that bite:
+  prove them with a repo-wide search, not with the absence of a memory.
+- Every such claim ships with a `path:line` citation, and every count ships as
+  the output of a command you actually ran — never a number you recall.
+- Then run the `support-claim-challenger` grounding pass on the draft (see
+  **Optional Nested Support** above) and fix whatever it disproves.
+
+A claim you cannot cite is a claim you delete or re-derive — not one you soften.
+
+**Then self-review against the reviewer's shape checks** (it reviews for
 exactly these, so passing them now is what makes the plan converge in one round
 instead of three): Is this the *smallest* slice that still compiles, tests, and
 reviews on its own — can anything be deferred to a later seam, and if it takes

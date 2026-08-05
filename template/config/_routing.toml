@@ -63,21 +63,29 @@ strong = { model = "anthropic/claude-fable-5", thinking = "high" }
 # Per-role fail-closed defaults. These MUST mirror each role's current
 # frontmatter (model, thinking) exactly: an invalid or missing router
 # decision selects exactly what today's static assignment would.
+#
+# `tests/seams-route-scenarios.sh` enforces that invariant mechanically — do not
+# hand-edit a row here without changing the matching agent frontmatter, or vice
+# versa. It drifted once and was not cheap: across a 33-seam shadow-mode run,
+# 11 of 13 rows disagreed with the frontmatter that actually ran, so ~60% of
+# route records compared the router's recommendation against a baseline that did
+# not exist. Every conclusion drawn from that corpus about "what the router
+# would have saved" was measuring drift, not routing.
 [defaults.master-planner]
-model = "anthropic/claude-fable-5"
-thinking = "high"
+model = "anthropic/claude-opus-5"
+thinking = "medium"
 
 [defaults.master-plan-reviewer]
 model = "openai-codex/gpt-5.6-sol"
 thinking = "high"
 
 [defaults.seam-scoper]
-model = "anthropic/claude-fable-5"
-thinking = "high"
+model = "anthropic/claude-opus-5"
+thinking = "medium"
 
 [defaults.seam-planner]
-model = "anthropic/claude-fable-5"
-thinking = "high"
+model = "anthropic/claude-opus-5"
+thinking = "medium"
 
 [defaults.seam-plan-reviewer]
 model = "openai-codex/gpt-5.6-sol"
@@ -95,37 +103,41 @@ thinking = "medium"
 model = "anthropic/claude-haiku-4-5"
 thinking = "medium"
 
-[defaults.seam-reporter]
-model = "anthropic/claude-sonnet-5"
+[defaults.seam-fixer]
+model = "anthropic/claude-haiku-4-5"
 thinking = "medium"
 
+[defaults.seam-reporter]
+model = "anthropic/claude-opus-5"
+thinking = "low"
+
 [defaults.seam-report-reviewer]
-model = "openai-codex/gpt-5.5"
-thinking = "medium"
+model = "openai-codex/gpt-5.6-luna"
+thinking = "xhigh"
 
 [defaults.seam-github]
 model = "anthropic/claude-haiku-4-5"
 thinking = "medium"
 
 [defaults.support-file-finder]
-model = "anthropic/claude-haiku-4-5"
+model = "openai-codex/gpt-5.6-luna"
 thinking = "low"
 
 [defaults.support-pattern-scout]
-model = "anthropic/claude-haiku-4-5"
+model = "openai-codex/gpt-5.6-luna"
 thinking = "low"
 
 [defaults.support-test-scout]
-model = "anthropic/claude-haiku-4-5"
+model = "openai-codex/gpt-5.6-luna"
 thinking = "low"
 
 [defaults.support-callsite-tracer]
-model = "anthropic/claude-haiku-4-5"
-thinking = "medium"
+model = "openai-codex/gpt-5.6-luna"
+thinking = "low"
 
 [defaults.support-claim-challenger]
-model = "anthropic/claude-haiku-4-5"
-thinking = "medium"
+model = "openai-codex/gpt-5.6-luna"
+thinking = "low"
 
 # Deterministic floors the router can never lower.
 [minimums]
@@ -142,7 +154,23 @@ downshift_at_demand = 2      # reasoning_demand <= this (zero pressure) ⇒ take
                              # the class downshift rung; 0 disables
 independent_review = true    # reviewer family must differ from author family
 
-# Roles eligible for enforcement (bake-unpinned; Phase 4). Rollout order and
-# membership are human decisions — empty until decided.
+# Roles eligible for enforcement (bake-unpinned; Phase 4). Rollout order is a
+# human decision; the list below is the recommended *order*, not an instruction
+# to flip `enabled` — membership here does nothing while `enabled` is "off" or
+# "shadow".
+#
+# Ordered by blast radius, cheapest and most reversible first. Every role here
+# is downstream of an adversarial reviewer or a deterministic check, so a bad
+# routing call surfaces as a bounced round rather than as shipped code:
+#
+#   seam-verifier, seam-e2e-verifier  — run declared commands; output is the
+#                                       evidence log, which is checked verbatim
+#   seam-github                       — mechanical git/gh work behind CI
+#   seam-reporter                     — gated by seam-report-reviewer
+#   seam-implementer                  — gated by verification + report review
+#
+# Deliberately absent: every *reviewer* role (the `review` floor pins them to
+# adversarial_reviewer anyway), and every planning role (floored at Tier 3, and
+# planning defects are the expensive ones — route them last, on evidence).
 [enforce]
 roles = []

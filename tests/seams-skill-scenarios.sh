@@ -141,10 +141,16 @@ verify_common_setup() {
 
   # Only the four discovery/review owners opt into nested delegation. Their
   # allowlists are explicit; leaf support agents inherit allow_subagents=false.
-  for name in master-planner seam-planner; do
-    grep -q '^allow_subagents: true$' "$repo/.pi/agents/$name.md" || fail "nested support disabled in $name.md"
-    grep -q '^allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout$' "$repo/.pi/agents/$name.md" || fail "unexpected nested allowlist in $name.md"
-  done
+  grep -q '^allow_subagents: true$' "$repo/.pi/agents/master-planner.md" || fail "nested support disabled in master-planner.md"
+  grep -q '^allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout$' "$repo/.pi/agents/master-planner.md" || fail "unexpected nested allowlist in master-planner.md"
+
+  # seam-planner additionally gets support-claim-challenger — not for discovery,
+  # but to falsify its own finished draft before review sees it. In the source
+  # corpus, 62 of 213 review objections (29%) were claims about existing code
+  # that were simply untrue, each costing a full review-plus-revision round; a
+  # challenger run is ~4 minutes and under $0.10.
+  grep -q '^allow_subagents: true$' "$repo/.pi/agents/seam-planner.md" || fail "nested support disabled in seam-planner.md"
+  grep -q '^allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout, support-claim-challenger$' "$repo/.pi/agents/seam-planner.md" || fail "unexpected nested allowlist in seam-planner.md"
   for name in master-plan-reviewer seam-plan-reviewer; do
     grep -q '^allow_subagents: true$' "$repo/.pi/agents/$name.md" || fail "nested support disabled in $name.md"
     grep -q '^allowed_subagents: support-claim-challenger$' "$repo/.pi/agents/$name.md" || fail "unexpected nested allowlist in $name.md"
