@@ -214,6 +214,9 @@ pub fn recover(registry: &mut Registry) -> usize {
                 project_root: row.cwd,
                 main_root: Some(lane.clone()),
                 project_name: None,
+                // Replayed command-log rows carry no lane metadata; a live
+                // publish supplies the title and must not be blanked by catch-up.
+                plan_title: None,
                 seams_version: row.version,
                 ts: Some(timestamp),
                 kind: if terminal { "terminal" } else { "command" }.into(),
@@ -319,6 +322,7 @@ mod tests {
             project_root: root.to_string_lossy().into_owned(),
             main_root: Some("lane".into()),
             project_name: Some("demo".into()),
+            plan_title: None,
             seams_version: None,
             ts: Some(Utc.timestamp_opt(10, 0).unwrap()),
             kind: "command".into(),
@@ -400,6 +404,7 @@ mod tests {
             project_root: "/gone/worktree".into(),
             main_root: Some("/repo".into()),
             project_name: Some("repo".into()),
+            plan_title: None,
             seams_version: None,
             ts: Some(Utc.timestamp_opt(20, 0).unwrap()),
             kind: "terminal".into(),
@@ -429,6 +434,7 @@ mod tests {
                     project_root: lane.into(),
                     main_root: Some(lane.into()),
                     project_name: None,
+                    plan_title: None,
                     seams_version: None,
                     ts: Some(Utc.timestamp_opt(ts, 0).unwrap()),
                     kind: "command".into(),

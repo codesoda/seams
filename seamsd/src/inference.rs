@@ -151,6 +151,7 @@ mod tests {
             project_root: "/tmp/project".into(),
             main_root: None,
             project_name: None,
+            plan_title: None,
             seams_version: None,
             ts: None,
             kind: "command".into(),

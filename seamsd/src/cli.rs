@@ -75,6 +75,9 @@ struct PublishArgs {
     main_root: Option<PathBuf>,
     #[arg(long)]
     project_name: Option<String>,
+    /// Master-plan title: what this session is for. Lane metadata, not detail.
+    #[arg(long)]
+    plan_title: Option<String>,
     #[arg(long)]
     seams_version: Option<String>,
     #[arg(long)]
@@ -111,6 +114,7 @@ pub async fn run() -> Result<u8> {
                 event,
                 main_root,
                 project_name,
+                plan_title,
                 seams_version,
                 command,
                 agent,
@@ -137,6 +141,7 @@ pub async fn run() -> Result<u8> {
                 project_root: project.to_string_lossy().into_owned(),
                 main_root: main_root.map(|path| path.to_string_lossy().into_owned()),
                 project_name,
+                plan_title,
                 seams_version,
                 ts: Some(published_at),
                 kind: event,

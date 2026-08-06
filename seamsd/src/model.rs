@@ -18,6 +18,8 @@ pub struct PublishEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub main_root: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seams_version: Option<String>,
@@ -110,6 +112,11 @@ pub struct Project {
     pub column: String,
     pub worktree: String,
     pub project_root: String,
+    /// The master plan's front-matter title: what this session is *for*, as
+    /// opposed to which checkout it runs in. Absent until a master plan is
+    /// configured, so a lane must still render without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_title: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seams_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -297,6 +304,7 @@ impl Registry {
                 stage: initial_stage,
                 worktree: worktree_label(&event.project_root, &group_root),
                 project_root: event.project_root.clone(),
+                plan_title: None,
                 seams_version: event.seams_version.clone(),
                 current_seam: None,
                 seams: Vec::new(),
@@ -327,6 +335,18 @@ impl Registry {
         }
         project.project_root.clone_from(&event.project_root);
         project.worktree = worktree_label(&event.project_root, &group_root);
+        // Only overwrite when this publish carries a title: most events are not
+        // state snapshots, and a heartbeat must not blank the lane's subject.
+        if let Some(title) = event
+            .plan_title
+            .as_deref()
+            .map(str::trim)
+            .filter(|title| !title.is_empty())
+            .map(str::to_owned)
+            .or_else(|| text_field(&event.detail, "plan_title"))
+        {
+            project.plan_title = Some(title);
+        }
         if event.seams_version.is_some() {
             project.seams_version.clone_from(&event.seams_version);
         }
@@ -685,6 +705,7 @@ mod tests {
             project_root: "/repo/.worktrees/one".into(),
             main_root: Some("/repo".into()),
             project_name: Some("repo".into()),
+            plan_title: None,
             seams_version: Some("1.2.3".into()),
             ts: Some(Utc.timestamp_opt(ts, 0).unwrap()),
             kind: kind.into(),
@@ -703,6 +724,47 @@ mod tests {
     /// project_root/worktree/stage flipped on every publish, and both sessions
     /// shared one `seams` vector where ids collide across issues — so each
     /// session's seam 0002 silently overwrote the other's.
+    /// The lane's subject comes from publish-level metadata, so it survives the
+    /// ordinary traffic that carries no state snapshot (command heartbeats) and
+    /// is not blanked by catch-up rows, which have no title to offer.
+    #[test]
+    fn plan_title_is_set_once_and_survives_untitled_publishes() {
+        let mut registry = Registry::default();
+        let mut titled = event("command", Some("state"), 10);
+        titled.plan_title = Some("PII redaction v1".into());
+        registry.apply(titled);
+        assert_eq!(
+            registry.projects[LANE].plan_title.as_deref(),
+            Some("PII redaction v1")
+        );
+
+        // A later publish without a title must not clear it.
+        registry.apply(event("command", Some("verify"), 11));
+        assert_eq!(
+            registry.projects[LANE].plan_title.as_deref(),
+            Some("PII redaction v1"),
+            "an untitled publish must not blank the lane's subject"
+        );
+
+        // A blank title is treated as absent rather than overwriting.
+        let mut blank = event("command", Some("verify"), 12);
+        blank.plan_title = Some("   ".into());
+        registry.apply(blank);
+        assert_eq!(
+            registry.projects[LANE].plan_title.as_deref(),
+            Some("PII redaction v1")
+        );
+
+        // A retitled plan wins.
+        let mut retitled = event("command", Some("state"), 13);
+        retitled.plan_title = Some("PII redaction v2".into());
+        registry.apply(retitled);
+        assert_eq!(
+            registry.projects[LANE].plan_title.as_deref(),
+            Some("PII redaction v2")
+        );
+    }
+
     #[test]
     fn concurrent_worktrees_of_one_repo_are_separate_lanes() {
         fn worktree_event(worktree: &str, seam: &str, ts: i64) -> PublishEvent {
@@ -710,6 +772,7 @@ mod tests {
                 project_root: format!("/repo/.worktrees/{worktree}"),
                 main_root: Some("/repo".into()),
                 project_name: Some("repo".into()),
+                plan_title: None,
                 seams_version: Some("1.2.3".into()),
                 ts: Some(Utc.timestamp_opt(ts, 0).unwrap()),
                 kind: "seam_start".into(),

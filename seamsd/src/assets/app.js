@@ -191,8 +191,11 @@ function renderLane(project, index) {
     details,
     el("span", "badge", project.status),
     el("span", "path", project.worktree),
-    el("span", "last", ago(project.last_activity)),
   );
+  // What the session is for, next to which checkout it runs in. Two worktrees
+  // of one repo are otherwise told apart only by a branch-ish path.
+  if (project.plan_title) head.append(el("span", "subject", project.plan_title));
+  head.append(el("span", "last", ago(project.last_activity)));
   lane.append(head);
   if (collapsed) lane.append(renderCompact(project));
   const scroll = el("div", "lane-scroll");
@@ -558,6 +561,7 @@ function appendProjectHeader(project) {
   drawerContent.append(
     el("div", "context-label", "Project / worktree"),
     el("h2", "context-title", project.name),
+    ...(project.plan_title ? [el("div", "context-subject", project.plan_title)] : []),
     el("div", "drawer-path", project.project_root),
     detailGrid([
       ["Project stage", project.stage],

@@ -508,16 +508,35 @@ daemon_snapshot() {
 }
 
 # daemon_publish <kind> <project_root> <event> <seam> <detail-json> <async|sync>
+# The master plan's front-matter title, memoized per process and per root. It is
+# lane metadata like the project name, not event detail: a lane must be able to
+# show what the session is *for* even when the only traffic is command
+# heartbeats, whose payload carries no state snapshot.
+DAEMON_PLAN_TITLE_ROOT=""
+DAEMON_PLAN_TITLE=""
+daemon_plan_title() {
+  local root="$1" plan
+  if [[ "$root" != "$DAEMON_PLAN_TITLE_ROOT" ]]; then
+    DAEMON_PLAN_TITLE_ROOT="$root"
+    DAEMON_PLAN_TITLE=""
+    plan="$(seams_plan_path "$root" 2>/dev/null || true)"
+    [[ -n "$plan" && -f "$root/$plan" ]] && DAEMON_PLAN_TITLE="$(fm_get "$root/$plan" '.title' 2>/dev/null || true)"
+  fi
+  printf '%s' "$DAEMON_PLAN_TITLE"
+}
+
 daemon_publish() {
   local kind="$1" root="$2" event="${3:-}" seam="${4:-}" detail="${5:-}" mode="${6:-async}"
   [[ -n "$detail" ]] || detail='{}'
   daemon_allowed "$root" || return 0
-  local main name payload version daemon_bin; main="$(daemon_main_root "$root")"; name="$(basename "$main")"
+  local main name payload version daemon_bin title; main="$(daemon_main_root "$root")"; name="$(basename "$main")"
   version="$(version_string 2>/dev/null || true)"; daemon_bin="$(seamsd_path)"
+  title="$(daemon_plan_title "$root" 2>/dev/null || true)"
   payload="$(EVENT="$event" DETAIL="$detail" yq -n -o json -I0 \
     '{"event":strenv(EVENT)} * (strenv(DETAIL) | from_json)' 2>/dev/null || printf '{"event":"%s"}' "$event")"
   local -a pub=("$daemon_bin" publish --project "$root" --main-root "$main" --project-name "$name" \
     --seams-version "$version" --event "$kind" --json "$payload")
+  [[ -n "$title" ]] && pub+=(--plan-title "$title")
   [[ -n "$seam" ]] && pub+=(--seam "$seam")
   [[ "$kind" == "command" ]] && pub+=(--command "$event" --agent "${AGENT:-}")
   if [[ "$mode" == "sync" ]]; then
@@ -4341,9 +4360,15 @@ run_state() {
         yq -n -o json -I0 '{"artifact":strenv(FOCUS_REL),"kind":strenv(FOCUS_KIND)}')"
     fi
     branch_value="$(git branch --show-current 2>/dev/null || true)"
+    # The master plan's front-matter title is the session's one-line subject
+    # ("PII redaction v1: ..."). Carrying it in the state API means every
+    # consumer — notably the daemon board, which merges this payload — can label
+    # a worktree with what it is *for*, not just which branch it is on.
+    local plan_title=""
+    [[ -n "$plan" && -f "$root/$plan" ]] && plan_title="$(fm_get "$root/$plan" '.title')"
     ROOT="$root" ISSUE="$issue" PHASE="$phase" STAGE_VALUE="$stage" NEXT_ACTION="$next_action" \
     DONE_VALUE="$done_truthy" CURRENT_JSON="$current_json" FOCUS_JSON="$focus_json" \
-    PLAN_VALUE="$plan" BRANCH_VALUE="$branch_value" BRANCH_PREFIX_VALUE="$branch_prefix" \
+    PLAN_VALUE="$plan" PLAN_TITLE="$plan_title" BRANCH_VALUE="$branch_value" BRANCH_PREFIX_VALUE="$branch_prefix" \
       yq -n -o json -I0 '{
         "schema":"seams.state.v1",
         "project_root":strenv(ROOT),
@@ -4355,6 +4380,7 @@ run_state() {
         "current_seam":(strenv(CURRENT_JSON) | from_json),
         "focus":(strenv(FOCUS_JSON) | from_json),
         "master_plan":strenv(PLAN_VALUE),
+        "plan_title":(strenv(PLAN_TITLE) | select(. != "") // null),
         "branch":strenv(BRANCH_VALUE),
         "branch_prefix":strenv(BRANCH_PREFIX_VALUE)
       }'

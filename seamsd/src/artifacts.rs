@@ -120,6 +120,7 @@ mod tests {
             project_root: root.to_string_lossy().into_owned(),
             main_root: Some(root.to_string_lossy().into_owned()),
             project_name: Some("demo".into()),
+            plan_title: None,
             seams_version: None,
             ts: Some(Utc::now()),
             kind: "state".into(),

@@ -129,6 +129,7 @@ mod tests {
             project_root: "/repo".into(),
             main_root: Some("/repo".into()),
             project_name: None,
+            plan_title: None,
             seams_version: None,
             ts: Some(Utc::now()),
             kind: "command".into(),
