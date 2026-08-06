@@ -431,7 +431,7 @@ mod tests {
             .unwrap();
         let body = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
         let value: Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(value["projects"]["/repo"]["stage"], "verifying");
+        assert_eq!(value["projects"]["/missing/worktree"]["stage"], "verifying");
     }
 
     #[tokio::test]
@@ -525,7 +525,7 @@ mod tests {
             serde_json::from_str::<PublishEvent>(line).unwrap();
         }
         assert_eq!(
-            state.registry.read().await.projects["/repo"]
+            state.registry.read().await.projects["/missing/worktree"]
                 .counters
                 .events,
             32

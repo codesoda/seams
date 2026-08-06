@@ -139,7 +139,8 @@ pub fn backfill_seam_starts(events: &Path, registry: &mut Registry) -> usize {
         let (Some(seam), Some(ts)) = (event.seam.as_deref(), event.ts) else {
             continue;
         };
-        let lane = event.main_root.as_ref().unwrap_or(&event.project_root);
+        // Lane identity is the worktree; see Registry::apply_with_change.
+        let lane = &event.project_root;
         if !missing.contains(&(lane.as_str(), seam)) {
             continue;
         }
@@ -228,7 +229,7 @@ pub fn recover(registry: &mut Registry) -> usize {
 }
 
 fn already_seen_publish(registry: &Registry, event: &PublishEvent) -> bool {
-    let lane = event.main_root.as_deref().unwrap_or(&event.project_root);
+    let lane = event.project_root.as_str();
     registry.projects.get(lane).is_some_and(|project| {
         project.recent_events.iter().any(|record| {
             record.ts == event.timestamp()
@@ -345,7 +346,7 @@ mod tests {
         .unwrap();
         let mut registry = initial(directory.path());
         assert_eq!(recover(&mut registry), 1);
-        let project = &registry.projects["lane"];
+        let project = &registry.projects[root.as_ref()];
         assert_eq!(project.stage, "verifying");
         assert_eq!(project.current_seam.as_ref().unwrap().id, "3");
         assert_eq!(recover(&mut registry), 0);
@@ -364,10 +365,10 @@ mod tests {
         )
         .unwrap();
         let mut registry = initial(directory.path());
-        registry.projects.get_mut("lane").unwrap().last_activity =
+        registry.projects.get_mut(root.as_ref()).unwrap().last_activity =
             Utc.timestamp_opt(10, 500_000_000).unwrap();
         assert_eq!(recover(&mut registry), 1);
-        assert_eq!(registry.projects["lane"].status, LifecycleStatus::Done);
+        assert_eq!(registry.projects[root.as_ref()].status, LifecycleStatus::Done);
     }
 
     #[test]
@@ -383,11 +384,11 @@ mod tests {
         )
         .unwrap();
         let mut registry = initial(directory.path());
-        let project = registry.projects.get_mut("lane").unwrap();
+        let project = registry.projects.get_mut(root.as_ref()).unwrap();
         project.session_started = Utc.timestamp_opt(10, 800_000_000).unwrap();
         project.last_activity = project.session_started;
         assert_eq!(recover(&mut registry), 0);
-        assert_eq!(registry.projects["lane"].status, LifecycleStatus::Active);
+        assert_eq!(registry.projects[root.as_ref()].status, LifecycleStatus::Active);
     }
 
     #[test]
@@ -411,7 +412,7 @@ mod tests {
             .unwrap();
         let mut registry = Registry::default();
         assert_eq!(recover_outbox(&paths, &mut registry).unwrap(), 1);
-        assert_eq!(registry.projects["/repo"].status, LifecycleStatus::Done);
+        assert_eq!(registry.projects["/gone/worktree"].status, LifecycleStatus::Done);
         assert!(!paths.outbox.exists());
         assert!(paths.state.exists());
         assert_eq!(recover_outbox(&paths, &mut registry).unwrap(), 0);
@@ -454,7 +455,7 @@ mod tests {
         .unwrap();
 
         let mut registry = Registry::default();
-        let mut project = initial(Path::new("/repo")).projects.remove("lane").unwrap();
+        let mut project = initial(Path::new("/repo")).projects.remove("/repo").unwrap();
         project.session_started = Utc.timestamp_opt(3_000, 0).unwrap();
         let seam = |id: &str| crate::model::Seam {
             id: id.to_owned(),

@@ -323,7 +323,7 @@ fn detached_lifecycle_publish_status_and_logs() {
     assert!(home.path().join("state.json").exists());
     let snapshot: serde_json::Value =
         serde_json::from_slice(&fs::read(home.path().join("state.json")).unwrap()).unwrap();
-    assert_eq!(snapshot["projects"]["/repo"]["stage"], "verifying");
+    assert_eq!(snapshot["projects"]["/repo/worktree"]["stage"], "verifying");
     assert_eq!(snapshot["projects"]["/late"]["stage"], "scoping");
     let events = fs::read_to_string(home.path().join("events.jsonl")).unwrap();
     assert!(events.contains("verified"));

@@ -250,10 +250,16 @@ impl Registry {
 
     pub fn apply_with_change(&mut self, event: PublishEvent) -> ApplyOutcome {
         let now = event.timestamp();
-        let lane_id = event
-            .main_root
-            .clone()
-            .unwrap_or_else(|| event.project_root.clone());
+        // One lane per checkout, keyed by the worktree, not the shared repo.
+        // Keying by main_root collapsed every worktree of a repo into a single
+        // lane: two concurrent SEAMS sessions (say .worktrees/gh-1146 and
+        // .worktrees/gh-1223) alternated as last-writer-wins over one lane's
+        // project_root/worktree/stage, and — worse — shared one `seams` vector
+        // in which seam ids collide across issues, so each session's 0002
+        // silently overwrote the other's. main_root still groups the lanes for
+        // display; it must not identify them.
+        let lane_id = event.project_root.clone();
+        let group_root = event.main_root.as_deref().unwrap_or(&lane_id).to_owned();
         let previous = self
             .projects
             .get(&lane_id)
@@ -289,7 +295,7 @@ impl Registry {
                     .unwrap_or("Planning")
                     .to_owned(),
                 stage: initial_stage,
-                worktree: worktree_label(&event.project_root, &lane_id),
+                worktree: worktree_label(&event.project_root, &group_root),
                 project_root: event.project_root.clone(),
                 seams_version: event.seams_version.clone(),
                 current_seam: None,
@@ -320,7 +326,7 @@ impl Registry {
             project.git = None;
         }
         project.project_root.clone_from(&event.project_root);
-        project.worktree = worktree_label(&event.project_root, &lane_id);
+        project.worktree = worktree_label(&event.project_root, &group_root);
         if event.seams_version.is_some() {
             project.seams_version.clone_from(&event.seams_version);
         }
@@ -671,6 +677,9 @@ mod tests {
 
     use super::*;
 
+    /// Lane identity is the worktree, so fixtures look up by project_root.
+    const LANE: &str = "/repo/.worktrees/one";
+
     fn event(kind: &str, command: Option<&str>, ts: i64) -> PublishEvent {
         PublishEvent {
             project_root: "/repo/.worktrees/one".into(),
@@ -686,13 +695,64 @@ mod tests {
         }
     }
 
+    /// Two SEAMS sessions in two worktrees of one repo are two lanes.
+    ///
+    /// Regression: the lane was keyed by main_root, so concurrent worktrees
+    /// (.worktrees/gh-1146 and .worktrees/gh-1223 of the same checkout)
+    /// collapsed into a single lane. Only one worktree was visible, its
+    /// project_root/worktree/stage flipped on every publish, and both sessions
+    /// shared one `seams` vector where ids collide across issues — so each
+    /// session's seam 0002 silently overwrote the other's.
+    #[test]
+    fn concurrent_worktrees_of_one_repo_are_separate_lanes() {
+        fn worktree_event(worktree: &str, seam: &str, ts: i64) -> PublishEvent {
+            PublishEvent {
+                project_root: format!("/repo/.worktrees/{worktree}"),
+                main_root: Some("/repo".into()),
+                project_name: Some("repo".into()),
+                seams_version: Some("1.2.3".into()),
+                ts: Some(Utc.timestamp_opt(ts, 0).unwrap()),
+                kind: "seam_start".into(),
+                command: None,
+                agent: None,
+                seam: Some(seam.into()),
+                detail: json!({}),
+            }
+        }
+
+        let mut registry = Registry::default();
+        // Both sessions publish a seam "0002" — the collision that used to lose data.
+        registry.apply(worktree_event("gh-1146", "0002", 10));
+        registry.apply(worktree_event("gh-1223", "0002", 11));
+        registry.apply(worktree_event("gh-1146", "0003", 12));
+
+        assert_eq!(registry.projects.len(), 2, "one lane per worktree");
+        let one = &registry.projects["/repo/.worktrees/gh-1146"];
+        let two = &registry.projects["/repo/.worktrees/gh-1223"];
+
+        // Each lane keeps its own worktree identity instead of last-writer-wins.
+        assert_eq!(one.worktree, ".worktrees/gh-1146");
+        assert_eq!(two.worktree, ".worktrees/gh-1223");
+        assert_eq!(one.project_root, "/repo/.worktrees/gh-1146");
+        assert_eq!(two.project_root, "/repo/.worktrees/gh-1223");
+        // main_root still groups them for display: same repo, same name.
+        assert_eq!(one.name, "repo");
+        assert_eq!(two.name, "repo");
+
+        // The colliding id lives in both lanes rather than overwriting.
+        assert_eq!(one.seams.len(), 2, "gh-1146 keeps 0002 and 0003");
+        assert_eq!(two.seams.len(), 1, "gh-1223 keeps its own 0002");
+        assert!(one.seams.iter().any(|seam| seam.id == "0002"));
+        assert!(two.seams.iter().any(|seam| seam.id == "0002"));
+    }
+
     #[test]
     fn applies_events_and_caps_recent_history() {
         let mut registry = Registry::default();
         for index in 0..60 {
             registry.apply(event("command", Some("verify"), index));
         }
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert_eq!(project.stage, "verifying");
         assert_eq!(project.column, "Verifying");
         assert_eq!(project.counters.verifies, 60);
@@ -754,7 +814,7 @@ mod tests {
         registry.apply(event("command", Some("plan"), 1));
         registry.apply(event("terminal", Some("cleanup"), 2));
         registry.apply(event("command", Some("plan"), 3));
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert_eq!(project.status, LifecycleStatus::Active);
         assert_eq!(project.completed_sessions.len(), 1);
         assert_eq!(project.completed_sessions[0].counters.events, 2);
@@ -768,7 +828,7 @@ mod tests {
         registry.apply(event("terminal", Some("done"), 10));
         registry.apply(event("command", Some("plan"), 9));
         registry.apply(event("command", Some("plan"), 10));
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert_eq!(project.status, LifecycleStatus::Done);
         assert!(project.completed_sessions.is_empty());
         assert_eq!(project.recent_events.len(), 3);
@@ -782,7 +842,7 @@ mod tests {
         let mut heartbeat = event("heartbeat", None, 2);
         heartbeat.seam = None;
         registry.apply(heartbeat);
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert_eq!(project.status, LifecycleStatus::Active);
         assert_eq!(project.stage, "scoping");
         assert_eq!(project.column, "Planning");
@@ -795,7 +855,7 @@ mod tests {
         rich.detail = json!({"event":"verify", "stage":"verifying"});
         registry.apply(rich);
         registry.apply(event("command", Some("verify"), 1));
-        assert_eq!(registry.projects["/repo"].counters.verifies, 1);
+        assert_eq!(registry.projects[LANE].counters.verifies, 1);
     }
 
     #[test]
@@ -811,7 +871,7 @@ mod tests {
         heartbeat.seam = None;
         registry.apply(heartbeat);
         assert_eq!(
-            registry.projects["/repo"].completed_sessions[0].summary["summary"],
+            registry.projects[LANE].completed_sessions[0].summary["summary"],
             "FINAL"
         );
     }
@@ -824,7 +884,7 @@ mod tests {
             registry.apply(event("command", Some("plan"), index * 2 + 1));
         }
         assert_eq!(
-            registry.projects["/repo"].completed_sessions.len(),
+            registry.projects[LANE].completed_sessions.len(),
             COMPLETED_SESSIONS_LIMIT
         );
     }
@@ -834,7 +894,7 @@ mod tests {
         let mut registry = Registry::default();
         registry.apply(event("terminal", Some("done"), 1));
         registry.apply(event("terminal", Some("cleanup"), 2));
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert!(project.completed_sessions.is_empty());
         assert_eq!(project.counters.terminal, 2);
     }
@@ -845,7 +905,7 @@ mod tests {
         value.detail = json!({"event":"seam_end", "stage":"fresh_seam"});
         let mut registry = Registry::default();
         registry.apply(value);
-        let project = &registry.projects["/repo"];
+        let project = &registry.projects[LANE];
         assert_eq!(project.status, LifecycleStatus::Active);
         assert_eq!(project.stage, "done");
         assert_eq!(project.seams[0].state, "shipped");
@@ -873,7 +933,7 @@ mod tests {
         value.seam = None;
         let mut registry = Registry::default();
         registry.apply(value);
-        let seam = &registry.projects["/repo"].seams[0];
+        let seam = &registry.projects[LANE].seams[0];
         assert_eq!(seam.title.as_deref(), Some("API"));
         assert_eq!(
             seam.display_status.as_deref(),
