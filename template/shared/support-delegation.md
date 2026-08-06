@@ -31,18 +31,3 @@ own. Support output is **raw retrieval evidence, not a conclusion**. Re-read eve
 citation that materially affects your artifact or verdict. A missing result is
 not evidence that a claim is true. Your final result must describe your own
 checks, not attribute judgment to a support agent.
-
-## Grounding Pass Before You Send
-
-If `support-claim-challenger` is on your allowlist, run one against your finished
-**draft** before you register it — not after a reviewer bounces it. Point it at
-the draft path and ask it to falsify the draft's factual claims about existing
-code (symbols said to be absent, signatures, call sites, limits, counts,
-"nothing else reads this"). Fix what it disproves, then send.
-
-This is the cheapest round in the process. Challenger runs measure ~4 minutes and
-under $0.10; in the corpus that motivated this rule, **29% of all review
-objections were false claims about the repo** — assertions like "`X` has no
-inverse" when `X_from_slug` already existed 20 lines away — each of which cost a
-full review-plus-revision cycle to discover. A disproved claim caught here is
-free; the same claim caught by your reviewer is not.

@@ -1,0 +1,21 @@
+{
+  "name": "pi-seams-session-roll",
+  "version": "0.1.0",
+  "description": "Ends a SEAMS coordinator session at a safe point so `seams work` can relaunch it with a fresh context window",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-coding-agent",
+    "seams"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}

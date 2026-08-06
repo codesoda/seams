@@ -29,6 +29,79 @@ assert_file() { [[ -f "$1" ]] || fail "expected file: $1"; }
 
 toml_get() { yq -p toml -oy -r ".seams.${2} // \"\"" "$1/.seams/seams.toml"; }
 
+# `seams work`: supervise the coordinator across session rolls.
+#
+# Relaunch is driven by the sentinel the session-roll extension writes, never by
+# exit status — a graceful roll and a human pressing Ctrl+D both exit 0. Three
+# behaviours matter: relaunch while the sentinel appears, stop the moment it
+# does not, and never spin.
+test_work_session_roll_loop() {
+  local repo stub runs sentinel out
+  repo="$TMP_ROOT/work-loop"
+  mkdir -p "$repo/.seams/W-1" "$repo/.pi/agents" "$repo/stub"
+  git init -q "$repo"
+  git -C "$repo" config user.email t@t.t
+  git -C "$repo" config user.name t
+  cat >"$repo/.seams/seams.toml" <<'TOML'
+[seams]
+issue = "W-1"
+branch_prefix = "feat/w1-"
+TOML
+  printf -- '---\nmodel: stub\n---\nbody\n' >"$repo/.pi/agents/coordinator.md"
+  runs="$repo/.runs"
+  sentinel="$repo/.seams/.session-roll"
+  stub="$repo/stub"
+
+  # Fake pi: writes the roll sentinel for the first ROLL_UNTIL runs, then exits
+  # clean, standing in for the extension's ctx.shutdown() path.
+  cat >"$stub/pi" <<'PI'
+#!/usr/bin/env bash
+n=$(cat "$RUNS_FILE" 2>/dev/null || echo 0)
+n=$((n + 1))
+printf '%s\n' "$n" >"$RUNS_FILE"
+if [[ "$n" -le "${ROLL_UNTIL:-0}" ]]; then
+  printf '{"reason":"test"}\n' >"$SENTINEL_FILE"
+fi
+exit 0
+PI
+  chmod +x "$stub/pi"
+
+  # Relaunches while the sentinel keeps appearing, stops the run after it does not.
+  rm -f "$runs" "$sentinel"
+  out="$( cd "$repo" && PATH="$stub:$PATH" RUNS_FILE="$runs" SENTINEL_FILE="$sentinel" ROLL_UNTIL=2 \
+    bash "$SEAMS" work 2>&1 )" || fail "seams work should exit clean" "$out"
+  assert_eq "$(cat "$runs")" 3 "two rolls produce three coordinator sessions"
+  assert_contains "$out" "session roll 1/" "first roll is announced"
+  [[ -f "$sentinel" ]] && fail "sentinel must be consumed, not left behind"
+
+  # A human quitting (no sentinel) must never be relaunched.
+  rm -f "$runs" "$sentinel"
+  out="$( cd "$repo" && PATH="$stub:$PATH" RUNS_FILE="$runs" SENTINEL_FILE="$sentinel" ROLL_UNTIL=0 \
+    bash "$SEAMS" work 2>&1 )" || fail "seams work should exit clean on quit" "$out"
+  assert_eq "$(cat "$runs")" 1 "a quit runs exactly one session"
+
+  # A sentinel left by a crashed run must not trigger a phantom relaunch.
+  rm -f "$runs"
+  printf '{"stale":true}\n' >"$sentinel"
+  out="$( cd "$repo" && PATH="$stub:$PATH" RUNS_FILE="$runs" SENTINEL_FILE="$sentinel" ROLL_UNTIL=0 \
+    bash "$SEAMS" work 2>&1 )" || fail "seams work should tolerate a stale sentinel" "$out"
+  assert_eq "$(cat "$runs")" 1 "a stale sentinel is cleared, not obeyed"
+
+  # A session that always rolls must be stopped by the cap, never spin.
+  rm -f "$runs" "$sentinel"
+  out="$( cd "$repo" && PATH="$stub:$PATH" RUNS_FILE="$runs" SENTINEL_FILE="$sentinel" ROLL_UNTIL=999 \
+    SEAMS_MAX_ROLLS=4 bash "$SEAMS" work 2>&1 )" || fail "capped seams work should exit clean" "$out"
+  assert_eq "$(cat "$runs")" 4 "the roll cap bounds the loop"
+  assert_contains "$out" "session-roll limit reached (4)" "the cap explains itself"
+
+  # Nested supervision is refused rather than stacking loops.
+  out="$( cd "$repo" && SEAMS_NO_WORK_LOOP=1 bash "$SEAMS" work 2>&1 )" \
+    && fail "nested seams work should be refused" "$out"
+  assert_contains "$out" "already supervising" "nested refusal explains itself"
+
+  echo "ok: seams work relaunches on the sentinel, stops on quit, and cannot spin"
+}
+
 make_repo() {
   local repo="$TMP_ROOT/$1"
   mkdir -p "$repo/docs/plans"
@@ -410,5 +483,6 @@ test_prune_orphaned_baked_agents
 test_setup_hook_strict_mode
 test_routing_config_linking
 test_command_log_measurement
+test_work_session_roll_loop
 
 echo "seams-entry-scenarios: OK"

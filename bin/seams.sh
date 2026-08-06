@@ -386,6 +386,10 @@ Usage:
                         --json emits the stable seams.state.v1 API
                         (--expect <stage> for scripted stage assertions)
   seams status          Show basic SEAMS setup/session status
+  seams work            Run the coordinator, relaunching it after each session
+                        roll until the plan is done (SEAMS_MAX_ROLLS caps it)
+  seams roll-check      Is now a safe point to end the session? Exit 0 = yes.
+                        --json emits the stable seams.roll-check.v1 API
   seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y)
   seams daemon <args>   Delegate to seamsd (start|open|stop|status|publish|logs)
   seams --help          Show the short command index
@@ -862,6 +866,35 @@ setup_pi_agents() {
 # overrides the stale user/project package without mutating user settings.
 # Idempotent; never fatal (the coordinator will hard-fail later with a clear
 # message if the tool is genuinely missing).
+# The session-roll extension ships with SEAMS itself, so it installs from the
+# local $SEAMS_HOME rather than a remote source. Project-local (-l) like
+# pi-subagents: it is only meaningful inside a SEAMS checkout.
+setup_session_roll_extension() {
+  if [[ -n "${SEAMS_SKIP_PI_EXTENSION:-}" ]]; then
+    log "SEAMS_SKIP_PI_EXTENSION set; skipping session-roll install"
+    return 0
+  fi
+  local src="$SEAMS_HOME/extension"
+  if [[ ! -f "$src/package.json" ]]; then
+    log "session-roll extension not found at $src; skipping (roll requires it, 'seams work' still runs single sessions)"
+    return 0
+  fi
+  command -v pi >/dev/null 2>&1 || return 0
+  if (cd "$ROOT" && pi list 2>/dev/null) | grep -Fqi -- "pi-seams-session-roll"; then
+    log "session-roll extension already installed"
+    return 0
+  fi
+  log "installing session-roll extension (project-local): $src"
+  if (cd "$ROOT" && pi install -l "$src" >&2); then
+    log "installed session-roll extension"
+    git_local_ignore "/.pi/settings.json"
+  else
+    log "WARNING: failed to install the session-roll extension from $src."
+    log "         'seams work' will still run, but sessions will not roll. Install manually:"
+    log "           pi install -l $src"
+  fi
+}
+
 setup_pi_extension() {
   if [[ -n "${SEAMS_SKIP_PI_EXTENSION:-}" ]]; then
     log "SEAMS_SKIP_PI_EXTENSION set; skipping pi-subagents install"
@@ -1070,6 +1103,7 @@ run_hooks setup_start "$ROOT"
 emit_hooks_feedback
 setup_pi_agents
 setup_pi_extension
+setup_session_roll_extension
 
 # ── seams.toml (real local file in the final root) ───────────────────────────
 upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
@@ -1607,6 +1641,15 @@ plan_slot_table() {
 # slice, and its message nudges toward re-carving without publishing a figure to
 # design against.
 SLOT_HARD_MAX=10
+
+# Session-roll sentinel (repo-relative). The coordinator's pi session is
+# long-lived and grows expensive; the session-roll extension ends it at a safe
+# point and `seams work` relaunches. Exit code cannot carry that intent — a
+# graceful `ctx.shutdown()` and a human pressing Ctrl+D both exit cleanly — so
+# the extension writes this file immediately before requesting shutdown and the
+# supervisor consumes it. No sentinel means the human quit: never relaunch.
+SEAMS_ROLL_SENTINEL=".seams/.session-roll"
+SEAMS_MAX_ROLLS_DEFAULT=25
 
 slots_declared_n() {
   [[ "${1:-}" =~ ^[0-9]+$ ]] && printf '%s' "$((10#$1))" || printf '0'
@@ -3055,6 +3098,85 @@ cmd_author() {
   [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
   printf 'stage: %s\n' "$STAGE"
   return 0
+}
+
+# seams roll-check [--json]: is this a safe moment to end the coordinator's pi
+# session and let `seams work` relaunch it?
+#
+# Exit 0 = safe, 1 = not safe (both print the payload under --json), so the
+# extension and shell callers can branch on either. The predicate lives here,
+# not in the extension, because every clause is SEAMS semantics with scenario
+# coverage; the extension stays a dumb trigger.
+#
+# The safe point is `stage: handoff` with the PR already open. At that moment
+# the code is committed and pushed, every specialist for the seam has finished,
+# and the only outstanding work is a zero-token CI wait that the coordinator is
+# already specified to recover on a cold start ("recover the PR deterministically
+# from the artifact branch ... or record complete directly if checks are already
+# green"). Rolling there interrupts nothing.
+#
+# The PR check is deliberately the same `gh pr list --head <branch>` the recovery
+# path runs: the precondition for rolling is literally "recovery will succeed".
+# No gh, no PR, or any other stage (notably the human-gate stages, whose live
+# /discuss session has no recovery path) fails closed.
+cmd_roll_check() {
+  local json=0
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --json) json=1; shift ;;
+      --agent) shift 2 ;;
+      -*) die "unknown roll-check option: $1" ;;
+      *) die "roll-check takes no positional args" ;;
+    esac
+  done
+
+  local root; root="$(project_root)"; cd "$root"
+  local st; st="$(run_state --json 2>/dev/null || printf '{}')"
+  local phase stage done_v branch seam pr=""
+  phase="$(yq -p json -oy -r '.phase // ""' <<<"$st" 2>/dev/null || true)"
+  stage="$(yq -p json -oy -r '.stage // ""' <<<"$st" 2>/dev/null || true)"
+  done_v="$(yq -p json -oy -r '.done // false' <<<"$st" 2>/dev/null || true)"
+  branch="$(yq -p json -oy -r '.branch // ""' <<<"$st" 2>/dev/null || true)"
+  seam="$(yq -p json -oy -r '.current_seam.id // ""' <<<"$st" 2>/dev/null || true)"
+
+  local safe=0 reason=""
+  if [[ "$done_v" == "true" ]]; then
+    reason="session is done; nothing to relaunch for"
+  elif [[ "$phase" != "seams_in_progress" ]]; then
+    reason="phase is '${phase:-unknown}', not seams_in_progress"
+  elif [[ "$stage" != "handoff" ]]; then
+    reason="stage is '${stage:-unknown}', not handoff (only a pushed seam with its PR open is interruption-free)"
+  elif [[ -z "$branch" ]]; then
+    reason="no current git branch to resolve a PR against"
+  elif ! command -v gh >/dev/null 2>&1; then
+    reason="gh is not available, so PR recovery after the roll cannot be confirmed"
+  else
+    pr="$(gh pr list --head "$branch" --state open --json number -q '.[0].number' 2>/dev/null || true)"
+    if [[ -n "$pr" ]]; then
+      safe=1
+      reason="handoff with PR #$pr open on '$branch'; a fresh session recovers the CI watch and carves the next seam"
+    else
+      reason="no open PR for branch '$branch' yet — push and open the PR before rolling, or recovery cannot find it"
+    fi
+  fi
+
+  if [[ "$json" == 1 ]]; then
+    SAFE="$safe" REASON="$reason" STAGE_V="$stage" PHASE_V="$phase" SEAM="$seam" BRANCH_V="$branch" PR="$pr" SENTINEL="$SEAMS_ROLL_SENTINEL" \
+      yq -n -o json -I0 '{
+        "schema":"seams.roll-check.v1",
+        "safe":(strenv(SAFE) == "1"),
+        "reason":strenv(REASON),
+        "phase":strenv(PHASE_V),
+        "stage":strenv(STAGE_V),
+        "seam":strenv(SEAM),
+        "branch":strenv(BRANCH_V),
+        "pr":(strenv(PR) | select(. != "") // null),
+        "sentinel":strenv(SENTINEL)
+      }'
+  else
+    [[ "$safe" == 1 ]] && printf 'safe: %s\n' "$reason" || printf 'not safe: %s\n' "$reason"
+  fi
+  [[ "$safe" == 1 ]]
 }
 
 # Resolve an --evidence token to an absolute path. A bare token (no slash, not a
@@ -5178,6 +5300,53 @@ USAGE
   log "done (archived to $dest; databases and the pi-subagents extension install were left untouched)"
 }
 
+# seams work: supervise the coordinator across session rolls.
+#
+# Each relaunch is a fresh `seams` invocation rather than a loop inside
+# run_coordinator, so every roll re-bakes agents, re-fires session_start hooks,
+# and rebuilds the kickoff from current `seams state` / `seams progress` — the
+# replacement session boots oriented instead of inheriting a stale prompt.
+#
+# Relaunch is driven by the sentinel, never by exit status: a graceful roll and
+# a human quitting both exit 0. No sentinel, no relaunch.
+cmd_work() {
+  local root sentinel rolls=0 max_rolls rc=0
+  root="$(project_root)"
+  [[ -d "$root/.seams" ]] || die "no .seams directory in $root; run 'seams setup' first"
+  sentinel="$root/$SEAMS_ROLL_SENTINEL"
+  max_rolls="${SEAMS_MAX_ROLLS:-$SEAMS_MAX_ROLLS_DEFAULT}"
+  [[ "$max_rolls" =~ ^[0-9]+$ ]] || die "SEAMS_MAX_ROLLS must be a non-negative integer (got '$max_rolls')"
+
+  # A sentinel left by a crashed run must not trigger a phantom relaunch.
+  rm -f "$sentinel"
+
+  while :; do
+    rc=0
+    # SEAMS_NO_WORK_LOOP stops a nested `seams work` if the coordinator ever
+    # shells one; the inner call runs a single session and returns here.
+    ( cd "$root" && SEAMS_NO_WORK_LOOP=1 bash "$SCRIPT_SRC" ) || rc=$?
+
+    if [[ ! -f "$sentinel" ]]; then
+      # Human quit, or the session ended on its own. Either way we are done.
+      return "$rc"
+    fi
+    rm -f "$sentinel"
+    rolls=$((rolls + 1))
+
+    if (( rolls >= max_rolls )); then
+      log "session-roll limit reached ($max_rolls); stopping so a stuck loop cannot spin. Run 'seams work' again to continue."
+      return "$rc"
+    fi
+    # Re-check rather than trusting the extension: state may have moved (a
+    # final seam completing sets done) between the request and now.
+    if (cd "$root" && bash "$SCRIPT_SRC" state --json 2>/dev/null | yq -p json -oy -r '.done // false' 2>/dev/null | grep -qx true); then
+      log "session rolled but the plan is complete; stopping."
+      return 0
+    fi
+    log "session roll $rolls/$max_rolls — relaunching the coordinator"
+  done
+}
+
 run_coordinator() {
   local root prompt_file name fm body model thinking tools context_files kickoff
   root="$(project_root)"
@@ -5694,6 +5863,10 @@ case "$cmd" in
   hint) shift; cmd_hint "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
+  roll-check) shift; cmd_roll_check "$@" ;;
+  work) shift;
+    [[ -z "${SEAMS_NO_WORK_LOOP:-}" ]] || die "'seams work' is already supervising this checkout; run 'seams' for a single session"
+    cmd_work "$@" ;;
   status) shift; run_status "$@" ;;
   cleanup) shift; run_cleanup "$@" ;;
   daemon) shift; cmd_daemon "$@" ;;

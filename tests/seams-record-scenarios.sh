@@ -29,6 +29,12 @@ if [[ "${1:-} ${2:-}" == "pr view" ]]; then
   printf '{"state":"%s","headRefOid":"%s"}' "${GH_PR_STATE:?}" "${GH_PR_HEAD:?}"
   exit 0
 fi
+# `gh pr list --head <branch> ...`: roll-check uses this to confirm the seam's
+# PR is recoverable. GH_PR_LIST_NUMBER empty means "no PR open for that head".
+if [[ "${1:-} ${2:-}" == "pr list" ]]; then
+  [[ -n "${GH_PR_LIST_NUMBER:-}" ]] && printf '%s\n' "$GH_PR_LIST_NUMBER"
+  exit 0
+fi
 exit 1
 GH
 chmod +x "$GH_STUB_BIN/gh"
@@ -1023,6 +1029,83 @@ BAD
 # to an OPEN/MERGED PR whose head contains the recorded seam commit; the
 # observed head SHA is stored in the record. Unverified (SEAMS_PR_VERIFY=off)
 # completions are visible as a null sha.
+# `seams roll-check`: is now an interruption-free moment to end the coordinator
+# session so `seams work` can relaunch it with a fresh context?
+#
+# The safe point is a pushed seam whose PR is open (stage: handoff). There the
+# code is committed, every specialist has finished, and the only outstanding
+# work is a CI wait the coordinator already recovers on a cold start. Every
+# other state must fail closed: rolling at a human gate would strand a live
+# /discuss session, which has no recovery path.
+scenario_roll_check() {
+  local repo plan rel commit_sha out
+  repo="$(make_repo roll-check)"
+
+  # roll-check exits 1 when it is not safe, which is a normal result here, so
+  # both helpers must swallow it or `set -e` aborts the suite.
+  roll() { (cd "$repo" && PATH="$GH_STUB_BIN:$PATH" "$SEAMS" roll-check --json "$@" 2>/dev/null) || true; }
+  roll_rc() {
+    local rc=0
+    (cd "$repo" && PATH="$GH_STUB_BIN:$PATH" "$SEAMS" roll-check >/dev/null 2>&1) || rc=$?
+    printf '%s' "$rc"
+  }
+  roll_field() { yq -p json -oy -r ".$2" <<<"$1"; }
+
+  # Before the master plan is approved there is no seam work to resume.
+  out="$(roll)"
+  assert_eq "$(roll_field "$out" safe)" false "roll-check refuses outside seams_in_progress"
+  assert_contains "$out" "not seams_in_progress" "refusal names the phase"
+  assert_eq "$(roll_rc)" 1 "unsafe roll-check exits non-zero"
+
+  approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1 plan_only)"; rel=".seams/roll-check/0001-CH-001-scenario-plan.md"
+
+  # Mid-seam, before the code is committed: nothing is recoverable yet.
+  record "$repo" "$rel" --outcome approved --source agent-session:plan-rev-1
+  out="$(roll)"
+  assert_eq "$(roll_field "$out" safe)" false "roll-check refuses mid-seam"
+  assert_contains "$out" "not handoff" "mid-seam refusal names the stage"
+
+  record "$repo" "$rel" --outcome verified --source agent-session:planner-1
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  commit_sha="$(checkpoint_commit "$repo" 'seam 0001')"
+  record "$repo" "$rel" --outcome committed --source "commit:$commit_sha"
+  assert_eq "$(state_field "$repo" stage)" handoff "seam reaches handoff"
+
+  # At handoff but the PR is not open yet: a cold start could not find it, so
+  # rolling here would strand the seam. This is the push/PR window.
+  out="$(GH_PR_LIST_NUMBER= roll)"
+  assert_eq "$(roll_field "$out" safe)" false "roll-check refuses at handoff before the PR exists"
+  assert_contains "$out" "no open PR" "pre-PR refusal names the cause"
+
+  # Handoff with the PR open: the one safe point.
+  out="$(GH_PR_LIST_NUMBER=77 roll)"
+  assert_eq "$(roll_field "$out" safe)" true "roll-check allows handoff with an open PR"
+  assert_eq "$(roll_field "$out" pr)" 77 "payload carries the PR number"
+  assert_eq "$(roll_field "$out" stage)" handoff "payload carries the stage"
+  assert_eq "$(roll_field "$out" sentinel)" .seams/.session-roll "payload carries the sentinel path"
+  assert_eq "$(GH_PR_LIST_NUMBER=77 roll_rc)" 0 "safe roll-check exits zero"
+
+  # Once the handoff completes the seam is shipped and the stage leaves handoff;
+  # the next safe point is the next seam's, not this one.
+  record "$repo" "$rel" --outcome complete --source pr:77
+  assert_eq "$(state_field "$repo" stage)" fresh_seam "handoff completes"
+  out="$(GH_PR_LIST_NUMBER=77 roll)"
+  assert_eq "$(roll_field "$out" safe)" false "roll-check refuses after the handoff completes"
+  assert_contains "$out" "not handoff" "post-handoff refusal names the stage"
+
+  # A finished session must not be relaunched. `set done=true` is refused while
+  # a seam is incomplete, so this is only reachable once the seam has shipped.
+  (cd "$repo" && "$SEAMS" set done true >/dev/null 2>&1) \
+    || fail "set done true should succeed once the seam has shipped"
+  out="$(GH_PR_LIST_NUMBER=77 roll)"
+  assert_eq "$(roll_field "$out" safe)" false "roll-check refuses once the session is done"
+  assert_contains "$out" "done" "done refusal names the cause"
+
+  unset -f roll roll_rc roll_field
+  echo "ok: roll-check allows only a pushed seam with an open PR"
+}
+
 scenario_handoff_pr_binding() {
   local repo plan rel out commit_sha head ledger
   repo="$(make_repo pr-binding)"; approve_master "$repo"
@@ -1295,6 +1378,7 @@ scenario_report_flow
 scenario_fr15_repair_reverification
 scenario_plan_only
 scenario_matter_check
+scenario_roll_check
 scenario_handoff_pr_binding
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect

@@ -39,6 +39,9 @@ seamsd/src/persistence.rs
 seamsd/src/retention.rs
 seamsd/src/sound.rs
 seamsd/src/stages.rs
+extension/package.json
+extension/README.md
+extension/extensions/session-roll.ts
 build/pi/agents/coordinator.md
 build/pi/agents/master-plan-reviewer.md
 build/pi/agents/master-planner.md

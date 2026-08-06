@@ -38,6 +38,15 @@ if [[ -d seamsd/web ]]; then
   find seamsd/web -type f ! -name '.DS_Store' | LC_ALL=C sort
 fi
 
+# Session-roll pi extension. Installed project-locally by `seams setup` so the
+# coordinator can end its session at a safe point and `seams work` relaunch it.
+# Source only — node_modules and local tsconfig are dev artifacts.
+emit extension/package.json
+emit extension/README.md
+if [[ -d extension/extensions ]]; then
+  find extension/extensions -type f -name '*.ts' ! -name '.DS_Store' | LC_ALL=C sort
+fi
+
 find template build -type f \
   ! -name '.DS_Store' \
   ! -name '.env.seams' \

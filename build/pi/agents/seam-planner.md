@@ -98,21 +98,6 @@ citation that materially affects your artifact or verdict. A missing result is
 not evidence that a claim is true. Your final result must describe your own
 checks, not attribute judgment to a support agent.
 
-## Grounding Pass Before You Send
-
-If `support-claim-challenger` is on your allowlist, run one against your finished
-**draft** before you register it — not after a reviewer bounces it. Point it at
-the draft path and ask it to falsify the draft's factual claims about existing
-code (symbols said to be absent, signatures, call sites, limits, counts,
-"nothing else reads this"). Fix what it disproves, then send.
-
-This is the cheapest round in the process. Challenger runs measure ~4 minutes and
-under $0.10; in the corpus that motivated this rule, **29% of all review
-objections were false claims about the repo** — assertions like "`X` has no
-inverse" when `X_from_slug` already existed 20 lines away — each of which cost a
-full review-plus-revision cycle to discover. A disproved claim caught here is
-free; the same claim caught by your reviewer is not.
-
 For this role, the allowed support agents are `support-file-finder`,
 `support-callsite-tracer`, `support-pattern-scout`, `support-test-scout`, and
 `support-claim-challenger`. Use the first four only for bounded slice discovery
@@ -199,29 +184,20 @@ tier/gate expectation):
 7. **Return `seam_plan`** to the coordinator with the path and a concise summary of
    the slice, key decisions, and risks.
 
-**Before you send, ground every claim you made about existing code.** This is
-the single highest-yield check in the role and it is not a matter of style: in
-the corpus behind this instruction, **62 of 213 review objections (29%) were
-factual claims about the repo that were simply untrue** — a helper declared
-absent that existed 20 lines away, a size limit cited as binding a payload it
-did not bind, an inventory of "thirteen call sites" that missed a fourth WARN
-site. Every one was falsifiable with a single `rg` and every one cost a full
-review-plus-revision cycle. So, mechanically, before you register:
+**Before you send, ground every claim you made about existing code.** Untrue
+claims about the repo are the top cause of bounced plan reviews, and each costs
+a full revision cycle. Before you register:
 
-- Walk your Discovery Summary and Design Decisions and list every sentence that
-  asserts something about code you did not write in this seam — what exists,
-  what does not exist, what a signature is, who calls it, what a constant is,
-  how many sites there are.
-- **Re-verify each one against the file right now**, not against your memory of
-  a read from earlier in the session. Negative claims ("there is no inverse",
-  "nothing else reads this", "this is the only writer") are the ones that bite:
-  prove them with a repo-wide search, not with the absence of a memory.
-- Every such claim ships with a `path:line` citation, and every count ships as
-  the output of a command you actually ran — never a number you recall.
-- Then run the `support-claim-challenger` grounding pass on the draft (see
-  **Optional Nested Support** above) and fix whatever it disproves.
+- List every sentence asserting something about code you did not write in this
+  seam — what exists, what does not, a signature, a caller, a constant, a count.
+- **Re-verify each against the file now**, not against memory of an earlier read.
+  Negative claims ("no inverse", "nothing else reads this", "the only writer")
+  bite hardest: prove them with a repo-wide search, never with absence of memory.
+- Cite `path:line` for each. Every count is command output, never recall.
+- Run one `support-claim-challenger` against the draft to falsify what survives;
+  fix what it disproves. Cheaper than the review round it replaces.
 
-A claim you cannot cite is a claim you delete or re-derive — not one you soften.
+A claim you cannot cite you delete or re-derive — never soften.
 
 **Then self-review against the reviewer's shape checks** (it reviews for
 exactly these, so passing them now is what makes the plan converge in one round

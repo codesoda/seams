@@ -1,2 +1,4 @@
 .DS_Store
 .aislop/
+extension/node_modules/
+extension/tsconfig.json

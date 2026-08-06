@@ -28,6 +28,7 @@ assert_eq() {
 }
 
 assert_file() { [[ -f "$1" ]] || fail "expected file: $1"; }
+assert_contains() { grep -Fq -e "$2" <<<"$1" || fail "$3: missing '$2'"; }
 assert_symlink() { [[ -L "$1" ]] || fail "expected symlink: $1"; }
 
 assert_expected_config() {
@@ -271,7 +272,7 @@ case "${1:-}" in
     echo '  git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested'
     ;;
   install)
-    printf '%s\n' "$*" >"$PI_ARGS_OUT"
+    printf '%s\n' "$*" >>"$PI_ARGS_OUT"
     ;;
   *)
     echo "unexpected pi command: $*" >&2
@@ -285,10 +286,13 @@ STUB
     "$SEAMS" setup --no-worktree >/tmp/seams-scenario-pi-upgrade.out 2>&1) \
     || fail "setup failed while upgrading stale pi-subagents" "$(cat /tmp/seams-scenario-pi-upgrade.out)"
 
+  # setup installs more than one extension, so assert on the pi-subagents line
+  # rather than on the last write — otherwise adding an extension breaks this.
   assert_file "$args"
-  assert_eq "$(cat "$args")" \
+  assert_contains "$(cat "$args")" \
     "install -l git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name" \
     "stale pi-subagents upgrade command"
+  assert_contains "$(cat "$args")" "install -l" "session-roll extension installed project-locally"
 }
 
 # --help is a lean, agent-friendly command index with zero stderr; the full
