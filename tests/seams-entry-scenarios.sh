@@ -114,14 +114,39 @@ make_repo() {
   printf '%s' "$repo"
 }
 
-# Fake gh: auth always ok; issue/PR payloads controlled via env.
+# Fake gh: intake payloads plus the commit-range API used by kickoff handoff
+# preloading. Every call can be logged to prove non-handoff startup stays local.
 write_gh_stub() {
   cat >"$STUB_BIN/gh" <<'GH'
 #!/usr/bin/env bash
+set -euo pipefail
+[[ -n "${GH_STUB_LOG:-}" ]] && printf '%s\n' "$*" >>"$GH_STUB_LOG"
 case "${1:-} ${2:-}" in
   "auth status") exit 0 ;;
-  "issue view") printf '%s' "${GH_ISSUE_JSON:-{}}" ;;
-  "pr view") printf '%s\n' "${GH_PR_HEAD:-}" ;;
+  "issue view") printf '%s' "${GH_ISSUE_JSON:-{}}"; exit 0 ;;
+  "pr view") printf '%s\n' "${GH_PR_HEAD:-}"; exit 0 ;;
+  "repo view")
+    [[ "${GH_HANDOFF_MODE:-resolved}" == error ]] && { printf 'gh: repository unavailable\n' >&2; exit 1; }
+    printf '{"nameWithOwner":"acme/x"}\n'; exit 0 ;;
+esac
+[[ "${1:-}" == api ]] || exit 1
+[[ "${GH_HANDOFF_MODE:-resolved}" == error ]] && { printf 'gh: API unavailable (HTTP 500)\n' >&2; exit 1; }
+endpoint=""; for arg in "$@"; do case "$arg" in repos/*) endpoint="$arg" ;; esac; done
+head="${GH_HANDOFF_HEAD:-dddddddddddddddddddddddddddddddddddddddd}"
+base="${GH_HANDOFF_BASE:-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee}"
+case "$endpoint" in
+  repos/*/commits/*/pulls)
+    if [[ "${GH_HANDOFF_MODE:-resolved}" == none ]]; then printf '[[]]\n'
+    else
+      printf '[[{"number":1340,"html_url":"https://github.com/acme/x/pull/1340","state":"open","merged_at":null,"head":{"ref":"feature/handoff","sha":"%s","repo":{"full_name":"acme/fork"}},"base":{"ref":"main","sha":"%s","repo":{"full_name":"acme/x"}}}]]\n' "$head" "$base"
+    fi
+    ;;
+  repos/*/compare/*)
+    range="${endpoint##*/compare/}"; to="${range#*...}"
+    if [[ "$to" == "$head" ]]; then printf '{"status":"ahead"}\n'
+    elif [[ "$to" == "$base" ]]; then printf '{"status":"behind"}\n'
+    else printf '{"status":"diverged"}\n'; fi
+    ;;
   *) exit 1 ;;
 esac
 GH
@@ -140,6 +165,78 @@ PI
 }
 
 seams() { PATH="$STUB_BIN:$PATH" "$SEAMS" "$@"; }
+
+make_coordinator_repo() {
+  local name="$1" repo
+  repo="$TMP_ROOT/$name"
+  mkdir -p "$repo/docs/plans" "$repo/.seams/$name" "$repo/.pi/agents"
+  git init -q "$repo"
+  git -C "$repo" config user.name "SEAMS kickoff test"
+  git -C "$repo" config user.email "seams-kickoff@example.test"
+  cat >"$repo/docs/plans/master.md" <<MASTER
+---
+artifact: master_plan
+issue: $name
+title: "Kickoff $name"
+created_by: master_planner
+---
+# Master plan
+
+- [ ] CH-001 kickoff
+MASTER
+  cat >"$repo/.seams/seams.toml" <<TOML
+[seams]
+issue = "$name"
+branch_prefix = "feat/$name-"
+plan = "docs/plans/master.md"
+TOML
+  printf -- '---\nmodel: stub\n---\n# Coordinator test prompt\n' >"$repo/.pi/agents/coordinator.md"
+  git -C "$repo" add .
+  git -C "$repo" commit -qm seed
+  printf '%s' "$repo"
+}
+
+entry_record() {
+  local repo="$1" artifact="$2"; shift 2
+  (cd "$repo" && SEAMS_PR_VERIFY=off "$SEAMS" record "$artifact" "$@" >/dev/null)
+}
+
+advance_base_to_handoff() {
+  local repo="$1" sha
+  entry_record "$repo" docs/plans/master.md --outcome approved --source agent-session:reviewer
+  entry_record "$repo" docs/plans/master.md --outcome approved --source discuss-session:human
+  entry_record "$repo" docs/plans/master.md --outcome committing --source agent-session:github
+  git -C "$repo" add -A; git -C "$repo" commit -qm 'base plan commit' --allow-empty
+  sha="$(git -C "$repo" rev-parse HEAD)"
+  entry_record "$repo" docs/plans/master.md --outcome committed --source "commit:$sha"
+}
+
+advance_seam_to_handoff() {
+  local repo="$1" name="$(basename "$1")" rel sha
+  advance_base_to_handoff "$repo"
+  entry_record "$repo" docs/plans/master.md --outcome complete --source pr:1
+  rel=".seams/$name/0001-CH-001-kickoff-plan.md"
+  cat >"$repo/$rel" <<PLAN
+---
+artifact: seam_plan
+issue: $name
+seam_id: "0001"
+title: "Kickoff seam"
+tier: 1
+checklist_ids: ["CH-001"]
+seam_kind: plan_only
+requires_human_approval: false
+created_by: seam_planner
+---
+# Plan-only kickoff seam
+PLAN
+  entry_record "$repo" "$rel" --outcome approved --source agent-session:reviewer
+  entry_record "$repo" "$rel" --outcome verified --source agent-session:planner
+  entry_record "$repo" "$rel" --outcome committing --source agent-session:github
+  git -C "$repo" add -A; git -C "$repo" commit -qm 'kickoff seam commit' --allow-empty
+  sha="$(git -C "$repo" rev-parse HEAD)"
+  entry_record "$repo" "$rel" --outcome committed --source "commit:$sha"
+}
 
 # ── CH-006: plain text routes to a spike session ─────────────────────────────
 test_spike_intake() {
@@ -321,6 +418,65 @@ test_hint_injection() {
   unset PI_ARGS_OUT
 }
 
+# Coordinator kickoff preloads one volatile handoff packet only when the initial
+# durable stage is handoff. A failed resolver still injects its guard and never
+# aborts the Pi launch; all other stages remain offline.
+test_handoff_kickoff_injection() {
+  local repo out args log commit state_line progress_line handoff_line
+  write_gh_stub; write_pi_stub
+
+  repo="$(make_coordinator_repo kickoff-local)"; log="$TMP_ROOT/kickoff-local-gh.log"; : >"$log"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-local.txt"
+  out="$(cd "$repo" && GH_STUB_LOG="$log" seams run </dev/null 2>&1)" \
+    || fail "non-handoff coordinator kickoff failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$args" '$ seams state' "state is preloaded"
+  assert_contains "$args" '$ seams progress' "progress is preloaded"
+  assert_not_contains "$args" '$ seams handoff' "non-handoff kickoff has no live packet"
+  assert_eq "$(wc -l <"$log" | tr -d ' ')" 0 "non-handoff kickoff makes no GitHub call"
+
+  repo="$(make_coordinator_repo kickoff-base)"; advance_base_to_handoff "$repo"
+  commit="$(git -C "$repo" rev-parse HEAD)"; log="$TMP_ROOT/kickoff-base-gh.log"; : >"$log"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-base.txt"
+  out="$(cd "$repo" && GH_STUB_LOG="$log" GH_HANDOFF_MODE=resolved seams run </dev/null 2>&1)" \
+    || fail "base handoff kickoff failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_eq "$(grep -cF '$ seams handoff' "$PI_ARGS_OUT")" 1 "base kickoff injects handoff exactly once"
+  assert_contains "$args" "routing_status: record_ready" "base packet is record-ready"
+  assert_contains "$args" "recorded_commit: $commit" "base packet carries full ledger commit"
+  assert_contains "$args" "pr: #1340 https://github.com/acme/x/pull/1340" "base packet carries proven PR"
+  state_line="$(grep -nF '$ seams state' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  progress_line="$(grep -nF '$ seams progress' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  handoff_line="$(grep -nF '$ seams handoff' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  [[ "$state_line" -lt "$progress_line" && "$progress_line" -lt "$handoff_line" ]] \
+    || fail "kickoff order must be state, progress, handoff" "$args"
+  assert_contains "$(cat "$log")" "repos/acme/x/commits/$commit/pulls" "base kickoff uses commit resolver"
+
+  repo="$(make_coordinator_repo kickoff-seam)"; advance_seam_to_handoff "$repo"
+  commit="$(git -C "$repo" rev-parse HEAD)"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-seam.txt"
+  out="$(cd "$repo" && GH_HANDOFF_MODE=resolved seams run </dev/null 2>&1)" \
+    || fail "seam handoff kickoff failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_eq "$(grep -cF '$ seams handoff' "$PI_ARGS_OUT")" 1 "seam kickoff injects handoff exactly once"
+  assert_contains "$args" "routing_status: watch_ready" "seam packet is watch-ready"
+  assert_contains "$args" "recorded_commit: $commit" "seam packet carries full ledger commit"
+  assert_contains "$args" "pr: #1340 https://github.com/acme/x/pull/1340" "seam packet carries proven PR"
+
+  # Resolver/API failure exits 1 internally, but the same coordinator startup
+  # continues and receives the mandatory fail-closed guard.
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-error.txt"
+  out="$(cd "$repo" && GH_HANDOFF_MODE=error seams run </dev/null 2>&1)" \
+    || fail "unresolved handoff must not abort coordinator startup" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_eq "$(grep -cF '$ seams handoff' "$PI_ARGS_OUT")" 1 "unresolved packet injected exactly once"
+  assert_contains "$args" "routing_status: resolution_unavailable" "API failure route is injected"
+  assert_contains "$args" "guard: Do not watch or record any PR; repair or disambiguate first." "unresolved guard reaches coordinator"
+  unset PI_ARGS_OUT
+
+  echo "ok: coordinator preloads one focused handoff packet and keeps other stages offline"
+}
+
 # ── CH-016: interactive hint manager (add / remove / cancel) ──────────────────
 test_hint_manager() {
   local repo out before
@@ -478,6 +634,7 @@ test_issue_intake
 test_pr_intake
 test_catchall_intake
 test_hint_injection
+test_handoff_kickoff_injection
 test_hint_manager
 test_prune_orphaned_baked_agents
 test_setup_hook_strict_mode

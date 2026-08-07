@@ -14,33 +14,87 @@ command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/seams-record-scenarios.XXXXXX")"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
-# Handoff completion is verified against the live PR via gh by default; these
-# scenarios are hermetic (fake PR numbers, no remote), so verification is off
-# globally and exercised explicitly in scenario_handoff_pr_binding with a gh stub.
+# Handoff completion is verified against live GitHub state by default. Most
+# lifecycle scenarios use fake PRs and opt out explicitly; dedicated resolver
+# scenarios turn verification on and use the hermetic gh API stub below.
 export SEAMS_PR_VERIFY=off
 
-# gh stub for the PR-binding scenario: serves state/head from env.
 GH_STUB_BIN="$TMP_ROOT/gh-stub"
 mkdir -p "$GH_STUB_BIN"
 cat >"$GH_STUB_BIN/gh" <<'GH'
 #!/usr/bin/env bash
-if [[ "${1:-} ${2:-}" == "pr view" ]]; then
-  [[ "${GH_STUB_FAIL:-}" == 1 ]] && exit 1
-  printf '{"state":"%s","headRefOid":"%s"}' "${GH_PR_STATE:?}" "${GH_PR_HEAD:?}"
+set -euo pipefail
+[[ -n "${GH_STUB_LOG:-}" ]] && printf '%s\n' "$*" >>"$GH_STUB_LOG"
+
+if [[ "${1:-} ${2:-}" == "repo view" ]]; then
+  [[ "${GH_REPO_FAIL:-}" == 1 ]] && { printf 'gh: repository lookup failed\n' >&2; exit 1; }
+  printf '%s\n' "${GH_REPO_JSON:-{\"nameWithOwner\":\"acme/x\"}}"
   exit 0
 fi
-# `gh pr list --head <branch> ...`: roll-check uses this to confirm the seam's
-# PR is recoverable. GH_PR_LIST_NUMBER empty means "no PR open for that head".
-if [[ "${1:-} ${2:-}" == "pr list" ]]; then
-  [[ -n "${GH_PR_LIST_NUMBER:-}" ]] && printf '%s\n' "$GH_PR_LIST_NUMBER"
-  exit 0
-fi
-exit 1
+
+[[ "${1:-}" == api ]] || exit 1
+[[ "${GH_STUB_FAIL:-}" == 1 || "${GH_QUERY_FAIL:-}" == 1 ]] && { printf 'gh: API failure (HTTP 500)\n' >&2; exit 1; }
+[[ "${GH_GENERIC_404:-}" == 1 ]] && { printf 'gh: Not Found (HTTP 404)\n' >&2; exit 1; }
+endpoint=""
+for arg in "$@"; do case "$arg" in repos/*) endpoint="$arg" ;; esac; done
+[[ -n "$endpoint" ]] || exit 1
+
+pr_json() {
+  local number="$1" state raw merged head base head_ref base_ref
+  state="${GH_PR_STATE:-OPEN}"
+  raw="$(printf '%s' "$state" | tr '[:upper:]' '[:lower:]')"
+  merged=null
+  if [[ "$state" == MERGED ]]; then raw=closed; merged='"2026-01-01T00:00:00Z"'; fi
+  head="${GH_PR_HEAD:-${GH_RECORDED_COMMIT:-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}}"
+  base="${GH_PR_BASE:-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}"
+  head_ref="${GH_PR_HEAD_REF:-feature/test}"; base_ref="${GH_PR_BASE_REF:-main}"
+  printf '{"number":%s,"html_url":"https://github.com/acme/x/pull/%s","state":"%s","merged_at":%s,"head":{"ref":"%s","sha":"%s","repo":{"full_name":"%s"}},"base":{"ref":"%s","sha":"%s","repo":{"full_name":"%s"}}}' \
+    "$number" "$number" "$raw" "$merged" "$head_ref" "$head" "${GH_HEAD_REPO:-acme/x}" "$base_ref" "$base" "${GH_BASE_REPO:-acme/x}"
+}
+
+case "$endpoint" in
+  repos/*/commits/*/pulls)
+    if [[ "${GH_COMMIT_NOT_FOUND:-}" == 1 ]]; then printf 'gh: No commit found for SHA (HTTP 422)\n' >&2; exit 1; fi
+    if [[ -n "${GH_ASSOCIATED_FILE:-}" ]]; then
+      printf '['; cat "$GH_ASSOCIATED_FILE"; printf ']\n'
+    elif [[ -n "${GH_ASSOCIATED_JSON:-}" ]]; then
+      printf '[%s]\n' "$GH_ASSOCIATED_JSON"
+    elif [[ -n "${GH_PR_LIST_NUMBER:-}" ]]; then
+      printf '[[%s]]\n' "$(pr_json "$GH_PR_LIST_NUMBER")"
+    else
+      printf '[[]]\n'
+    fi
+    ;;
+  repos/*/pulls/*)
+    number="${endpoint##*/}"
+    if [[ -n "${GH_PRS_FILE:-}" ]]; then
+      N="$number" yq -p json -o json -I0 '.[] | select(.number == (strenv(N) | tonumber))' "$GH_PRS_FILE"
+      [[ -n "$(N="$number" yq -p json -oy -r '.[] | select(.number == (strenv(N) | tonumber)) | .number' "$GH_PRS_FILE")" ]] || exit 1
+    else
+      pr_json "$number"; printf '\n'
+    fi
+    ;;
+  repos/*/compare/*)
+    range="${endpoint##*/compare/}"; from="${range%%...*}"; to="${range#*...}"
+    if [[ "${GH_COMPARE_FAIL_TARGET:-}" == "$to" ]]; then printf 'gh: compare failed (HTTP 500)\n' >&2; exit 1; fi
+    status=""
+    if [[ -n "${GH_COMPARE_FILE:-}" ]]; then
+      status="$(awk -F '\t' -v f="$from" -v t="$to" '$1 == f && $2 == t { print $3; exit }' "$GH_COMPARE_FILE")"
+    fi
+    if [[ -z "$status" ]]; then
+      if [[ "$to" == "${GH_PR_HEAD:-${GH_RECORDED_COMMIT:-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}}" ]]; then status="${GH_HEAD_COMPARE_STATUS:-ahead}"
+      elif [[ "$to" == "${GH_PR_BASE:-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}" ]]; then status="${GH_BASE_COMPARE_STATUS:-behind}"
+      else status="${GH_UNKNOWN_COMPARE_STATUS:-diverged}"; fi
+    fi
+    printf '{"status":"%s"}\n' "$status"
+    ;;
+  *) exit 1 ;;
+esac
 GH
 chmod +x "$GH_STUB_BIN/gh"
 
 # record_verified: run `seams record` with PR verification ON and the gh stub
-# on PATH (env: GH_PR_STATE, GH_PR_HEAD, GH_STUB_FAIL).
+# on PATH.
 record_verified() {
   local repo="$1" file="$2"; shift 2
   (cd "$repo" && PATH="$GH_STUB_BIN:$PATH" SEAMS_PR_VERIFY=on "$SEAMS" record "$file" "$@" 2>&1)
@@ -157,6 +211,21 @@ PLAN
   printf '%s' "$file"
 }
 
+pr_candidate_json() {
+  local number="$1" state="$2" head="$3" base="$4" head_ref="${5:-feature/test}" base_ref="${6:-main}" merged=null raw
+  raw="$(printf '%s' "$state" | tr '[:upper:]' '[:lower:]')"
+  if [[ "$state" == MERGED ]]; then raw=closed; merged='2026-01-01T00:00:00Z'; fi
+  N="$number" RAW="$raw" MERGED="$merged" HEAD="$head" BASE="$base" HEAD_REF="$head_ref" BASE_REF="$base_ref" \
+    yq -n -o json -I0 '{
+      "number":env(N),
+      "html_url":("https://github.com/acme/x/pull/" + strenv(N)),
+      "state":strenv(RAW),
+      "merged_at":(strenv(MERGED) | select(. != "null") // null),
+      "head":{"ref":strenv(HEAD_REF),"sha":strenv(HEAD),"repo":{"full_name":"acme/x"}},
+      "base":{"ref":strenv(BASE_REF),"sha":strenv(BASE),"repo":{"full_name":"acme/x"}}
+    }'
+}
+
 write_report() {
   local repo="$1" id="$2" tier="$3" file
   file="$repo/.seams/$(basename "$repo")/$id-CH-001-scenario-report.md"
@@ -212,6 +281,20 @@ ready_implementation_plan() {
   [[ "$tier" == "3" ]] && record "$repo" "$rel" --outcome approved --source discuss-session:plan-disc-1
   record "$repo" "$rel" --outcome started --source agent-session:impl-1
   record "$repo" "$rel" --outcome verified --source verifier-session:ver-1
+}
+
+prepare_plan_only_handoff() {
+  local repo="$1" id="${2:-0001}" rel short full
+  approve_master "$repo"
+  write_plan "$repo" "$id" 1 plan_only >/dev/null
+  rel=".seams/$(basename "$repo")/$id-CH-001-scenario-plan.md"
+  record "$repo" "$rel" --outcome approved --source agent-session:plan-rev-1
+  record "$repo" "$rel" --outcome verified --source agent-session:planner-1
+  record "$repo" "$rel" --outcome committing --source agent-session:gh-1
+  short="$(checkpoint_commit "$repo" "seam $id")"
+  record "$repo" "$rel" --outcome committed --source "commit:$short"
+  full="$(git -C "$repo" rev-parse HEAD)"
+  printf '%s\t%s\n' "$rel" "$full"
 }
 
 capture_repair() {
@@ -1076,7 +1159,7 @@ scenario_roll_check() {
   # rolling here would strand the seam. This is the push/PR window.
   out="$(GH_PR_LIST_NUMBER= roll)"
   assert_eq "$(roll_field "$out" safe)" false "roll-check refuses at handoff before the PR exists"
-  assert_contains "$out" "no open PR" "pre-PR refusal names the cause"
+  assert_contains "$out" "no associated PR" "pre-PR refusal names the cause"
 
   # Handoff with the PR open: the one safe point.
   out="$(GH_PR_LIST_NUMBER=77 roll)"
@@ -1121,17 +1204,18 @@ scenario_handoff_pr_binding() {
   # Unresolvable PR: recording must fail.
   out="$(GH_STUB_FAIL=1 GH_PR_STATE=OPEN GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
     && fail "handoff with unresolvable PR must fail"
-  assert_contains "$out" "cannot resolve" "unresolvable PR names the failure"
+  assert_contains "$out" "cannot verify" "unresolvable PR names the failure"
 
   # Closed PR: recording must fail.
   out="$(GH_PR_STATE=CLOSED GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
     && fail "handoff against a CLOSED PR must fail"
-  assert_contains "$out" "closed PR cannot complete" "closed PR names the failure"
+  assert_contains "$out" "closed_only" "closed PR names the failure"
 
-  # PR head that does not contain the recorded seam commit: must fail.
-  out="$(GH_PR_STATE=OPEN GH_PR_HEAD=0123456789abcdef0123456789abcdef01234567 record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
+  # PR head that does not contain the recorded seam commit: remote range proof
+  # fails even though no local fetch of that head is required.
+  out="$(GH_PR_STATE=OPEN GH_PR_HEAD=0123456789abcdef0123456789abcdef01234567 GH_HEAD_COMPARE_STATUS=diverged record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
     && fail "handoff against a foreign PR head must fail"
-  assert_contains "$out" "not present locally" "foreign head names the failure"
+  assert_contains "$out" "no_matching_pr_range" "foreign head names the range-proof failure"
 
   # PR head == recorded commit: succeeds and the record stores the head SHA.
   out="$(GH_PR_STATE=OPEN GH_PR_HEAD="$commit_sha" record_verified "$repo" "$rel" --outcome complete --source pr:77)" \
@@ -1166,6 +1250,167 @@ scenario_handoff_pr_binding() {
   record "$repo" "$rel" --outcome complete --source pr:79
   ledger="$repo/.seams/pr-binding-off/records/ledger.jsonl"
   assert_eq "$(tail -1 "$ledger" | yq -p json -oy -r '.sha')" "null" "unverified handoff is visible as a null sha"
+}
+
+# Commit-anchored handoff resolution. The principal regression is a checkout
+# branch that would lead `gh pr list --head` to stale/base PR #1339 while the
+# recorded seam commit is actually owned by PR #1340. Discovery must use the
+# commit endpoint and immutable head/base compare ranges, never the branch.
+scenario_handoff_resolver() {
+  local repo rel commit head stale base owner_base inherited_head inherited_base branch
+  local prs associated compare log out rc ledger_before ledger_after text
+
+  repo="$(make_repo handoff-resolver)"
+  IFS=$'\t' read -r rel commit <<<"$(prepare_plan_only_handoff "$repo")"
+  branch="$(git -C "$repo" branch --show-current)"
+  stale=1111111111111111111111111111111111111111
+  head=2222222222222222222222222222222222222222
+  base=3333333333333333333333333333333333333333
+  owner_base=4444444444444444444444444444444444444444
+  prs="$TMP_ROOT/handoff-prs.json"; associated="$TMP_ROOT/handoff-associated.json"
+  compare="$TMP_ROOT/handoff-compare.tsv"; log="$TMP_ROOT/handoff-gh.log"
+  printf '[%s,%s]\n' \
+    "$(pr_candidate_json 1339 OPEN "$stale" "$base" "$branch" main)" \
+    "$(pr_candidate_json 1340 OPEN "$head" "$owner_base" "$branch" main)" >"$prs"
+  printf '[%s]\n' "$(pr_candidate_json 1340 OPEN "$head" "$owner_base" "$branch" main)" >"$associated"
+  printf '%s\t%s\t%s\n' "$commit" "$stale" diverged >"$compare"
+  printf '%s\t%s\t%s\n' "$commit" "$head" ahead >>"$compare"
+  printf '%s\t%s\t%s\n' "$commit" "$owner_base" behind >>"$compare"
+  : >"$log"
+
+  rc=0
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_COMMIT_NOT_FOUND=1 "$SEAMS" handoff --json 2>/dev/null)" || rc=$?
+  assert_eq "$rc" 1 "confirmed unpublished commit exits 1"
+  assert_eq "$(yq -p json -oy -r '.reason_code' <<<"$out")" commit_not_published "explicit missing-commit diagnostic routes publication"
+  assert_eq "$(yq -p json -oy -r '.publication_required' <<<"$out")" true "unpublished commit requires publication"
+  rc=0
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_GENERIC_404=1 "$SEAMS" handoff --json 2>/dev/null)" || rc=$?
+  assert_eq "$rc" 1 "generic 404 exits 1"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" resolution_unavailable "generic 404 may conceal auth and stays unknown"
+  assert_eq "$(yq -p json -oy -r '.publication_required' <<<"$out")" false "generic 404 never routes publication"
+
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" GH_STUB_LOG="$log" "$SEAMS" handoff --json 2>/dev/null)" \
+    || fail "range-owning PR should resolve" "$out"
+  assert_eq "$(yq -p json -oy -r '.schema' <<<"$out")" seams.handoff.v1 "handoff schema"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" watch_ready "seam OPEN route"
+  assert_eq "$(yq -p json -oy -r '.pr.number' <<<"$out")" 1340 "stale branch PR is not selected"
+  assert_eq "$(yq -p json -oy -r '.recorded_commit' <<<"$out")" "$commit" "full ledger SHA is identity"
+  assert_eq "$(yq -p json -oy -r '.watch_ready' <<<"$out")" true "seam is watch-ready"
+  assert_eq "$(yq -p json -oy -r '.record_ready' <<<"$out")" false "seam is not base record-ready"
+  assert_eq "$(yq -p json -oy -r '.roll_safe' <<<"$out")" true "open seam owner is roll-safe"
+  printf '%s' "$out" | yq -p json -e '
+    (keys | length == 20) and
+    (.schema | tag == "!!str") and (.resolved | tag == "!!bool") and
+    (.reason_code | tag == "!!str") and (.reason | tag == "!!str") and
+    (.routing_status | tag == "!!str") and (.phase | tag == "!!str") and
+    (.stage | tag == "!!str") and (.seam | tag == "!!str") and
+    (.artifact | tag == "!!str") and (.artifact_kind | tag == "!!str") and
+    (.recorded_commit | test("^[0-9a-f]{40}$")) and
+    (.checkout_branch | tag == "!!str") and
+    (.publication_required | tag == "!!bool") and (.watch_ready | tag == "!!bool") and
+    (.record_ready | tag == "!!bool") and (.roll_safe | tag == "!!bool") and
+    (.pr.number | tag == "!!int") and (.candidates | tag == "!!seq") and
+    (.next_action | tag == "!!str") and (.record_command | tag == "!!str")
+  ' >/dev/null || fail "seams.handoff.v1 key/type contract changed" "$out"
+  assert_contains "$(cat "$log")" "repos/acme/x/commits/$commit/pulls" "discovery uses commit association endpoint"
+  assert_not_contains "$(cat "$log")" "pr list --head" "handoff never performs branch PR discovery"
+
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" roll-check --json 2>/dev/null)" \
+    || fail "range-proven owner should make roll safe" "$out"
+  assert_eq "$(yq -p json -oy -r '.safe' <<<"$out")" true "roll-check shares resolver"
+  assert_eq "$(yq -p json -oy -r '.pr' <<<"$out")" 1340 "roll-check selects owner, not stale branch PR"
+  printf '%s' "$out" | yq -p json -e '
+    .schema == "seams.roll-check.v1" and (.safe | tag == "!!bool") and
+    (.reason | tag == "!!str") and (.phase | tag == "!!str") and
+    (.stage | tag == "!!str") and (.seam | tag == "!!str") and
+    (.branch | tag == "!!str") and (.pr | tag == "!!str") and
+    (.sentinel | tag == "!!str")
+  ' >/dev/null || fail "roll-check v1 field types changed" "$out"
+
+  ledger_before="$(grep -c '"record":"handoff"' "$repo/.seams/handoff-resolver/records/ledger.jsonl")"
+  out="$(GH_PRS_FILE="$prs" GH_COMPARE_FILE="$compare" record_verified "$repo" "$rel" --outcome complete --source pr:1339)" \
+    && fail "explicit stale/base PR must fail range ownership"
+  assert_contains "$out" no_matching_pr_range "explicit stale PR failure is range-based"
+  ledger_after="$(grep -c '"record":"handoff"' "$repo/.seams/handoff-resolver/records/ledger.jsonl")"
+  assert_eq "$ledger_after" "$ledger_before" "rejected explicit PR appends no handoff row"
+  GH_PRS_FILE="$prs" GH_COMPARE_FILE="$compare" record_verified "$repo" "$rel" --outcome complete --source pr:1340 >/dev/null \
+    || fail "explicit range-owning descendant PR should record"
+  assert_eq "$(tail -1 "$repo/.seams/handoff-resolver/records/ledger.jsonl" | yq -p json -oy -r '.sha')" "$head" "record binds remote descendant head without local fetch"
+
+  # A later stacked PR inherits the seam commit through its base. Its head
+  # contains C, but its base also contains C, so it must not create ambiguity.
+  repo="$(make_repo handoff-stacked)"
+  IFS=$'\t' read -r rel commit <<<"$(prepare_plan_only_handoff "$repo")"
+  head=5555555555555555555555555555555555555555
+  owner_base=6666666666666666666666666666666666666666
+  inherited_head=7777777777777777777777777777777777777777
+  inherited_base="$head"
+  prs="$TMP_ROOT/stacked-prs.json"; associated="$TMP_ROOT/stacked-associated.json"; compare="$TMP_ROOT/stacked-compare.tsv"
+  printf '[%s,%s]\n' \
+    "$(pr_candidate_json 1340 OPEN "$head" "$owner_base")" \
+    "$(pr_candidate_json 1341 OPEN "$inherited_head" "$inherited_base")" >"$prs"
+  cp "$prs" "$associated"
+  printf '%s\t%s\t%s\n' "$commit" "$head" ahead >"$compare"
+  printf '%s\t%s\t%s\n' "$commit" "$owner_base" behind >>"$compare"
+  printf '%s\t%s\t%s\n' "$commit" "$inherited_head" ahead >>"$compare"
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" handoff --json 2>/dev/null)" \
+    || fail "owner plus inherited stack PR should resolve owner" "$out"
+  assert_eq "$(yq -p json -oy -r '.pr.number' <<<"$out")" 1340 "base-containing stacked PR rejected"
+  assert_eq "$(yq -p json -oy -r '.candidates[] | select(.number == 1341) | .range_match' <<<"$out")" false "inherited candidate diagnostic"
+
+  # Change only the later PR base to one that excludes C: now both ranges own
+  # C and the result must fail closed as truly ambiguous.
+  inherited_base=8888888888888888888888888888888888888888
+  printf '[%s,%s]\n' \
+    "$(pr_candidate_json 1340 OPEN "$head" "$owner_base")" \
+    "$(pr_candidate_json 1341 OPEN "$inherited_head" "$inherited_base")" >"$associated"
+  printf '%s\t%s\t%s\n' "$commit" "$inherited_base" behind >>"$compare"
+  rc=0
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" handoff --json 2>/dev/null)" || rc=$?
+  assert_eq "$rc" 1 "ambiguous handoff exits 1"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" disambiguation_required "ambiguous route"
+  assert_eq "$(yq -p json -oy -r '.pr' <<<"$out")" null "ambiguity selects no PR"
+  assert_eq "$(yq -p json -oy -r '[.candidates[] | select(.range_match == true)] | length' <<<"$out")" 2 "both owning ranges diagnosed"
+  rc=0
+  (cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" roll-check --json >/dev/null 2>&1) || rc=$?
+  assert_eq "$rc" 1 "ambiguity is never roll-safe"
+  text="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" handoff 2>/dev/null || true)"
+  assert_eq "$(tail -1 <<<"$text")" "guard: Do not watch or record any PR; repair or disambiguate first." "unresolved text ends with mandatory guard"
+
+  # Base-plan handoff has no current seam. Its OPEN owner is record-ready, not
+  # watch-ready or roll-safe; a MERGED owner routes to reconciliation.
+  repo="$(make_repo handoff-base)"
+  record "$repo" docs/plans/master.md --outcome approved --source agent-session:mp-rev-1
+  record "$repo" docs/plans/master.md --outcome approved --source discuss-session:mp-disc-1
+  record "$repo" docs/plans/master.md --outcome committing --source agent-session:mp-gh-1
+  head="$(checkpoint_commit "$repo" 'docs: master base handoff')"
+  record "$repo" docs/plans/master.md --outcome committed --source "commit:$head"
+  commit="$(git -C "$repo" rev-parse HEAD)"; head=9999999999999999999999999999999999999999; base=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  associated="$TMP_ROOT/base-associated.json"; compare="$TMP_ROOT/base-compare.tsv"
+  printf '[%s]\n' "$(pr_candidate_json 200 OPEN "$head" "$base" feat/base main)" >"$associated"
+  printf '%s\t%s\t%s\n%s\t%s\t%s\n' "$commit" "$head" ahead "$commit" "$base" behind >"$compare"
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" handoff --json 2>/dev/null)" \
+    || fail "base owner should resolve" "$out"
+  assert_eq "$(yq -p json -oy -r '.phase' <<<"$out")" base_pr "base phase"
+  assert_eq "$(yq -p json -oy -r '.seam' <<<"$out")" null "base handoff seam is null"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" record_ready "base OPEN route"
+  assert_eq "$(yq -p json -oy -r '.watch_ready' <<<"$out")" false "base is not watch-ready"
+  assert_eq "$(yq -p json -oy -r '.roll_safe' <<<"$out")" false "base handoff is never roll-safe"
+  printf '[%s]\n' "$(pr_candidate_json 200 MERGED "$head" "$base" feat/base main)" >"$associated"
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_ASSOCIATED_FILE="$associated" GH_COMPARE_FILE="$compare" "$SEAMS" handoff --json 2>/dev/null)" \
+    || fail "MERGED owner still resolves" "$out"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" reconcile_required "MERGED route"
+  assert_eq "$(yq -p json -oy -r '.roll_safe' <<<"$out")" false "MERGED never roll-safe"
+
+  # Non-handoff state gates before repository lookup.
+  repo="$(make_repo handoff-local-gate)"; log="$TMP_ROOT/handoff-local-gate.log"; : >"$log"
+  rc=0
+  out="$(cd "$repo" && PATH="$GH_STUB_BIN:$PATH" GH_STUB_LOG="$log" "$SEAMS" handoff --json 2>/dev/null)" || rc=$?
+  assert_eq "$rc" 1 "non-handoff status exits 1"
+  assert_eq "$(yq -p json -oy -r '.routing_status' <<<"$out")" not_handoff "non-handoff route"
+  assert_eq "$(wc -l <"$log" | tr -d ' ')" 0 "non-handoff status makes no GitHub call"
+
+  echo "ok: handoff resolver is commit-anchored, stack-aware, focused, and fail-closed"
 }
 
 scenario_superseded_and_done() {
@@ -1380,6 +1625,7 @@ scenario_plan_only
 scenario_matter_check
 scenario_roll_check
 scenario_handoff_pr_binding
+scenario_handoff_resolver
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
 scenario_spike_first_burn_up

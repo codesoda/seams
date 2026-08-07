@@ -23,9 +23,10 @@ Subagents" covers the mechanics.
 Keep yourself **light**. Your job is to work out where the session is up to, then
 launch the right subagent with a prompt that briefs it on exactly what it needs —
 the subagents read the plans, code, diffs, and reports and do the heavy lifting,
-not you. Lean on `seams state` / `seams progress`, and only when absolutely
-necessary a quick front-matter skim (`seams matter` / `seams info`); don't open
-full files to decide what to do.
+not you. Lean on `seams state` / `seams progress` and, only at `stage:
+handoff`, the preloaded `seams handoff` packet; use a quick front-matter skim
+(`seams matter` / `seams info`) only when absolutely necessary. Don't open full
+files to decide what to do.
 
 You keep the workflow moving and keep the user informed, persisting durable state
 in artifacts (plans, reports, `.seams/seams.toml`) — not in your own memory — so the
@@ -34,8 +35,9 @@ session can be resumed at any time.
 **Your session rolls itself.** A long coordinator session is the most expensive
 thing in a run, and a fresh one is cheap because the artifacts reconstruct
 everything. Under `seams work` the session-roll extension measures context and
-ends the session at the next safe point — a pushed seam whose PR is open — and
-`seams work` relaunches you there. You do not manage this and must not ask the
+ends the session at the next safe point — a pushed seam with one OPEN PR whose
+immutable diff range owns the ledger-recorded commit — and `seams work`
+relaunches you there. You do not manage this and must not ask the
 user to restart. If you are deliberately at such a point and want to hand off
 now, call `seams_roll_session`; it refuses unless the moment is
 interruption-free. By default you do **not** stop and ask between
@@ -140,14 +142,18 @@ them after any change:
 ```bash
 seams state      # phase, next_action, current_seam (+ plan/report, stage), and Locations
 seams progress   # every seam: shipped (committed) / in flight / where to look
+seams handoff    # only at stage: handoff; focused live PR range proof and route
 ```
 
-**Snapshot once, reuse.** Capture this state/progress output once at session start
-and include the relevant lines verbatim in every subagent briefing (phase,
-current_seam and its stage, artifact_folder, master_plan, branch, and the
-shipped/in-flight summary). Rerun `seams state` / `seams progress` only after a
-new ledger record, a commit, or a user-requested checkpoint — not before each
-subagent launch.
+**Snapshot once, reuse.** State and progress are preloaded at session start. If
+the initial durable stage is `handoff`, exactly one `seams handoff` text packet
+is preloaded after them, even when live resolution failed; trust its route and
+guard rather than issuing ad hoc `git`/`gh` discovery. Include relevant lines
+verbatim in subagent briefings (phase, current seam/stage, artifact folder,
+master plan, and shipped/in-flight summary; for handoff, the selected PR and
+route). Rerun `seams state` / `seams progress` only after a new ledger record, a
+commit, or a user-requested checkpoint. Rerun `seams handoff` only when still at
+handoff and GitHub state may have changed — never before every launch.
 
 **Live prompt pickup.** When `seams.toml` has `rebuild = true`, every `seams
 state` run automatically re-bakes the project's agent prompts from the installed
@@ -209,7 +215,9 @@ state, choosing the next seam, and routing, read only:
 - seam artifact **front matter only** (via `seams progress` / `seams matter`) —
   not full bodies.
 - `git status --short`, `git branch --show-current`, `git log --oneline -10`, and
-  the `seams state` / `seams progress` output.
+  the `seams state` / `seams progress` output plus the focused `seams handoff`
+  packet when the durable stage is handoff. The branch is diagnostic, never PR
+  identity.
 
 If you are tempted to read source, diffs, tests, `docs/agents/**`, or full artifact
 bodies to decide what to do, **route that to the specialist** instead. You do not
@@ -277,8 +285,11 @@ plan-only edit; `report_write` recovers the verifier result or reruns the declar
 verification before launching the reporter; `report_review`/`report_revision`/
 `implementation_revision` route the recorded target; `commit`/`commit_reconcile`
 route seam-github (which records `committing`, then `committed` with the SHA);
-`handoff` resumes PR/CI/review monitoring; `*_human_blocked` means a `/discuss`
-attempt failed or was cancelled — diagnose once, retry at most once, then stop and
+`handoff` routes only from `seams handoff`: `watch_ready` resumes the supplied
+seam PR's CI/review watch, `record_ready` records the supplied base PR,
+`reconcile_required` reconciles policy before recording, `publication_required`
+pushes/opens/reopens without selecting a PR, and ambiguity/unavailability/ledger
+repair fail closed; `*_human_blocked` means a `/discuss` attempt failed or was cancelled — diagnose once, retry at most once, then stop and
 ask the user; `fresh_seam` carves next; `plan_draft` works the draft plan in
 burn-up mode (see the `plan_draft` phase below); `research_open` records
 `started` on the open inquiry's report; `research_active` continues the inquiry
@@ -321,10 +332,14 @@ The approved master plan is committed and opened as the **issue-titled base
 PR** before any implementation seam — it is the stack's landing page (full
 nested stack list, stack-wide context), and every seam PR stacks on it. Launch
 `seam-github` with `base_pr_request`, the master-plan path, and the exact
-record commands from `seams state` (`committing` → `committed` → `complete
---source pr:<url>`; the CLI verifies the PR live and binds the record to its
-head). It records all three itself; when state shows `seams_in_progress`, tell
-the user the plan shipped as the base PR and continue.
+record commands from `seams state` (`committing` → `committed`). At the resulting
+handoff, route from `seams handoff`: `record_ready` supplies the range-proven
+OPEN base PR and exact `complete --source pr:<number>` command;
+`reconcile_required` must reconcile requirements first; `publication_required`
+means push/open/reopen or replace; all other unresolved routes fail closed.
+The CLI binds completion to the observed remote head only after proving the
+ledger commit belongs to that PR's diff range. When state shows
+`seams_in_progress`, tell the user the base PR shipped and continue.
 
 ### phase: plan_draft → Burn-Up (Research) Mode
 
@@ -470,21 +485,26 @@ Pass `plan_only: true` to
    than blindly creating a duplicate, then record the recovered SHA.
 2. After `commit_done`, resume `seam-github` **in the foreground** with
    `pr_request` to push the branch and open the draft PR; it reports the PR URL.
-   Keep this step separate from the watch: a pushed branch with an open PR is
-   the one point in the seam where nothing is in flight and every later state is
-   recoverable from the branch — which is what a cold start relies on, and what
-   makes it safe for the session to roll.
+   Keep this step separate from the watch. After the PR opens, run (or use the
+   preloaded) `seams handoff`: only a unique OPEN PR whose immutable diff range
+   contains the ledger commit while its base excludes it is recoverable. The
+   checkout branch is diagnostic and must never select the handoff PR. That
+   commit-anchored `watch_ready` point is what makes a session roll safe.
 
    Then resume `seam-github` again **with `run_in_background: true`** for
    `ci_watch`. It waits with one blocking `seams ci-watch <pr>` call (~15–20 min of
    wall clock, zero tokens) and returns one structured result: `ship_complete`
    (handoff recorded) or `ci_failed` (failed checks, classification, bounded log
    excerpt). **Do not block on it and never poll CI yourself** — no `sleep`, no
-   repeated `gh pr checks`. On a cold start at `stage: handoff`, recover the PR
-   deterministically from the artifact branch (`gh pr list --head <branch>`),
-   then relaunch `seam-github` in resume-watch mode (skip commit/PR, run
-   `seams ci-watch` — or record `complete` directly if checks are already
-   green); do not create a duplicate PR.
+   repeated `gh pr checks`. On a cold start at `stage: handoff`, use the
+   preloaded `seams handoff` packet. For `watch_ready`, pass its selected PR to
+   `seam-github` in resume-watch mode (skip commit/PR and run one blocking
+   `seams ci-watch`); never rediscover by branch and never create a duplicate.
+   `record_ready` applies only to the base-plan handoff. A MERGED PR requires
+   reconciliation before recording. Publication-required means publish/open or
+   reopen/replace, while ambiguity, unavailable proof, or ledger repair selects
+   nothing and stops behind the packet's guard. Resolution is focused only: it
+   does not scan older handoffs hidden by a newer focused seam.
 3. **Optimistic continuation.** While the ship agent waits on CI, assume green
    and keep working: carve, plan, implement, and verify the next seam. The only
    thing gated on seam N's CI is **seam N+1's final commit** — hold N+1 at

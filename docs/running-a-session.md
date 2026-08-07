@@ -54,11 +54,12 @@ seams            # set up if needed, then start the coordinator session
 seams run        # start (or resume) the coordinator session
 seams state      # print phase + durable restart stage + next action
 seams progress   # show shipped, in-flight, and pending-handoff seams
+seams handoff    # focused live PR range proof/status, only at stage: handoff
 seams status     # print current status
 seams cleanup    # tear down local scaffolding when finished
 ```
 
-`seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), runs `seams state` to catch up, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. You only talk to the coordinator.
+`seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), preloads `seams state` and `seams progress`, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. Only when the initial durable stage is `handoff`, startup appends exactly one `seams handoff` text packet after progress; an unresolved exit-1 packet is still injected so its guard reaches the coordinator without aborting startup. You only talk to the coordinator.
 
 The coordinator starts up, reads its prompt and state, and presents the current status. `seams state` includes a durable `stage:` derived from the records ledger, so a new Pi process routes to the next unfinished action rather than replaying an approved review:
 
@@ -81,7 +82,7 @@ seams record <artifact> --outcome <value> --source <structured-evidence>
 
 `seams record` infers the record type from the artifact and its current stage, and rejects any outcome/source combination that is not legal right now — printing the commands that are. Whoever owns the evidence records the outcome: reviewers, verifiers, the implementer, and the GitHub agent run `seams record` inside their own sessions; the coordinator records only completed `/discuss` verdicts (`discuss-session:<id>`), failed/cancelled attempts (`monitor:<id>`), and superseding.
 
-Every record binds the artifact's path and SHA-256 content digest. An approved artifact is therefore immutable: any hand edit makes its approvals stale and `seams state` routes it back to review. Structured evidence is mandatory — a PR checkbox, chat sentence, or front-matter field never satisfies a gate. A recorded commit with an incomplete handoff means resume PR/CI/review handling, not carve the next seam. `seams set done true` refuses while a non-superseded seam is incomplete.
+Every record binds the artifact's path and SHA-256 content digest. An approved artifact is therefore immutable: any hand edit makes its approvals stale and `seams state` routes it back to review. Structured evidence is mandatory — a PR checkbox, chat sentence, or front-matter field never satisfies a gate. At handoff, `seams handoff` uses the ledger's full commit SHA plus immutable GitHub comparisons: the PR head must contain the commit and its base must exclude it. This accepts pushed fixup descendants but rejects stale branch-matching PRs and later stacked PRs that only inherit the commit. An OPEN seam PR is watch-ready, not complete; an OPEN base-plan PR is record-ready; a MERGED PR requires reconciliation. Ambiguity, API/proof failure, closed-only results, and ledger damage select nothing. Resolution covers only the focused artifact, while checkout branch is diagnostic. This live data remains outside `seams.state.v1`, `seams.progress.v1`, and the ledger. `seams set done true` refuses while a non-superseded seam is incomplete.
 
 The ledger persists routing facts, not bulky evidence: full numbered reviewer findings and exact verifier output remain in persisted specialist sessions, while detailed live CI output remains in GitHub. The recorded `--target implementation|report` preserves whether a rejected report returns to implementation or report editing. If Pi stops after `changes_requested` was recorded but before findings were delivered, the new coordinator must recover the reviewer session (or, if unavailable, re-run that review); free-text findings are intentionally not copied into the ledger. At `report_write`, unavailable verifier evidence is rerun rather than reconstructed from prose. Approved verdicts and accepted human gates never depend on those transcripts and are not repeated.
 

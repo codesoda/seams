@@ -282,8 +282,8 @@ log_invocation_flush() {
 usage() {
   cat <<'USAGE'
 seams <command|url|"question"> — SEAMS CLI (no argument = run)
-  <url>     GitHub issue/PR (or any) URL — intake: fetch, confirm, provision
-  "text"    plain-text question — spike session (burn-up, draft plan)
+  <url>     GitHub/other URL — fetch, confirm, provision
+  "text"    question — spike session (burn-up, draft plan)
   run       start/resume the SEAMS session
   setup     scripted repo setup (scripts/CI — prefer `seams` directly)
   build     bake .pi/agents from built prompts + config [--force]
@@ -306,6 +306,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   hint      append or manage session hints
   ask       log a context request; prints where to look
   state     durable stage + legal record commands [--expect]
+  handoff   read-only focused handoff PR resolver/status [--json]
   status    basic setup/session status
   cleanup   archive artifacts, remove scaffolding [--force] [-y]
   daemon    control the optional local observability daemon
@@ -385,6 +386,11 @@ Usage:
   seams state [--json]  Print phase + durable restart stage + legal records.
                         --json emits the stable seams.state.v1 API
                         (--expect <stage> for scripted stage assertions)
+  seams handoff [--json]
+                        Read-only focused handoff PR resolver/status. Uses the
+                        ledger's full commit and immutable GitHub compare ranges;
+                        checkout branch is diagnostic only. JSON schema:
+                        seams.handoff.v1. Exit 0 only for one proven OPEN/MERGED PR.
   seams status          Show basic SEAMS setup/session status
   seams work            Run the coordinator, relaunching it after each session
                         roll until the plan is done (SEAMS_MAX_ROLLS caps it)
@@ -2293,6 +2299,364 @@ artifact_stage() {
   esac
 }
 
+# Live handoff resolution is intentionally separate from durable lifecycle
+# derivation. The ledger's full committed SHA is the identity; checkout branch
+# names are diagnostic only. Every caller (handoff status, roll-check, and
+# verified handoff recording) uses this resolver so they cannot disagree about
+# which PR owns an artifact commit.
+HANDOFF_RESOLVED=0
+HANDOFF_REASON_CODE=""
+HANDOFF_REASON=""
+HANDOFF_REPO=""
+HANDOFF_RECORDED_COMMIT=""
+HANDOFF_PR_NUMBER=""
+HANDOFF_PR_URL=""
+HANDOFF_PR_STATE=""
+HANDOFF_PR_HEAD_REF=""
+HANDOFF_PR_HEAD_OID=""
+HANDOFF_PR_BASE_REF=""
+HANDOFF_PR_BASE_OID=""
+HANDOFF_CANDIDATES_JSON="[]"
+HANDOFF_CANDIDATES_TSV=""
+
+handoff_reset() {
+  HANDOFF_RESOLVED=0
+  HANDOFF_REASON_CODE=""
+  HANDOFF_REASON=""
+  HANDOFF_REPO=""
+  HANDOFF_RECORDED_COMMIT=""
+  HANDOFF_PR_NUMBER=""
+  HANDOFF_PR_URL=""
+  HANDOFF_PR_STATE=""
+  HANDOFF_PR_HEAD_REF=""
+  HANDOFF_PR_HEAD_OID=""
+  HANDOFF_PR_BASE_REF=""
+  HANDOFF_PR_BASE_OID=""
+  HANDOFF_CANDIDATES_JSON="[]"
+  HANDOFF_CANDIDATES_TSV=""
+}
+
+handoff_fail() {
+  HANDOFF_RESOLVED=0
+  HANDOFF_REASON_CODE="$1"
+  HANDOFF_REASON="$2"
+  return 1
+}
+
+handoff_gh() {
+  GH_PROMPT_DISABLED=1 GH_PAGER=cat PAGER=cat gh "$@"
+}
+
+handoff_stderr_is_not_found() {
+  # GitHub may conceal authorization failures as a generic 404. Only the
+  # endpoint's explicit missing-commit diagnostic confirms non-publication;
+  # every generic 404 remains unavailable/unknown and therefore fail-closed.
+  grep -Eiq 'no commit found for sha' "$1" 2>/dev/null
+}
+
+handoff_add_candidate() {
+  local number="$1" url="$2" state="$3" range_match="$4" reason_code="$5" row
+  HANDOFF_CANDIDATES_JSON="$(CANDIDATES="$HANDOFF_CANDIDATES_JSON" NUMBER="$number" URL_VALUE="$url" STATE_VALUE="$state" RANGE_MATCH="$range_match" REASON_CODE="$reason_code" \
+    yq -n -o json -I0 '(strenv(CANDIDATES) | from_json) + [{"number":(strenv(NUMBER) | tonumber),"url":strenv(URL_VALUE),"state":strenv(STATE_VALUE),"range_match":(strenv(RANGE_MATCH) == "true"),"reason_code":strenv(REASON_CODE)}]')"
+  row="${number}"$'\t'"${url}"$'\t'"${state}"$'\t'"${range_match}"$'\t'"${reason_code}"
+  HANDOFF_CANDIDATES_TSV+="${HANDOFF_CANDIDATES_TSV:+$'\n'}${row}"
+}
+
+# resolve_handoff_pr <project-root> <artifact-rel> [<explicit-pr-number-or-url>]
+#
+# Discovery asks GitHub which PRs are associated with the immutable recorded
+# commit, then proves ownership with two immutable compare ranges:
+#   recorded...head = ahead|identical   (head contains the commit)
+#   recorded...base = behind|diverged   (base does not contain the commit)
+# The second clause rejects a later stacked PR that merely inherits the commit
+# from its base. Any unknown API/compare result fails closed for the whole
+# resolution because it could hide another eligible range.
+resolve_handoff_pr() {
+  local root="$1" rel="${2:-}" explicit="${3:-}" explicit_number="" explicit_url_repo=""
+  local repo_json api_json candidate_lines="" err_file repo_lower explicit_repo_lower
+  local candidate count=0 eligible_count=0 eligible_row="" closed_count=0 open_merged_count=0 foreign_count=0
+  local number url url_repo url_number raw_state merged_at state head_ref head_oid head_repo base_ref base_oid base_repo
+  local compare_json head_status base_status range_match candidate_reason
+
+  handoff_reset
+
+  if [[ -z "$rel" || ! -f "$root/$rel" ]]; then
+    handoff_fail focus_missing "The focused handoff artifact is missing; repair the focused state before selecting a PR."
+    return 1
+  fi
+
+  # Derive lifecycle here rather than trusting a caller-provided stage or SHA.
+  artifact_stage "$root" "$rel"
+  if [[ "$STAGE" != "handoff" ]]; then
+    handoff_fail not_handoff "Focused artifact '$rel' is at stage '${STAGE:-unknown}', not handoff."
+    return 1
+  fi
+  if [[ -z "$LC_COMMIT_SHA" || "$LC_COMMIT_SHA" == "null" ]]; then
+    handoff_fail recorded_commit_missing "The focused handoff has no recorded commit; repair the ledger before resolving a PR."
+    return 1
+  fi
+  if [[ ! "$LC_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+    handoff_fail recorded_commit_invalid "The focused handoff's recorded commit is not a full 40-character SHA; repair the ledger."
+    return 1
+  fi
+  HANDOFF_RECORDED_COMMIT="$LC_COMMIT_SHA"
+
+  # Reject malformed explicit selectors locally. Repository equality for a URL
+  # is checked after the current repository is known.
+  if [[ -n "$explicit" ]]; then
+    if [[ "$explicit" =~ ^[0-9]+$ ]] && [[ "$explicit" != 0 ]]; then
+      explicit_number="$explicit"
+    elif [[ "$explicit" =~ ^https://github\.com/([^/]+)/([^/]+)/pull/([0-9]+)/?$ ]] && [[ "${BASH_REMATCH[3]}" != 0 ]]; then
+      explicit_url_repo="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+      explicit_number="${BASH_REMATCH[3]}"
+    else
+      handoff_fail explicit_pr_invalid "Explicit PR must be a positive decimal number or a canonical https://github.com/<owner>/<repo>/pull/<number> URL."
+      return 1
+    fi
+  fi
+
+  if ! command -v gh >/dev/null 2>&1; then
+    handoff_fail gh_unavailable "The gh CLI is unavailable, so live handoff ownership cannot be proven."
+    return 1
+  fi
+
+  err_file="$(mktemp "${TMPDIR:-/tmp}/seams-handoff-gh.XXXXXX")" || {
+    handoff_fail repository_lookup_failed "Could not create a buffer for GitHub repository lookup."
+    return 1
+  }
+  if ! repo_json="$(handoff_gh repo view --json nameWithOwner 2>"$err_file")"; then
+    rm -f "$err_file"
+    handoff_fail repository_lookup_failed "Could not resolve the current GitHub repository; check gh authentication and network access."
+    return 1
+  fi
+  if ! printf '%s' "$repo_json" | yq -p json -e 'tag == "!!map" and (has("nameWithOwner")) and (.nameWithOwner | tag == "!!str") and (.nameWithOwner | test("^[^/[:space:]]+/[^/[:space:]]+$"))' >/dev/null 2>&1; then
+    rm -f "$err_file"
+    handoff_fail github_response_invalid "GitHub repository lookup returned malformed JSON."
+    return 1
+  fi
+  HANDOFF_REPO="$(printf '%s' "$repo_json" | yq -p json -oy -r '.nameWithOwner')"
+  repo_lower="$(printf '%s' "$HANDOFF_REPO" | tr '[:upper:]' '[:lower:]')"
+  if [[ -n "$explicit_url_repo" ]]; then
+    explicit_repo_lower="$(printf '%s' "$explicit_url_repo" | tr '[:upper:]' '[:lower:]')"
+    if [[ "$explicit_repo_lower" != "$repo_lower" ]]; then
+      rm -f "$err_file"
+      handoff_fail foreign_repository "Explicit PR URL belongs to '$explicit_url_repo', not the current repository '$HANDOFF_REPO'."
+      return 1
+    fi
+  fi
+
+  : >"$err_file"
+  if [[ -n "$explicit_number" ]]; then
+    if ! api_json="$(handoff_gh api -H 'Accept: application/vnd.github+json' "repos/$HANDOFF_REPO/pulls/$explicit_number" 2>"$err_file")"; then
+      rm -f "$err_file"
+      handoff_fail github_query_failed "Could not fetch explicit PR #$explicit_number from '$HANDOFF_REPO'; no PR was selected."
+      return 1
+    fi
+    if ! candidate_lines="$(printf '%s' "$api_json" | yq -p json -oy -r '@json' 2>/dev/null)" || [[ -z "$candidate_lines" ]]; then
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub returned malformed JSON for explicit PR #$explicit_number."
+      return 1
+    fi
+  else
+    if ! api_json="$(handoff_gh api --paginate --slurp -H 'Accept: application/vnd.github+json' "repos/$HANDOFF_REPO/commits/$HANDOFF_RECORDED_COMMIT/pulls" 2>"$err_file")"; then
+      if handoff_stderr_is_not_found "$err_file"; then
+        rm -f "$err_file"
+        handoff_fail commit_not_published "Recorded commit $HANDOFF_RECORDED_COMMIT is not published in '$HANDOFF_REPO'; push it before opening or selecting a PR."
+      else
+        rm -f "$err_file"
+        handoff_fail github_query_failed "GitHub could not query PRs associated with recorded commit $HANDOFF_RECORDED_COMMIT; no PR was selected."
+      fi
+      return 1
+    fi
+    if ! printf '%s' "$api_json" | yq -p json -e 'tag == "!!seq" and ([.[] | tag == "!!seq"] | all)' >/dev/null 2>&1; then
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub's paginated commit-associated PR response was malformed."
+      return 1
+    fi
+    candidate_lines="$(printf '%s' "$api_json" | yq -p json -oy -r '.[] | .[] | @json' 2>/dev/null)" || {
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub's commit-associated PR response could not be decoded."
+      return 1
+    }
+    if [[ -z "$candidate_lines" ]]; then
+      rm -f "$err_file"
+      handoff_fail no_associated_pr "Recorded commit $HANDOFF_RECORDED_COMMIT is published but GitHub reports no associated PR; open the artifact PR."
+      return 1
+    fi
+  fi
+
+  while IFS= read -r candidate; do
+    [[ -n "$candidate" ]] || continue
+    count=$((count + 1))
+    if ! printf '%s' "$candidate" | yq -p json -e '
+      tag == "!!map" and
+      (has("number")) and (.number | tag == "!!int") and (.number > 0) and
+      (has("html_url")) and (.html_url | tag == "!!str") and (.html_url | length > 0) and
+      (has("state")) and (.state | tag == "!!str") and (.state == "open" or .state == "closed") and
+      (has("merged_at")) and ((.merged_at | tag) == "!!null" or ((.merged_at | tag) == "!!str" and (.merged_at | length > 0))) and
+      (.head | tag == "!!map") and (.head.ref | tag == "!!str") and (.head.ref | length > 0) and
+      (.head.sha | tag == "!!str") and (.head.sha | test("^[0-9a-fA-F]{40}$")) and
+      (.head.repo | tag == "!!map") and (.head.repo.full_name | tag == "!!str") and (.head.repo.full_name | test("^[^/[:space:]]+/[^/[:space:]]+$")) and
+      (.base | tag == "!!map") and (.base.ref | tag == "!!str") and (.base.ref | length > 0) and
+      (.base.sha | tag == "!!str") and (.base.sha | test("^[0-9a-fA-F]{40}$")) and
+      (.base.repo | tag == "!!map") and (.base.repo.full_name | tag == "!!str") and (.base.repo.full_name | test("^[^/[:space:]]+/[^/[:space:]]+$"))
+    ' >/dev/null 2>&1; then
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub returned a PR candidate with missing or malformed identity fields."
+      return 1
+    fi
+
+    number="$(printf '%s' "$candidate" | yq -p json -oy -r '.number')"
+    url="$(printf '%s' "$candidate" | yq -p json -oy -r '.html_url')"
+    raw_state="$(printf '%s' "$candidate" | yq -p json -oy -r '.state')"
+    merged_at="$(printf '%s' "$candidate" | yq -p json -oy -r '.merged_at // ""')"
+    head_ref="$(printf '%s' "$candidate" | yq -p json -oy -r '.head.ref')"
+    head_oid="$(printf '%s' "$candidate" | yq -p json -oy -r '.head.sha')"
+    head_repo="$(printf '%s' "$candidate" | yq -p json -oy -r '.head.repo.full_name')"
+    base_ref="$(printf '%s' "$candidate" | yq -p json -oy -r '.base.ref')"
+    base_oid="$(printf '%s' "$candidate" | yq -p json -oy -r '.base.sha')"
+    base_repo="$(printf '%s' "$candidate" | yq -p json -oy -r '.base.repo.full_name')"
+    if [[ "$url" =~ ^https?://[^/]+/([^/]+)/([^/]+)/pull/([0-9]+)/?$ ]]; then
+      url_repo="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"; url_number="${BASH_REMATCH[3]}"
+    else
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub returned malformed PR URL '$url' for candidate #$number."
+      return 1
+    fi
+    if [[ "$(printf '%s' "$url_repo" | tr '[:upper:]' '[:lower:]')" != "$(printf '%s' "$base_repo" | tr '[:upper:]' '[:lower:]')" || \
+          "$(printf '%s' "$url_number" | sed 's/^0*//')" != "$(printf '%s' "$number" | sed 's/^0*//')" ]]; then
+      rm -f "$err_file"
+      handoff_fail github_response_invalid "GitHub returned inconsistent repository/number fields for PR candidate #$number."
+      return 1
+    fi
+
+    [[ -n "$merged_at" ]] && state="MERGED" || { [[ "$raw_state" == "open" ]] && state="OPEN" || state="CLOSED"; }
+    [[ "$state" == "OPEN" || "$state" == "MERGED" ]] && open_merged_count=$((open_merged_count + 1)) || closed_count=$((closed_count + 1))
+
+    if [[ "$(printf '%s' "$base_repo" | tr '[:upper:]' '[:lower:]')" != "$repo_lower" ]]; then
+      foreign_count=$((foreign_count + 1))
+      handoff_add_candidate "$number" "$url" "$state" false foreign_repository
+      continue
+    fi
+    if [[ -n "$explicit_number" ]]; then
+      local explicit_canonical api_canonical
+      explicit_canonical="$(printf '%s' "$explicit_number" | sed 's/^0*//')"; explicit_canonical="${explicit_canonical:-0}"
+      api_canonical="$(printf '%s' "$number" | sed 's/^0*//')"; api_canonical="${api_canonical:-0}"
+      if [[ "$explicit_canonical" != "$api_canonical" ]]; then
+        rm -f "$err_file"
+        handoff_fail github_response_invalid "GitHub returned PR #$number for explicit selector #$explicit_number."
+        return 1
+      fi
+    fi
+
+    : >"$err_file"
+    if ! compare_json="$(handoff_gh api -H 'Accept: application/vnd.github+json' "repos/$HANDOFF_REPO/compare/$HANDOFF_RECORDED_COMMIT...$head_oid" 2>"$err_file")"; then
+      handoff_add_candidate "$number" "$url" "$state" false ancestry_query_failed
+      rm -f "$err_file"
+      handoff_fail ancestry_query_failed "Could not prove whether PR #$number head $head_oid contains recorded commit $HANDOFF_RECORDED_COMMIT."
+      return 1
+    fi
+    if ! printf '%s' "$compare_json" | yq -p json -e 'tag == "!!map" and (.status | tag == "!!str") and (.status == "ahead" or .status == "behind" or .status == "diverged" or .status == "identical")' >/dev/null 2>&1; then
+      handoff_add_candidate "$number" "$url" "$state" false ancestry_query_failed
+      rm -f "$err_file"
+      handoff_fail ancestry_query_failed "GitHub returned an unknown or malformed compare status for PR #$number head ownership."
+      return 1
+    fi
+    head_status="$(printf '%s' "$compare_json" | yq -p json -oy -r '.status')"
+    range_match=false
+    candidate_reason=no_matching_pr_range
+    if [[ "$head_status" == "ahead" || "$head_status" == "identical" ]]; then
+      : >"$err_file"
+      if ! compare_json="$(handoff_gh api -H 'Accept: application/vnd.github+json' "repos/$HANDOFF_REPO/compare/$HANDOFF_RECORDED_COMMIT...$base_oid" 2>"$err_file")"; then
+        handoff_add_candidate "$number" "$url" "$state" false ancestry_query_failed
+        rm -f "$err_file"
+        handoff_fail ancestry_query_failed "Could not prove that PR #$number base $base_oid excludes recorded commit $HANDOFF_RECORDED_COMMIT."
+        return 1
+      fi
+      if ! printf '%s' "$compare_json" | yq -p json -e 'tag == "!!map" and (.status | tag == "!!str") and (.status == "ahead" or .status == "behind" or .status == "diverged" or .status == "identical")' >/dev/null 2>&1; then
+        handoff_add_candidate "$number" "$url" "$state" false ancestry_query_failed
+        rm -f "$err_file"
+        handoff_fail ancestry_query_failed "GitHub returned an unknown or malformed compare status for PR #$number base exclusion."
+        return 1
+      fi
+      base_status="$(printf '%s' "$compare_json" | yq -p json -oy -r '.status')"
+      if [[ "$base_status" == "behind" || "$base_status" == "diverged" ]]; then
+        range_match=true
+        case "$state" in
+          OPEN) candidate_reason=resolved_open ;;
+          MERGED) candidate_reason=resolved_merged ;;
+          CLOSED) candidate_reason=closed_only ;;
+        esac
+      fi
+    fi
+
+    handoff_add_candidate "$number" "$url" "$state" "$range_match" "$candidate_reason"
+    if [[ "$range_match" == true && ( "$state" == "OPEN" || "$state" == "MERGED" ) ]]; then
+      eligible_count=$((eligible_count + 1))
+      eligible_row="${number}"$'\t'"${url}"$'\t'"${state}"$'\t'"${head_ref}"$'\t'"${head_oid}"$'\t'"${base_ref}"$'\t'"${base_oid}"
+    fi
+  done <<<"$candidate_lines"
+  rm -f "$err_file"
+
+  if [[ "$eligible_count" -gt 1 ]]; then
+    handoff_fail ambiguous "More than one OPEN or MERGED PR owns recorded commit $HANDOFF_RECORDED_COMMIT; disambiguate explicitly before watching or recording."
+    return 1
+  fi
+  if [[ "$eligible_count" -eq 1 ]]; then
+    IFS=$'\t' read -r HANDOFF_PR_NUMBER HANDOFF_PR_URL HANDOFF_PR_STATE HANDOFF_PR_HEAD_REF HANDOFF_PR_HEAD_OID HANDOFF_PR_BASE_REF HANDOFF_PR_BASE_OID <<<"$eligible_row"
+    HANDOFF_RESOLVED=1
+    if [[ "$HANDOFF_PR_STATE" == "OPEN" ]]; then
+      HANDOFF_REASON_CODE=resolved_open
+      HANDOFF_REASON="PR #$HANDOFF_PR_NUMBER is OPEN and its immutable diff range owns recorded commit $HANDOFF_RECORDED_COMMIT."
+    else
+      HANDOFF_REASON_CODE=resolved_merged
+      HANDOFF_REASON="PR #$HANDOFF_PR_NUMBER is MERGED and its immutable diff range owns recorded commit $HANDOFF_RECORDED_COMMIT."
+    fi
+    return 0
+  fi
+
+  if [[ "$foreign_count" -gt 0 && "$foreign_count" -eq "$count" ]]; then
+    handoff_fail foreign_repository "Associated PR candidates do not target the current repository '$HANDOFF_REPO'; no PR was selected."
+  elif [[ "$closed_count" -gt 0 && "$open_merged_count" -eq 0 ]]; then
+    handoff_fail closed_only "Only CLOSED associated PRs exist for recorded commit $HANDOFF_RECORDED_COMMIT; reopen one or publish a replacement."
+  else
+    handoff_fail no_matching_pr_range "No OPEN or MERGED associated PR has a diff range that owns recorded commit $HANDOFF_RECORDED_COMMIT; push/open the correct artifact PR."
+  fi
+  return 1
+}
+
+handoff_derive_route() {
+  local phase="$1" stage="$2" artifact_kind="$3"
+  HANDOFF_ROUTING_STATUS="resolution_unavailable"
+  if [[ "$HANDOFF_REASON_CODE" == "not_handoff" ]]; then
+    HANDOFF_ROUTING_STATUS="not_handoff"
+  elif [[ "$HANDOFF_RESOLVED" == 1 && "$HANDOFF_PR_STATE" == "OPEN" ]]; then
+    if [[ "$artifact_kind" == "master_plan" ]]; then HANDOFF_ROUTING_STATUS="record_ready"
+    else HANDOFF_ROUTING_STATUS="watch_ready"; fi
+  elif [[ "$HANDOFF_RESOLVED" == 1 && "$HANDOFF_PR_STATE" == "MERGED" ]]; then
+    HANDOFF_ROUTING_STATUS="reconcile_required"
+  else
+    case "$HANDOFF_REASON_CODE" in
+      no_associated_pr|commit_not_published|no_matching_pr_range|closed_only)
+        HANDOFF_ROUTING_STATUS="publication_required" ;;
+      ambiguous) HANDOFF_ROUTING_STATUS="disambiguation_required" ;;
+      recorded_commit_missing|recorded_commit_invalid) HANDOFF_ROUTING_STATUS="ledger_repair_required" ;;
+      not_handoff) HANDOFF_ROUTING_STATUS="not_handoff" ;;
+      *) HANDOFF_ROUTING_STATUS="resolution_unavailable" ;;
+    esac
+  fi
+
+  HANDOFF_PUBLICATION_REQUIRED=0
+  HANDOFF_WATCH_READY=0
+  HANDOFF_RECORD_READY=0
+  HANDOFF_ROLL_SAFE=0
+  [[ "$HANDOFF_ROUTING_STATUS" == "publication_required" ]] && HANDOFF_PUBLICATION_REQUIRED=1
+  [[ "$HANDOFF_ROUTING_STATUS" == "watch_ready" ]] && HANDOFF_WATCH_READY=1
+  [[ "$HANDOFF_ROUTING_STATUS" == "record_ready" ]] && HANDOFF_RECORD_READY=1
+  [[ "$phase" == "seams_in_progress" && "$stage" == "handoff" && "$HANDOFF_ROUTING_STATUS" == "watch_ready" ]] && HANDOFF_ROLL_SAFE=1
+  return 0
+}
+
 # The single routing function: every legal `seams record` invocation for a
 # stage. All read surfaces (`seams state`, rejection messages) and the write
 # surface (`seams record` legality) consume this one function, so the agent
@@ -2646,32 +3010,11 @@ cmd_record() {
     [[ -n "$sha" && "$sha" == "$src_val"* ]] || die "commit SHA is not a commit in this repository"
     git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || die "commit SHA is not reachable from HEAD"
   }
-  # Handoff evidence is live, not syntactic: `complete --source pr:N` must
-  # resolve to a real PR whose head carries the recorded seam commit. A PR
-  # number in prose proved nothing (live cohort: seams recorded complete while
-  # their PRs sat closed or pointed elsewhere). The PR head SHA is stored in
-  # the record, so a skipped verification is visible as a null sha. Escape
-  # hatch for hermetic tests/offline: SEAMS_PR_VERIFY=off.
-  resolve_pr_source() {
-    local prval="${source#pr:}" pj state head
-    if [[ "${SEAMS_PR_VERIFY:-on}" == "off" ]]; then
-      log "SEAMS_PR_VERIFY=off — recording handoff WITHOUT verifying $source against GitHub"
-      return 0
-    fi
-    command -v gh >/dev/null 2>&1 || die "handoff complete must be verified against the live PR and 'gh' is not installed (SEAMS_PR_VERIFY=off records unverified)"
-    pj="$(gh pr view "$prval" --json state,headRefOid 2>/dev/null)" || die "cannot resolve '$source' to a live PR via gh — handoff complete is only recordable against a real PR"
-    state="$(printf '%s' "$pj" | yq -p json -oy -r '.state // ""')"
-    head="$(printf '%s' "$pj" | yq -p json -oy -r '.headRefOid // ""')"
-    case "$state" in OPEN|MERGED) ;; *) die "PR $prval is '$state' — a closed PR cannot complete a handoff" ;; esac
-    [[ -n "$head" ]] || die "could not read the PR head SHA for $prval"
-    if [[ -n "$LC_COMMIT_SHA" ]]; then
-      git -C "$root" cat-file -e "$head^{commit}" 2>/dev/null \
-        || die "PR $prval head $head is not present locally — fetch/push so the handoff can be bound to the recorded seam commit"
-      [[ "$head" == "$LC_COMMIT_SHA" ]] || git -C "$root" merge-base --is-ancestor "$LC_COMMIT_SHA" "$head" 2>/dev/null \
-        || die "PR $prval head $head does not contain the recorded seam commit ${LC_COMMIT_SHA:0:9} — wrong PR or unpushed commit"
-    fi
-    sha="$head"   # bind the record to the PR head observed at handoff time
-  }
+  # Handoff evidence is live, not syntactic. Verified completion reuses the
+  # same immutable commit-range proof as `seams handoff` and `roll-check`; the
+  # observed remote head OID is stored even when it is a fixup descendant that
+  # is not present locally. SEAMS_PR_VERIFY=off is the sole explicit bypass and
+  # leaves sha null so the unverified action remains visible.
   if [[ "$outcome" == "committed" && -n "$slot_opt" ]] && lc_slot_recorded "$slot_opt"; then
     resolve_commit_source
     local recorded_slot_sha; recorded_slot_sha="$(lc_slot_sha "$slot_opt")"
@@ -2783,7 +3126,17 @@ cmd_record() {
     fi
   fi
   [[ "$outcome" == "committed" ]] && resolve_commit_source
-  [[ "$rtype" == "handoff" && "$outcome" == "complete" ]] && resolve_pr_source
+  if [[ "$rtype" == "handoff" && "$outcome" == "complete" ]]; then
+    if [[ "${SEAMS_PR_VERIFY:-on}" == "off" ]]; then
+      log "SEAMS_PR_VERIFY=off — recording handoff WITHOUT verifying $source against GitHub"
+    else
+      if resolve_handoff_pr "$root" "$rel" "${source#pr:}"; then
+        sha="$HANDOFF_PR_HEAD_OID"
+      else
+        die "cannot verify '$source' for handoff completion (${HANDOFF_REASON_CODE}): $HANDOFF_REASON"
+      fi
+    fi
+  fi
 
   # A report's final commit must retain every already-recorded slot commit.
   if [[ "$artifact_kind" == "seam_report" && "$outcome" == "committed" && -n "$RELATED_PLAN_REL" ]]; then
@@ -3119,25 +3472,147 @@ cmd_author() {
   return 0
 }
 
+# seams handoff [--json]: focused, read-only live PR resolution. Durable state
+# remains in seams.state.v1 / the ledger; this packet is deliberately volatile
+# and is valid only for the currently focused artifact at stage handoff.
+cmd_handoff() {
+  local json=0
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --json) json=1; shift ;;
+      --agent) shift 2 ;;
+      -h|--help)
+        printf 'Usage: seams handoff [--json]\n\nRead-only focused handoff PR resolver/status. Live GitHub range proof; no polling or mutation.\n'
+        return 0 ;;
+      -*) die "unknown handoff option: $1" ;;
+      *) die "handoff takes no positional args" ;;
+    esac
+  done
+
+  local root st phase stage artifact artifact_kind branch seam="" record_command="" next_action="" record_guard="" state_ok=1 artifact_shell=""
+  local pr_json="null" candidate_number candidate_url candidate_state candidate_match candidate_reason
+  root="$(project_root)"; cd "$root"
+  if ! st="$(run_state --json 2>/dev/null)"; then state_ok=0; st='{}'; fi
+  phase="$(printf '%s' "$st" | yq -p json -oy -r '.phase // ""' 2>/dev/null || true)"
+  stage="$(printf '%s' "$st" | yq -p json -oy -r '.stage // ""' 2>/dev/null || true)"
+  artifact="$(printf '%s' "$st" | yq -p json -oy -r '.focus.artifact // ""' 2>/dev/null || true)"
+  artifact_kind="$(printf '%s' "$st" | yq -p json -oy -r '.focus.kind // ""' 2>/dev/null || true)"
+  branch="$(printf '%s' "$st" | yq -p json -oy -r '.branch // ""' 2>/dev/null || true)"
+
+  handoff_reset
+  if [[ "$state_ok" != 1 ]]; then
+    HANDOFF_REASON_CODE=focus_missing
+    HANDOFF_REASON="Durable focused state could not be derived; repair local state before resolving a PR. No GitHub query was made."
+  elif [[ "$stage" != "handoff" ]]; then
+    HANDOFF_REASON_CODE=not_handoff
+    HANDOFF_REASON="Focused durable stage is '${stage:-unknown}', not handoff; no GitHub query was made."
+  else
+    if resolve_handoff_pr "$root" "$artifact"; then :; else :; fi
+    [[ -n "$artifact_kind" ]] || artifact_kind="${ART_KIND:-}"
+  fi
+  if [[ -n "$artifact" && -f "$root/$artifact" ]]; then
+    seam="$(fm_get "$root/$artifact" '.seam_id')"
+  fi
+  [[ "$artifact_kind" == "master_plan" ]] && seam=""
+
+  handoff_derive_route "$phase" "$stage" "$artifact_kind"
+  if [[ "$HANDOFF_RESOLVED" == 1 ]]; then
+    printf -v artifact_shell '%q' "$artifact"
+    record_command="seams record $artifact_shell --outcome complete --source pr:$HANDOFF_PR_NUMBER"
+    pr_json="$(PR_NUMBER="$HANDOFF_PR_NUMBER" PR_URL="$HANDOFF_PR_URL" PR_STATE="$HANDOFF_PR_STATE" HEAD_REF="$HANDOFF_PR_HEAD_REF" HEAD_OID="$HANDOFF_PR_HEAD_OID" BASE_REF="$HANDOFF_PR_BASE_REF" BASE_OID="$HANDOFF_PR_BASE_OID" \
+      yq -n -o json -I0 '{"number":(strenv(PR_NUMBER) | tonumber),"url":strenv(PR_URL),"state":strenv(PR_STATE),"head_ref":strenv(HEAD_REF),"head_oid":strenv(HEAD_OID),"base_ref":strenv(BASE_REF),"base_oid":strenv(BASE_OID)}')"
+  fi
+
+  case "$HANDOFF_ROUTING_STATUS" in
+    watch_ready)
+      next_action="Resume seam-github in CI-watch mode for PR #$HANDOFF_PR_NUMBER; do not create or select another PR"
+      record_guard="Do not run '$record_command' until required CI and automated review are all-clear." ;;
+    record_ready)
+      next_action="Record the base handoff with '$record_command'."
+      record_guard="This range-proven OPEN base-plan PR satisfies publication; run only the exact record command shown." ;;
+    reconcile_required)
+      next_action="PR #$HANDOFF_PR_NUMBER is already MERGED; reconcile the stage-specific CI and automated-review requirements before recording handoff completion."
+      record_guard="Do not run '$record_command' until the stage-specific CI and automated-review requirements have been reconciled." ;;
+    publication_required)
+      case "$HANDOFF_REASON_CODE" in
+        closed_only) next_action="Reopen the range-owning PR or push/open a replacement PR for the recorded artifact commit." ;;
+        commit_not_published) next_action="Push the recorded artifact commit, then open its PR; do not select a branch-matching PR." ;;
+        *) next_action="Push if needed and open the PR whose diff range owns the recorded artifact commit; do not watch a branch-matching PR." ;;
+      esac ;;
+    disambiguation_required)
+      next_action="Disambiguate the multiple range-owning PRs, then rerun seams handoff; do not choose by branch or recency." ;;
+    ledger_repair_required)
+      next_action="Repair the focused artifact's committed ledger record with its full canonical SHA, then rerun seams handoff." ;;
+    not_handoff)
+      next_action="Follow seams state until the focused durable stage reaches handoff." ;;
+    *)
+      next_action="Restore gh authentication/network/API access or repair the malformed response, then rerun seams handoff." ;;
+  esac
+
+  if [[ "$json" == 1 ]]; then
+    SCHEMA=seams.handoff.v1 RESOLVED="$HANDOFF_RESOLVED" REASON_CODE="$HANDOFF_REASON_CODE" REASON_VALUE="$HANDOFF_REASON" ROUTING_STATUS="$HANDOFF_ROUTING_STATUS" \
+    PHASE_VALUE="$phase" STAGE_VALUE="$stage" SEAM_VALUE="$seam" ARTIFACT_VALUE="$artifact" KIND_VALUE="$artifact_kind" COMMIT_VALUE="$HANDOFF_RECORDED_COMMIT" \
+    BRANCH_VALUE="$branch" PUBLICATION_REQUIRED="$HANDOFF_PUBLICATION_REQUIRED" WATCH_READY="$HANDOFF_WATCH_READY" RECORD_READY="$HANDOFF_RECORD_READY" ROLL_SAFE="$HANDOFF_ROLL_SAFE" \
+    PR_JSON="$pr_json" CANDIDATES_JSON="$HANDOFF_CANDIDATES_JSON" NEXT_ACTION="$next_action" RECORD_COMMAND="$record_command" \
+      yq -n -o json -I0 '{
+        "schema":strenv(SCHEMA),
+        "resolved":(strenv(RESOLVED) == "1"),
+        "reason_code":strenv(REASON_CODE),
+        "reason":strenv(REASON_VALUE),
+        "routing_status":strenv(ROUTING_STATUS),
+        "phase":strenv(PHASE_VALUE),
+        "stage":strenv(STAGE_VALUE),
+        "seam":(strenv(SEAM_VALUE) | select(. != "") // null),
+        "artifact":(strenv(ARTIFACT_VALUE) | select(. != "") // null),
+        "artifact_kind":(strenv(KIND_VALUE) | select(. != "") // null),
+        "recorded_commit":(strenv(COMMIT_VALUE) | select(. != "") // null),
+        "checkout_branch":strenv(BRANCH_VALUE),
+        "publication_required":(strenv(PUBLICATION_REQUIRED) == "1"),
+        "watch_ready":(strenv(WATCH_READY) == "1"),
+        "record_ready":(strenv(RECORD_READY) == "1"),
+        "roll_safe":(strenv(ROLL_SAFE) == "1"),
+        "pr":(strenv(PR_JSON) | from_json),
+        "candidates":(strenv(CANDIDATES_JSON) | from_json),
+        "next_action":strenv(NEXT_ACTION),
+        "record_command":(strenv(RECORD_COMMAND) | select(. != "") // null)
+      }'
+  else
+    printf '# SEAMS Handoff\n'
+    printf 'routing_status: %s\n' "$HANDOFF_ROUTING_STATUS"
+    printf 'reason: %s\n' "$HANDOFF_REASON"
+    printf 'phase: %s\n' "${phase:-null}"
+    printf 'stage: %s\n' "${stage:-null}"
+    printf 'seam: %s\n' "${seam:-null}"
+    printf 'artifact: %s\n' "${artifact:-null}"
+    printf 'artifact_kind: %s\n' "${artifact_kind:-null}"
+    printf 'recorded_commit: %s\n' "${HANDOFF_RECORDED_COMMIT:-null}"
+    printf 'checkout_branch: %s\n' "$branch"
+    printf 'checkout_branch_note: diagnostic only; never use it to select a handoff PR\n'
+    if [[ "$HANDOFF_RESOLVED" == 1 ]]; then
+      printf 'pr: #%s %s\n' "$HANDOFF_PR_NUMBER" "$HANDOFF_PR_URL"
+      printf 'pr_state: %s\n' "$HANDOFF_PR_STATE"
+      printf 'pr_head: %s %s\n' "$HANDOFF_PR_HEAD_REF" "$HANDOFF_PR_HEAD_OID"
+      printf 'pr_base: %s %s\n' "$HANDOFF_PR_BASE_REF" "$HANDOFF_PR_BASE_OID"
+      printf 'next_action: %s\n' "$next_action"
+      printf 'record_command: %s\n' "$record_command"
+      printf 'record_guard: %s\n' "$record_guard"
+    else
+      if [[ -n "$HANDOFF_CANDIDATES_TSV" ]]; then
+        while IFS=$'\t' read -r candidate_number candidate_url candidate_state candidate_match candidate_reason; do
+          printf 'candidate: #%s %s state=%s range_match=%s reason_code=%s\n' "$candidate_number" "$candidate_url" "$candidate_state" "$candidate_match" "$candidate_reason"
+        done <<<"$HANDOFF_CANDIDATES_TSV"
+      fi
+      printf 'next_action: %s\n' "$next_action"
+      printf 'guard: Do not watch or record any PR; repair or disambiguate first.\n'
+    fi
+  fi
+  [[ "$HANDOFF_RESOLVED" == 1 ]]
+}
+
 # seams roll-check [--json]: is this a safe moment to end the coordinator's pi
-# session and let `seams work` relaunch it?
-#
-# Exit 0 = safe, 1 = not safe (both print the payload under --json), so the
-# extension and shell callers can branch on either. The predicate lives here,
-# not in the extension, because every clause is SEAMS semantics with scenario
-# coverage; the extension stays a dumb trigger.
-#
-# The safe point is `stage: handoff` with the PR already open. At that moment
-# the code is committed and pushed, every specialist for the seam has finished,
-# and the only outstanding work is a zero-token CI wait that the coordinator is
-# already specified to recover on a cold start ("recover the PR deterministically
-# from the artifact branch ... or record complete directly if checks are already
-# green"). Rolling there interrupts nothing.
-#
-# The PR check is deliberately the same `gh pr list --head <branch>` the recovery
-# path runs: the precondition for rolling is literally "recovery will succeed".
-# No gh, no PR, or any other stage (notably the human-gate stages, whose live
-# /discuss session has no recovery path) fails closed.
+# session and let `seams work` relaunch it? The safe predicate reuses the same
+# commit-range resolver as `seams handoff`; branch is retained only as v1
+# diagnostic metadata. Exit 0 = safe, 1 = unsafe, including JSON on exit 1.
 cmd_roll_check() {
   local json=0
   while [[ "$#" -gt 0 ]]; do
@@ -3151,36 +3626,43 @@ cmd_roll_check() {
 
   local root; root="$(project_root)"; cd "$root"
   local st; st="$(run_state --json 2>/dev/null || printf '{}')"
-  local phase stage done_v branch seam pr=""
+  local phase stage done_v branch seam pr="" artifact artifact_kind
+  local safe=0 reason="" reason_code=not_handoff routing_status=not_handoff pr_url="" pr_head_oid="" commit=""
   phase="$(yq -p json -oy -r '.phase // ""' <<<"$st" 2>/dev/null || true)"
   stage="$(yq -p json -oy -r '.stage // ""' <<<"$st" 2>/dev/null || true)"
   done_v="$(yq -p json -oy -r '.done // false' <<<"$st" 2>/dev/null || true)"
   branch="$(yq -p json -oy -r '.branch // ""' <<<"$st" 2>/dev/null || true)"
   seam="$(yq -p json -oy -r '.current_seam.id // ""' <<<"$st" 2>/dev/null || true)"
+  artifact="$(yq -p json -oy -r '.focus.artifact // ""' <<<"$st" 2>/dev/null || true)"
+  artifact_kind="$(yq -p json -oy -r '.focus.kind // ""' <<<"$st" 2>/dev/null || true)"
 
-  local safe=0 reason=""
   if [[ "$done_v" == "true" ]]; then
     reason="session is done; nothing to relaunch for"
   elif [[ "$phase" != "seams_in_progress" ]]; then
     reason="phase is '${phase:-unknown}', not seams_in_progress"
   elif [[ "$stage" != "handoff" ]]; then
-    reason="stage is '${stage:-unknown}', not handoff (only a pushed seam with its PR open is interruption-free)"
-  elif [[ -z "$branch" ]]; then
-    reason="no current git branch to resolve a PR against"
-  elif ! command -v gh >/dev/null 2>&1; then
-    reason="gh is not available, so PR recovery after the roll cannot be confirmed"
+    reason="stage is '${stage:-unknown}', not handoff (only a range-proven OPEN seam PR is interruption-free)"
   else
-    pr="$(gh pr list --head "$branch" --state open --json number -q '.[0].number' 2>/dev/null || true)"
-    if [[ -n "$pr" ]]; then
+    if resolve_handoff_pr "$root" "$artifact"; then :; else :; fi
+    handoff_derive_route "$phase" "$stage" "$artifact_kind"
+    reason="$HANDOFF_REASON"
+    reason_code="$HANDOFF_REASON_CODE"
+    routing_status="$HANDOFF_ROUTING_STATUS"
+    commit="$HANDOFF_RECORDED_COMMIT"
+    if [[ "$HANDOFF_RESOLVED" == 1 ]]; then
+      pr="$HANDOFF_PR_NUMBER"
+      pr_url="$HANDOFF_PR_URL"
+      pr_head_oid="$HANDOFF_PR_HEAD_OID"
+    fi
+    if [[ "$HANDOFF_ROLL_SAFE" == 1 ]]; then
       safe=1
-      reason="handoff with PR #$pr open on '$branch'; a fresh session recovers the CI watch and carves the next seam"
-    else
-      reason="no open PR for branch '$branch' yet — push and open the PR before rolling, or recovery cannot find it"
+      reason="handoff with range-proven OPEN PR #$pr; a fresh session can resume its CI/review watch without branch-based discovery"
     fi
   fi
 
   if [[ "$json" == 1 ]]; then
-    SAFE="$safe" REASON="$reason" STAGE_V="$stage" PHASE_V="$phase" SEAM="$seam" BRANCH_V="$branch" PR="$pr" SENTINEL="$SEAMS_ROLL_SENTINEL" \
+    SAFE="$safe" REASON="$reason" REASON_CODE="$reason_code" ROUTING_STATUS="$routing_status" STAGE_V="$stage" PHASE_V="$phase" SEAM="$seam" BRANCH_V="$branch" PR="$pr" SENTINEL="$SEAMS_ROLL_SENTINEL" \
+    ARTIFACT_VALUE="$artifact" COMMIT_VALUE="$commit" PR_URL="$pr_url" PR_HEAD_OID="$pr_head_oid" \
       yq -n -o json -I0 '{
         "schema":"seams.roll-check.v1",
         "safe":(strenv(SAFE) == "1"),
@@ -3190,7 +3672,13 @@ cmd_roll_check() {
         "seam":strenv(SEAM),
         "branch":strenv(BRANCH_V),
         "pr":(strenv(PR) | select(. != "") // null),
-        "sentinel":strenv(SENTINEL)
+        "sentinel":strenv(SENTINEL),
+        "reason_code":strenv(REASON_CODE),
+        "routing_status":strenv(ROUTING_STATUS),
+        "artifact":(strenv(ARTIFACT_VALUE) | select(. != "") // null),
+        "commit":(strenv(COMMIT_VALUE) | select(. != "") // null),
+        "pr_url":(strenv(PR_URL) | select(. != "") // null),
+        "pr_head_oid":(strenv(PR_HEAD_OID) | select(. != "") // null)
       }'
   else
     [[ "$safe" == 1 ]] && printf 'safe: %s\n' "$reason" || printf 'not safe: %s\n' "$reason"
@@ -4289,7 +4777,7 @@ run_state() {
           case "$STAGE" in
             commit) next_action="Publish the approved master plan: record commit intent, commit the plan document on the base branch, then record its SHA — that commit is the diff of the issue-titled base PR." ;;
             commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress master-plan commit, then record its SHA." ;;
-            handoff) next_action="Open the issue-titled base PR from the master-plan commit (it carries the full nested stack list and stack-wide context; every seam PR stacks on it), then record complete with --source pr:<url>." ;;
+            handoff) next_action="Run 'seams handoff' for focused commit-range proof: publish/open the issue-titled base PR when required, or use its exact record-ready command." ;;
           esac ;;
       esac
     fi
@@ -4330,7 +4818,7 @@ run_state() {
         report_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
         commit) next_action="Record commit intent, create the seam commit, then record its SHA." ;;
         commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress commit, then record its SHA." ;;
-        handoff) next_action="Complete the PR/CI/automated-review handoff, then record complete." ;;
+        handoff) next_action="Run 'seams handoff' and follow its focused route; only a range-proven PR may be watched or recorded after required CI/review is all-clear." ;;
         research_open) next_action="Record started for $focus_rel to open the inquiry, then investigate the declared question." ;;
         research_active) next_action="Continue the inquiry; when the question is answered, write the findings into the report and record complete. A refuted hypothesis is a finding." ;;
         *) next_action="Follow the legal records below for $focus_rel." ;;
@@ -5403,9 +5891,10 @@ run_coordinator() {
   # Pre-run the deterministic context so the coordinator boots already oriented,
   # saving it a startup tool round-trip. Injected into the kickoff as if it had
   # run them itself (functions, so not logged to commands.jsonl).
-  local kstate kprogress
+  local kstate kprogress kstage="" khandoff=""
   kstate="$( run_state 2>/dev/null || true )"
   kprogress="$( cmd_progress 2>/dev/null || true )"
+  kstage="$(printf '%s\n' "$kstate" | awk '$1 == "stage:" { print $2; exit }')"
   kickoff="Start or resume the SEAMS workflow for this project.
 
 Some seams context has been preloaded — output below. Only re-run after any change that affects them.
@@ -5415,6 +5904,13 @@ ${kstate:-(unavailable)}
 
 \$ seams progress
 ${kprogress:-(unavailable)}"
+  # Live GitHub state is injected only for the initial focused handoff. Capture
+  # the fail-closed packet even on exit 1; startup itself must continue so the
+  # coordinator sees the guard instead of improvising branch-based discovery.
+  if [[ "$kstage" == "handoff" ]]; then
+    khandoff="$(cmd_handoff 2>/dev/null || true)"
+    kickoff+=$'\n\n'"\$ seams handoff"$'\n'"${khandoff:-(unavailable)}"
+  fi
 
   # session_start hook feedback goes into the kickoff — the coordinator reads
   # it directly (printing to the terminal here would reach only the human).
@@ -5859,7 +6355,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -5889,6 +6385,7 @@ case "$cmd" in
   hint) shift; cmd_hint "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
+  handoff) shift; cmd_handoff "$@" ;;
   roll-check) shift; cmd_roll_check "$@" ;;
   work) shift;
     [[ -z "${SEAMS_NO_WORK_LOOP:-}" ]] || die "'seams work' is already supervising this checkout; run 'seams' for a single session"

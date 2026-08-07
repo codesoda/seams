@@ -15,10 +15,9 @@
  *           is ground truth from the last assistant usage; the model is never
  *           asked to assess its own context, which it does badly.
  *   fire  - `seams roll-check` says this instant is interruption-free. That is
- *           `stage: handoff` with the PR already open: code committed and
- *           pushed, every specialist for the seam finished, and the only
- *           outstanding work a zero-token CI wait the coordinator already knows
- *           how to recover on a cold start.
+ *           `stage: handoff` with one OPEN PR whose immutable diff range owns
+ *           the ledger-recorded commit: code committed and pushed, every
+ *           specialist finished, and only the recoverable CI/review watch left.
  *
  * Arming does not exit. If context fills mid-seam the roll waits for the next
  * handoff, so no gate, no specialist and no uncommitted work is ever cut off.
@@ -33,7 +32,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import { Type } from "typebox";
 import { execFile } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -42,12 +41,45 @@ const execFileAsync = promisify(execFile);
 const DEFAULT_THRESHOLD = Number(process.env.SEAMS_ROLL_THRESHOLD_PERCENT ?? "65");
 
 interface RollCheck {
+	schema: "seams.roll-check.v1";
 	safe: boolean;
 	reason: string;
+	phase: string;
 	stage: string;
 	seam: string;
-	pr: number | null;
+	branch: string;
+	pr: string | null;
 	sentinel: string;
+}
+
+const ROLL_SENTINEL = ".seams/.session-roll";
+
+function isRollCheck(value: unknown): value is RollCheck {
+	if (typeof value !== "object" || value === null) return false;
+	const check = value as Record<string, unknown>;
+	if (
+		check.schema !== "seams.roll-check.v1" ||
+		typeof check.safe !== "boolean" ||
+		typeof check.reason !== "string" ||
+		typeof check.phase !== "string" ||
+		typeof check.stage !== "string" ||
+		typeof check.seam !== "string" ||
+		typeof check.branch !== "string" ||
+		!(typeof check.pr === "string" || check.pr === null) ||
+		typeof check.sentinel !== "string"
+	) {
+		return false;
+	}
+	if (check.safe) {
+		return (
+			check.phase === "seams_in_progress" &&
+			check.stage === "handoff" &&
+			typeof check.pr === "string" &&
+			check.pr.length > 0 &&
+			check.sentinel === ROLL_SENTINEL
+		);
+	}
+	return true;
 }
 
 /**
@@ -61,13 +93,15 @@ async function rollCheck(cwd: string): Promise<RollCheck | null> {
 			cwd,
 			timeout: 30_000,
 		});
-		return JSON.parse(stdout.trim()) as RollCheck;
+		const parsed: unknown = JSON.parse(stdout.trim());
+		return isRollCheck(parsed) ? parsed : null;
 	} catch (error) {
 		// Exit 1 just means "not safe" and still prints the payload on stdout.
 		const stdout = (error as { stdout?: string })?.stdout;
 		if (stdout) {
 			try {
-				return JSON.parse(stdout.trim()) as RollCheck;
+				const parsed: unknown = JSON.parse(stdout.trim());
+				return isRollCheck(parsed) ? parsed : null;
 			} catch {
 				/* fall through */
 			}
@@ -79,9 +113,11 @@ async function rollCheck(cwd: string): Promise<RollCheck | null> {
 /** Record the intent, then ask pi to stop. Order matters: if the write fails we
  *  must not exit, or the supervisor would treat a roll as a human quit. */
 function requestRoll(cwd: string, check: RollCheck, ctx: ExtensionContext, detail: string): boolean {
-	const sentinel = join(cwd, check.sentinel);
+	// Never trust a payload path. The validator proves the advertised sentinel
+	// for a safe result, and the write itself is pinned to the project path.
+	const sentinel = join(cwd, ".seams", ".session-roll");
 	try {
-		mkdirSync(dirname(sentinel), { recursive: true });
+		mkdirSync(join(cwd, ".seams"), { recursive: true });
 		writeFileSync(
 			sentinel,
 			`${JSON.stringify({ reason: check.reason, seam: check.seam, stage: check.stage, pr: check.pr, detail }, null, 2)}\n`,
@@ -149,7 +185,7 @@ export default function (pi: ExtensionAPI) {
 		label: "Roll SEAMS session",
 		description:
 			"End this SEAMS coordinator session so `seams work` relaunches it with a fresh context window. " +
-			"Only succeeds at an interruption-free point (a pushed seam whose PR is open); otherwise it " +
+			"Only succeeds at an interruption-free point (a pushed seam with one range-proven OPEN PR); otherwise it " +
 			"reports why and the session continues. Durable state lives in artifacts, so the replacement " +
 			"session resumes from `seams state`.",
 		parameters: Type.Object({}),

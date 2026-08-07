@@ -244,6 +244,7 @@ just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
+- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state` or `seams progress`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
@@ -279,7 +280,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after `seams handoff` proves that OPEN PR's diff range owns the ledger-recorded plan commit and that handoff is recorded.
 
 ## The Execution Loop
 
@@ -332,7 +333,7 @@ Every session starts fresh. Catch up by reading in order:
 
 Then identify the next checklist item and propose or continue the next seam.
 
-Cold starts are launch-mode-appropriate: mid-session starts reconstruct from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start); pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
+Cold starts are launch-mode-appropriate: mid-session starts reconstruct durable/local facts from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start). Only when the focused stage is `handoff`, startup also injects one volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to publish, watch the selected seam PR, record the selected base PR, reconcile a merge, or fail closed; branch names never identify the handoff PR. Resolution is focused-only and does not globally scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 
@@ -380,7 +381,7 @@ A checklist item is complete only when:
 - Verification run.
 - Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
-- Required PR, CI, and automated-review handoff is complete.
+- The PR was proven to own the full ledger-recorded commit range; required CI and automated-review handoff is complete (an OPEN seam PR alone is only watch-ready, while a MERGED PR requires reconciliation).
 - Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.
 
 # Master Plan Template

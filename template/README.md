@@ -17,6 +17,7 @@ seams run           # launch the coordinator pi session
 seams hint "text"   # durable steering hint, injected at every coordinator start
 seams state         # phase + durable restart stage + next action
 seams progress      # cross-seam rollup: shipped / in flight / anomalies / next
+seams handoff       # focused live PR range proof/status (only at stage: handoff)
 seams status        # basic setup/session status
 seams cleanup       # remove finished session scaffolding (--force to override)
 seams setup         # scripted setup — escape hatch for scripts/CI
@@ -48,7 +49,9 @@ the main checkout or a linked worktree.
 you talk to. It is defined once as a pi-subagents agent in `.pi/agents/coordinator.md`;
 `seams.sh` reads that file's front matter into pi flags (`--model`/`--thinking`/
 `--tools`) and uses its body as the system prompt. The coordinator boots with
-`seams state` + `seams progress` pre-run into its first message, then advances the
+`seams state` + `seams progress` pre-run into its first message. Only when the
+initial durable stage is `handoff`, one `seams handoff` text packet is appended
+after them (including its fail-closed output on exit 1). It then advances the
 workflow:
 
 | phase | what the coordinator does |
@@ -112,6 +115,12 @@ commands instead of crawling files — meta and pointers, not file bodies:
   next action, the exact legal record commands, and identifying config), derived
   from `seams.toml` plus the records ledger. `--expect <stage>` asserts a stage
   for scripts.
+- **`seams handoff [--json]`** — focused, read-only live PR resolver used only
+  at `stage: handoff`. It proves the ledger's full recorded commit belongs to a
+  PR's immutable head/base range and routes publication, seam watch, base
+  recording, merged reconciliation, or fail-closed repair. It never selects by
+  checkout branch, scans older hidden handoffs, polls CI, or adds volatile
+  GitHub data to state/progress.
 - **`seams record <artifact> --outcome <value> --source <evidence>`** — the one
   mutating durable-state command: validated, digest-bound, append-only; rejects
   any outcome/source not legal at the current stage and prints the ones that are.

@@ -14,7 +14,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Checklist**: Ordered seam-sized work items with stable IDs (e.g. `CH-001`). Lives in plan document.
 
-**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after that handoff is recorded.
+**Plan Document**: Committed source of truth. Holds checklist, schema changes, locked decisions; progress and traceability are derived from the records ledger (`seams progress`), never written into the document. Once approved it is immutable, committed on the base branch, and opened as the issue-titled **base PR** (the stack's landing page — full stack list, stack-wide context); implementation seams unlock only after `seams handoff` proves that OPEN PR's diff range owns the ledger-recorded plan commit and that handoff is recorded.
 
 ## The Execution Loop
 
@@ -67,7 +67,7 @@ Every session starts fresh. Catch up by reading in order:
 
 Then identify the next checklist item and propose or continue the next seam.
 
-Cold starts are launch-mode-appropriate: mid-session starts reconstruct from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start); pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
+Cold starts are launch-mode-appropriate: mid-session starts reconstruct durable/local facts from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start). Only when the focused stage is `handoff`, startup also injects one volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to publish, watch the selected seam PR, record the selected base PR, reconcile a merge, or fail closed; branch names never identify the handoff PR. Resolution is focused-only and does not globally scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 
@@ -115,5 +115,5 @@ A checklist item is complete only when:
 - Verification run.
 - Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
-- Required PR, CI, and automated-review handoff is complete.
+- The PR was proven to own the full ledger-recorded commit range; required CI and automated-review handoff is complete (an OPEN seam PR alone is only watch-ready, while a MERGED PR requires reconciliation).
 - Every boundary above recorded in the ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.

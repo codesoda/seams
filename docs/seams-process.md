@@ -26,7 +26,7 @@ You are an agent participating in a SEAMS session. This document describes the p
 
 **Checklist**: The ordered list of seam-sized work items with stable IDs (e.g., `CH-001`, `CH-002`). Lives in the plan document.
 
-**Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, and locked decisions. Immutable once approved; progress and traceability are derived from the records ledger by `seams progress`, never written into the document.
+**Plan Document**: The committed source of truth for the work. Contains the checklist, schema changes, and locked decisions. Immutable once approved; progress and traceability are derived from the records ledger by `seams progress`, never written into the document. It is published as the issue-titled base PR, and implementation unlocks only after `seams handoff` proves that OPEN PR's diff range owns the full ledger-recorded plan commit and the handoff is recorded.
 
 ## The Execution Loop
 
@@ -67,7 +67,7 @@ Every agent session starts fresh. Catch up by reading these in order:
 5. `git log` to see what has been committed.
 6. `git status` to see what is staged or in progress.
 
-Based on all of the above, identify the next checklist item and either propose or continue the next seam.
+Based on all of the above, identify the next checklist item and either propose or continue the next seam. Durable/local facts come from `seams state` and `seams progress`. Only at the focused `stage: handoff`, startup also supplies one volatile `seams handoff` packet: it proves ownership from the ledger's full commit and immutable GitHub head/base compare ranges, then routes publication, seam watch, base recording, merged reconciliation, or a fail-closed repair. The checkout branch is diagnostic only. The resolver is focused-only and does not scan older handoffs hidden by a newer focused seam.
 
 This cold-start pattern is deliberate. It prevents context window degradation and forces the documentation to be good enough for a fresh agent to pick up mid-stream.
 
@@ -119,5 +119,5 @@ A checklist item is only complete when:
 - Verification has been run.
 - Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - The seam has been staged and committed.
-- Required PR, CI, and automated-review handoff is complete.
+- The PR was proven to own the full ledger-recorded commit range; required CI and automated-review handoff is complete (an OPEN seam PR alone is only watch-ready, while a MERGED PR requires reconciliation).
 - Every boundary above is recorded in the records ledger (`seams record`), so `seams progress` shows the seam as shipped without any plan-document edit.

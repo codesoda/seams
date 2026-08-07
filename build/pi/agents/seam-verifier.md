@@ -131,6 +131,7 @@ just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
+- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state` or `seams progress`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.

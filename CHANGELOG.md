@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Commit-anchored handoff recovery.** New read-only `seams handoff [--json]`
+  resolves only the focused handoff from the ledger's full commit SHA and
+  immutable GitHub head/base compare ranges, distinguishing publication,
+  seam-watch, base-record, merged-reconciliation, ambiguity, unavailable proof,
+  and ledger-repair routes. Verified `seams record --source pr:*`, cold-start
+  preload, and `seams roll-check` now reuse that resolver, so branch-matching
+  stale or inherited stacked PRs cannot be selected and all unknown proof fails
+  closed. Session-roll payloads are runtime-schema-validated and their sentinel
+  write is pinned to the checkout. Bare `handoff` is now reserved as a command
+  rather than falling through to plain-text spike intake.
 - **Optional `seamsd` daemon and live web board.** Loopback HTTP ingest/SSE,
   persistent project/seam registry with retention and startup command-log
   catch-up, read-only Git enrichment, embedded static UI, and

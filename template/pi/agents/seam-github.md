@@ -90,10 +90,13 @@ diff — and every seam PR stacks on it.
    issue, not a seam). Body per the **Stacked PR Naming & Description
    Standard** base-PR sections: stack list (just this PR for now), plan/ticket
    links, why the work exists, empty hotspots noted as plan-only.
-4. Record the handoff as your final act — `seams record <master-plan>
-   --outcome complete --source pr:<base-pr-url>` (the CLI verifies the PR live
-   and binds the record to its head) — then report the PR URL and base branch
-   to the coordinator. Implementation seams stay locked until this is recorded.
+4. Run `seams handoff` after opening the PR. Only `routing_status:
+   record_ready` authorizes its exact base-plan record command; it proves the
+   ledger commit belongs to that OPEN PR's immutable diff range. Run the shown
+   command as your final act, then report the PR URL and base branch. A merged,
+   ambiguous, unavailable, or publication-required route must be reconciled per
+   the packet instead of selecting by branch. Implementation seams stay locked
+   until the handoff is recorded.
 
 When later seam PRs open, keep the **base PR's** nested stack list current.
 
@@ -121,8 +124,9 @@ Git/GitHub history carries fixups.
    only the base PR carries the full nested stack list, children reference
    their parent; concise body with novel detail in `<details>` blocks; a
    **Review hotspots** table in the review section). Set the base branch for
-   stacked PRs. Resolve the parent/siblings with
-   `gh pr list --head <base-branch>`. When you open a later seam PR in the
+   stacked PRs. For stack navigation only, resolve the parent/siblings with
+   `gh pr list --head <base-branch>`; never use that lookup to identify the
+   current artifact's handoff PR. When you open a later seam PR in the
    stack, refresh the **base PR's** nested stack list so the chain stays
    navigable (children don't need touching).
 4. **Pre-placed review comments** — *only if the `inspect` CLI is available*
@@ -134,6 +138,11 @@ Git/GitHub history carries fixups.
 5. Report the PR URL to the coordinator.
 
 ### CI watch (`ci_watch`)
+
+On resume at `stage: handoff`, accept the PR selected by the coordinator's
+`seams handoff` packet. Do not rediscover or replace it by branch. The packet's
+`watch_ready` proof is publication/recovery identity, not permission to record:
+required CI and automated review must still become all-clear.
 
 One blocking call, then act on the single result line:
 
@@ -159,9 +168,12 @@ One blocking call, then act on the single result line:
    `seams record <report-or-plan> --outcome complete --source pr:<pr-url>` —
    then return `ship_complete` with the PR URL, commit SHA, and CI elapsed
    time. A commit alone intentionally remains in flight. The CLI verifies the
-   PR live via `gh` (open/merged, head contains the recorded seam commit) and
-   binds the record to the observed PR head SHA — so push before recording,
-   and expect the record to fail on a closed or mismatched PR.
+   PR live via `gh`: the remote head must contain the ledger's full recorded
+   commit and the remote base must exclude it, which rejects stale or inherited
+   stacked PRs while accepting fixup descendants. It binds the record to the
+   observed remote head OID — so push before recording, and expect a closed,
+   foreign, ambiguous, or mismatched PR to fail without requiring that head
+   locally.
 3. **`failing`** — gather the failure evidence in-session, then return; do
    **not** attempt the fix yourself:
    - failed check names come in the `CI_RESULT` line;
@@ -204,6 +216,9 @@ binds to the new PR head).
 - **Never `sleep`, never poll.** All CI waiting is one blocking
   `seams ci-watch <pr>` call. If you catch yourself running `gh pr checks` a
   second time for the same wait, you are doing it wrong.
+- On handoff resume, use only the PR supplied by a `watch_ready` `seams handoff`
+  packet. Branch lookup remains valid for parent/sibling stack navigation, never
+  current-handoff identity.
 - Wrap pushes in `timeout 300` so network hangs surface as failures.
 - **Draft PRs suppress automated reviews.** Publish with `gh pr ready` after CI
   goes green, and never record `complete` while a required review tool hasn't
