@@ -13,10 +13,10 @@
   </header>
   <main>
     <div id="summary" class="summary"></div>
-    <div id="board" aria-live="polite"><div class="empty">Loading projects…</div></div>
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+    <div id="board"><div class="empty">Loading projects…</div></div>
   </main>
-  <div id="scrim" class="scrim" hidden></div>
-  <aside id="drawer" aria-label="Project details" aria-hidden="true">
+  <aside id="drawer" aria-label="Details" aria-hidden="true" inert>
     <button id="drawer-close" class="close" aria-label="Close details">×</button>
     <div id="drawer-content"></div>
   </aside>
