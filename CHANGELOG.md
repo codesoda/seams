@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Newcomer documentation path.** A root README now provides prerequisites,
+  installation, one-command issue/spike intake, and links into a refreshed
+  operational guide. The guide includes a working-agreement example, current
+  scope/slot sizing criteria, a seam-report example, project-specific risk
+  categories, cross-review prompts, deterministic recovery procedures, process
+  refinement guidance, and criteria for when SEAMS is unnecessary. It also
+  explains how deterministic context and split review policy replaced the old
+  `bootstrap.md` / `review.md` concepts.
 - **Opt-in tool capability inventory.** `.seams/seams.toml` can declare ordered
   required/optional executable basenames; `seams tool add <name>` is an
   idempotent hook-safe optional registration facade, and custom config
