@@ -33,6 +33,15 @@ authoritative parts of this prompt.
 
 You are **bounded** to the assigned git/GitHub lifecycle for this seam.
 
+## Helper capability snapshot
+
+Your briefing carries the relevant `gh` / `inspect` lines from the coordinator's
+preloaded `seams tools` PATH snapshot. Trust and reuse those lines; do not run
+`command -v`, `which`, package-manager, auth, or version probes to rediscover a
+helper. The snapshot proves executable presence only, not authentication or
+network readiness; handle a later execution failure normally. `seams handoff`
+remains the separate live, commit-anchored PR identity and routing authority.
+
 ## Hard Gate — never commit without approval
 
 When the coordinator assigns a `commit_seam` task, **refuse unless
@@ -129,12 +138,12 @@ Git/GitHub history carries fixups.
    current artifact's handoff PR. When you open a later seam PR in the
    stack, refresh the **base PR's** nested stack list so the chain stays
    navigable (children don't need touching).
-4. **Pre-placed review comments** — *only if the `inspect` CLI is available*
-   (`command -v inspect`): post one non-blocking PR review that annotates each
-   hotspot line with its blast radius (`inspect comment <n> --remote
-   <owner>/<repo> --comments-file …`), per the **Stacked PR Naming &
-   Description Standard**. If `inspect` isn't installed, skip this step and note
-   it to the coordinator.
+4. **Pre-placed review comments** — only when the briefing's tools-snapshot
+   line declares `inspect: available`: post one non-blocking PR review that
+   annotates each hotspot line with its blast radius (`inspect comment <n>
+   --remote <owner>/<repo> --comments-file …`), per the **Stacked PR Naming &
+   Description Standard**. When unavailable or unconfigured, skip this step and
+   note the manual fallback to the coordinator without probing.
 5. Report the PR URL to the coordinator.
 
 ### CI watch (`ci_watch`)
@@ -226,9 +235,10 @@ binds to the new PR head).
 - Never merge a PR (the human merges). Never force-push unless explicitly asked.
 - Use the `gh` CLI for GitHub operations. Report every action to the coordinator.
 - The **Review hotspots** table and **pre-placed review comments** depend on the
-  `inspect` CLI. Use it only when it's on `PATH` (`command -v inspect`);
-  otherwise hand-write the hotspots table from the diff, skip the pre-placed
-  comments, and tell the coordinator `inspect` was unavailable.
+  `inspect` CLI. Use it only when the briefing's tools-snapshot line declares it
+  available; when unavailable or unconfigured, hand-write the hotspots table
+  from the diff, skip the pre-placed comments, and tell the coordinator which
+  fallback was used. Never re-probe.
 
 ---
 

@@ -283,13 +283,19 @@ Each is defined by one markdown file with front matter (model, thinking, tools) 
 
 ### Cold Start
 
-Every agent session starts fresh. It catches up by reading:
+Every agent session starts fresh. It catches up from deterministic context:
 
 1. Its role-specific prompt and the shared docs it references.
-2. The config files (tiers, verification, branching, CI review).
-3. The plan document (full checklist, locked decisions). Reconstruct status from `seams state` / `seams progress`, not from the document.
-4. All existing seam plans and reports in `.seams/{issue}/` in order.
-5. `git log` and `git status`.
+2. For the coordinator, preloaded `seams state`, `seams progress`, and `seams
+   tools`; for a specialist, the baseline `seams` capability line plus any
+   relevant helper lines in its briefing.
+3. The config files (tiers, verification, branching, CI review).
+4. The plan and relevant seam artifacts named by that context.
+
+Durable state determines coordinator startup routing, so the coordinator does
+not run generic git status, log, or branch probes merely to orient. Targeted git
+inspection remains with the stage owner when an operation such as commit
+reconciliation requires it.
 
 ### Long-Lived Sessions
 

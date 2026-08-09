@@ -262,7 +262,8 @@ just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
-- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state` or `seams progress`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
+- `seams tools [--json]` — the baseline required `seams` CLI plus configured external helpers, resolved on PATH only; no tool is invoked and no auth, version, service, or network readiness is checked. Pass the `seams` line to every specialist as an availability nudge. Reuse the preloaded snapshot; refresh only after the `.seams/seams.toml` tool list or PATH changes. An unconfigured helper is not a declared project capability and must not be probed.
+- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state`, `seams progress`, or `seams tools`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
@@ -340,18 +341,37 @@ Plan-first sessions are untouched: without the spike-first marker there is no `p
 
 ## Cold-Start Protocol
 
-Every session starts fresh. Catch up by reading in order:
+Every session starts fresh. Catch up from deterministic context, then read only
+what your role needs:
 
 1. Your role prompt and shared process docs.
-2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
-4. Existing seam plans and reports in `.seams/{issue}/`, in order.
-5. `git log` -- what's committed.
-6. `git status` -- what's staged or in progress.
+2. For the coordinator, the preloaded `seams state`, `seams progress`, and
+   `seams tools` packets; for a specialist, the relevant packet lines in its
+   coordinator briefing.
+3. Config files (tiers, verification, branching, CI review).
+4. The plan and relevant seam artifacts named by that context.
 
-Then identify the next checklist item and propose or continue the next seam.
+At coordinator startup, identify the next action from durable state. Do not run
+generic git status, log, or branch probes merely to orient; targeted git
+inspection belongs to the stage owner when the actual operation requires it,
+especially commit reconciliation. A tools snapshot (or inherited capability
+lines) is a closed-world, PATH-only declaration: `seams` is baseline required,
+every helper is explicit, and none of the lines proves auth, version, network,
+or service readiness. Pass the baseline `seams` line to every specialist and do
+not re-probe it.
 
-Cold starts are launch-mode-appropriate: mid-session starts reconstruct durable/local facts from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start). Only when the focused stage is `handoff`, startup also injects one volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to publish, watch the selected seam PR, record the selected base PR, reconcile a merge, or fail closed; branch names never identify the handoff PR. Resolution is focused-only and does not globally scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
+Cold starts are launch-mode-appropriate: mid-session coordinator starts
+reconstruct durable facts from preloaded `seams state` + `seams progress` and
+helper presence from preloaded `seams tools` (plus any `seams.toml` hints). Only
+when the focused stage is `handoff`, coordinator startup also injects one
+separate volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to
+publish, watch the selected seam PR, record the selected base PR, reconcile a
+merge, or fail closed. Branch names
+never identify the handoff PR. Resolution is focused-only and does not globally
+scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/`
+yet) work from the `seams {url|text}` argument payload and fetched issue/PR
+context instead. No launch mode requires the user to re-explain anything already
+captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 

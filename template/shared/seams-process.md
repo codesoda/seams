@@ -56,18 +56,37 @@ Plan-first sessions are untouched: without the spike-first marker there is no `p
 
 ## Cold-Start Protocol
 
-Every session starts fresh. Catch up by reading in order:
+Every session starts fresh. Catch up from deterministic context, then read only
+what your role needs:
 
 1. Your role prompt and shared process docs.
-2. Config files (tiers, verification, branching, CI review).
-3. Plan document (checklist, locked decisions). Status comes from `seams state` / `seams progress`, not the document.
-4. Existing seam plans and reports in `.seams/{issue}/`, in order.
-5. `git log` -- what's committed.
-6. `git status` -- what's staged or in progress.
+2. For the coordinator, the preloaded `seams state`, `seams progress`, and
+   `seams tools` packets; for a specialist, the relevant packet lines in its
+   coordinator briefing.
+3. Config files (tiers, verification, branching, CI review).
+4. The plan and relevant seam artifacts named by that context.
 
-Then identify the next checklist item and propose or continue the next seam.
+At coordinator startup, identify the next action from durable state. Do not run
+generic git status, log, or branch probes merely to orient; targeted git
+inspection belongs to the stage owner when the actual operation requires it,
+especially commit reconciliation. A tools snapshot (or inherited capability
+lines) is a closed-world, PATH-only declaration: `seams` is baseline required,
+every helper is explicit, and none of the lines proves auth, version, network,
+or service readiness. Pass the baseline `seams` line to every specialist and do
+not re-probe it.
 
-Cold starts are launch-mode-appropriate: mid-session starts reconstruct durable/local facts from `seams state` + `seams progress` (plus any `seams.toml` hints, injected at coordinator start). Only when the focused stage is `handoff`, startup also injects one volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to publish, watch the selected seam PR, record the selected base PR, reconcile a merge, or fail closed; branch names never identify the handoff PR. Resolution is focused-only and does not globally scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/` yet) work from the `seams {url|text}` argument payload and fetched issue/PR context instead. No launch mode requires the user to re-explain anything already captured.
+Cold starts are launch-mode-appropriate: mid-session coordinator starts
+reconstruct durable facts from preloaded `seams state` + `seams progress` and
+helper presence from preloaded `seams tools` (plus any `seams.toml` hints). Only
+when the focused stage is `handoff`, coordinator startup also injects one
+separate volatile `seams handoff` packet. Its full-ledger-commit and immutable head/base range proof controls whether to
+publish, watch the selected seam PR, record the selected base PR, reconcile a
+merge, or fail closed. Branch names
+never identify the handoff PR. Resolution is focused-only and does not globally
+scan older handoffs hidden by a newer seam. Pre-session starts (no `.seams/`
+yet) work from the `seams {url|text}` argument payload and fetched issue/PR
+context instead. No launch mode requires the user to re-explain anything already
+captured.
 
 This pattern is deliberate: prevents context window degradation, forces documentation good enough for a fresh agent to pick up mid-stream.
 

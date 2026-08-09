@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Opt-in tool capability inventory.** `.seams/seams.toml` can declare ordered
+  required/optional executable basenames; `seams tool add <name>` is an
+  idempotent hook-safe optional registration facade, and custom config
+  declarations merge without erasing session additions. `seams tools [--json]`
+  emits a validated, PATH-only `seams.tools.v1` snapshot without invoking any
+  configured command or checking auth/version/network state. Coordinator startup
+  preloads and reuses the packet before the separate conditional handoff packet,
+  eliminating redundant Tier-3/helper discovery and generic git orientation.
+  The shipped baseline contains only required `seams`, which coordinators pass
+  to every specialist as an availability nudge; every project helper remains
+  explicit opt-in.
 - **Commit-anchored handoff recovery.** New read-only `seams handoff [--json]`
   resolves only the focused handoff from the ledger's full commit SHA and
   immutable GitHub head/base compare ranges, distinguishing publication,

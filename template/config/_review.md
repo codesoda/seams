@@ -118,25 +118,37 @@ Given that, avoid *avoidable* rounds:
 
 ## User Reviews
 
-When the coordinator presents a seam plan or report for human review (Tier 3 approval, or informational for Tier 1/2), use `/discuss` for markdown narrative artifacts and `revdiff` for staged code diffs.
+When the coordinator presents work for human review (Tier 3 approval, or informational for Tier 1/2), use `discuss` for both markdown narrative artifacts and code diffs.
+
+### Launching Discuss
+
+Always launch `discuss` through a monitor-type background tool, or an equivalent long-lived background primitive that streams stdout events back to the agent. Keep it running for the whole review and watch its newline-delimited JSON stdout in real time; post a take when the user opens a thread or adds a substantive reply. Do not launch it with a blocking shell call that prevents the agent from receiving events.
+
+The monitor command must start with the literal executable name, for example `discuss file.md` or `discuss diff`. Commands that start with `discuss` are auto-approved; prefixing with `cd`, environment assignments, or an upstream pipe forces the user to approve the launch. Use the monitor's existing working directory and pass relative or absolute paths instead. Never pass `--no-open`: the browser must open so the user can see and participate in the review.
 
 ### Presenting for Review
 
 **Seam plans and reports** (markdown narrative):
+```bash
+discuss \
+  --verdict-options 'approved:Approve:positive|changes_requested:Request changes:negative!' \
+  --verdict-prompt 'Approve this SEAMS artifact?' \
+  {absolute_path_to_seam_plan_or_report}
 ```
-/discuss {absolute_path_to_seam_plan_or_report}
-```
-The user opens threads on specific lines and the coordinator participates. When the session ends, ask the user if there is any feedback to act on before proceeding.
 
 **Staged code diffs**:
 ```bash
-revdiff --staged --line-numbers --word-diff -o /tmp/seam-report-review-feedback.md
+discuss \
+  --verdict-options 'approved:Approve:positive|changes_requested:Request changes:negative!' \
+  --verdict-prompt 'Approve this staged code diff?' \
+  diff
 ```
-After `revdiff` exits, read the output file for annotations and act on them.
+
+The user opens line-anchored threads and the coordinator participates by posting takes. Always configure verdict options; they must appear before the `diff` subcommand. When the session ends, read `session.done.payload.verdict` and use the completed transcript as the feedback record.
 
 ### Processing Feedback
 
-After `/discuss` and/or `revdiff`, ask the user if there is anything to address. Relay findings to the implementer or reviewer as needed.
+Do not ask for another decision in the agent console. An `approved` verdict completes the human decision. A `changes_requested` verdict must include feedback; combine it with unresolved thread findings and relay that durable result to the implementer or reviewer.
 
 ## Iteration Limit
 

@@ -23,7 +23,8 @@ PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subag
 # ($SEAMS_HOME = the clone in a local install, ~/.seams in a remote install).
 # Augmented with the clone's short SHA when run from a git checkout so
 # `seams --version` pins the exact code.
-SEAMS_VERSION="$(cat "$SEAMS_HOME/VERSION" 2>/dev/null || true)"; SEAMS_VERSION="${SEAMS_VERSION:-0.0.0+unknown}"
+SEAMS_VERSION=""; IFS= read -r SEAMS_VERSION <"$SEAMS_HOME/VERSION" 2>/dev/null || true
+SEAMS_VERSION="${SEAMS_VERSION:-0.0.0+unknown}"
 # version_string: machine form ("0.4.0+g1a2b3c4") — the provenance stamp used
 # in the usage log so before/after cohorts can be joined to the exact code.
 version_string() {
@@ -241,7 +242,7 @@ now_us() {
 
 log_invocation() {
   local cmd="${1:-run}"
-  case "$cmd" in -h|--help|help|--version|version) return 0 ;; esac
+  case "$cmd" in -h|--help|help|--version|version|tools) return 0 ;; esac
   shift 2>/dev/null || true
   local root; root="$(project_root 2>/dev/null)" || return 0
   [[ -d "$root/.seams" ]] || return 0
@@ -297,6 +298,8 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   verify    run a command, capture output to evidence, keep exit code
   evidence  peek captured evidence by run-id [--tail|--head N|A-B]
   ci-watch  wait for PR CI; one CI_RESULT line
+  tools     PATH-only SEAMS + configured tool snapshot [--json]
+  tool add  idempotently add one optional tool
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref
@@ -365,6 +368,9 @@ Usage:
   seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
                         Block until PR CI is terminal; print one CI_RESULT line
                         (exit 0 green, 1 failing, 2 timeout, 3 error)
+  seams tools [--json]  Read-only PATH snapshot for SEAMS + configured tools.
+                        Never invokes tools or checks auth/version/network state.
+  seams tool add <name> Idempotently append a validated name to [tools].optional
   seams progress [--mermaid|--json]
                         Cross-seam rollup: shipped / in flight / anomalies /
                         next. --json emits the stable seams.progress.v1 API;
@@ -469,6 +475,723 @@ confirm() {
 
 project_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd -P
+}
+
+# ── Tool capability registry ──────────────────────────────────────────────────
+# Tool declarations live in the optional top-level [tools] table in
+# .seams/seams.toml. This loader is deliberately stricter than load_toml(): a
+# capability packet must never turn malformed or hostile input into commands.
+TOOLS_REQUIRED=()
+TOOLS_OPTIONAL=()
+TOOLS_ERROR=""
+TOOLS_HAS_TABLE=0
+
+_tool_list_contains() {
+  local needle="$1" item
+  shift || true
+  for item in "$@"; do [[ "$item" == "$needle" ]] && return 0; done
+  return 1
+}
+
+tool_name_valid() {
+  local name="$1"
+  [[ "$name" =~ ^[A-Za-z0-9._+][A-Za-z0-9._+-]*$ ]] && [[ "$name" != "." && "$name" != ".." ]]
+}
+
+# tools_load_file <toml-file>
+# Populates TOOLS_REQUIRED / TOOLS_OPTIONAL and returns 2 with TOOLS_ERROR on
+# malformed input. Names are safe executable basenames before any PATH lookup.
+tools_load_file() {
+  local file="$1" json item
+  TOOLS_REQUIRED=(); TOOLS_OPTIONAL=(); TOOLS_ERROR=""; TOOLS_HAS_TABLE=0
+  if [[ ! -f "$file" ]]; then
+    TOOLS_ERROR="session config not found: $file"
+    return 2
+  fi
+  if ! json="$(yq -p toml -o json -I0 '.' "$file" 2>/dev/null)"; then
+    TOOLS_ERROR="malformed TOML in $file"
+    return 2
+  fi
+  if ! printf '%s' "$json" | yq -p json -e '
+    tag == "!!map" and
+    ((has("tools") | not) or (
+      ((.tools | tag) == "!!map") and
+      ([.tools | keys | .[] | select(. != "required" and . != "optional")] | length == 0) and
+      ((.tools | has("required") | not) or (
+        ((.tools.required | tag) == "!!seq") and
+        ([.tools.required[] | tag == "!!str"] | all)
+      )) and
+      ((.tools | has("optional") | not) or (
+        ((.tools.optional | tag) == "!!seq") and
+        ([.tools.optional[] | tag == "!!str"] | all)
+      ))
+    ))' >/dev/null 2>&1; then
+    TOOLS_ERROR="invalid [tools] in $file: only required and optional arrays of strings are allowed"
+    return 2
+  fi
+  if [[ "$(printf '%s' "$json" | yq -p json -r 'has("tools")')" != "true" ]]; then
+    return 0
+  fi
+  if ! printf '%s' "$json" | yq -p json -e '
+    [((.tools.required // []) + (.tools.optional // []))[] |
+      (. != "." and . != ".." and test("^[A-Za-z0-9._+][A-Za-z0-9._+-]*$"))] | all' \
+      >/dev/null 2>&1; then
+    TOOLS_ERROR="invalid tool name in $file: expected an executable basename using letters, digits, ., _, +, or -"
+    return 2
+  fi
+  TOOLS_HAS_TABLE=1
+  while IFS= read -r item; do
+    [[ -n "$item" ]] || { TOOLS_ERROR="invalid empty tool name in $file"; return 2; }
+    if ! tool_name_valid "$item"; then
+      TOOLS_ERROR="invalid tool name '$item' in $file: expected an executable basename using letters, digits, ., _, +, or -"
+      return 2
+    fi
+    if _tool_list_contains "$item" ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+      TOOLS_ERROR="duplicate required tool '$item' in $file"
+      return 2
+    fi
+    TOOLS_REQUIRED+=("$item")
+  done < <(printf '%s' "$json" | yq -p json -r '.tools.required[]?' 2>/dev/null)
+  while IFS= read -r item; do
+    [[ -n "$item" ]] || { TOOLS_ERROR="invalid empty tool name in $file"; return 2; }
+    if ! tool_name_valid "$item"; then
+      TOOLS_ERROR="invalid tool name '$item' in $file: expected an executable basename using letters, digits, ., _, +, or -"
+      return 2
+    fi
+    if _tool_list_contains "$item" ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}; then
+      TOOLS_ERROR="duplicate optional tool '$item' in $file"
+      return 2
+    fi
+    if _tool_list_contains "$item" ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+      TOOLS_ERROR="tool '$item' is declared both required and optional in $file"
+      return 2
+    fi
+    TOOLS_OPTIONAL+=("$item")
+  done < <(printf '%s' "$json" | yq -p json -r '.tools.optional[]?' 2>/dev/null)
+  return 0
+}
+
+# Read-only packet parsing must not execute a configured name (including git or
+# yq). The packet therefore locates and parses its tiny TOML subtree in pure
+# Bash; setup/mutation paths still use yq for lossless general TOML rewrites.
+_toml_strip_comment() {
+  local s="$1" out="" ch quote="" escaped=0 i
+  for ((i=0; i<${#s}; i++)); do
+    ch="${s:i:1}"
+    if [[ -n "$quote" ]]; then
+      out+="$ch"
+      if [[ "$quote" == '"' && "$escaped" == 1 ]]; then escaped=0; continue; fi
+      if [[ "$quote" == '"' && "$ch" == $'\\' ]]; then escaped=1; continue; fi
+      [[ "$ch" == "$quote" ]] && quote=""
+      continue
+    fi
+    case "$ch" in
+      '"'|"'") quote="$ch"; out+="$ch" ;;
+      '#') break ;;
+      *) out+="$ch" ;;
+    esac
+  done
+  TOML_CLEAN="$out"
+}
+
+_toml_trim() {
+  TOML_TRIMMED="$1"
+  TOML_TRIMMED="${TOML_TRIMMED#"${TOML_TRIMMED%%[![:space:]]*}"}"
+  TOML_TRIMMED="${TOML_TRIMMED%"${TOML_TRIMMED##*[![:space:]]}"}"
+}
+
+# 0 = complete array, 1 = incomplete, 2 = malformed/not an array.
+_toml_array_state() {
+  local s="$1" ch quote="" escaped=0 comment=0 depth=0 saw=0 i
+  for ((i=0; i<${#s}; i++)); do
+    ch="${s:i:1}"
+    if [[ "$comment" == 1 ]]; then [[ "$ch" == $'\n' ]] && comment=0; continue; fi
+    if [[ -n "$quote" ]]; then
+      if [[ "$quote" == '"' && "$escaped" == 1 ]]; then escaped=0; continue; fi
+      if [[ "$quote" == '"' && "$ch" == $'\\' ]]; then escaped=1; continue; fi
+      [[ "$ch" == "$quote" ]] && quote=""
+      continue
+    fi
+    case "$ch" in
+      '#') comment=1 ;;
+      '"'|"'") quote="$ch" ;;
+      '[') depth=$((depth + 1)); saw=1 ;;
+      ']') depth=$((depth - 1)); [[ "$depth" -lt 0 ]] && return 2 ;;
+    esac
+  done
+  [[ "$saw" == 1 && -z "$quote" ]] || return 2
+  [[ "$depth" == 0 ]] && return 0
+  return 1
+}
+
+_toml_scalar_balanced() {
+  local s="$1" ch quote="" escaped=0 braces=0 i
+  for ((i=0; i<${#s}; i++)); do
+    ch="${s:i:1}"
+    if [[ -n "$quote" ]]; then
+      if [[ "$quote" == '"' && "$escaped" == 1 ]]; then escaped=0; continue; fi
+      if [[ "$quote" == '"' && "$ch" == $'\\' ]]; then escaped=1; continue; fi
+      [[ "$ch" == "$quote" ]] && quote=""
+      continue
+    fi
+    case "$ch" in
+      '"'|"'") quote="$ch" ;;
+      '{') braces=$((braces + 1)) ;;
+      '}') braces=$((braces - 1)); [[ "$braces" -lt 0 ]] && return 1 ;;
+    esac
+  done
+  [[ -z "$quote" && "$escaped" == 0 && "$braces" == 0 ]]
+}
+
+# Conservative scalar validation for the pure-Bash portability path. The
+# standard-library parser below owns the complete TOML grammar when available;
+# this fallback still rejects arbitrary bare words instead of treating balance
+# alone as validity.
+_toml_scalar_valid() {
+  local s="$1"
+  _toml_scalar_balanced "$s" || return 1
+  case "$s" in
+    true|false|inf|+inf|-inf|nan|+nan|-nan) return 0 ;;
+    \{*\}) return 0 ;;
+    \"*\") [[ "${s: -1}" == '"' ]] && return 0 ;;
+    \'*\') [[ "${s: -1}" == "'" ]] && return 0 ;;
+  esac
+  [[ "$s" =~ ^[+-]?(0|[1-9][0-9_]*)(\.[0-9][0-9_]*)?([eE][+-]?[0-9][0-9_]*)?$ ]] && return 0
+  [[ "$s" =~ ^0[xX][0-9A-Fa-f][0-9A-Fa-f_]*$ ]] && return 0
+  [[ "$s" =~ ^0[oO][0-7][0-7_]*$ ]] && return 0
+  [[ "$s" =~ ^0[bB][01][01_]*$ ]] && return 0
+  [[ "$s" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt\ ][0-9:.+-]+([Zz]|[+-][0-9]{2}:[0-9]{2})?)?$ ]] && return 0
+  [[ "$s" =~ ^[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?$ ]]
+}
+
+# Parse one required/optional TOML array. Basic-string escapes are decoded as
+# TOML data before basename validation; they are never evaluated by the shell.
+_tools_parse_raw_array() {
+  local raw="$1" requirement="$2" file="$3" ch quote="" item="" state=expect_open comment=0 i
+  local esc hex code decoded
+  local -a parsed=()
+  for ((i=0; i<${#raw}; i++)); do
+    ch="${raw:i:1}"
+    if [[ -n "$quote" ]]; then
+      if [[ "$ch" == "$quote" ]]; then
+        quote=""; state=after_item
+        if ! tool_name_valid "$item"; then
+          TOOLS_ERROR="invalid tool name in $file: expected an executable basename using letters, digits, ., _, +, or -"
+          return 2
+        fi
+        parsed+=("$item"); item=""
+      elif [[ "$ch" == $'\\' && "$quote" == '"' ]]; then
+        i=$((i + 1)); [[ "$i" -lt "${#raw}" ]] || { TOOLS_ERROR="invalid basic-string escape in $file"; return 2; }
+        esc="${raw:i:1}"
+        case "$esc" in
+          b) item+=$'\b' ;; t) item+=$'\t' ;; n) item+=$'\n' ;; f) item+=$'\f' ;; r) item+=$'\r' ;;
+          '"') item+='"' ;; $'\\') item+=$'\\' ;;
+          u|U)
+            if [[ "$esc" == u ]]; then code=4; else code=8; fi
+            hex="${raw:i+1:code}"
+            [[ "${#hex}" == "$code" && "$hex" =~ ^[0-9A-Fa-f]+$ ]] \
+              || { TOOLS_ERROR="invalid Unicode escape in $file"; return 2; }
+            i=$((i + code)); code=$((16#$hex))
+            [[ "$code" -le 1114111 && !( "$code" -ge 55296 && "$code" -le 57343 ) ]] \
+              || { TOOLS_ERROR="invalid Unicode escape in $file"; return 2; }
+            if [[ "$code" -le 127 ]]; then
+              printf -v decoded '%b' "\\$(printf '%03o' "$code")"
+              item+="$decoded"
+            else
+              item+=$'\200'
+            fi
+            ;;
+          *) TOOLS_ERROR="invalid basic-string escape in $file"; return 2 ;;
+        esac
+      else
+        item+="$ch"
+      fi
+      continue
+    fi
+    if [[ "$comment" == 1 ]]; then [[ "$ch" == $'\n' ]] && comment=0; continue; fi
+    case "$ch" in
+      ' '|$'\t'|$'\r'|$'\n') continue ;;
+      '#') comment=1 ;;
+      '[') [[ "$state" == expect_open ]] || { TOOLS_ERROR="invalid $requirement tool array in $file"; return 2; }; state=between ;;
+      '"'|"'") [[ "$state" == between ]] || { TOOLS_ERROR="invalid $requirement tool array in $file"; return 2; }; quote="$ch"; item="" ;;
+      ',') [[ "$state" == after_item ]] || { TOOLS_ERROR="invalid $requirement tool array in $file"; return 2; }; state=between ;;
+      ']')
+        [[ "$state" == between || "$state" == after_item ]] || { TOOLS_ERROR="invalid $requirement tool array in $file"; return 2; }
+        state=complete
+        ;;
+      *) TOOLS_ERROR="invalid $requirement tool array in $file"; return 2 ;;
+    esac
+    [[ "$state" == complete ]] && {
+      local rest="${raw:i+1}"
+      _toml_strip_comment "$rest"; _toml_trim "$TOML_CLEAN"
+      [[ -z "$TOML_TRIMMED" ]] || { TOOLS_ERROR="invalid trailing data in $requirement tool array in $file"; return 2; }
+      break
+    }
+  done
+  [[ "$state" == complete && -z "$quote" ]] || { TOOLS_ERROR="unterminated $requirement tool array in $file"; return 2; }
+  for item in ${parsed[@]+"${parsed[@]}"}; do
+    if [[ "$requirement" == required ]]; then
+      if _tool_list_contains "$item" ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+        TOOLS_ERROR="duplicate required tool '$item' in $file"; return 2
+      fi
+      if _tool_list_contains "$item" ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}; then
+        TOOLS_ERROR="tool '$item' is declared both required and optional in $file"; return 2
+      fi
+      TOOLS_REQUIRED+=("$item")
+    else
+      if _tool_list_contains "$item" ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}; then
+        TOOLS_ERROR="duplicate optional tool '$item' in $file"; return 2
+      fi
+      if _tool_list_contains "$item" ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+        TOOLS_ERROR="tool '$item' is declared both required and optional in $file"; return 2
+      fi
+      TOOLS_OPTIONAL+=("$item")
+    fi
+  done
+  return 0
+}
+
+tools_locate_config() {
+  local dir parent checkout_root=""
+  dir="$(pwd -P)" || return 1
+
+  # Find the nearest checkout marker without executing git: `seams tools` is a
+  # PATH-presence surface and must not invoke a configured executable merely to
+  # locate its config. A directory or file marker covers main checkouts, linked
+  # worktrees, and submodules.
+  while :; do
+    if [[ -d "$dir/.git" || -f "$dir/.git" ]]; then checkout_root="$dir"; break; fi
+    [[ "$dir" == / ]] && break
+    parent="${dir%/*}"; [[ -n "$parent" ]] || parent=/
+    [[ "$parent" != "$dir" ]] || break
+    dir="$parent"
+  done
+  [[ -n "$checkout_root" ]] || return 1
+
+  # Search only within that checkout. In particular, a nested repository with
+  # no session config must not inherit an outer repository's explicit tools.
+  dir="$(pwd -P)" || return 1
+  while :; do
+    if [[ -f "$dir/.seams/seams.toml" ]]; then printf '%s/.seams/seams.toml' "$dir"; return 0; fi
+    [[ "$dir" == "$checkout_root" ]] && break
+    parent="${dir%/*}"; [[ -n "$parent" ]] || parent=/
+    [[ "$parent" != "$dir" ]] || break
+    dir="$parent"
+  done
+  return 1
+}
+
+tools_load_file_path_only_fallback() {
+  local file="$1" line clean section="" key rhs path pending_key="" pending_raw="" other_pending=0 state seen_tools=0 seen_required=0 seen_optional=0 array_table=0
+  local -a seen_keys=() seen_tables=()
+  TOOLS_REQUIRED=(); TOOLS_OPTIONAL=(); TOOLS_ERROR=""; TOOLS_HAS_TABLE=0
+  [[ -f "$file" && -r "$file" ]] || { TOOLS_ERROR="session config not found or unreadable: $file"; return 2; }
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ -n "$pending_key" ]]; then
+      pending_raw+=$'\n'"$line"
+      state=0; _toml_array_state "$pending_raw" || state=$?
+      [[ "$state" == 1 ]] && continue
+      [[ "$state" == 0 ]] || { TOOLS_ERROR="malformed TOML in $file"; return 2; }
+      _tools_parse_raw_array "$pending_raw" "$pending_key" "$file" || return $?
+      pending_key=""; pending_raw=""
+      continue
+    fi
+    if [[ "$other_pending" == 1 ]]; then
+      pending_raw+=$'\n'"$line"
+      state=0; _toml_array_state "$pending_raw" || state=$?
+      [[ "$state" == 1 ]] && continue
+      [[ "$state" == 0 ]] || { TOOLS_ERROR="malformed TOML in $file"; return 2; }
+      other_pending=0; pending_raw=""
+      continue
+    fi
+
+    _toml_strip_comment "$line"; _toml_trim "$TOML_CLEAN"; clean="$TOML_TRIMMED"
+    [[ -n "$clean" ]] || continue
+    if [[ "$clean" == \[* ]]; then
+      array_table=0
+      if [[ "$clean" =~ ^\[\[([^][]+)\]\]$ ]]; then section="${BASH_REMATCH[1]}"; array_table=1
+      elif [[ "$clean" =~ ^\[([^][]+)\]$ ]]; then section="${BASH_REMATCH[1]}"
+      else TOOLS_ERROR="malformed TOML table in $file"; return 2
+      fi
+      _toml_trim "$section"; section="$TOML_TRIMMED"
+      if [[ "$array_table" == 0 ]]; then
+        _tool_list_contains "$section" ${seen_tables[@]+"${seen_tables[@]}"} \
+          && { TOOLS_ERROR="duplicate TOML table [$section] in $file"; return 2; }
+        seen_tables+=("$section")
+      fi
+      if [[ "$array_table" == 1 && ( "$section" == tools || "$section" == tools.* ) ]]; then
+        TOOLS_ERROR="invalid [tools] in $file: tools must be a table, not an array of tables"; return 2
+      elif [[ "$section" == tools ]]; then
+        [[ "$seen_tools" == 0 ]] || { TOOLS_ERROR="duplicate [tools] table in $file"; return 2; }
+        seen_tools=1; TOOLS_HAS_TABLE=1
+      elif [[ "$section" == tools.* ]]; then
+        TOOLS_ERROR="invalid [tools] in $file: nested tool tables are not allowed"; return 2
+      fi
+      continue
+    fi
+    [[ "$clean" == *=* ]] || { TOOLS_ERROR="malformed TOML in $file"; return 2; }
+    key="${clean%%=*}"; rhs="${clean#*=}"; _toml_trim "$key"; key="$TOML_TRIMMED"; _toml_trim "$rhs"; rhs="$TOML_TRIMMED"
+    [[ -n "$key" && -n "$rhs" ]] || { TOOLS_ERROR="malformed TOML assignment in $file"; return 2; }
+    path="${section:+$section.}$key"
+    _tool_list_contains "$path" ${seen_keys[@]+"${seen_keys[@]}"} \
+      && { TOOLS_ERROR="duplicate TOML key '$path' in $file"; return 2; }
+    seen_keys+=("$path")
+    if [[ "$section" == tools ]]; then
+      case "$key" in
+        required) [[ "$seen_required" == 0 ]] || { TOOLS_ERROR="duplicate required key in [tools] in $file"; return 2; }; seen_required=1 ;;
+        optional) [[ "$seen_optional" == 0 ]] || { TOOLS_ERROR="duplicate optional key in [tools] in $file"; return 2; }; seen_optional=1 ;;
+        *) TOOLS_ERROR="invalid [tools] key '$key' in $file"; return 2 ;;
+      esac
+      [[ "$rhs" == \[* ]] || { TOOLS_ERROR="invalid [tools] in $file: $key must be an array of strings"; return 2; }
+      state=0; _toml_array_state "$rhs" || state=$?
+      if [[ "$state" == 1 ]]; then pending_key="$key"; pending_raw="$rhs"; continue; fi
+      [[ "$state" == 0 ]] || { TOOLS_ERROR="malformed $key tool array in $file"; return 2; }
+      _tools_parse_raw_array "$rhs" "$key" "$file" || return $?
+    elif [[ "$key" == tools.* ]]; then
+      TOOLS_ERROR="invalid tools declaration outside [tools] in $file"; return 2
+    elif [[ "$rhs" == \[* ]]; then
+      state=0; _toml_array_state "$rhs" || state=$?
+      if [[ "$state" == 1 ]]; then other_pending=1; pending_raw="$rhs"; continue; fi
+      [[ "$state" == 0 ]] || { TOOLS_ERROR="malformed TOML in $file"; return 2; }
+    elif ! _toml_scalar_valid "$rhs"; then
+      TOOLS_ERROR="malformed TOML value in $file"; return 2
+    fi
+  done < "$file"
+  [[ -z "$pending_key" && "$other_pending" == 0 ]] || { TOOLS_ERROR="malformed TOML in $file"; return 2; }
+  return 0
+}
+
+# `seams tools` cannot use yq, Python, or any other parser executable: any of
+# them may itself be a configured tool, and this read surface promises PATH
+# lookup only. Keep parsing inside the current Bash process.
+tools_load_file_path_only() {
+  local file="$1"
+  [[ -f "$file" && -r "$file" ]] || { TOOLS_ERROR="session config not found or unreadable: $file"; return 2; }
+  tools_load_file_path_only_fallback "$file"
+}
+
+_json_quote() {
+  local s="$1" ch code i
+  printf '"'
+  for ((i=0; i<${#s}; i++)); do
+    ch="${s:i:1}"
+    case "$ch" in
+      '"') printf '\\"' ;;
+      '\\') printf '\\\\' ;;
+      $'\b') printf '\\b' ;;
+      $'\f') printf '\\f' ;;
+      $'\n') printf '\\n' ;;
+      $'\r') printf '\\r' ;;
+      $'\t') printf '\\t' ;;
+      *)
+        printf -v code '%d' "'$ch"
+        if [[ "$code" -lt 32 ]]; then printf '\\u%04x' "$code"; else printf '%s' "$ch"; fi
+        ;;
+    esac
+  done
+  printf '"'
+}
+
+_tools_lines() {
+  local item
+  for item in "$@"; do printf '%s\n' "$item"; done
+}
+
+# Write complete tools arrays through a same-directory temporary file. Callers
+# skip this helper when no semantic change is needed, preserving byte identity.
+tools_write_arrays() {
+  local file="$1"; shift
+  local req_count="$1"; shift
+  local -a req=() opt=()
+  local i tmp req_lines opt_lines
+  for ((i=0; i<req_count; i++)); do req+=("$1"); shift; done
+  opt=("$@")
+  tmp="$(mktemp "${file}.tmp.XXXXXX")" || { TOOLS_ERROR="could not create an atomic tools update beside $file"; return 1; }
+  if ! cp -p "$file" "$tmp"; then rm -f "$tmp"; TOOLS_ERROR="could not stage tools update for $file"; return 1; fi
+  req_lines="$(_tools_lines ${req[@]+"${req[@]}"})"
+  opt_lines="$(_tools_lines ${opt[@]+"${opt[@]}"})"
+  if ! REQUIRED_TOOLS="$req_lines" OPTIONAL_TOOLS="$opt_lines" \
+    yq -p toml -o toml -i \
+      '.tools.required = (strenv(REQUIRED_TOOLS) | split("\n") | map(select(length > 0))) |
+       .tools.optional = (strenv(OPTIONAL_TOOLS) | split("\n") | map(select(length > 0)))' \
+      "$tmp" >/dev/null 2>&1; then
+    rm -f "$tmp"; TOOLS_ERROR="could not encode tools update for $file"; return 1
+  fi
+  if ! tools_load_file "$tmp"; then
+    rm -f "$tmp"; return 1
+  fi
+  if ! mv "$tmp" "$file"; then rm -f "$tmp"; TOOLS_ERROR="could not install tools update for $file"; return 1; fi
+  return 0
+}
+
+TOOL_LOCK_DIR=""
+tool_lock_acquire() {
+  local file="$1" lock owner attempt
+  lock="${file}.tools.lock"
+  TOOL_LOCK_DIR=""
+  for ((attempt=0; attempt<400; attempt++)); do
+    if mkdir "$lock" 2>/dev/null; then
+      printf '%s\n' "$$" >"$lock/pid"
+      TOOL_LOCK_DIR="$lock"
+      return 0
+    fi
+    owner=""; [[ -r "$lock/pid" ]] && IFS= read -r owner <"$lock/pid" || true
+    if [[ "$owner" =~ ^[0-9]+$ ]] && ! kill -0 "$owner" 2>/dev/null; then
+      rm -rf "$lock" 2>/dev/null || true
+      continue
+    fi
+    sleep 0.01
+  done
+  TOOLS_ERROR="timed out waiting for concurrent tools update: $file"
+  return 1
+}
+
+tool_lock_release() {
+  [[ -n "$TOOL_LOCK_DIR" ]] && rm -rf "$TOOL_LOCK_DIR" 2>/dev/null || true
+  TOOL_LOCK_DIR=""
+}
+
+# Merge only [tools] from a custom config's seams.toml. Destination entries win
+# by position, same-class overlap is deduplicated, and classification conflicts
+# fail instead of silently changing requiredness.
+_merge_tools_config_locked() {
+  local dest="$1" source="$2" item changed=0
+  local -a dest_req=() dest_opt=() src_req=() src_opt=() merged_req=() merged_opt=()
+  tools_load_file "$dest" || return $?
+  dest_req=(${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}); dest_opt=(${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"})
+  tools_load_file "$source" || return $?
+  [[ "$TOOLS_HAS_TABLE" == 1 ]] || return 0
+  src_req=(${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}); src_opt=(${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"})
+  merged_req=(${dest_req[@]+"${dest_req[@]}"}); merged_opt=(${dest_opt[@]+"${dest_opt[@]}"})
+
+  for item in ${src_req[@]+"${src_req[@]}"}; do
+    if _tool_list_contains "$item" ${merged_opt[@]+"${merged_opt[@]}"}; then
+      TOOLS_ERROR="tool '$item' is required by $source but optional in $dest"
+      return 2
+    fi
+    if ! _tool_list_contains "$item" ${merged_req[@]+"${merged_req[@]}"}; then merged_req+=("$item"); changed=1; fi
+  done
+  for item in ${src_opt[@]+"${src_opt[@]}"}; do
+    if _tool_list_contains "$item" ${merged_req[@]+"${merged_req[@]}"}; then
+      TOOLS_ERROR="tool '$item' is optional in $source but required in $dest"
+      return 2
+    fi
+    if ! _tool_list_contains "$item" ${merged_opt[@]+"${merged_opt[@]}"}; then merged_opt+=("$item"); changed=1; fi
+  done
+  [[ "$changed" == 1 ]] || return 0
+  tools_write_arrays "$dest" "${#merged_req[@]}" ${merged_req[@]+"${merged_req[@]}"} ${merged_opt[@]+"${merged_opt[@]}"}
+}
+
+merge_tools_config() {
+  local dest="$1" source="$2" rc=0
+  tool_lock_acquire "$dest" || return 1
+  _merge_tools_config_locked "$dest" "$source" || rc=$?
+  tool_lock_release
+  return "$rc"
+}
+
+# `seams` is the one baseline capability. Keep it first and required so every
+# coordinator can pass that availability nudge to every specialist; all other
+# tools remain explicit additions from hooks or custom config. Older sessions
+# that registered seams as optional are migrated to the baseline classification.
+_ensure_baseline_tool_locked() {
+  local cf="$1" item changed=0
+  local -a required=(seams) optional=()
+  tools_load_file "$cf" || return $?
+  if _tool_list_contains seams ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+    required=(${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"})
+  else
+    required+=(${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}); changed=1
+  fi
+  for item in ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}; do
+    if [[ "$item" == seams ]]; then changed=1; else optional+=("$item"); fi
+  done
+  [[ "$changed" == 1 ]] || return 0
+  tools_write_arrays "$cf" "${#required[@]}" \
+    ${required[@]+"${required[@]}"} ${optional[@]+"${optional[@]}"}
+}
+
+ensure_baseline_tool() {
+  local cf="$1" rc=0
+  tool_lock_acquire "$cf" || return 1
+  _ensure_baseline_tool_locked "$cf" || rc=$?
+  tool_lock_release
+  return "$rc"
+}
+
+_tools_error_packet() {
+  local json="$1" code="$2" message="$3"
+  if [[ "$json" == 1 ]]; then
+    printf '{"schema":"seams.tools.v1","ok":false,"error":{"code":'
+    _json_quote "$code"
+    printf ',"message":'
+    _json_quote "$message"
+    printf '}}\n'
+  else
+    printf '# SEAMS Tools\nERROR: %s\n' "$message"
+  fi
+}
+
+_tools_help() {
+  cat <<'EOF'
+Usage: seams tools [--json]
+
+Print the required SEAMS CLI and configured external executables found on PATH.
+This performs PATH lookup only; it never invokes a tool or checks auth, versions,
+or network state.
+EOF
+}
+
+cmd_tools() {
+  local json=0 cf item requirement path available required_available=true rc=0
+  local missing_text="" i
+  local -a names=() requirements=() paths=() statuses=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --json) json=1; shift ;;
+      -h|--help) _tools_help; return 0 ;;
+      *) _tools_error_packet "$json" usage "usage: seams tools [--json]"; return 2 ;;
+    esac
+  done
+  if ! cf="$(tools_locate_config)"; then
+    cf="$(pwd -P)/.seams/seams.toml"
+    _tools_error_packet "$json" not_setup "session config not found: $cf"
+    return 2
+  fi
+  if ! tools_load_file_path_only "$cf"; then
+    local code=invalid_config
+    [[ -f "$cf" && -r "$cf" ]] || code=not_setup
+    _tools_error_packet "$json" "$code" "$TOOLS_ERROR"
+    return 2
+  fi
+
+  for requirement in required optional; do
+    local -a current=()
+    if [[ "$requirement" == required ]]; then current=(${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}); else current=(${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}); fi
+    for item in ${current[@]+"${current[@]}"}; do
+      path=""; available=false
+      # Exactly one lookup per configured name. Requiring an executable regular
+      # file path excludes shell functions, aliases, keywords, and builtins.
+      if path="$(command -v -- "$item" 2>/dev/null)" && [[ -n "$path" && "$path" == */* && -f "$path" && -x "$path" ]]; then
+        available=true
+      else
+        path=""
+      fi
+      names+=("$item"); requirements+=("$requirement"); paths+=("$path"); statuses+=("$available")
+      if [[ "$requirement" == required && "$available" != true ]]; then
+        required_available=false; rc=1
+        missing_text+="${missing_text:+, }$item"
+      fi
+    done
+  done
+
+  if [[ "$json" == 1 ]]; then
+    printf '{"schema":"seams.tools.v1","ok":true,"required_available":%s,"tools":[' "$required_available"
+    for ((i=0; i<${#names[@]}; i++)); do
+      [[ "$i" -gt 0 ]] && printf ','
+      printf '{"name":'; _json_quote "${names[$i]}"
+      printf ',"requirement":'; _json_quote "${requirements[$i]}"
+      printf ',"available":%s,"path":' "${statuses[$i]}"
+      if [[ "${statuses[$i]}" == true ]]; then _json_quote "${paths[$i]}"; else printf 'null'; fi
+      printf '}'
+    done
+    printf '],"missing_required":['
+    local missing_i=0
+    for ((i=0; i<${#names[@]}; i++)); do
+      [[ "${requirements[$i]}" == required && "${statuses[$i]}" != true ]] || continue
+      [[ "$missing_i" -gt 0 ]] && printf ','
+      _json_quote "${names[$i]}"; missing_i=$((missing_i + 1))
+    done
+    printf ']}\n'
+    return "$rc"
+  fi
+
+  printf '# SEAMS Tools\n'
+  printf 'scope: PATH-only snapshot; no auth, version, or network checks\n'
+  if [[ "${#names[@]}" -eq 0 ]]; then
+    printf 'No tools configured.\n'
+    return 0
+  fi
+  [[ -n "$missing_text" ]] && printf 'Missing required: %s\n' "$missing_text"
+  for requirement in required optional; do
+    [[ "$requirement" == required ]] && printf '\n## Required\n' || printf '\n## Optional\n'
+    local shown=0
+    for ((i=0; i<${#names[@]}; i++)); do
+      [[ "${requirements[$i]}" == "$requirement" ]] || continue
+      shown=1
+      if [[ "${statuses[$i]}" == true ]]; then
+        printf '%s: available %s\n' "${names[$i]}" "${paths[$i]}"
+      else
+        printf '%s: unavailable\n' "${names[$i]}"
+      fi
+    done
+    [[ "$shown" == 1 ]] || printf '(none)\n'
+  done
+  return "$rc"
+}
+
+_tool_help() {
+  cat <<'EOF'
+Usage: seams tool add <name>
+
+Idempotently add one validated executable basename to [tools].optional.
+`seams` is baseline required; other required tools come from custom config.
+EOF
+}
+
+_tool_add_locked() {
+  local cf="$1" name="$2"
+  if ! tools_load_file "$cf"; then return 2; fi
+  if _tool_list_contains "$name" ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"}; then
+    TOOL_ADD_RESULT=required
+    return 0
+  fi
+  if _tool_list_contains "$name" ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"}; then
+    TOOL_ADD_RESULT=optional
+    return 0
+  fi
+  TOOLS_OPTIONAL+=("$name")
+  tools_write_arrays "$cf" "${#TOOLS_REQUIRED[@]}" \
+    ${TOOLS_REQUIRED[@]+"${TOOLS_REQUIRED[@]}"} ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"} \
+    || return $?
+  TOOL_ADD_RESULT=added
+}
+
+cmd_tool() {
+  local sub="${1:-}" name="" root cf rc=0
+  case "$sub" in
+    -h|--help) _tool_help; return 0 ;;
+    add)
+      shift
+      if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then _tool_help; return 0; fi
+      [[ "$#" -eq 1 ]] || { log "ERROR: usage: seams tool add <name>"; return 2; }
+      name="$1"
+      ;;
+    "") log "ERROR: usage: seams tool add <name>"; return 2 ;;
+    *) log "ERROR: unknown tool subcommand '$sub' (usage: seams tool add <name>)"; return 2 ;;
+  esac
+  if ! tool_name_valid "$name"; then
+    log "ERROR: invalid tool name '$name': expected an executable basename using letters, digits, ., _, +, or -"
+    return 2
+  fi
+
+  root="$(project_root)"; cf="$root/.seams/seams.toml"
+  if [[ ! -f "$cf" || ! -r "$cf" ]]; then log "ERROR: session config not found or unreadable: $cf"; return 2; fi
+  TOOL_ADD_RESULT=""
+  if ! tool_lock_acquire "$cf"; then log "ERROR: $TOOLS_ERROR"; return 1; fi
+  _tool_add_locked "$cf" "$name" || rc=$?
+  tool_lock_release
+  if [[ "$rc" -ne 0 ]]; then
+    log "ERROR: $TOOLS_ERROR"
+    [[ "$rc" -eq 2 ]] && return 2
+    return 1
+  fi
+  case "$TOOL_ADD_RESULT" in
+    required) log "tool '$name' already configured as required; unchanged" ;;
+    optional) log "tool '$name' already configured as optional; unchanged" ;;
+    added) log "added optional tool '$name'" ;;
+  esac
 }
 
 # ── Optional seamsd observability daemon ─────────────────────────────────────
@@ -655,7 +1378,9 @@ run_hooks() {
       if [[ "$rc" != 0 ]]; then
         if [[ "$on_fail" == "fail" ]]; then
           cat "$runlog" >> "$logf"
-          die "hook failed (event=$event, exit $rc, on_fail=fail): $c — see $runlog_rel"
+          printf '[seams] ERROR: hook failed (event=%s, exit %s, on_fail=fail): %s — see %s\n' \
+            "$event" "$rc" "$c" "$runlog_rel" >&2
+          return 1
         fi
         log "WARNING: hook failed (event=$event, exit $rc): $c — see $runlog_rel"
         HOOKS_FEEDBACK+="${HOOKS_FEEDBACK:+$'\n'}── hook ($event) FAILED (exit $rc): $c — full output: $runlog_rel"
@@ -695,7 +1420,7 @@ project:
     .seams/config/<file>        (per file — see --config; baked into agents)
 
   real local files (project / checkout specific):
-    .seams/seams.toml           (issue/session slug / branch_prefix / optional plan)
+    .seams/seams.toml           (issue/session state + optional [tools] registry)
     .seams/<issue>/             (seam plans + reports)
 
   pi-subagents (baked real files: shared partials + project config inlined):
@@ -708,8 +1433,9 @@ Options:
   --config <dir>   Per-file config override folder (e.g. docs/seams_config,
                    committed in the consumer repo). For each gating file, setup
                    links <dir>/<file> if present, else the template default;
-                   extra files in <dir> are linked too. Path is relative to the
-                   checkout root.
+                   extra files in <dir> are linked too. A seams.toml in this dir
+                   contributes only its [tools] declarations. Path is relative
+                   to the checkout root.
   --worktree-dir <dir>
                    Where to create the session worktree (default: .worktrees).
                    Relative to the main checkout unless it starts with '/'.
@@ -723,8 +1449,8 @@ project-specific provisioning (DB, build warmup). The hook runs under
 `bash -e -o pipefail`, so any failing command inside it fails setup — a hook
 cannot swallow a mid-script failure and still report success.
 
-Idempotent: re-running relinks the shared layer and preserves your seams.toml
-and local config overrides.
+Idempotent: re-running relinks the shared layer and preserves your seams.toml,
+project-added tools, and local config overrides.
 USAGE
 }
 
@@ -837,6 +1563,7 @@ setup_config() {
     for f in "$TEMPLATE"/config/*.md "$TEMPLATE"/config/*.toml; do
       [[ -e "$f" ]] || continue
       base="$(basename "$f")"
+      [[ "$base" == "seams.toml" ]] && continue   # setup control input; merged into session state below
       if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/$base" ]]; then src="$CONFIG_DIR/$base"; else src="$f"; fi
       link_config_file "$src" "$SEAMS_DIR/config/$base" "config/$base"
     done
@@ -847,6 +1574,7 @@ setup_config() {
       [[ -e "$f" ]] || continue
       base="$(basename "$f")"
       [[ "$base" == "hooks.toml" ]] && continue   # provisioned to .seams/hooks.toml by setup_hooks
+      [[ "$base" == "seams.toml" ]] && continue   # setup control input; never linked under .seams/config
       [[ -f "$TEMPLATE/config/$base" ]] && continue
       link_config_file "$f" "$SEAMS_DIR/config/$base" "config/$base"
     done
@@ -1058,6 +1786,29 @@ fi
 
 PLAN="$(read_toml_value plan "$CONFIG_FILE" || true)"
 
+# Auto-detect project config when --config wasn't given. This must happen before
+# any fresh worktree/branch creation so a selected seams.toml can be rejected
+# without leaving partial Git state behind.
+if [[ -z "$CONFIG_DIR" ]]; then
+  for _cand in "$ROOT/docs/seams_config" "$MAIN/docs/seams_config"; do
+    [[ -d "$_cand" ]] || continue
+    _ans="$(prompt_with_default "Found project config at $_cand — use it (links config + runs its setup-hook)?" "Y")"
+    case "$(printf '%s' "$_ans" | tr '[:upper:]' '[:lower:]')" in
+      y|yes) CONFIG_DIR="$(resolve_existing_dir "$_cand")"; log "using project config: $CONFIG_DIR" ;;
+      *)     log "skipping project config $_cand" ;;
+    esac
+    break
+  done
+fi
+
+# Preflight a selected custom config before the setup point of no return. The
+# destination is validated again after any re-root, under the normal merge path.
+if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/seams.toml" ]]; then
+  tools_load_file "$CONFIG_DIR/seams.toml" || die "$TOOLS_ERROR"
+  _tool_list_contains seams ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"} \
+    && die "tool 'seams' is a baseline required capability and cannot be optional in $CONFIG_DIR/seams.toml"
+fi
+
 # ── Worktree (optional, recommended) ─────────────────────────────────────────
 # SEAMS runs many small branches and destructive verification; an isolated
 # worktree keeps that off the main checkout. Offered only for a fresh setup on
@@ -1100,23 +1851,44 @@ if [[ "$FRESH" == 1 && "$IS_WORKTREE" == 0 && "$NO_WORKTREE" == 0 ]]; then
   esac
 fi
 
-# Auto-detect project config when --config wasn't given. docs/seams_config holds
-# the gating overrides + optional setup-hook.sh; it's often present only in the
-# main checkout (untracked), so check the final ROOT then MAIN. Offer, don't force.
-if [[ -z "$CONFIG_DIR" ]]; then
-  for _cand in "$ROOT/docs/seams_config" "$MAIN/docs/seams_config"; do
-    [[ -d "$_cand" ]] || continue
-    _ans="$(prompt_with_default "Found project config at $_cand — use it (links config + runs its setup-hook)?" "Y")"
-    case "$(printf '%s' "$_ans" | tr '[:upper:]' '[:lower:]')" in
-      y|yes) CONFIG_DIR="$(resolve_existing_dir "$_cand")"; log "using project config: $CONFIG_DIR" ;;
-      *)     log "skipping project config $_cand" ;;
-    esac
-    break
-  done
-fi
-
 mkdir -p "$SEAMS_DIR"
 git_local_ignore "/.seams/"
+
+# Validate every existing or selected tool declaration before setup writes.
+# The later merge reloads both files under its mutation lock.
+if [[ -f "$CONFIG_FILE" ]]; then
+  tools_load_file "$CONFIG_FILE" || die "$TOOLS_ERROR"
+fi
+if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/seams.toml" ]]; then
+  tools_load_file "$CONFIG_DIR/seams.toml" || die "$TOOLS_ERROR"
+  _tool_list_contains seams ${TOOLS_OPTIONAL[@]+"${TOOLS_OPTIONAL[@]}"} \
+    && die "tool 'seams' is a baseline required capability and cannot be optional in $CONFIG_DIR/seams.toml"
+fi
+
+# ── seams.toml (real local file in the final root) ───────────────────────────
+# Seed identity before either setup hook fires. Hooks may safely use the public
+# `seams tool add` facade against the final checkout.
+upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
+upsert_toml_string branch_prefix "$PREFIX" "$CONFIG_FILE"
+[[ -n "$PLAN" ]] && upsert_toml_string plan "$PLAN" "$CONFIG_FILE"
+ensure_baseline_tool "$CONFIG_FILE" || die "could not seed required seams tool: $TOOLS_ERROR"
+if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/seams.toml" ]]; then
+  merge_tools_config "$CONFIG_FILE" "$CONFIG_DIR/seams.toml" \
+    || die "could not merge tools from $CONFIG_DIR/seams.toml: $TOOLS_ERROR"
+fi
+log "issue=$ISSUE  branch_prefix=$PREFIX${PLAN:+  plan=$PLAN}"
+
+mkdir -p "$SEAMS_DIR/$ISSUE"
+
+# Setup hooks use the literal public command even when setup itself was invoked
+# as `bash /path/bin/seams.sh setup` and no installed launcher is on PATH.
+SETUP_TOOL_BIN="$(mktemp -d "${TMPDIR:-/tmp}/seams-setup-bin.XXXXXX")" \
+  || die "could not create setup tool launcher"
+setup_launcher_cleanup() { [[ -n "${SETUP_TOOL_BIN:-}" ]] && rm -rf "$SETUP_TOOL_BIN"; SETUP_TOOL_BIN=""; }
+trap setup_launcher_cleanup EXIT
+ln -s "$SEAMS_HOME/bin/seams.sh" "$SETUP_TOOL_BIN/seams" \
+  || die "could not create setup tool launcher"
+SETUP_PATH="$SETUP_TOOL_BIN:$PATH"
 
 # ── Shared layer (symlinks) ──────────────────────────────────────────────────
 # Shared methodology docs are baked into the agents at build time, so only the
@@ -1124,19 +1896,11 @@ git_local_ignore "/.seams/"
 link_shared "$TEMPLATE/README.md" "$SEAMS_DIR/README.md" "README.md"
 setup_config
 setup_hooks
-run_hooks setup_start "$ROOT"
+PATH="$SETUP_PATH" run_hooks setup_start "$ROOT"
 emit_hooks_feedback
 setup_pi_agents
 setup_pi_extension
 setup_session_roll_extension
-
-# ── seams.toml (real local file in the final root) ───────────────────────────
-upsert_toml_string issue "$ISSUE" "$CONFIG_FILE"
-upsert_toml_string branch_prefix "$PREFIX" "$CONFIG_FILE"
-[[ -n "$PLAN" ]] && upsert_toml_string plan "$PLAN" "$CONFIG_FILE"
-log "issue=$ISSUE  branch_prefix=$PREFIX${PLAN:+  plan=$PLAN}"
-
-mkdir -p "$SEAMS_DIR/$ISSUE"
 
 # ── Project setup hook (last; fatal on failure) ──────────────────────────────
 # A consumer repo may provide <config dir>/setup-hook.sh for project-specific
@@ -1148,16 +1912,18 @@ mkdir -p "$SEAMS_DIR/$ISSUE"
 # yet exited 0).
 if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/setup-hook.sh" ]]; then
   log "running project setup hook (strict mode): $CONFIG_DIR/setup-hook.sh"
-  SEAMS_ROOT="$ROOT" SEAMS_MAIN="$MAIN" SEAMS_DIR="$SEAMS_DIR" \
-  SEAMS_ISSUE="$ISSUE" SEAMS_BRANCH_PREFIX="$PREFIX" SEAMS_PLAN="$PLAN" \
-  SEAMS_IS_WORKTREE="$IS_WORKTREE" SEAMS_WORKTREE_DIR="$WORKTREE_DIR" \
-  SEAMS_CONFIG_DIR="$CONFIG_DIR" \
-    bash -e -o pipefail "$CONFIG_DIR/setup-hook.sh" \
-      || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
+  ( cd "$ROOT" && \
+    PATH="$SETUP_PATH" \
+    SEAMS_ROOT="$ROOT" SEAMS_MAIN="$MAIN" SEAMS_DIR="$SEAMS_DIR" \
+    SEAMS_ISSUE="$ISSUE" SEAMS_BRANCH_PREFIX="$PREFIX" SEAMS_PLAN="$PLAN" \
+    SEAMS_IS_WORKTREE="$IS_WORKTREE" SEAMS_WORKTREE_DIR="$WORKTREE_DIR" \
+    SEAMS_CONFIG_DIR="$CONFIG_DIR" \
+      bash -e -o pipefail "$CONFIG_DIR/setup-hook.sh" ) \
+        || die "project setup hook failed (setup is incomplete): $CONFIG_DIR/setup-hook.sh"
   log "project setup hook complete"
 fi
 
-run_hooks setup_complete "$ROOT"
+PATH="$SETUP_PATH" run_hooks setup_complete "$ROOT"
 emit_hooks_feedback
 
 wf="master-plan-first"; [[ -n "$PLAN" && -f "$(absolute_git_path "$ROOT" "$PLAN")" ]] && wf="existing-plan"
@@ -1165,6 +1931,7 @@ if [[ "$CREATED_WORKTREE" == 1 ]]; then
   log "done. Dropping you into the worktree — run 'seams' to start:"
   log "  $ROOT"
   cd "$ROOT"
+  setup_launcher_cleanup
   log_invocation_flush 0   # exec never returns; the CLI's own work succeeded
   exec "${SHELL:-bash}"
 else
@@ -5875,7 +6642,19 @@ run_coordinator() {
   # Idempotent and detached: coordinator startup never waits for the optional
   # daemon. The hook publish below registers this checkout once it is ready.
   daemon_auto_start "$root"
-  run_hooks session_start "$root"
+  # Session hooks, like setup hooks, may use the public literal command even
+  # when this run was launched as `bash /path/bin/seams.sh run`.
+  local session_tool_bin session_hook_path
+  session_tool_bin="$(mktemp -d "${TMPDIR:-/tmp}/seams-session-bin.XXXXXX")" \
+    || die "could not create session hook tool launcher"
+  if ! ln -s "$SEAMS_HOME/bin/seams.sh" "$session_tool_bin/seams"; then
+    rm -rf "$session_tool_bin"; die "could not create session hook tool launcher"
+  fi
+  session_hook_path="$session_tool_bin:$PATH"
+  local session_hook_rc=0
+  PATH="$session_hook_path" run_hooks session_start "$root" || session_hook_rc=$?
+  rm -rf "$session_tool_bin"
+  [[ "$session_hook_rc" -eq 0 ]] || return "$session_hook_rc"
 
   # Split YAML front matter from the body (front matter = lines between the
   # first two '---' markers).
@@ -5891,19 +6670,23 @@ run_coordinator() {
   # Pre-run the deterministic context so the coordinator boots already oriented,
   # saving it a startup tool round-trip. Injected into the kickoff as if it had
   # run them itself (functions, so not logged to commands.jsonl).
-  local kstate kprogress kstage="" khandoff=""
+  local kstate kprogress ktools kstage="" khandoff=""
   kstate="$( run_state 2>/dev/null || true )"
   kprogress="$( cmd_progress 2>/dev/null || true )"
+  ktools="$( cmd_tools 2>/dev/null || true )"
   kstage="$(printf '%s\n' "$kstate" | awk '$1 == "stage:" { print $2; exit }')"
   kickoff="Start or resume the SEAMS workflow for this project.
 
-Some seams context has been preloaded — output below. Only re-run after any change that affects them.
+The following packets are preloaded snapshots. Route from them; do not run generic command-discovery or checkout-orientation probes at startup. Refresh a packet only after its inputs change.
 
 \$ seams state
 ${kstate:-(unavailable)}
 
 \$ seams progress
-${kprogress:-(unavailable)}"
+${kprogress:-(unavailable)}
+
+\$ seams tools
+${ktools:-(unavailable)}"
   # Live GitHub state is injected only for the initial focused handoff. Capture
   # the fail-closed packet even on exit 1; startup itself must continue so the
   # coordinator sees the guard instead of improvising branch-based discovery.
@@ -6355,7 +7138,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -6376,6 +7159,8 @@ case "$cmd" in
   verify) shift; cmd_verify "$@" ;;
   evidence) shift; cmd_evidence "$@" ;;
   ci-watch) shift; cmd_ci_watch "$@" ;;
+  tools) shift; cmd_tools "$@" ;;
+  tool) shift; cmd_tool "$@" ;;
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;

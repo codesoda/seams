@@ -58,16 +58,14 @@ Some seams are purely plan corrections with no code changes -- for example, when
 
 ## Cold-Start Protocol
 
-Every agent session starts fresh. Catch up by reading these in order:
+Every agent session starts fresh. Catch up from deterministic context, then read only what your role needs:
 
 1. Your role-specific prompt and the shared process docs.
-2. The config files (tiers, verification, branching, CI review).
-3. The plan document (full checklist, locked decisions). Reconstruct status from `seams state` / `seams progress`, not from the document.
-4. All existing seam plans and reports in `.seams/{issue}/` in order.
-5. `git log` to see what has been committed.
-6. `git status` to see what is staged or in progress.
+2. For the coordinator, the preloaded `seams state`, `seams progress`, and `seams tools` packets; for a specialist, the relevant packet lines in its coordinator briefing.
+3. The config files (tiers, verification, branching, CI review).
+4. The plan and relevant seam artifacts named by that context.
 
-Based on all of the above, identify the next checklist item and either propose or continue the next seam. Durable/local facts come from `seams state` and `seams progress`. Only at the focused `stage: handoff`, startup also supplies one volatile `seams handoff` packet: it proves ownership from the ledger's full commit and immutable GitHub head/base compare ranges, then routes publication, seam watch, base recording, merged reconciliation, or a fail-closed repair. The checkout branch is diagnostic only. The resolver is focused-only and does not scan older handoffs hidden by a newer focused seam.
+At coordinator startup, identify the next action from durable state. Do not run generic git status, log, or branch probes merely to orient; targeted git inspection belongs to the stage owner when the actual operation requires it, especially commit reconciliation. A tools snapshot or inherited capability lines are a closed-world, PATH-only declaration: `seams` is baseline required, every helper is explicit, and none of the lines proves auth, version, network, or service readiness. Pass the baseline `seams` line to every specialist and do not re-probe it. Only at the focused `stage: handoff`, coordinator startup also supplies one separate volatile `seams handoff` packet: it proves ownership from the ledger's full commit and immutable GitHub head/base compare ranges, then routes publication, seam watch, base recording, merged reconciliation, or a fail-closed repair. The checkout branch is diagnostic only. The resolver is focused-only and does not scan older handoffs hidden by a newer focused seam. `seams state` and `seams progress` remain local and contain no live GitHub fields.
 
 This cold-start pattern is deliberate. It prevents context window degradation and forces the documentation to be good enough for a fresh agent to pick up mid-stream.
 

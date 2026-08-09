@@ -11,7 +11,7 @@ seams setup          # or: bash ~/projects/seams/bin/seams.sh setup
 
 Setup wires this checkout to the SEAMS template:
 
-- `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`.
+- `.seams/seams.toml` — real local file: issue/session slug, `branch_prefix`, optional `plan`, and optional `[tools]` registry.
 - `.seams/config/<file>` — per-file config links (override with `--config <dir>`); the shared methodology is baked into the agents, not linked.
 - `.pi/agents/<agent>.md` — the SEAMS specialist subagents (planner, reviewer, implementer, verifier, reporter, github, …).
 - `.pi/settings.json` — project-local install of the pi-subagents extension; this is what gives the coordinator the `Agent` tool.
@@ -20,7 +20,21 @@ Pi must be installed and on PATH (https://pi.dev).
 
 On a fresh setup from a main checkout, `seams setup` offers to create an isolated git **worktree** (recommended) and re-roots into it — keeping SEAMS's many small branches and destructive verification off your main checkout. Override the location with `--worktree-dir <dir>` (default `.worktrees`, relative to the main checkout unless absolute); skip with `--no-worktree`.
 
-If the consumer repo provides `<config dir>/setup-hook.sh`, setup runs it **last** (with `SEAMS_*` env) for project-specific provisioning — e.g. a database and a pre-warmed build. A hook failure fails setup.
+If the consumer repo provides `<config dir>/setup-hook.sh`, setup runs it **last** from the final repo/worktree root (with `SEAMS_*` env) for project-specific provisioning — e.g. a database and a pre-warmed build. A hook failure fails setup. Setup and lifecycle hooks may safely run the idempotent `seams tool add <name>` command against the final checkout.
+
+### Tool registry
+
+Setup declares only the `seams` CLI as a baseline required capability. This gives every specialist an explicit availability nudge; all project helpers remain opt-in. Projects can add ordered required and optional executable basenames to the session or to a selected custom config's `seams.toml`:
+
+```toml
+[tools]
+required = ["seams", "gh"]
+optional = ["discuss", "inspect"]
+```
+
+For both explicit `--config` and an accepted `docs/seams_config`, setup merges only this `[tools]` subtree: existing session entries keep their order, unseen custom entries append, and required/optional conflicts fail rather than changing classification. Other custom `[seams]` state is ignored, and reruns preserve hook/project additions.
+
+`seams tools [--json]` performs validated command-v-style PATH lookup only, including for the required `seams` entry. It never invokes a configured executable or checks installation packages, versions, authentication, accounts, services, or network access. `available` proves only that an external executable resolved on that PATH. Missing optional tools exit 0; missing required tools print the complete packet and exit 1; malformed declarations emit an error packet and exit 2.
 
 ## Lifecycle Hooks (`.seams/hooks.toml`)
 
@@ -54,12 +68,13 @@ seams            # set up if needed, then start the coordinator session
 seams run        # start (or resume) the coordinator session
 seams state      # print phase + durable restart stage + next action
 seams progress   # show shipped, in-flight, and pending-handoff seams
+seams tools      # PATH-only snapshot of required SEAMS + configured helpers
 seams handoff    # focused live PR range proof/status, only at stage: handoff
 seams status     # print current status
 seams cleanup    # tear down local scaffolding when finished
 ```
 
-`seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), preloads `seams state` and `seams progress`, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. Only when the initial durable stage is `handoff`, startup appends exactly one `seams handoff` text packet after progress; an unresolved exit-1 packet is still injected so its guard reaches the coordinator without aborting startup. You only talk to the coordinator.
+`seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), preloads `seams state`, `seams progress`, and exactly one `seams tools` snapshot, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. The coordinator trusts/reuses the tool snapshot until its config or PATH changes rather than repeating command discovery. Only when the initial durable stage is `handoff`, startup appends exactly one separate `seams handoff` text packet after tools; unresolved tools/handoff packets are still injected so their guards reach the coordinator without aborting startup. Tool presence never replaces handoff's live, commit-anchored GitHub proof. You only talk to the coordinator.
 
 The coordinator starts up, reads its prompt and state, and presents the current status. `seams state` includes a durable `stage:` derived from the records ledger, so a new Pi process routes to the next unfinished action rather than replaying an approved review:
 

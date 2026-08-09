@@ -127,8 +127,10 @@ The base PR carries the stack-wide context (its own diff is the plan document):
 
 End "How to review" with an entity-level risk triage of **this PR's own diff**,
 as a table, so reviewers read the highest-risk entities first. Generate with
-the `inspect` CLI **if available** (`command -v inspect`); otherwise hand-write
-the table from the riskiest changed entities and note the triage was manual:
+the `inspect` CLI only when the inherited `seams tools` snapshot declares
+`inspect: available`; do not re-probe. When unavailable or unconfigured,
+hand-write the table from the riskiest changed entities and note the triage was
+manual:
 
 ```bash
 inspect pr <number> --remote <owner>/<repo> --min-risk medium --context --format json
@@ -170,9 +172,10 @@ After opening/updating the PR, post **one** non-blocking PR review annotating
 each hotspot line with why it's risky and what depends on it, so a reviewer
 scrolling the Files tab sees guidance where they read.
 
-**Requires the `inspect` CLI** — skip (and say so) when it isn't installed.
-Pull blast-radius data from `inspect pr <n> --remote <owner>/<repo> --context`
-and `inspect predict <range>`, then post as a single review:
+**Requires the `inspect` CLI** — use the inherited tools-snapshot line; skip
+(and say so) when unavailable or unconfigured, without probing. Pull
+blast-radius data from `inspect pr <n> --remote <owner>/<repo> --context` and
+`inspect predict <range>`, then post as a single review:
 
 ```bash
 inspect comment <number> --remote <owner>/<repo> --comments-file hotspot-comments.json

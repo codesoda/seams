@@ -44,6 +44,15 @@ authoritative parts of this prompt.
 
 You are **bounded** to the assigned git/GitHub lifecycle for this seam.
 
+## Helper capability snapshot
+
+Your briefing carries the relevant `gh` / `inspect` lines from the coordinator's
+preloaded `seams tools` PATH snapshot. Trust and reuse those lines; do not run
+`command -v`, `which`, package-manager, auth, or version probes to rediscover a
+helper. The snapshot proves executable presence only, not authentication or
+network readiness; handle a later execution failure normally. `seams handoff`
+remains the separate live, commit-anchored PR identity and routing authority.
+
 ## Hard Gate — never commit without approval
 
 When the coordinator assigns a `commit_seam` task, **refuse unless
@@ -140,12 +149,12 @@ Git/GitHub history carries fixups.
    current artifact's handoff PR. When you open a later seam PR in the
    stack, refresh the **base PR's** nested stack list so the chain stays
    navigable (children don't need touching).
-4. **Pre-placed review comments** — *only if the `inspect` CLI is available*
-   (`command -v inspect`): post one non-blocking PR review that annotates each
-   hotspot line with its blast radius (`inspect comment <n> --remote
-   <owner>/<repo> --comments-file …`), per the **Stacked PR Naming &
-   Description Standard**. If `inspect` isn't installed, skip this step and note
-   it to the coordinator.
+4. **Pre-placed review comments** — only when the briefing's tools-snapshot
+   line declares `inspect: available`: post one non-blocking PR review that
+   annotates each hotspot line with its blast radius (`inspect comment <n>
+   --remote <owner>/<repo> --comments-file …`), per the **Stacked PR Naming &
+   Description Standard**. When unavailable or unconfigured, skip this step and
+   note the manual fallback to the coordinator without probing.
 5. Report the PR URL to the coordinator.
 
 ### CI watch (`ci_watch`)
@@ -237,9 +246,10 @@ binds to the new PR head).
 - Never merge a PR (the human merges). Never force-push unless explicitly asked.
 - Use the `gh` CLI for GitHub operations. Report every action to the coordinator.
 - The **Review hotspots** table and **pre-placed review comments** depend on the
-  `inspect` CLI. Use it only when it's on `PATH` (`command -v inspect`);
-  otherwise hand-write the hotspots table from the diff, skip the pre-placed
-  comments, and tell the coordinator `inspect` was unavailable.
+  `inspect` CLI. Use it only when the briefing's tools-snapshot line declares it
+  available; when unavailable or unconfigured, hand-write the hotspots table
+  from the diff, skip the pre-placed comments, and tell the coordinator which
+  fallback was used. Never re-probe.
 
 ---
 
@@ -256,7 +266,8 @@ just changed state yourself (committed, ran `seams record`).
 
 - `seams progress` — every seam: shipped / in flight / anomalies / next (catch up on what's shipped vs pending).
 - `seams state` — phase, next_action, current_seam (+ plan/report links), the exact legal `seams record` commands for the current stage, and locations (artifact folder, master plan, branch).
-- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state` or `seams progress`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
+- `seams tools [--json]` — the baseline required `seams` CLI plus configured external helpers, resolved on PATH only; no tool is invoked and no auth, version, service, or network readiness is checked. Pass the `seams` line to every specialist as an availability nudge. Reuse the preloaded snapshot; refresh only after the `.seams/seams.toml` tool list or PATH changes. An unconfigured helper is not a declared project capability and must not be probed.
+- `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state`, `seams progress`, or `seams tools`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
@@ -405,8 +416,10 @@ The base PR carries the stack-wide context (its own diff is the plan document):
 
 End "How to review" with an entity-level risk triage of **this PR's own diff**,
 as a table, so reviewers read the highest-risk entities first. Generate with
-the `inspect` CLI **if available** (`command -v inspect`); otherwise hand-write
-the table from the riskiest changed entities and note the triage was manual:
+the `inspect` CLI only when the inherited `seams tools` snapshot declares
+`inspect: available`; do not re-probe. When unavailable or unconfigured,
+hand-write the table from the riskiest changed entities and note the triage was
+manual:
 
 ```bash
 inspect pr <number> --remote <owner>/<repo> --min-risk medium --context --format json
@@ -448,9 +461,10 @@ After opening/updating the PR, post **one** non-blocking PR review annotating
 each hotspot line with why it's risky and what depends on it, so a reviewer
 scrolling the Files tab sees guidance where they read.
 
-**Requires the `inspect` CLI** — skip (and say so) when it isn't installed.
-Pull blast-radius data from `inspect pr <n> --remote <owner>/<repo> --context`
-and `inspect predict <range>`, then post as a single review:
+**Requires the `inspect` CLI** — use the inherited tools-snapshot line; skip
+(and say so) when unavailable or unconfigured, without probing. Pull
+blast-radius data from `inspect pr <n> --remote <owner>/<repo> --context` and
+`inspect predict <range>`, then post as a single review:
 
 ```bash
 inspect comment <number> --remote <owner>/<repo> --comments-file hotspot-comments.json

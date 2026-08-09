@@ -17,6 +17,8 @@ seams run           # launch the coordinator pi session
 seams hint "text"   # durable steering hint, injected at every coordinator start
 seams state         # phase + durable restart stage + next action
 seams progress      # cross-seam rollup: shipped / in flight / anomalies / next
+seams tools         # PATH-only snapshot of SEAMS + configured helpers (--json)
+seams tool add NAME # idempotently opt in one optional helper
 seams handoff       # focused live PR range proof/status (only at stage: handoff)
 seams status        # basic setup/session status
 seams cleanup       # remove finished session scaffolding (--force to override)
@@ -34,6 +36,25 @@ the master planner writes a PRD-grade plan in `docs/plans/`, the coordinator
 records its path immediately (`seams set plan`), and reviewer plus `/discuss`
 human approval records must be in the ledger before seam carving begins.
 
+The tool registry has one baseline required capability, the `seams` CLI itself;
+every project helper is opt-in:
+
+```toml
+[tools]
+required = ["seams", "gh"]
+optional = ["discuss", "inspect"]
+```
+
+Setup seeds `seams` first so coordinators pass that availability nudge to every
+specialist. Names are validated executable basenames. `seams tools [--json]` performs only
+validated PATH lookup: `available` proves an external executable resolved, not
+that it is authenticated, current, online, or operational. Missing optional
+tools do not fail; missing required tools print the complete packet and exit 1.
+`seams tool add <name>` idempotently adds an optional helper and is safe in setup
+or session hooks. A selected custom config's `seams.toml` contributes only its
+`[tools]` declarations; setup preserves existing session additions and merges
+explicit `--config` and accepted `docs/seams_config` identically.
+
 On a fresh setup from a main checkout, setup offers an isolated **worktree**
 (recommended; `--worktree-dir <dir>`, default `.worktrees`; `--no-worktree` to
 skip) and re-roots into it. If `--config <dir>` is given — or `docs/seams_config`
@@ -49,10 +70,11 @@ the main checkout or a linked worktree.
 you talk to. It is defined once as a pi-subagents agent in `.pi/agents/coordinator.md`;
 `seams.sh` reads that file's front matter into pi flags (`--model`/`--thinking`/
 `--tools`) and uses its body as the system prompt. The coordinator boots with
-`seams state` + `seams progress` pre-run into its first message. Only when the
-initial durable stage is `handoff`, one `seams handoff` text packet is appended
-after them (including its fail-closed output on exit 1). It then advances the
-workflow:
+`seams state`, `seams progress`, and the compact `seams tools` snapshot pre-run
+into its first message. It trusts and reuses that snapshot until tool config or
+PATH changes. Only when the initial durable stage is `handoff`, one separate
+`seams handoff` text packet is appended after tools (including its fail-closed
+output on exit 1). It then advances the workflow:
 
 | phase | what the coordinator does |
 |-------|---------------------------|
@@ -91,10 +113,12 @@ live under `.pi/agents/`.
   `support-file-finder`, `support-callsite-tracer`, `support-pattern-scout`,
   `support-test-scout`, and `support-claim-challenger`). Each carries its own front
   matter (model, thinking, tools, `persist_session`) and role contract.
-- **`.seams/seams.toml`** — `[seams] issue`, `branch_prefix`, optional `plan`,
+- **`.seams/seams.toml`** — `[seams]` issue, `branch_prefix`, optional `plan`,
   optional `workflow = "spike-first"` marker, user-authored `hints` (managed by
   `seams hint`; injected as `<user-message>` tags at every coordinator start),
-  and the `done = true` stop marker. The single source of truth for `seams state`.
+  and the `done = true` stop marker; optional top-level `[tools]` contains the
+  ordered required/optional PATH registry. The single source of truth for
+  `seams state` and tool declarations (availability itself is never durable).
 - **`.seams/config/_*.md`** — project gating rules: `_tiers.md`, `_review.md`,
   `_ci-review.md`, `_branching.md`, `_verification.md`. Linked from the template
   (overridable per project) and **baked into the agents** at `seams build` time.
@@ -115,12 +139,15 @@ commands instead of crawling files — meta and pointers, not file bodies:
   next action, the exact legal record commands, and identifying config), derived
   from `seams.toml` plus the records ledger. `--expect <stage>` asserts a stage
   for scripts.
+- **`seams tools [--json]`** — read-only `seams.tools.v1` PATH snapshot for the
+  configured registry. It invokes no configured command and performs no auth,
+  version, package-manager, service, or network check.
 - **`seams handoff [--json]`** — focused, read-only live PR resolver used only
   at `stage: handoff`. It proves the ledger's full recorded commit belongs to a
   PR's immutable head/base range and routes publication, seam watch, base
   recording, merged reconciliation, or fail-closed repair. It never selects by
   checkout branch, scans older hidden handoffs, polls CI, or adds volatile
-  GitHub data to state/progress.
+  GitHub data to state/progress. It remains separate from tool availability.
 - **`seams record <artifact> --outcome <value> --source <evidence>`** — the one
   mutating durable-state command: validated, digest-bound, append-only; rejects
   any outcome/source not legal at the current stage and prints the ones that are.

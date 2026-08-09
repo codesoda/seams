@@ -305,8 +305,9 @@ test_lean_help() {
   grep -q 'seams <command|url|"question">' <<<"$out" || fail "lean help should open with the command index" "$out"
   grep -q 'prefer `seams` directly' <<<"$out" || fail "lean help should demote setup to a scripts/CI escape hatch" "$out"
   grep -q 'seams help --full' <<<"$out" || fail "lean help should point at help --full" "$out"
-  # Budget raised 1700 -> 1800 when the optional `daemon` control joined the index.
-  [[ "${#out}" -lt 1800 ]] || fail "lean help should stay compact (<1800 bytes, got ${#out})"
+  grep -q 'tools.*PATH-only' <<<"$out" || fail "lean help should list the read-only tools packet" "$out"
+  # Budget raised 1800 -> 1950 for the paired `tools` / `tool add` registry entries.
+  [[ "${#out}" -lt 1950 ]] || fail "lean help should stay compact (<1950 bytes, got ${#out})"
   full="$("$SEAMS" help --full 2>/tmp/seams-scenario-helpfull.err)" || fail "seams help --full exited non-zero"
   [[ -z "$(cat /tmp/seams-scenario-helpfull.err)" ]] || fail "seams help --full must not write to stderr"
   grep -q 'Install model' <<<"$full" || fail "help --full should contain the full prose" "$full"

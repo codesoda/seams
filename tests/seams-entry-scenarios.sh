@@ -20,6 +20,7 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 
 STUB_BIN="$TMP_ROOT/bin"
 mkdir -p "$STUB_BIN"
+ln -s "$SEAMS" "$STUB_BIN/seams"
 
 fail() { printf 'Assertion failed: %s\n' "$1" >&2; [[ -n "${2:-}" ]] && printf -- '--- context ---\n%s\n---------------\n' "$2" >&2; exit 1; }
 assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
@@ -189,6 +190,8 @@ MASTER
 issue = "$name"
 branch_prefix = "feat/$name-"
 plan = "docs/plans/master.md"
+[tools]
+required = ["seams"]
 TOML
   printf -- '---\nmodel: stub\n---\n# Coordinator test prompt\n' >"$repo/.pi/agents/coordinator.md"
   git -C "$repo" add .
@@ -422,7 +425,7 @@ test_hint_injection() {
 # durable stage is handoff. A failed resolver still injects its guard and never
 # aborts the Pi launch; all other stages remain offline.
 test_handoff_kickoff_injection() {
-  local repo out args log commit state_line progress_line handoff_line
+  local repo out args log commit state_line progress_line tools_line handoff_line
   write_gh_stub; write_pi_stub
 
   repo="$(make_coordinator_repo kickoff-local)"; log="$TMP_ROOT/kickoff-local-gh.log"; : >"$log"
@@ -432,8 +435,62 @@ test_handoff_kickoff_injection() {
   args="$(cat "$PI_ARGS_OUT")"
   assert_contains "$args" '$ seams state' "state is preloaded"
   assert_contains "$args" '$ seams progress' "progress is preloaded"
+  assert_eq "$(grep -cF '$ seams tools' "$PI_ARGS_OUT")" 1 "non-handoff kickoff injects tools exactly once"
+  assert_contains "$args" "seams: available $STUB_BIN/seams" "baseline SEAMS capability is preloaded"
   assert_not_contains "$args" '$ seams handoff' "non-handoff kickoff has no live packet"
+  state_line="$(grep -nF '$ seams state' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  progress_line="$(grep -nF '$ seams progress' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  tools_line="$(grep -nF '$ seams tools' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  [[ "$state_line" -lt "$progress_line" && "$progress_line" -lt "$tools_line" ]] \
+    || fail "non-handoff kickoff order must be state, progress, tools" "$args"
   assert_eq "$(wc -l <"$log" | tr -d ' ')" 0 "non-handoff kickoff makes no GitHub call"
+
+  # A session_start hook mutation is captured in the packet generated after it.
+  cat >"$repo/.seams/hooks.toml" <<'TOML'
+[[hook]]
+event = "session_start"
+run = ["seams tool add hook-helper"]
+TOML
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-hook-tool.txt"
+  out="$(cd "$repo" && GH_STUB_LOG="$log" seams run </dev/null 2>&1)" \
+    || fail "hook tool coordinator kickoff failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$args" 'hook-helper: unavailable' "session_start tool addition reaches snapshot"
+  assert_eq "$(grep -cF '$ seams tools' "$PI_ARGS_OUT")" 1 "hook kickoff still injects one tools packet"
+
+  # A fail-hard session hook aborts startup but still removes its temporary
+  # literal-seams launcher.
+  local hook_tmp="$TMP_ROOT/session-hook-tmp"; mkdir -p "$hook_tmp"
+  cat >"$repo/.seams/hooks.toml" <<'TOML'
+[[hook]]
+event = "session_start"
+run = ["false"]
+on_fail = "fail"
+TOML
+  if (cd "$repo" && TMPDIR="$hook_tmp" seams run </dev/null >/dev/null 2>&1); then
+    fail "fail-hard session hook should abort coordinator startup"
+  fi
+  [[ -z "$(find "$hook_tmp" -maxdepth 1 -type d -name 'seams-session-bin.*' -print -quit)" ]] \
+    || fail "failed session hook leaked a temporary seams launcher"
+
+  # Regression: durable master_plan_human_review routes entirely from state plus
+  # the declared discuss capability, without a handoff or improvised git/tool
+  # orientation probe in the coordinator kickoff.
+  repo="$(make_coordinator_repo kickoff-master-human-review)"
+  entry_record "$repo" docs/plans/master.md --outcome approved --source agent-session:reviewer
+  yq -p toml -o toml -i '.tools.optional = ["discuss"]' "$repo/.seams/seams.toml"
+  log="$TMP_ROOT/kickoff-master-human-review-gh.log"; : >"$log"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-master-human-review.txt"
+  out="$(cd "$repo" && GH_STUB_LOG="$log" seams run </dev/null 2>&1)" \
+    || fail "master-plan human-review kickoff failed" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$args" 'stage:        master_plan_human_review' "durable human-review stage is preloaded"
+  assert_contains "$args" 'discuss: ' "declared discuss capability is preloaded"
+  assert_not_contains "$args" '$ seams handoff' "human-review startup has no handoff packet"
+  assert_not_contains "$args" 'command -v discuss' "human-review kickoff has no discuss re-probe"
+  assert_not_contains "$args" 'git status --short' "human-review kickoff has no generic status probe"
+  assert_not_contains "$args" 'git log --oneline' "human-review kickoff has no generic log probe"
+  assert_eq "$(wc -l <"$log" | tr -d ' ')" 0 "human-review startup makes no GitHub call"
 
   repo="$(make_coordinator_repo kickoff-base)"; advance_base_to_handoff "$repo"
   commit="$(git -C "$repo" rev-parse HEAD)"; log="$TMP_ROOT/kickoff-base-gh.log"; : >"$log"
@@ -447,9 +504,10 @@ test_handoff_kickoff_injection() {
   assert_contains "$args" "pr: #1340 https://github.com/acme/x/pull/1340" "base packet carries proven PR"
   state_line="$(grep -nF '$ seams state' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
   progress_line="$(grep -nF '$ seams progress' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
+  tools_line="$(grep -nF '$ seams tools' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
   handoff_line="$(grep -nF '$ seams handoff' "$PI_ARGS_OUT" | head -1 | cut -d: -f1)"
-  [[ "$state_line" -lt "$progress_line" && "$progress_line" -lt "$handoff_line" ]] \
-    || fail "kickoff order must be state, progress, handoff" "$args"
+  [[ "$state_line" -lt "$progress_line" && "$progress_line" -lt "$tools_line" && "$tools_line" -lt "$handoff_line" ]] \
+    || fail "kickoff order must be state, progress, tools, handoff" "$args"
   assert_contains "$(cat "$log")" "repos/acme/x/commits/$commit/pulls" "base kickoff uses commit resolver"
 
   repo="$(make_coordinator_repo kickoff-seam)"; advance_seam_to_handoff "$repo"
@@ -472,9 +530,28 @@ test_handoff_kickoff_injection() {
   assert_eq "$(grep -cF '$ seams handoff' "$PI_ARGS_OUT")" 1 "unresolved packet injected exactly once"
   assert_contains "$args" "routing_status: resolution_unavailable" "API failure route is injected"
   assert_contains "$args" "guard: Do not watch or record any PR; repair or disambiguate first." "unresolved guard reaches coordinator"
+
+  # Nonzero tools packets remain visible and never abort the Pi launch.
+  repo="$(make_coordinator_repo kickoff-tools-missing)"
+  yq -p toml -o toml -i '.tools.required += ["missing-required-helper"]' "$repo/.seams/seams.toml"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-tools-missing.txt"
+  out="$(cd "$repo" && seams run </dev/null 2>&1)" \
+    || fail "missing required tool must not abort coordinator startup" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$args" 'Missing required: missing-required-helper' "exit-1 tools packet reaches coordinator"
+  assert_eq "$(grep -cF '$ seams tools' "$PI_ARGS_OUT")" 1 "missing-required packet injected exactly once"
+
+  repo="$(make_coordinator_repo kickoff-tools-invalid)"
+  yq -p toml -o toml -i '.tools.optional = ["bad;name"]' "$repo/.seams/seams.toml"
+  export PI_ARGS_OUT="$TMP_ROOT/pi-args-kickoff-tools-invalid.txt"
+  out="$(cd "$repo" && seams run </dev/null 2>&1)" \
+    || fail "invalid tools config must not abort coordinator startup" "$out"
+  args="$(cat "$PI_ARGS_OUT")"
+  assert_contains "$args" '# SEAMS Tools' "invalid tools packet heading reaches coordinator"
+  assert_contains "$args" 'ERROR: invalid tool name' "exit-2 tools packet reaches coordinator"
   unset PI_ARGS_OUT
 
-  echo "ok: coordinator preloads one focused handoff packet and keeps other stages offline"
+  echo "ok: coordinator preloads tools before the separate focused handoff packet"
 }
 
 # ── CH-016: interactive hint manager (add / remove / cancel) ──────────────────

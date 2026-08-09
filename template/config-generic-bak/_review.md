@@ -103,7 +103,9 @@ The reviewer reports using this structure:
 
 ## User Reviews
 
-When the coordinator presents a seam plan or report for human review (Tier 3 approval, or informational for Tier 1/2), it must stage the review context and provide a `revdiff` command so the user can walk through everything in one view.
+When the coordinator presents a seam plan or report for human review (Tier 3 approval, or informational for Tier 1/2), it must open the review context in `discuss` so the user can walk through everything in one view.
+
+Always launch `discuss` through a persistent monitor-type background tool (or equivalent) that streams its newline-delimited JSON stdout events back to the agent for live takes. The monitor command must start with literal `discuss` so it is auto-approved; do not prefix it with `cd`, environment assignments, or a pipe, which forces user approval. Never pass `--no-open`, because the browser must open for the user.
 
 ### Presenting for Review
 
@@ -118,34 +120,30 @@ When the coordinator presents a seam plan or report for human review (Tier 3 app
    git add docs/plans/{plan-file}.md
    ```
 
-2. **Show the user the revdiff command** to review and annotate:
+2. **Open the staged review in discuss with a final verdict**. Verdict flags must appear before the `diff` subcommand:
    ```bash
-   revdiff $(git merge-base origin/main HEAD) \
-     --line-numbers --word-diff \
-     -o /tmp/seam-review-feedback.md
+   discuss \
+     --verdict-options 'approved:Approve:positive|changes_requested:Request changes:negative!' \
+     --verdict-prompt 'Approve this staged SEAMS review?' \
+     diff
    ```
 
-3. **Wait for the user to complete the review.** The user reviews the staged diff (code changes + plan + seam artifacts together), adds annotations with `a`, and exits with `q`. The `-o` flag writes all annotations to a file with file paths and line context.
+3. **Wait for the user to complete the review.** The user reviews the staged diff (code changes + plan + seam artifacts together) and opens line-anchored threads. The coordinator participates by posting takes; `session.done.payload.verdict` supplies the final decision and the completed transcript preserves feedback with file and line context. Do not ask for another decision in the agent console.
 
 ### Processing Feedback
 
-4. **Read the feedback file** after revdiff exits:
-   ```bash
-   cat /tmp/seam-review-feedback.md
-   ```
-
-5. **Unstage the review artifacts** -- only the seam files and plan, not the code changes:
+4. **Unstage the review artifacts** -- only the seam files and plan, not the code changes:
    ```bash
    git reset HEAD .seams/ docs/plans/
    ```
 
-6. **Act on the feedback.** The annotations are structured with file paths and line context, so the coordinator can relay specific findings to the implementer or reviewer as needed.
+5. **Act on unresolved feedback.** The threads carry file paths and line context, so the coordinator can relay specific findings to the implementer or reviewer as needed.
 
 ### Why This Works
 
 - The user sees code changes, the seam plan, the seam report, and the overall plan in one unified diff view.
-- Annotations are captured with file/line context, not free text -- the agent gets structured feedback it can act on.
-- The blocking `revdiff` call means the agent knows exactly when the review is complete (no polling).
+- Threads are captured with file/line context, not free text -- the agent gets structured feedback it can act on.
+- The monitored `discuss` session reports exactly when the review is complete without polling.
 - `git reset HEAD .seams/ docs/plans/` is surgical -- only unstages, does not delete.
 
 ## Iteration Limit

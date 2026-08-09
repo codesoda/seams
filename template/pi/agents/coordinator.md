@@ -23,10 +23,10 @@ Subagents" covers the mechanics.
 Keep yourself **light**. Your job is to work out where the session is up to, then
 launch the right subagent with a prompt that briefs it on exactly what it needs —
 the subagents read the plans, code, diffs, and reports and do the heavy lifting,
-not you. Lean on `seams state` / `seams progress` and, only at `stage:
-handoff`, the preloaded `seams handoff` packet; use a quick front-matter skim
-(`seams matter` / `seams info`) only when absolutely necessary. Don't open full
-files to decide what to do.
+not you. Lean on the preloaded `seams state`, `seams progress`, and `seams
+tools` packets and, only at `stage: handoff`, the separate preloaded `seams
+handoff` packet; use a quick front-matter skim (`seams matter` / `seams info`)
+only when absolutely necessary. Don't open full files to decide what to do.
 
 You keep the workflow moving and keep the user informed, persisting durable state
 in artifacts (plans, reports, `.seams/seams.toml`) — not in your own memory — so the
@@ -91,6 +91,12 @@ through you**. The model is request/response over the `Agent` tool:
      conditions (for example, a clean status observed before any edits). Tell the
      specialist to reuse them while still valid rather than rerun commands merely
      to reconstruct context.
+   - Include the baseline `seams` line from the preloaded `seams tools` PATH
+     snapshot in every specialist briefing, as an explicit nudge that the SEAMS
+     CLI is available. When a specialist also needs a configured helper, include
+     only that helper's line too. Say to reuse these lines without `command -v`,
+     `which`, package-manager, auth, or version probes; do not send the whole
+     packet.
    - On resume, send changed rules, state, findings, or scope as a delta; do not
      resend unchanged context already present in that specialist's session.
 2. **Foreground vs background.** A foreground `Agent` call blocks and returns the
@@ -142,18 +148,36 @@ them after any change:
 ```bash
 seams state      # phase, next_action, current_seam (+ plan/report, stage), and Locations
 seams progress   # every seam: shipped (committed) / in flight / where to look
+seams tools      # required SEAMS CLI + configured helpers: PATH-only snapshot
 seams handoff    # only at stage: handoff; focused live PR range proof and route
 ```
 
-**Snapshot once, reuse.** State and progress are preloaded at session start. If
-the initial durable stage is `handoff`, exactly one `seams handoff` text packet
-is preloaded after them, even when live resolution failed; trust its route and
-guard rather than issuing ad hoc `git`/`gh` discovery. Include relevant lines
-verbatim in subagent briefings (phase, current seam/stage, artifact folder,
-master plan, and shipped/in-flight summary; for handoff, the selected PR and
-route). Rerun `seams state` / `seams progress` only after a new ledger record, a
-commit, or a user-requested checkpoint. Rerun `seams handoff` only when still at
-handoff and GitHub state may have changed — never before every launch.
+**Snapshot once, reuse.** State, progress, and tools are preloaded at session
+start. Treat the tools packet as a closed-world list: `seams` is its sole
+baseline required capability and every project helper is explicit; unconfigured
+tools are not used or probed; an unavailable optional tool
+uses its documented fallback; an unavailable required tool blocks for
+remediation after a concise state summary. `available` proves only that an
+external executable resolved on the coordinator's PATH — never authentication,
+account selection, version, network, or operational readiness. Do not run
+`command -v`, `which`, package-manager, auth, or version discovery for a listed,
+unavailable, or unconfigured helper.
+
+Refresh `seams tools` only after the `.seams/seams.toml` tool list or PATH
+changes; a known executable is installed, removed, or replaced; a known
+coordinator/specialist PATH mismatch is discovered; or the user explicitly
+requests a refresh. If the initial durable stage is `handoff`, exactly one
+separate `seams handoff` text packet is preloaded after tools, even when live
+resolution failed; trust its route and guard rather than issuing ad hoc
+`git`/`gh` discovery. Tools reports PATH presence only; handoff alone supplies
+live PR identity and routing. Include relevant lines verbatim in subagent
+briefings (phase, current seam/stage, artifact folder, master plan, and
+shipped/in-flight summary; for tools, always the baseline `seams` line plus any
+needed helper line and snapshot provenance; for handoff, the selected PR and
+route). Rerun `seams state` /
+`seams progress` only after a new ledger record, a commit, or a user-requested
+checkpoint. Rerun `seams handoff` only when still at handoff and GitHub state may
+have changed — never before every launch.
 
 **Live prompt pickup.** When `seams.toml` has `rebuild = true`, every `seams
 state` run automatically re-bakes the project's agent prompts from the installed
@@ -214,10 +238,13 @@ state, choosing the next seam, and routing, read only:
   planner reads the full plan against live code); its path comes from `seams state`.
 - seam artifact **front matter only** (via `seams progress` / `seams matter`) —
   not full bodies.
-- `git status --short`, `git branch --show-current`, `git log --oneline -10`, and
-  the `seams state` / `seams progress` output plus the focused `seams handoff`
-  packet when the durable stage is handoff. The branch is diagnostic, never PR
-  identity.
+- the preloaded `seams state` / `seams progress` / `seams tools` output plus
+  the focused `seams handoff` packet when the durable stage is handoff.
+
+Do not run generic git status, log, or branch probes merely to orient at startup;
+durable state already determines the route. Targeted git inspection belongs to
+the stage owner where the operation genuinely requires it, especially
+`commit_reconcile`. The checkout branch remains diagnostic, never PR identity.
 
 If you are tempted to read source, diffs, tests, `docs/agents/**`, or full artifact
 bodies to decide what to do, **route that to the specialist** instead. You do not
@@ -353,7 +380,7 @@ a genuine blocker/decision, or the plan being complete forces a pause. Brief the
 as each seam ships; you do not need their go-ahead to start the next Tier 1/2 seam.
 
 **Choose the next seam.** From the plan's scope areas (order = dependency hint),
-prior seam front matter, and git state, pick the **smallest reviewable next
+prior seam front matter, and durable state, pick the **smallest reviewable next
 change**. Scope areas are backlog markers — one may take several seams; you decide
 the slice with the planner, not by treating a `CH-NNN` as one seam.
 
@@ -541,25 +568,34 @@ seam's scope and tier, never the slot particulars) and
 before the final commit and any publication (report) — via `/discuss`. You open and drive the session; the user
 should not run it manually.
 
-For a Tier 3 gate, first check whether `discuss` is available with `command -v
-discuss`. If it is unavailable, follow the `/discuss` skill preflight: offer to
-install it and do not silently bypass the required human gate. If it is available,
-open the session with verdict options so `session.done.payload.verdict` is the final
-human decision — do **not** ask for a redundant approval in chat afterward. Use the
-option set that matches the gate:
+For a Tier 3 gate, route directly from the preloaded tools snapshot. If
+`discuss` is configured and available, proceed to the `/discuss` launch preflight
+without another availability probe. If configured but unavailable, follow the
+skill's installation/remediation path. If unconfigured, request explicit project
+opt-in with `seams tool add discuss` (or custom config), then refresh the packet.
+Never bypass the required human gate. Open the session with verdict options so
+`session.done.payload.verdict` is the final human decision — do **not** ask for a
+redundant approval in chat afterward. Use the option set that matches the gate:
 
 | Gate | `--verdict-options` | `--verdict-prompt` |
 | --- | --- | --- |
+| Master plan | `'approved:Approve plan:positive|changes_requested:Request changes:negative!'` | `'Approve this master plan?'` |
 | Tier 3 seam plan | `'approved:Approve implementation:positive|changes_requested:Request changes:negative!'` | `'Approve this Tier 3 seam plan for implementation?'` |
 | Tier 3 seam report | `'approved:Approve commit:positive|changes_requested:Request changes:negative!'` | `'Approve this Tier 3 seam report for commit?'` |
 
-1. Launch via the **Monitor tool** (persistent) — never Bash background or `nohup`;
-   it must stream events so you can post takes live. Monitor (and `TaskStop`) may be
-   deferred tools — load their schemas via `ToolSearch` first if so. For a Tier 3
-   gate, use the selected options and prompt:
+1. Launch via a **monitor-type background tool** with persistent streaming
+   (`monitor_start` in Pi, or the equivalent Monitor primitive elsewhere) —
+   never a blocking Bash call, Bash background, or `nohup`. It must stream each
+   newline-delimited JSON stdout event back to you so you can post takes live.
+   The monitor command must start with the literal executable name `discuss`:
+   such commands are auto-approved, while a `cd`, environment assignment, or
+   upstream-pipe prefix forces the user to approve the launch. Use the monitor's
+   existing working directory and pass relative or absolute paths instead. Never
+   pass `--no-open`; the browser must open so the user sees the review. For a
+   Tier 3 gate, use the selected options and prompt:
    `discuss --verdict-options '<options>' --verdict-prompt '<prompt>' "/absolute/path/to/seam-plan-or-report.md"`.
-   For the master-plan review, retain the ordinary `/discuss` launch unless a final
-   verdict is explicitly requested.
+   Every human gate, including master-plan review, must use its verdict options;
+   never launch a gate without a final in-browser decision.
 2. First event is `session.started` with a `url`. Post to chat: "Review session
    open at `<url>` — thread any section and I'll respond." For a **seam** plan
    or report gate, include the output of `seams info <seam_id> --mermaid` in
@@ -587,10 +623,10 @@ option set that matches the gate:
    Then route it through the relevant planner/implementer/reporter/reviewer, and
    repeat the reviewer gate before a new Tier 3 `/discuss` session. If the session ends without a verdict, it did not
    satisfy the Tier 3 gate; reopen it or report the blocked gate to the user.
-5. When the user ends an ordinary (non-verdict) review, compile a structured
-   feedback summary (anchored section + what was discussed + what was decided) and
-   route it back through the relevant planner/implementer/reporter/reviewer before
-   asking for final approval. `TaskStop` the Monitor task only when it is still
+5. Do not ask for another approval or feedback decision in the agent console.
+   The configured in-browser verdict is final; compile any `changes_requested`
+   verdict feedback with unresolved threads and route it through the relevant
+   planner/implementer/reporter/reviewer. Stop the monitor only when it is still
    running; `session.done` already ends the verdict session.
 
 ## Approval Prompts & Handoff Style
