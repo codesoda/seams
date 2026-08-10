@@ -4,7 +4,7 @@ This is a review-order index, not a second workflow state store. GitHub issue
 state and each issue's acceptance criteria remain authoritative. Update this
 table when priorities, blockers, or issue states change.
 
-_Last reviewed: 2026-08-09_
+_Last reviewed: 2026-08-10_
 
 ## Actionable Queue
 
