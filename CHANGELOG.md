@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Durable session lineage and supported session inventory.** The pinned
+  pi-subagents runtime now writes Pi `parentSession` headers plus explicit,
+  versioned top-level/nested lineage entries for persisted children. Session
+  collection validates those entries against the current child ID so ordinary
+  Pi forks, primary sessions, and legacy files remain unclassified rather than
+  guessed. New `seams sessions [--seam <id>] [--role <role>] [--last] [--json]`
+  exposes names, full process-local resume handles, Pi session IDs, model/spend,
+  and parent/root/agent lineage without requiring ledger greps; malformed
+  ledgers fail visibly and seam selection never hides unmatched sessions.
 - **Background-by-default resume-loop specialists.** The pinned pi-subagents
   fork now supports explicit `run_in_background: true` on resumed sessions with
   the same agent ID, concurrency queueing, stop/steer/wait behavior, generation-safe

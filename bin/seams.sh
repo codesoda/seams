@@ -17,7 +17,7 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # pi-subagents extension that provides the coordinator's `Agent` tool (the SEAMS
 # fork adds persistent normal Pi sessions and opt-in child-safe nested agents).
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
-PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name-background-resume}"
+PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-seams-session-lineage}"
 
 # Version: single source of truth is the VERSION file shipped beside this script
 # ($SEAMS_HOME = the clone in a local install, ~/.seams in a remote install).
@@ -293,6 +293,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   record    record a workflow outcome (--show: audit)
   route     record a shadow routing decision for a dispatch
   usage     record model+thinking+tokens actually used by a dispatch
+  sessions  recorded sessions + lineage
   feedback  all review rounds for one artifact
   plan|report  author a seam plan/report: FM from flags, body from stdin
   verify    run a command, capture output to evidence, keep exit code
@@ -371,6 +372,10 @@ Usage:
   seams tools [--json]  Read-only PATH snapshot for SEAMS + configured tools.
                         Never invokes tools or checks auth/version/network state.
   seams tool add <name> Idempotently append a validated name to [tools].optional
+  seams sessions [--seam <id>] [--role <role>] [--last] [--json]
+                        Query the latest record per Pi session. Agent IDs are
+                        process-local resume handles; durable parent/root lineage
+                        is reported only when explicitly persisted by pi-subagents.
   seams progress [--mermaid|--json]
                         Cross-seam rollup: shipped / in flight / anomalies /
                         next. --json emits the stable seams.progress.v1 API;
@@ -5204,6 +5209,8 @@ usage_collect() {
          "provider": (map(select(.type == "model_change")) | reverse | .[0].provider // ""),
          "model_id": (map(select(.type == "model_change")) | reverse | .[0].modelId // ""),
          "thinking": (map(select(.type == "thinking_level_change")) | reverse | .[0].thinkingLevel // ""),
+         "pi_parent_session_file": (map(select(.type == "session")) | .[0].parentSession // null),
+         "lineage": (map(select(.type == "custom" and .customType == "pi-subagents.lineage" and .data.schema == "pi-subagents.lineage.v1")) | reverse | .[0].data // null),
          "assistant_messages": (map(select(.type == "message" and .message.role == "assistant")) | length),
          "tokens_in": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.input // 0) | .[] as $i ireduce(0; . + $i)),
          "tokens_out": (map(select(.type == "message" and .message.role == "assistant") | .message.usage.output // 0) | .[] as $i ireduce(0; . + $i)),
@@ -5226,7 +5233,7 @@ usage_collect() {
     [[ -n "$base" && -f "$root/.pi/agents/$base.md" ]] && role="$base"
 
     SUM="$summary" ISSUE="$issue" FILE="$f" NAME="$name" ROLE="$role" AGENT_ID="$agent_id" TS="$ts" \
-    yq -n -o json -I0 '(strenv(SUM) | from_json) as $s | {"schema":"seams.session-usage.v1","issue":strenv(ISSUE),"session_id":$s.session_id,"session_file":strenv(FILE),"session_name":(strenv(NAME) | select(. != "") // null),"agent_id":(strenv(AGENT_ID) | select(. != "") // null),"role":(strenv(ROLE) | select(. != "") // null),"model":(([$s.provider, $s.model_id] | map(select(. != "")) | join("/")) | select(. != "") // null),"thinking":($s.thinking | select(. != "") // null),"assistant_messages":$s.assistant_messages,"tokens_in":$s.tokens_in,"tokens_out":$s.tokens_out,"cache_read":$s.cache_read,"cache_write":$s.cache_write,"reasoning":$s.reasoning,"tokens_total":$s.tokens_total,"cost_total":$s.cost_total,"started_at":($s.started_at | select(. != "") // null),"collected_at":strenv(TS)}' >> "$lf" \
+    yq -n -o json -I0 '(strenv(SUM) | from_json) as $s | ($s.lineage // {}) as $candidate | (($candidate | select(.schema == "pi-subagents.lineage.v1" and .role == "subagent" and (.kind == "top_level" or .kind == "nested") and .session_id == $s.session_id)) // {}) as $l | {"schema":"seams.session-usage.v1","issue":strenv(ISSUE),"session_id":$s.session_id,"session_file":strenv(FILE),"session_name":(strenv(NAME) | select(. != "") // null),"agent_id":($l.agent_id // (strenv(AGENT_ID) | select(. != "")) // null),"role":($l.agent_type // (strenv(ROLE) | select(. != "")) // null),"model":(([$s.provider, $s.model_id] | map(select(. != "")) | join("/")) | select(. != "") // null),"thinking":($s.thinking | select(. != "") // null),"assistant_messages":$s.assistant_messages,"tokens_in":$s.tokens_in,"tokens_out":$s.tokens_out,"cache_read":$s.cache_read,"cache_write":$s.cache_write,"reasoning":$s.reasoning,"tokens_total":$s.tokens_total,"cost_total":$s.cost_total,"started_at":($s.started_at | select(. != "") // null),"collected_at":strenv(TS),"session_kind":(("nested_subagent" | select($l.schema == "pi-subagents.lineage.v1" and $l.kind == "nested")) // ("subagent" | select($l.schema == "pi-subagents.lineage.v1" and $l.kind != "nested")) // "unknown"),"lineage_schema":($l.schema // null),"parent_session_id":($l.parent_session_id // null),"parent_session_file":($l.parent_session_file // null),"root_session_id":($l.root_session_id // null),"root_session_file":($l.root_session_file // null),"parent_agent_id":($l.parent_agent_id // null),"depth":($l.depth // null),"pi_parent_session_file":($s.pi_parent_session_file // null)}' >> "$lf" \
       || continue
     count=$((count + 1))
   done
@@ -5304,6 +5311,118 @@ cmd_usage() {
   yq -n -o json -I0 '{"schema":"seams.usage-record.v1","issue":strenv(ISSUE),"seam_id":(strenv(SEAM) | select(. != "") // null),"role":strenv(ROLE),"stage":(strenv(STAGE_V) | select(. != "") // null),"model":(strenv(MODEL) | select(. != "") // null),"thinking":(strenv(THINKING) | select(. != "") // null),"tokens":((strenv(TOKENS) | select(. != "") | tonumber) // null),"tokens_in":((strenv(TIN) | select(. != "") | tonumber) // null),"tokens_out":((strenv(TOUT) | select(. != "") | tonumber) // null),"agent_session":(strenv(SESSION) | select(. != "") // null),"route_id":(strenv(RID) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
     || die "failed to append usage record"
   log "usage $role: ${model:-unknown-model}${thinking:+ ($thinking)}${tokens:+ — $tokens tokens}${rid:+ [route $rid]}"
+  return 0
+}
+
+# Query the latest collected row per Pi session. A --seam selector is
+# deliberately non-destructive: matching names sort first and are flagged, but
+# unmatched sessions remain visible. This preserves recovery when callers used
+# non-standard names. --role is an exact filter; --last runs after all ordering.
+cmd_sessions() {
+  local seam="" role="" last=0 json=0
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam) [[ -n "${2:-}" ]] || die "--seam requires an id"; seam="$2"; shift 2 ;;
+      --role) [[ -n "${2:-}" ]] || die "--role requires a role"; role="$2"; shift 2 ;;
+      --last) last=1; shift ;;
+      --json) json=1; shift ;;
+      --agent) shift 2 ;; # global usage-log tag
+      -h|--help)
+        cat <<'HELP'
+Usage: seams sessions [--seam <id>] [--role <role>] [--last] [--json]
+
+Lists the latest collected record per Pi session for the configured issue.
+--seam sorts matching session names first and flags them without hiding any
+unmatched rows. --role filters exactly; --last selects the newest remaining
+row. --json emits an array of unprojected seams.session-usage.v1 records.
+
+Agent IDs are process-local resume handles. session_kind is subagent or
+nested_subagent only when a pi-subagents.lineage.v1 custom entry explicitly
+classifies it; old, primary, and ordinary fork sessions remain unknown.
+HELP
+        return 0 ;;
+      -*) die "unknown sessions option: $1" ;;
+      *) die "sessions takes flags only" ;;
+    esac
+  done
+  [[ -z "$seam" || "$seam" =~ ^[0-9]+$ ]] || die "--seam must be numeric"
+  [[ -z "$role" || "$role" =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid --role"
+
+  local root uf cl_re="" pf dir c records
+  root="$(project_root)"
+  usage_autocollect "$root"
+  uf="$(usage_ledger "$root")"
+  if [[ -n "$seam" ]]; then
+    dir="$(artifact_dir "$root")"
+    pf="$(seam_plan_file "$dir" "$seam")"
+    [[ -z "$pf" ]] && pf="$(seam_scope_file "$dir" "$seam")"
+    if [[ -n "$pf" ]]; then
+      fm_load "$pf"
+      while IFS= read -r c; do
+        [[ -n "$c" ]] && cl_re="${cl_re:+$cl_re|}$c"
+      done <<< "$FM_checklist_ids"
+    fi
+    cl_re="${cl_re:+$cl_re|}seam $seam"
+  fi
+
+  if [[ -z "$uf" || ! -f "$uf" ]]; then
+    [[ "$json" == 1 ]] && printf '[]\n' || printf 'No recorded sessions.\n'
+    return 0
+  fi
+
+  if ! records="$(ROLE="$role" SEAM_RE="$cl_re" yq ea -p json -o json -I0 '
+    [.] | map(select(.schema == "seams.session-usage.v1"))
+    | group_by(.session_id) | map(.[-1])
+    | map(select(strenv(ROLE) == "" or (.role // "") == strenv(ROLE)))
+    | sort_by(
+        (strenv(SEAM_RE) == "" or ((.session_name // "") | test("(?i)" + strenv(SEAM_RE)))),
+        (.started_at // ""), (.collected_at // ""), (.session_id // "")
+      ) | reverse' "$uf" 2>/dev/null)"; then
+    die "failed to parse session ledger: $uf"
+  fi
+  [[ "$last" == 0 ]] || records="$(printf '%s' "$records" | yq -p json -o json -I0 '.[0:1]')"
+  if [[ "$json" == 1 ]]; then
+    printf '%s\n' "$records"
+    return 0
+  fi
+  [[ "$(printf '%s' "$records" | yq -p json -r 'length')" -gt 0 ]] || { printf 'No recorded sessions.\n'; return 0; }
+
+  local stream match name row_role kind agent sid model tokens cost parent
+  stream="$(SEAM_RE="$cl_re" yq -p json -oy -r '
+    map(. as $r | [(
+      (("yes" | select(strenv(SEAM_RE) != "" and (($r.session_name // "") | test("(?i)" + strenv(SEAM_RE)))))
+      // ("no" | select(strenv(SEAM_RE) != "")) // "-") | @base64),
+      (($r.session_name // "-") | @base64), (($r.role // "-") | @base64),
+      (($r.session_kind // "unknown") | @base64), (($r.agent_id // "-") | @base64),
+      (($r.session_id // "-") | @base64), (($r.parent_session_id // "-") | @base64),
+      (($r.model // "-") | @base64), ((($r.tokens_total // 0) | tostring) | @base64),
+      ((($r.cost_total // 0) | tostring) | @base64)
+    ]) | flatten | join("%FS%")' <<<"$records")"
+  printf '%-5s %-34s %-22s %-17s %-17s %-12s %-12s %-11s %-8s %s\n' \
+    'MATCH' 'SESSION NAME' 'ROLE' 'KIND' 'AGENT' 'SESSION' 'PARENT' 'TOKENS' 'COST' 'MODEL'
+  local -a fields=()
+  while [[ -n "$stream" ]]; do
+    if [[ "$stream" == *"%FS%"* ]]; then
+      fields+=("${stream%%\%FS\%*}"); stream="${stream#*\%FS\%}"
+    else
+      fields+=("$stream"); stream=""
+    fi
+  done
+  local i n="${#fields[@]}"
+  for ((i = 0; i + 9 < n; i += 10)); do
+    match="$(printf '%s' "${fields[i]}" | base64 --decode)"
+    name="$(printf '%s' "${fields[i+1]}" | base64 --decode)"
+    row_role="$(printf '%s' "${fields[i+2]}" | base64 --decode)"
+    kind="$(printf '%s' "${fields[i+3]}" | base64 --decode)"
+    agent="$(printf '%s' "${fields[i+4]}" | base64 --decode)"
+    sid="$(printf '%s' "${fields[i+5]}" | base64 --decode)"
+    parent="$(printf '%s' "${fields[i+6]}" | base64 --decode)"
+    model="$(printf '%s' "${fields[i+7]}" | base64 --decode)"
+    tokens="$(printf '%s' "${fields[i+8]}" | base64 --decode)"
+    cost="$(printf '%s' "${fields[i+9]}" | base64 --decode)"
+    printf '%-5s %-34.34s %-22.22s %-17.17s %-17s %.10s…  %.10s…  %-11s $%-7s %s\n' \
+      "$match" "$name" "$row_role" "$kind" "$agent" "$sid" "$parent" "$tokens" "$cost" "$model"
+  done
   return 0
 }
 
@@ -7138,7 +7257,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -7152,6 +7271,7 @@ case "$cmd" in
   matter) shift; cmd_matter "$@" ;;
   route) shift; cmd_route "$@" ;;
   usage) shift; cmd_usage "$@" ;;
+  sessions) shift; cmd_sessions "$@" ;;
   record) shift; cmd_record "$@" ;;
   feedback) shift; cmd_feedback "$@" ;;
   plan) shift; cmd_author seam_plan "$@" ;;

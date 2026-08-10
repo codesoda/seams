@@ -76,6 +76,32 @@ seams cleanup    # tear down local scaffolding when finished
 
 `seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), preloads `seams state`, `seams progress`, and exactly one `seams tools` snapshot, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. The coordinator trusts/reuses the tool snapshot until its config or PATH changes rather than repeating command discovery. Only when the initial durable stage is `handoff`, startup appends exactly one separate `seams handoff` text packet after tools; unresolved tools/handoff packets are still injected so their guards reach the coordinator without aborting startup. Tool presence never replaces handoff's live, commit-anchored GitHub proof. You only talk to the coordinator.
 
+### Session recovery and lineage
+
+`seams sessions [--seam <id>] [--role <role>] [--last] [--json]` queries the
+latest collected row for every Pi session associated with the configured issue.
+The table exposes names, roles, agent IDs, Pi session IDs, model/spend, and an
+explicit session kind. `seams sessions --last --role seam-plan-reviewer --json`
+is the supported way to recover the most recent reviewer handle; do not parse
+`.seams/*/records/usage.jsonl` directly. Agent IDs are process-local resume
+handles and work only while the coordinator process that launched them still
+owns its runtime record. Pi session IDs/files remain durable after restart.
+
+Persisted pi-subagents children carry two separate lineage mechanisms:
+
+- the Pi session header's `parentSession` path links the child file to its
+  immediate parent without copying the parent's conversation; and
+- a `pi-subagents.lineage` custom entry with schema
+  `pi-subagents.lineage.v1` classifies the file as a top-level or nested
+  subagent and records child, parent, root, agent, and parent-agent identities.
+
+The `parentId` on ordinary Pi JSONL entries is only an intra-session event-tree
+link. It is never a parent session ID. Pi also uses header `parentSession` for
+ordinary forks, so SEAMS classifies a session as `subagent` or
+`nested_subagent` only when the explicit custom entry is present. Primary,
+forked, and pre-lineage files remain readable and report `session_kind:
+unknown`; SEAMS does not guess from generated names or prompt text.
+
 The coordinator starts up, reads its prompt and state, and presents the current status. `seams state` includes a durable `stage:` derived from the records ledger, so a new Pi process routes to the next unfinished action rather than replaying an approved review:
 
 ```

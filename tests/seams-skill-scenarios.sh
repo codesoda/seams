@@ -310,7 +310,7 @@ STUB
   # rather than on the last write — otherwise adding an extension breaks this.
   assert_file "$args"
   assert_contains "$(cat "$args")" \
-    "install -l git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name-background-resume" \
+    "install -l git:github.com/codesoda/pi-subagents@v0.10.4-seams-session-lineage" \
     "stale pi-subagents upgrade command"
   assert_contains "$(cat "$args")" "install -l" "session-roll extension installed project-locally"
 }
