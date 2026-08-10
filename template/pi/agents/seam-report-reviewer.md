@@ -7,6 +7,7 @@ model: openai-codex/gpt-5.6-luna
 thinking: xhigh
 prompt_mode: replace
 persist_session: true
+run_in_background: true
 ---
 
 # Seam Report Reviewer Agent

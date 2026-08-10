@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Background-by-default resume-loop specialists.** The pinned pi-subagents
+  fork now supports explicit `run_in_background: true` on resumed sessions with
+  the same agent ID, concurrency queueing, stop/steer/wait behavior, generation-safe
+  notifications, and append-only resumed transcripts. Fresh launches of the eight
+  long-lived planner/reviewer/implementer/reporter/GitHub roles now return their
+  agent IDs immediately by frontmatter default; scopers, fixers, verifiers, and
+  support agents retain per-call choice, while resumes remain foreground unless
+  explicitly backgrounded (including the long-running GitHub CI watch).
 - **Newcomer documentation path.** A root README now provides prerequisites,
   installation, one-command issue/spike intake, and links into a refreshed
   operational guide. The guide includes a working-agreement example, current

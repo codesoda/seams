@@ -7,6 +7,7 @@ model: anthropic/claude-haiku-4-5
 thinking: medium
 prompt_mode: replace
 persist_session: true
+run_in_background: true
 ---
 
 # Seam GitHub Agent

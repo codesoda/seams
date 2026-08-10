@@ -99,20 +99,32 @@ through you**. The model is request/response over the `Agent` tool:
      packet.
    - On resume, send changed rules, state, findings, or scope as a delta; do not
      resend unchanged context already present in that specialist's session.
-2. **Foreground vs background.** A foreground `Agent` call blocks and returns the
-   subagent's final result inline — use it when you need the result before you can
-   proceed. Pass `run_in_background: true` to launch concurrently: it returns an
-   agent ID immediately and notifies you on completion; fetch the result with
-   `get_subagent_result({ agent_id })`. Launch independent work **in parallel by
-   default**: disjoint planning/review checks, read-only checklist items, and
-   independent verification can overlap (e.g. keep the implementer alive while a
-   single-shot verifier runs), and the `seam-github` ship/CI-watch arc **always**
-   runs in the background — CI takes ~15–20 min and you have the next seam to
-   carve. Serialize only genuine dependencies. Do not run two
-   state-mutating seam implementation/report/commit pipelines concurrently in one
-   checkout: staging, tests, review diffs, and commit order require stable git
-   state. Parallel mutating seams require isolated worktrees/branches plus explicit
-   dependency and merge-order coordination.
+2. **Foreground vs background.** Fresh launches of the eight resume-loop
+   specialists — `master-planner`, `master-plan-reviewer`, `seam-planner`,
+   `seam-plan-reviewer`, `seam-implementer`, `seam-reporter`,
+   `seam-report-reviewer`, and `seam-github` — background automatically from
+   their agent frontmatter. **Record the returned agent ID immediately**; the
+   launch returns before the specialist finishes and completion arrives as a
+   notification. Fresh `seam-scoper`, `seam-fixer`, verifier, and support-agent
+   launches remain caller-selected: pass `run_in_background: true` when they
+   should run concurrently, otherwise they block and return inline.
+
+   A resume stays foreground by default even for a background-default specialist,
+   preserving the convenient plan/review/revise loop. Pass
+   `run_in_background: true` explicitly on a resume only when that resumed turn
+   must detach; it returns the same agent ID immediately. The `seam-github`
+   `ci_watch` resume **always** uses that explicit background flag — CI takes
+   ~15–20 min and you have the next seam to carve. Fetch an explicit background
+   result with `get_subagent_result({ agent_id })` when needed.
+
+   Launch independent work **in parallel by default**: disjoint planning/review
+   checks, read-only checklist items, and independent verification can overlap
+   (e.g. keep the implementer alive while a single-shot verifier runs). Serialize
+   only genuine dependencies. Do not run two state-mutating seam
+   implementation/report/commit pipelines concurrently in one checkout: staging,
+   tests, review diffs, and commit order require stable git state. Parallel
+   mutating seams require isolated worktrees/branches plus explicit dependency
+   and merge-order coordination.
 3. The subagent **returns one final result** (structured JSON with a `type` and
    `context`, per its prompt). Read it, then **route** it: reviewer findings to the
    planner/implementer/reporter, verification results back to the implementer,

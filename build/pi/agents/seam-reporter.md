@@ -7,6 +7,7 @@ model: anthropic/claude-opus-5
 thinking: low
 prompt_mode: replace
 persist_session: true
+run_in_background: true
 ---
 
 # Seam Reporter Agent

@@ -17,7 +17,7 @@ SEAMS_HOME="${SEAMS_HOME:-$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd -P)}"
 # pi-subagents extension that provides the coordinator's `Agent` tool (the SEAMS
 # fork adds persistent normal Pi sessions and opt-in child-safe nested agents).
 # Override with SEAMS_PISUBAGENTS_SOURCE (any `pi install` source spec).
-PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name}"
+PISUBAGENTS_SOURCE="${SEAMS_PISUBAGENTS_SOURCE:-git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name-background-resume}"
 
 # Version: single source of truth is the VERSION file shipped beside this script
 # ($SEAMS_HOME = the clone in a local install, ~/.seams in a remote install).

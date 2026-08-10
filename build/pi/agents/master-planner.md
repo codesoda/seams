@@ -7,6 +7,7 @@ model: anthropic/claude-opus-5
 thinking: medium
 prompt_mode: replace
 persist_session: true
+run_in_background: true
 allow_subagents: true
 allowed_subagents: support-file-finder, support-callsite-tracer, support-pattern-scout, support-test-scout
 ---

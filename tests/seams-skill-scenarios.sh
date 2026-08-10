@@ -117,6 +117,26 @@ verify_common_setup() {
   grep -q 'fixup_commit' "$repo/.pi/agents/seam-github.md" || fail "post-commit fixup route missing from baked GitHub agent"
   grep -q 'Approved Plan-Only Seam Application' "$repo/.pi/agents/master-planner.md" || fail "plan-only staging owner missing from baked master planner"
 
+  # Fresh launches of the long-lived resume-loop specialists must return their
+  # agent IDs immediately. Every other role retains per-call foreground/background
+  # choice; frontmatter is intentionally absent there.
+  local agent_file agent_name
+  local background_agents=' master-planner master-plan-reviewer seam-planner seam-plan-reviewer seam-implementer seam-reporter seam-report-reviewer seam-github '
+  for agent_file in "$repo"/.pi/agents/*.md; do
+    agent_name="$(basename "$agent_file" .md)"
+    if [[ "$background_agents" == *" $agent_name "* ]]; then
+      grep -q '^run_in_background: true$' "$agent_file" \
+        || fail "background-default missing from $agent_name.md"
+    else
+      grep -q '^run_in_background:' "$agent_file" \
+        && fail "caller-selected role forces background mode: $agent_name.md"
+    fi
+  done
+  grep -q 'Record the returned agent ID immediately' "$repo/.pi/agents/coordinator.md" \
+    || fail "coordinator omits immediate background agent-ID capture"
+  grep -q 'A resume stays foreground by default' "$repo/.pi/agents/coordinator.md" \
+    || fail "coordinator omits explicit background-resume split"
+
   # Granular support agents stay read-only and persist full transcripts through
   # Pi's normal session-dir precedence (no project-specific session_dir).
   local support name expected_tools expected_thinking expected_turns
@@ -290,7 +310,7 @@ STUB
   # rather than on the last write — otherwise adding an extension breaks this.
   assert_file "$args"
   assert_contains "$(cat "$args")" \
-    "install -l git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name" \
+    "install -l git:github.com/codesoda/pi-subagents@v0.10.4-persist-nested-session-name-background-resume" \
     "stale pi-subagents upgrade command"
   assert_contains "$(cat "$args")" "install -l" "session-roll extension installed project-locally"
 }
