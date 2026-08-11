@@ -180,3 +180,143 @@ weakness.
 - Re-measure both churn tables after headroom removal + next 2–3 issues.
   Success: rejection rounds per plan roughly halved (removing the
   round-1-visible ~25–30% and the environmental rounds).
+
+---
+
+## 2026-08-11 — #34 lean-out before/after (#35)
+
+Durable record for GitHub issue #35 (measure the #34 plan/report lean-out).
+This is the committed before/after; the instrument is
+`tools/plan-corpus-stats.py` and its regression coverage is
+`tests/seams-corpus-scenarios.sh`. Data sources: the post-change cadence
+worktrees plus the pre-change usage/command ledgers.
+
+**Headline: three targets, three verdicts.** The code-fence reduction and the
+report lean-out clearly landed; initial-authoring cost was roughly halved;
+but T3 **plan** length never reached the ≤250 target and revisions are still
+full re-streams. **#35 stays open** (see §"Remaining levers"). Everything below
+is directional, not cleanly attributable to #34 alone — see the confounders.
+
+### Frozen baseline (cited historical data, pre 2026-07-29)
+
+This baseline lives only as prose in the #34 lean-out commit `83573b4`; the
+baseline corpus is **not** present under any current measurement root, so these
+figures are **cited, not re-derived**. Committed here as data:
+
+| Baseline metric | Value |
+| --- | --- |
+| Corpus | 59 plans / 9 issues / 16,777 nonblank body lines |
+| Plan length means (T1 / T2 / T3) | 109 / 204 / 334 lines |
+| T3 code-fence share | 24% |
+| Code Changes + Test Plan + Design Decisions (T3 volume) | 65% |
+| Human callout share | 3.2% |
+| Worst authoring call | 1653 s |
+| Worst planner session | 43 min |
+| Initial planner cost | ~$4.89 – $6.53 |
+| Revision restream cost | $2.96 |
+| Worst review count | 6 |
+
+### Reconciled scorecard (post-change)
+
+Snapshot as of 2026-08-11, reproducible with the post-change command below.
+Per-root T3 **plan** length: gh-1146 367 / gh-1223 363 / gh-1334 410
+(3-worktree aggregate 369, T3 fence 13%). Per-root T3 **report** length:
+gh-1146 189 / gh-1223 159 / no T3 gh-1334 report (3-worktree aggregate 182,
+T3 report fence 2%). These analyst-local roots continue to evolve, so retain
+the date when comparing a later run.
+
+| #35 acceptance target | Verdict | Reconciled numbers | Evidence source |
+|---|---|---|---|
+| T3 plan length ≤ 250 nonblank | **MISSED** | Post-change aggregate 369 (per-root 363–410; baseline 334). | `plan-corpus-stats.py` |
+| T3 code-fence share reduced | **MET** | 24% → 13% in the post-change aggregate (10–16% per root) | `plan-corpus-stats.py` |
+| Report lean-out | **MET** | Pre-change T3 reports averaged 375; post-change aggregate is 182 with 2% fencing (159–189 per measured root). Reports are now measured by the committed tool. | `plan-corpus-stats.py` |
+| Human Summary sufficiency | **MET** (surface presence) | T3 plan share 6.6% in the post-change aggregate vs legacy 3.2% callout | `plan-corpus-stats.py` |
+| ~50% cost cut | **PARTIAL** | Initial planner authoring ≈ halved (~$5.36/$4.45 → $2.2–2.65 draft-first). Total run cost was not cut; opus-5 role pins were 70–76% of each measured run. | final per-session snapshots in `usage.jsonl` |
+| Targeted edits (not re-stream) | **MISSED** | Revisions remained full-plan re-streams: 109 sessions, median $2.25, ~32% of planner spend | ledger/usage join |
+| 5–10 m authoring, no silent >5 m gap | **UNVERIFIABLE** | Draft-first (`f4b19fa`) left post-change command durations at 0–1 s because authoring moved before registration; wall-clock now lives only in pi session transcripts. Old-cohort worst overwrite was 45.6 m. | `commands.jsonl` and transcript-location audit |
+| Fewer review rounds | **PARTIAL** | Plan rounds-to-first-approval mean 2.95, worst 6 (= baseline). Report late-blocker churn remained: gh-1334/0002 reached 7 report rounds plus post-commit implementation reopens. | `ledger.jsonl` |
+
+The tool prints separate plan and report hard-cap/waiver denominators. In this
+snapshot, post-change plans were 9/59 over the 2× cap (3 waived, 6 silent);
+post-change reports were 1/41 over the cap (unwaived).
+
+### Exact reproducing command
+
+The measurement roots below are **analyst-local paths, not shipped defaults** —
+the tool accepts any roots on argv, and none of these paths appear in shipped
+code, tests, or fixtures. They are recorded here once as a reproducing recipe.
+`gh-1334-0004` is a superseded copied cohort (some bodies are identical and
+some diverged) and is excluded explicitly.
+
+```sh
+tools/plan-corpus-stats.py \
+  ~/projects/cadence/.worktrees/gh-1146 \
+  ~/projects/cadence/.worktrees/gh-1223 \
+  ~/projects/cadence/.worktrees/gh-1334 \
+  --since 2026-07-29 \
+  --exclude '*gh-1334-0004*'
+```
+
+Scope notes:
+- The three-worktree union with `--since 2026-07-29` is the post-change
+  snapshot: 59 plans and 41 reports; T3 plans 369/13%, T3 reports 182/2%.
+- Measure the older archive separately rather than blending it into the
+  post-change headline:
+  `tools/plan-corpus-stats.py ~/.seams/archive/cadence/GH-1128-20260803-121504`.
+- `--since` / `--until` window on `created_at` (string-compared, date-only;
+  undated artifacts are omitted from bounded scans). `--json` emits one
+  deduped record per artifact for the issue #11 observability/evaluation
+  extractor bridge (data only, no routing).
+- Dedup requires the same issue, seam id, artifact kind, and exact parsed body.
+  This collapses copied worktrees without dropping distinct artifacts that
+  happen to share short boilerplate. Collapses and explicit exclusions are
+  listed in the manifest.
+
+### Confounders (non-negotiable — any before/after is directional)
+
+- `3e83a91` (2026-08-05 review/discovery controls) entangles **every** August
+  cohort.
+- `83573b4` (the #34 lean-out) and the 2× cap `41514fa` landed the **same day**
+  (2026-07-29) — their effects cannot be separated.
+- `created_at` is **date-only** and string-compared (emitted as
+  `strenv(TODAY)` at `bin/seams.sh:4178`); it is authoring date, **not**
+  toolchain provenance. Artifacts carry no toolchain-version stamp, so a plan's
+  date does not tell you which prompt/version produced it.
+- Across all four canonical roots, the deployed toolchain **lagged the repo**:
+  11 unwaived over-2×-cap plans were authored *after* the cap landed.
+- Cost totals come directly from each session's final cumulative `usage.jsonl`
+  snapshot, but the initial-vs-revision split classifies human session names and
+  is therefore heuristic. Medians reduce, but do not remove, that uncertainty.
+- **No clean A/B cohort exists.** Any before/after here is directional, not
+  attributable to #34 alone.
+
+### Relationship to capability routing (#11)
+
+This evidence does **not** justify cheaper enforced routing. In the older roots,
+route records were shadow-only: their cheaper selection differed from the
+actually used opus model, so they contain no counterfactual quality result for
+the cheaper model. The two newer roots lacked route records, and existing route
+records do not join per-dispatch cost/tokens to review or verification outcomes.
+
+The `--json` corpus output and parameterized transcript scanner are reusable
+extractor primitives for #11, not routing implementation. Before enforcement,
+#11 still needs complete shadow telemetry, actual-model/cost/token fields,
+outcome join keys, and a bake-off or live arm that executes the cheaper route.
+
+### Remaining levers (why #35 stays open)
+
+Two acceptance targets demonstrably failed — aggregate T3 plan length (369 vs
+≤250; per-root 363–410) and targeted-edit revisions (still full re-streams) —
+and the cost/review-round gains are partial and confounded. The two named
+remaining levers:
+
+1. **T3 plan length** via section-depth trimming or a tighter soft-cap — the 2×
+   hard cap (~500) does not bind at the 369-line aggregate, so it exerts little
+   pressure.
+2. **Patch-style plan revision** instead of `--overwrite` re-authoring, to make
+   the "targeted edits" target achievable.
+
+Recommended follow-ups (out of #35's minimal set): retire the grandfather
+"Tier 3 Callout" clause (a `template/` edit needing `./install.sh`); stamp
+`VERSION`/prompt hash into artifact front matter to close the
+`created_at` ≠ toolchain attribution gap.

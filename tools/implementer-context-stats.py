@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Quantify SEAMS seam-implementer context composition from pi session transcripts.
 
-Read-only over ~/.pi/agent/sessions for the gh-1146 / gh-1128 cadence worktrees.
+Read-only over the pi session directories supplied as arguments, e.g. the
+~/.pi/agent/sessions/--...--<worktree>-- transcript directories for the
+worktrees under measurement. Session dirs are supplied on argv (no baked-in
+absolute paths), which also makes the transcript role-classifier + byte-bucketing
+a reusable observability primitive for issue #11.
+
 Classifies sessions by their pi session_info name (implementer: /implement|slot c\\d/,
 planner: /\\bplan\\b/ excluding review/amend/apply/ship), which matches the
 ledger role->session mapping in .seams/GH-*/records/ledger.jsonl.
@@ -23,6 +28,7 @@ Note: system prompts are injected at runtime and NOT persisted in transcripts,
 so they are excluded (a fixed per-invocation add-on, identical across roles).
 """
 
+import argparse
 import glob
 import json
 import os
@@ -36,13 +42,6 @@ TEST_RE = re.compile(
     re.IGNORECASE,
 )
 SEARCH_RE = re.compile(r"^\s*(rg|grep|find|ls|cat|head|tail|wc|tree)\b", re.IGNORECASE)
-
-SESS_DIRS = [
-    os.path.expanduser(
-        f"~/.pi/agent/sessions/--Users-chrisraethke-projects-cadence-.worktrees-{w}--"
-    )
-    for w in ("gh-1146", "gh-1128")
-]
 
 
 def bucket(nm, args):
@@ -170,8 +169,22 @@ def analyze(f):
 
 
 def main():
+    ap = argparse.ArgumentParser(
+        description=(
+            "Quantify SEAMS seam context composition from pi session transcripts. "
+            "Session dirs are supplied on argv (no baked-in paths)."
+        )
+    )
+    ap.add_argument(
+        "session_dirs",
+        nargs="+",
+        help="one or more pi session transcript directories to scan",
+    )
+    args = ap.parse_args()
+    sess_dirs = [os.path.expanduser(d) for d in args.session_dirs]
+
     groups = {"impl": [], "plan": []}
-    for d in SESS_DIRS:
+    for d in sess_dirs:
         for f in sorted(glob.glob(d + "/*.jsonl")):
             name = session_name(f)
             if not name:
@@ -224,7 +237,7 @@ def main():
             alltests += tests
             allexpl += eb
             alldumps += [(n_, nm_, de, name) for n_, nm_, de in dumps]
-        t = agg["total"]
+        t = agg["total"] or 1  # argv-supplied dirs may be empty; avoid /0
         print(f"AGGREGATE: {t / 1024:.0f} KB (~{t / 4 / 1000:.0f}k tokens)")
         for k in KEYS:
             print(f"  {k:22} {agg[k] / 1024:8.0f} KB  {100 * agg[k] / t:5.1f}%")

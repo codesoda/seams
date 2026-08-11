@@ -1,31 +1,49 @@
 #!/usr/bin/env python3
-"""Corpus statistics for SEAMS seam plans — the measurement tool behind
-issues #34/#35 (plan lean-out before/after comparison).
+"""Corpus statistics for SEAMS seam plans and reports — the measurement tool
+behind issues #34/#35 (plan/report lean-out before/after comparison).
 
 Usage:
-    tools/plan-corpus-stats.py <root> [--since YYYY-MM-DD] [--until YYYY-MM-DD]
+    tools/plan-corpus-stats.py <root> [<root> ...] \\
+        [--since YYYY-MM-DD] [--until YYYY-MM-DD] \\
+        [--exclude PATTERN ...] [--json]
 
-<root> is scanned recursively for .seams/*/NNNN-*-plan.md artifacts, e.g.:
+Each <root> is scanned recursively for .seams/*/NNNN-*-plan.md and
+NNNN-*-report.md artifacts, e.g.:
     tools/plan-corpus-stats.py ~/projects/cadence/.worktrees
-    tools/plan-corpus-stats.py ~/projects/cadence/.worktrees --since 2026-07-29
+    tools/plan-corpus-stats.py rootA rootB --since 2026-07-29
 
-Reports, per tier: plan counts, avg nonblank body lines vs guideline
+Multiple roots are unioned. Copies with the same issue, seam id, artifact kind,
+and parsed body are collapsed to one canonical record; an included/excluded
+manifest is printed. --exclude drops paths by substring or glob (repeatable)
+for superseded copies whose bodies differ. Plans and reports are reported
+separately.
+
+Reports, per tier: counts, avg nonblank body lines vs guideline
 (T1 60 / T2 150 / T3 250), section line shares, code-fence share, and
-'None'-only section frequency. Also cross-plan / master-plan shingle
-containment (verbatim-overlap check) and top repeated lines.
+'None'-only section frequency. Also a hard-cap / waiver audit (nonblank body
+over 2x guideline, split by whether a `length_waiver` front-matter key is
+present), cross-plan / master-plan shingle containment, and top repeated lines.
+`--json` emits one deduped record per artifact for downstream reuse (issue #11
+observability/evaluation extractor bridge — data only, no routing).
 
 Baseline (pre 2026-07-29, 59 plans / 9 issues): T1 avg 109, T2 avg 204,
 T3 avg 334 lines; T3 24% code-fenced; Code Changes + Test Plan + Design
-Decisions = 65% of T3 volume; cross-plan verbatim overlap ~3%.
+Decisions = 65% of T3 volume; cross-plan verbatim overlap ~3%. See
+docs/performance.md for the durable #34 lean-out before/after scorecard and
+the exact reproducing command over the analyst-local measurement roots.
 """
 
 import argparse
+import fnmatch
 import glob
+import hashlib
+import json
 import os
 import re
 from collections import Counter, defaultdict
 
 GUIDELINE = {"1": 60, "2": 150, "3": 250}
+HARD_CAP_MULT = 2  # nonblank body over HARD_CAP_MULT x guideline is over-cap
 
 CANON = [
     ("human summary", "Human Summary"),
@@ -78,6 +96,11 @@ def norm(text):
     return re.sub(r"\s+", " ", text)
 
 
+def body_hash(body):
+    """Hash the exact parsed body; punctuation and whitespace remain significant."""
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
 def shingles(text, n=8):
     w = norm(text).split()
     return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
@@ -101,13 +124,29 @@ def stats(v):
     return f"median {100 * v[len(v) // 2]:.1f}%  mean {100 * sum(v) / len(v):.1f}%  max {100 * v[-1]:.1f}%"
 
 
-def load_plans(root, since, until):
-    """Parse every seam plan under root, keeping those inside the date window."""
-    paths = sorted(glob.glob(f"{root}/**/.seams/*/*-plan.md", recursive=True))
+def artifact_kind(path):
+    base = os.path.basename(path)
+    if base.endswith("-report.md"):
+        return "report"
+    return "plan"
+
+
+def load_artifacts(roots, since, until):
+    """Parse every seam plan and report under the given roots, keeping those
+    inside the date window. Roots are unioned; results are path-sorted."""
+    paths = []
+    for root in roots:
+        root = os.path.expanduser(root)
+        for suffix in ("*-plan.md", "*-report.md"):
+            paths += glob.glob(f"{root}/**/.seams/*/{suffix}", recursive=True)
     data = []
-    for p in paths:
+    for p in sorted(set(paths)):
         fm, body = parse(p)
         created = fm.get("created_at", "")
+        # An undated artifact cannot be placed defensibly in either side of a
+        # bounded window. Keep it only for unbounded corpus scans.
+        if (since or until) and not created:
+            continue
         if since and created < since:
             continue
         if until and created > until:
@@ -119,24 +158,87 @@ def load_plans(root, since, until):
                 infence, fence = not infence, fence + 1
             elif infence:
                 fence += 1
+        tier = fm.get("tier", "?")
+        over_cap = tier in GUIDELINE and len(nonblank) > HARD_CAP_MULT * GUIDELINE[tier]
         data.append(
             {
                 "path": p,
+                "kind": artifact_kind(p),
                 "fm": fm,
                 "body": body,
                 "secs": sections(body),
                 "issue": fm.get("issue", "?"),
-                "tier": fm.get("tier", "?"),
+                "seam_id": fm.get("seam_id", ""),
+                "tier": tier,
                 "nlines": len(nonblank),
                 "fenced": fence,
+                "created_at": created,
+                "waiver": "length_waiver" in fm,
+                "over_cap": over_cap,
+                "hash": body_hash(body),
                 "sh": shingles(body),
             }
         )
     return data
 
 
-def report_tiers(data):
-    print("\n=== Per-tier: length vs guideline, code-fence share, section shares ===")
+def apply_excludes(data, patterns):
+    """Drop artifacts whose path matches any --exclude pattern (substring or
+    fnmatch glob). Returns (kept, excluded)."""
+    if not patterns:
+        return data, []
+    kept, excluded = [], []
+    for d in data:
+        p = d["path"]
+        if any(pat in p or fnmatch.fnmatch(p, pat) for pat in patterns):
+            excluded.append(d)
+        else:
+            kept.append(d)
+    return kept, excluded
+
+
+def dedup(data):
+    """Collapse identical copies of the same logical artifact.
+
+    Identity includes kind, issue, and seam id so two legitimate artifacts with
+    identical bodies never collapse. Artifacts missing issue/seam identity are
+    retained independently because deduplicating them would be guesswork.
+    """
+    seen = {}
+    unique, dup_map = [], {}
+    for d in sorted(data, key=lambda x: x["path"]):
+        identified = d["issue"] not in ("", "?") and bool(d["seam_id"])
+        key = (d["kind"], d["issue"], d["seam_id"], d["hash"])
+        if identified and key in seen:
+            dup_map[d["path"]] = seen[key]
+        else:
+            if identified:
+                seen[key] = d["path"]
+            unique.append(d)
+    return unique, dup_map
+
+
+def report_manifest(raw_n, unique, excluded_pattern, dup_map):
+    # `unique` is the post-dedup set; raw_n = len(unique) + collapsed + excluded.
+    print("\n=== Corpus manifest (dedup + exclude) ===")
+    print(
+        f"deduped {len(unique)} of {raw_n} artifacts "
+        f"({raw_n} raw, {len(unique)} unique; "
+        f"{len(dup_map)} identical artifact copies collapsed, "
+        f"{len(excluded_pattern)} excluded by pattern)"
+    )
+    if dup_map:
+        print("  collapsed duplicates (dropped -> canonical):")
+        for dropped, canonical in sorted(dup_map.items()):
+            print(f"    {dropped}\n      -> {canonical}")
+    if excluded_pattern:
+        print("  excluded by --exclude pattern:")
+        for d in excluded_pattern:
+            print(f"    {d['path']}")
+
+
+def report_tiers(data, label):
+    print(f"\n=== {label}: length vs guideline, code-fence share, section shares ===")
     for tier in ["1", "2", "3"]:
         sub = [d for d in data if d["tier"] == tier]
         if not sub:
@@ -145,7 +247,7 @@ def report_tiers(data):
         fence = sum(d["fenced"] for d in sub)
         over = sum(1 for d in sub if d["nlines"] > GUIDELINE[tier])
         print(
-            f"\nTier {tier}: {len(sub)} plans, avg {tot // len(sub)} lines "
+            f"\nTier {tier}: {len(sub)} artifacts, avg {tot // len(sub)} lines "
             f"(guideline {GUIDELINE[tier]}; {over} over), code-fenced {100 * fence / tot:.0f}%"
         )
         agg = Counter()
@@ -154,6 +256,25 @@ def report_tiers(data):
                 agg[canon(name)] += len([l for l in lines if l.strip()])
         for name, n in agg.most_common(10):
             print(f"  {n:6d}  {100 * n / tot:5.1f}%  {name}")
+
+
+def report_waivers(data, label):
+    noun = label.lower()
+    print(
+        f"\n=== {label} hard-cap / waiver audit "
+        "(nonblank body > 2x tier guideline) ==="
+    )
+    over = [d for d in data if d["over_cap"]]
+    waived = [d for d in over if d["waiver"]]
+    silent = [d for d in over if not d["waiver"]]
+    print(
+        f"  {len(over)}/{len(data)} {noun} over 2x cap: "
+        f"{len(waived)} waived (length_waiver present), "
+        f"{len(silent)} silent over-cap (gate bypass risk)"
+    )
+    for d in sorted(silent, key=lambda x: -x["nlines"]):
+        cap = HARD_CAP_MULT * GUIDELINE.get(d["tier"], 0)
+        print(f"  SILENT T{d['tier']} {d['nlines']} lines (cap {cap}) {d['path']}")
 
 
 def report_empty_sections(data):
@@ -219,25 +340,82 @@ def report_repeated_lines(data):
             print(f"  {n:3d}x  {l[:100]}")
 
 
+def json_record(d):
+    """One deduped, machine-readable record per artifact — the #11 extractor
+    bridge (feature data only, no routing)."""
+    tot = d["nlines"] or 1
+    shares = Counter()
+    for name, lines in d["secs"].items():
+        shares[canon(name)] += len([l for l in lines if l.strip()])
+    return {
+        "path": d["path"],
+        "kind": d["kind"],
+        "issue": d["issue"],
+        "seam_id": d["seam_id"],
+        "tier": d["tier"],
+        "created_at": d["created_at"],
+        "nlines": d["nlines"],
+        "fenced": d["fenced"],
+        "fence_share": round(d["fenced"] / tot, 4),
+        "section_shares": {k: round(v / tot, 4) for k, v in shares.items()},
+        "waiver": d["waiver"],
+        "over_cap": d["over_cap"],
+    }
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("root")
-    ap.add_argument("--since", help="only plans with created_at >= this date")
-    ap.add_argument("--until", help="only plans with created_at <= this date")
+    ap = argparse.ArgumentParser(
+        description="Corpus statistics for SEAMS seam plans and reports (#34/#35)."
+    )
+    ap.add_argument("roots", nargs="+", help="one or more corpus roots (unioned)")
+    ap.add_argument("--since", help="only artifacts with created_at >= this date")
+    ap.add_argument("--until", help="only artifacts with created_at <= this date")
+    ap.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="drop artifacts whose path matches (substring or glob); repeatable",
+    )
+    ap.add_argument(
+        "--json",
+        action="store_true",
+        help="emit one deduped JSON record per artifact instead of the text report",
+    )
     args = ap.parse_args()
 
-    data = load_plans(os.path.expanduser(args.root), args.since, args.until)
-    window = f"since={args.since or 'beginning'} until={args.until or 'now'}"
-    print(
-        f"Plans: {len(data)} ({window}); total nonblank body lines: {sum(d['nlines'] for d in data)}"
-    )
-    if not data:
+    raw = load_artifacts(args.roots, args.since, args.until)
+    kept, excluded_pattern = apply_excludes(raw, args.exclude)
+    unique, dup_map = dedup(kept)
+    plans = [d for d in unique if d["kind"] == "plan"]
+    reports = [d for d in unique if d["kind"] == "report"]
+
+    if args.json:
+        print(json.dumps([json_record(d) for d in unique], indent=2))
         return
 
-    report_tiers(data)
-    report_empty_sections(data)
-    report_overlap(data)
-    report_repeated_lines(data)
+    window = f"since={args.since or 'beginning'} until={args.until or 'now'}"
+    print(
+        f"Artifacts: {len(unique)} unique "
+        f"({len(plans)} plans, {len(reports)} reports); {window}; "
+        f"total nonblank body lines: {sum(d['nlines'] for d in unique)}"
+    )
+    report_manifest(len(raw), unique, excluded_pattern, dup_map)
+    if not unique:
+        return
+
+    if plans:
+        report_tiers(plans, "PLANS per-tier")
+    if reports:
+        report_tiers(reports, "REPORTS per-tier")
+    if plans:
+        report_waivers(plans, "PLANS")
+    if reports:
+        report_waivers(reports, "REPORTS")
+    if plans:
+        report_empty_sections(plans)
+        report_overlap(plans)
+        report_repeated_lines(plans)
 
 
 if __name__ == "__main__":

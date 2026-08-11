@@ -4,7 +4,7 @@ This is a review-order index, not a second workflow state store. GitHub issue
 state and each issue's acceptance criteria remain authoritative. Update this
 table when priorities, blockers, or issue states change.
 
-_Last reviewed: 2026-08-10_
+_Last reviewed: 2026-08-11_
 
 ## Actionable Queue
 
@@ -13,7 +13,7 @@ _Last reviewed: 2026-08-10_
 | 1 | [#21 — Pier/deep-swe agentic evaluations](https://github.com/codesoda/seams/issues/21) | Oldest bounded actionable issue. Existing bake-offs evaluate individual roles, not harness transfer or the full SEAMS pipeline. | Implement Phase 1 only: pin Pier/deep-swe revisions, add a reproducible 10-task seed-0 runner and `docs/evals.md`, preserve baseline results, and defer the Pi/SEAMS adapter. |
 | 2 | [#37 — Scope-only seam state](https://github.com/codesoda/seams/issues/37) | A recorded scope without a plan is still omitted from effective lifecycle derivation and can report `fresh_seam`. | Make scope-only seams current/in-flight in `state`, `progress`, JSON, and Mermaid output; add a scope → plan transition regression scenario. |
 | 3 | [#41 — Projected plan approval digest](https://github.com/codesoda/seams/issues/41) | Whole-file hashing still re-gates slot-count edits even though slot shape is intended as guidance. | Choose and test a canonical projected digest that frees slicing/count changes while continuing to bind scope, tier, and verification commands. |
-| 4 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | Still relevant, but the planned post-change checkpoint is around 2026-08-12 and later planner changes confound a naive comparison. | Preserve a defensible before/after report, then decide grandfather-text cleanup, section consolidation, or further authoring changes. |
+| 4 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | The 2026-08-11 checkpoint is now reproducible in `docs/performance.md`: fences and reports improved, but aggregate T3 plans remain 369 lines and revisions still re-stream whole plans. Later review changes prevent causal attribution. | Keep routing changes gated on #11 telemetry. Address the measured misses in bounded follow-ups: patch-style revisions first, then test a tighter T3 depth/length control; do not start a broad six-section rewrite from this confounded cohort. |
 
 ## Deferred, Blocked, or Tracking
 
