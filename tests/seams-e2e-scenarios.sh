@@ -97,26 +97,27 @@ cold_expect() {
 }
 
 make_repo() {
-  local repo="$TMP_ROOT/e2e-walk"
-  mkdir -p "$repo/.seams/e2e-walk" "$repo/docs/plans"
+  local name="${1:-e2e-walk}" repo="$TMP_ROOT/${1:-e2e-walk}"
+  mkdir -p "$repo/.seams/$name" "$repo/docs/plans"
   git init -q "$repo"
   git -C "$repo" config user.name "SEAMS e2e test"
   git -C "$repo" config user.email "seams-e2e@example.test"
-  cat >"$repo/.seams/seams.toml" <<'TOML'
+  cat >"$repo/.seams/seams.toml" <<TOML
 [seams]
-issue = "e2e-walk"
-branch_prefix = "feat/e2e-walk-"
+issue = "$name"
+branch_prefix = "feat/$name-"
 plan = "docs/plans/master.md"
 TOML
   printf '%s' "$repo"
 }
 
 approve_master_for_state() {
-  local repo="$1" sha
-  cat >"$repo/docs/plans/master.md" <<'MASTER'
+  local repo="$1" sha issue
+  issue="$(basename "$repo")"
+  cat >"$repo/docs/plans/master.md" <<MASTER
 ---
 artifact: master_plan
-issue: e2e-walk
+issue: $issue
 title: Scenario master
 ---
 # Master plan
@@ -280,4 +281,67 @@ scenario_fr13_walk() {
   echo "ok: FR-13 state-output-driven three-slot walk, reconcile restart, verifier-owned final-slot smoke + evidence-bound extended pass, final commit, and handoff"
 }
 
+scenario_projected_tier3_recut_walk() {
+  local repo plan_rel plan ledger state out rid sha1 ext report_rel human_count
+  repo="$(make_repo e2e-binding)"; approve_master_for_state "$repo"; plan_rel='.seams/e2e-binding/0001-CH-001-binding-plan.md'; plan="$repo/$plan_rel"
+  cat >"$plan" <<'PLAN'
+---
+artifact: seam_plan
+issue: e2e-binding
+seam_id: "0001"
+title: Binding walk
+tier: 3
+checklist_ids: ["CH-001"]
+requires_human_approval: true
+seam_kind: implementation
+commit_slots: 2
+---
+# Binding walk
+
+## Planned Commits
+
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | first | f1 | test -f f1 |
+| c2 | final | f2 | test -f f2 |
+PLAN
+  run "$repo" record "$plan_rel" --outcome approved --source agent-session:review-1 >/dev/null
+  run "$repo" record "$plan_rel" --outcome approved --source discuss-session:human-1 >/dev/null
+  run "$repo" record "$plan_rel" --outcome started --source agent-session:impl-1 >/dev/null
+  printf one >"$repo/f1"; rid="$(run_id_from "$(run "$repo" verify --seam 0001 --slot c1)")"
+  run "$repo" record "$plan_rel" --outcome committing --slot c1 --source agent-session:impl-1 >/dev/null
+  git -C "$repo" add f1; git -C "$repo" commit -qm c1; sha1="$(git -C "$repo" rev-parse --short HEAD)"
+  run "$repo" record "$plan_rel" --outcome committed --slot c1 --source "commit:$sha1" --evidence "$rid" >/dev/null
+
+  sed -i.bak 's/commit_slots: 2/commit_slots: 3/; s/| c2 | final | f2 | test -f f2 |/| c2 | second | f2 | test -s f2 |\
+| c3 | final | f3 | test -f f3 |/' "$plan"; rm -f "$plan.bak"
+  assert_stage "$(state_out "$repo")" plan_review
+  run "$repo" record "$plan_rel" --outcome approved --source agent-session:review-2 >/dev/null
+  state="$(state_out "$repo")"; assert_stage "$state" implementation
+  ledger="$repo/.seams/e2e-binding/records/ledger.jsonl"; human_count="$(ART="$plan_rel" yq ea -p json -r 'select(.artifact == strenv(ART) and .record == "plan_human" and .outcome == "approved") | .record' "$ledger" | wc -l | tr -d ' ')"; assert_eq "$human_count" 1 "recut needs no second human approval"
+  run "$repo" record "$plan_rel" --outcome started --source agent-session:impl-2 >/dev/null
+  printf two >"$repo/f2"; rid="$(run_id_from "$(run "$repo" verify --seam 0001 --slot c2)")"
+  run "$repo" record "$plan_rel" --outcome committing --slot c2 --source agent-session:impl-2 >/dev/null
+  git -C "$repo" add f2; git -C "$repo" commit -qm c2; sha1="$(git -C "$repo" rev-parse --short HEAD)"
+  run "$repo" record "$plan_rel" --outcome committed --slot c2 --source "commit:$sha1" --evidence "$rid" >/dev/null
+  printf three >"$repo/f3"; git -C "$repo" add f3
+  ext="$(run_id_from "$(run "$repo" verify --seam 0001 --label extended -- test -f f3)")"
+  run "$repo" record "$plan_rel" --outcome verified --source verifier-session:e2e-binding --evidence "$ext" >/dev/null
+  report_rel='.seams/e2e-binding/0001-CH-001-binding-report.md'
+  cat >"$repo/$report_rel" <<'REPORT'
+---
+artifact: seam_report
+issue: e2e-binding
+seam_id: "0001"
+title: Binding report
+tier: 3
+checklist_ids: ["CH-001"]
+---
+# Report
+REPORT
+  out="$(run "$repo" state)"; assert_stage "$out" report_review
+  echo "ok: projected Tier 3 recut walk re-reviews without a second human gate and reaches report review"
+}
+
 scenario_fr13_walk
+scenario_projected_tier3_recut_walk

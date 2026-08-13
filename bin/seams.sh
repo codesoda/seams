@@ -2061,6 +2061,7 @@ records_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%
 # times per seam (stage + completeness checks). Artifact files never change
 # within one CLI invocation, so consecutive repeats are safe to memoize.
 _DIG_PATH="" _DIG_VAL=""
+_BIND_PATH="" _BIND_REVIEW="" _BIND_HUMAN=""
 
 # digest_preload <dir>: hash every artifact in <dir> with ONE shasum fork and
 # cache the output; sha256_file consults the cache before forking. Artifact
@@ -2087,7 +2088,7 @@ sha256_file() {
 }
 
 # One-pass cached ledger load. LEDGER_TSV rows:
-#   artifact<TAB>record<TAB>outcome<TAB>target<TAB>digest<TAB>sha<TAB>source<TAB>slot
+#   artifact<TAB>record<TAB>outcome<TAB>target<TAB>digest<TAB>sha<TAB>source<TAB>slot<TAB>binding_scheme<TAB>binding_digest
 # ('-' marks an empty field). One yq parse per invocation instead of one per
 # artifact lookup; filtering happens in bash. Cache lives in the main shell
 # (load it there before reading from process substitutions) and must be
@@ -2100,11 +2101,11 @@ load_ledger() {
   lf="$(records_ledger "$root")"
   [[ -n "$lf" && -f "$lf" ]] || return 0
   LEDGER_TSV="$(yq -p json -o tsv \
-    '[.artifact // "-", .record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-", .slot // "-"]' \
+    '[.artifact // "-", .record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-", .slot // "-", .binding_scheme // "-", .binding_digest // "-"]' \
     "$lf" 2>/dev/null || true)"
   return 0
 }
-ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; }
+ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; _BIND_PATH=""; _BIND_REVIEW=""; _BIND_HUMAN=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; }
 
 # The inline feedback (details) from the most recent changes_requested /
 # approved_with_notes record for one artifact. Read straight from the JSONL
@@ -2162,6 +2163,7 @@ cmd_feedback() {
   done
   [[ -n "$requested" ]] || die "usage: seams feedback <artifact>"
   local root rel lf cur rounds n i outcome role target ts source digest details verdicts
+  local bscheme bdigest gate_digest artifact_state review_gate="" human_gate="" review_gate_set=0 human_gate_set=0
   root="$(project_root)"
   rel="$(resolve_artifact_rel "$root" "$requested")"
   lf="$(records_ledger "$root")"
@@ -2184,9 +2186,25 @@ cmd_feedback() {
     ts="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
     source="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].source // \"\"")"
     digest="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    bscheme="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].binding_scheme // \"\"")"
+    bdigest="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].binding_digest // \"\"")"
     details="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].details // \"\"")"
+    if [[ -n "$bscheme" ]]; then
+      gate_digest=""
+      case "$bscheme" in
+        seams-plan-review-v1)
+          if [[ "$review_gate_set" == 0 ]]; then review_gate="$(plan_binding_digest "$root/$rel" "$bscheme" 2>/dev/null || true)"; review_gate_set=1; fi
+          gate_digest="$review_gate" ;;
+        seams-plan-human-v1)
+          if [[ "$human_gate_set" == 0 ]]; then human_gate="$(plan_binding_digest "$root/$rel" "$bscheme" 2>/dev/null || true)"; human_gate_set=1; fi
+          gate_digest="$human_gate" ;;
+      esac
+      if [[ -n "$bdigest" && -n "$gate_digest" && "$bdigest" == "$gate_digest" ]]; then artifact_state="current gate contract ($bscheme)"
+      else artifact_state="earlier gate contract ($bscheme)"; fi
+    elif [[ -n "$digest" && "$digest" == "$cur" ]]; then artifact_state="current bytes"
+    else artifact_state="earlier revision"; fi
     printf '\n## Round %d — %s%s (%s, %s)\n' "$((i + 1))" "$outcome" "${target:+ --target $target}" "${role:-?}" "${ts:-?}"
-    printf '   source: %s   artifact-at-recording: %s\n' "$source" "$([[ -n "$digest" && "$digest" == "$cur" ]] && printf 'current bytes' || printf 'earlier revision')"
+    printf '   source: %s   artifact-at-recording: %s\n' "$source" "$artifact_state"
     if [[ -n "$details" ]]; then printf '%s\n' "$details" | sed 's/^/   /'; else printf '   (no recorded details)\n'; fi
   done
   return 0
@@ -2215,10 +2233,10 @@ artifact_superseded_rel() {
 }
 
 artifact_commit_sha() {
-  local root="$1" rel="$2" art record outcome target digest sha source slot
+  local root="$1" rel="$2" art record outcome target digest sha source slot _bs _bd
   load_ledger "$root"
   [[ -n "$LEDGER_TSV" ]] || return 0
-  while IFS=$'\t' read -r art record outcome target digest sha source slot; do
+  while IFS=$'\t' read -r art record outcome target digest sha source slot _bs _bd; do
     if [[ "$art" == "$rel" && "$outcome" == "committed" && ( "$slot" == "-" || -z "$slot" ) ]]; then
       [[ "$sha" == "-" ]] && sha=""
       printf '%s\n' "$sha"
@@ -2232,8 +2250,10 @@ artifact_commit_sha() {
 # Sets the LC_* globals. A digest-bound fact is *current* only while the
 # artifact's bytes still match the digest recorded with it.
 artifact_lifecycle() {
-  local root="$1" rel="$2" record outcome target digest sha source slot
+  local root="$1" rel="$2" record outcome target digest sha source slot bscheme bdigest
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
+  LC_REVIEW_BSCHEME="" LC_REVIEW_BDIGEST="" LC_HUMAN_BSCHEME="" LC_HUMAN_BDIGEST=""
+  LC_CUR_REVIEW_BINDING="" LC_CUR_HUMAN_BINDING=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
   LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
   LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST="" LC_REPAIR=0 LC_REPAIR_FRESH=0
@@ -2245,27 +2265,37 @@ artifact_lifecycle() {
     fi
   fi
   load_ledger "$root"   # cache in the main shell before the subshell read below
-  while IFS=$'\t' read -r record outcome target digest sha source slot; do
+  while IFS=$'\t' read -r record outcome target digest sha source slot bscheme bdigest; do
     [[ -n "$record" ]] || continue
     [[ "$target" == "-" ]] && target=""
     [[ "$digest" == "-" ]] && digest=""
     [[ "$sha" == "-" ]] && sha=""
     [[ "$slot" == "-" ]] && slot=""
+    [[ "$bscheme" == "-" ]] && bscheme=""
+    [[ "$bdigest" == "-" ]] && bdigest=""
     case "$outcome" in
       approved|approved_with_notes)
         case "$record" in
-          *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
+          *_human)
+            LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET=""
+            LC_HUMAN_BSCHEME="$bscheme"; LC_HUMAN_BDIGEST="$bdigest" ;;
           *)
             if [[ "$LC_REPAIR" == 1 && "$LC_REPAIR_FRESH" == 1 ]]; then
               LC_HUMAN=""; LC_HUMAN_DIGEST=""; LC_HUMAN_TARGET=""
+              LC_HUMAN_BSCHEME=""; LC_HUMAN_BDIGEST=""
             fi
             LC_REPAIR=0
-            LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="" ;;
+            LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET=""
+            LC_REVIEW_BSCHEME="$bscheme"; LC_REVIEW_BDIGEST="$bdigest" ;;
         esac ;;
       changes_requested)
         case "$record" in
-          *_human) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target" ;;
-          *)       LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target" ;;
+          *_human)
+            LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="$target"
+            LC_HUMAN_BSCHEME=""; LC_HUMAN_BDIGEST="" ;;
+          *)
+            LC_REVIEW="$outcome"; LC_REVIEW_DIGEST="$digest"; LC_REVIEW_TARGET="$target"
+            LC_REVIEW_BSCHEME=""; LC_REVIEW_BDIGEST="" ;;
         esac
         [[ "$target" == "implementation" ]] && { LC_REPAIR=1; LC_REPAIR_FRESH=0; }
         # A change requested against a completed handoff reopens a SHIPPED seam
@@ -2273,7 +2303,9 @@ artifact_lifecycle() {
         # post-handoff instead of silently re-listing the seam as in flight.
         [[ "$LC_HANDOFF" == "complete" ]] && LC_REOPENED=1
         LC_HANDOFF="" ;;   # any requested change reopens a completed handoff
-      failed|cancelled) LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET="" ;;
+      failed|cancelled)
+        LC_HUMAN="$outcome"; LC_HUMAN_DIGEST="$digest"; LC_HUMAN_TARGET=""
+        LC_HUMAN_BSCHEME=""; LC_HUMAN_BDIGEST="" ;;
       started|verified|recorded)
         LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest"
         [[ "$outcome" == verified ]] && LC_REPAIR_FRESH=1 ;;
@@ -2291,13 +2323,34 @@ artifact_lifecycle() {
       superseded) LC_SUPERSEDED=1 ;;
     esac
   done < <(artifact_record_rows "$root" "$rel")
+  if [[ -n "$LC_REVIEW_BSCHEME$LC_HUMAN_BSCHEME" && -f "$root/$rel" ]]; then
+    if [[ "$_BIND_PATH" == "$root/$rel" ]]; then
+      LC_CUR_REVIEW_BINDING="$_BIND_REVIEW"; LC_CUR_HUMAN_BINDING="$_BIND_HUMAN"
+    else
+      LC_CUR_REVIEW_BINDING="$(plan_binding_digest "$root/$rel" seams-plan-review-v1 2>/dev/null || true)"
+      LC_CUR_HUMAN_BINDING="$(plan_binding_digest "$root/$rel" seams-plan-human-v1 2>/dev/null || true)"
+      _BIND_PATH="$root/$rel"; _BIND_REVIEW="$LC_CUR_REVIEW_BINDING"; _BIND_HUMAN="$LC_CUR_HUMAN_BINDING"
+    fi
+  fi
   return 0
 }
 
 lc_current() { [[ -n "$2" && "$2" == "$LC_CUR_DIGEST" && -n "$LC_CUR_DIGEST" ]] && [[ -n "$1" ]]; }
-lc_review_approved_current() { [[ "$LC_REVIEW" == approved || "$LC_REVIEW" == approved_with_notes ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST"; }
+# A recorded gate binding is current only while the recomputed projection of
+# the artifact's current bytes matches it. Unknown schemes and uncomputable
+# projections compare stale — fail closed.
+lc_binding_current() {
+  case "$1" in
+    seams-plan-review-v1) [[ -n "$2" && -n "$LC_CUR_REVIEW_BINDING" && "$2" == "$LC_CUR_REVIEW_BINDING" ]] ;;
+    seams-plan-human-v1)  [[ -n "$2" && -n "$LC_CUR_HUMAN_BINDING"  && "$2" == "$LC_CUR_HUMAN_BINDING"  ]] ;;
+    *) return 1 ;;
+  esac
+}
+lc_review_fact_current() { if [[ -n "$LC_REVIEW_BSCHEME" ]]; then lc_binding_current "$LC_REVIEW_BSCHEME" "$LC_REVIEW_BDIGEST"; else lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST"; fi; }
+lc_human_fact_current()  { if [[ -n "$LC_HUMAN_BSCHEME"  ]]; then lc_binding_current "$LC_HUMAN_BSCHEME"  "$LC_HUMAN_BDIGEST";  else lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; fi; }
+lc_review_approved_current() { [[ "$LC_REVIEW" == approved || "$LC_REVIEW" == approved_with_notes ]] && lc_review_fact_current; }
 lc_review_changes_current()  { [[ "$LC_REVIEW" == changes_requested ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST"; }
-lc_human_approved_current()  { [[ "$LC_HUMAN" == approved || "$LC_HUMAN" == approved_with_notes ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
+lc_human_approved_current()  { [[ "$LC_HUMAN" == approved || "$LC_HUMAN" == approved_with_notes ]] && lc_human_fact_current; }
 lc_human_changes_current()   { [[ "$LC_HUMAN" == changes_requested ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
 lc_human_blocked_current()   { [[ "$LC_HUMAN" == failed || "$LC_HUMAN" == cancelled ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
 lc_impl_started_current()    { [[ "$LC_IMPL" == started ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
@@ -2461,6 +2514,43 @@ slot_row_hash() {
   printf '%s' "$1" | shasum -a 256 | awk '{print $1}'
 }
 
+# Emit the plan's v1 approval-binding base projection: original bytes minus
+# the commit_slots front-matter line and the single Planned Commits section.
+# Any ambiguous framing fails closed rather than guessing which bytes bind.
+plan_base_projection() {
+  awk '
+    NR == 1 { if ($0 !~ /^---[[:space:]]*$/) { bad = 1; exit } fm = 1; print; next }
+    fm && /^---[[:space:]]*$/ { fm = 0; fm_closed = 1; print; next }
+    fm { if ($0 ~ /^commit_slots:/) { slots++; next } print; next }
+    /^## Planned Commits[[:space:]]*$/ { headings++; skip = 1; next }
+    skip && /^## / { skip = 0 }
+    skip { next }
+    { print }
+    END { if (bad || !fm_closed || slots != 1 || headings != 1) exit 1 }
+  ' "$1"
+}
+
+sha256_stdin() { shasum -a 256 | awk '{print $1}'; }
+
+# plan_binding_digest <file> <scheme>: compute one versioned, domain-separated
+# gate contract. Unknown schemes and malformed declarations/tables fail closed.
+plan_binding_digest() {
+  local file="$1" scheme="$2" base base_digest table cmd_hashes cmd
+  base="$(plan_base_projection "$file")" || return 1
+  base_digest="$(printf '%s' "$base" | sha256_stdin)"
+  case "$scheme" in
+    seams-plan-human-v1)
+      printf '%s\n%s\n' "$scheme" "$base_digest" | sha256_stdin ;;
+    seams-plan-review-v1)
+      table="$(plan_slot_table "$file")" || return 1
+      cmd_hashes="$(awk -F '\t' '{ print $4 }' <<<"$table" \
+        | while IFS= read -r cmd; do printf '%s' "$cmd" | sha256_stdin; done \
+        | LC_ALL=C sort)"
+      printf '%s\n%s\n%s\n' "$scheme" "$base_digest" "$cmd_hashes" | sha256_stdin ;;
+    *) return 1 ;;
+  esac
+}
+
 slot_row_snapshot() {
   local root="$1" rel="$2" slot="$3" lf
   lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
@@ -2470,10 +2560,10 @@ slot_row_snapshot() {
 }
 
 slot_committed_rows() {
-  local root="$1" rel="$2" art record outcome target digest sha source slot
+  local root="$1" rel="$2" art record outcome target digest sha source slot _bs _bd
   load_ledger "$root"
   [[ -n "$LEDGER_TSV" ]] || return 0
-  while IFS=$'\t' read -r art record outcome target digest sha source slot; do
+  while IFS=$'\t' read -r art record outcome target digest sha source slot _bs _bd; do
     if [[ "$art" == "$rel" && "$outcome" == "committed" && "$slot" != "-" && -n "$slot" ]]; then
       [[ "$sha" == "-" ]] && sha=""
       printf '%s\t%s\n' "$slot" "$sha"
@@ -3599,13 +3689,13 @@ record_role_for() {
 }
 
 record_append() {
-  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}"
+  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}" bscheme="${15:-}" bdigest="${16:-}"
   local lf ts issue
   lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
   mkdir -p "$(dirname "$lf")"
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
-  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" TS="$ts" \
-  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW))' >> "$lf" \
+  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" BSCHEME="$bscheme" BDIGEST="$bdigest" TS="$ts" \
+  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW)) | with(select(strenv(BSCHEME) != ""); .binding_scheme = strenv(BSCHEME) | .binding_digest = strenv(BDIGEST))' >> "$lf" \
     || die "failed to append record to ledger"
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
@@ -3629,6 +3719,7 @@ cmd_record_show() {
   printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
   [[ "$n" -eq 0 ]] && return 0
   local ts record role outcome target source sha digest evidence evdigest details slot slot_row dstate estate
+  local bscheme bdigest current_binding bstate
   for ((i=0; i<n; i++)); do
     ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
     record="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].record // \"\"")"
@@ -3638,6 +3729,8 @@ cmd_record_show() {
     source="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].source // \"\"")"
     sha="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].sha // \"\"")"
     digest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].digest // \"\"")"
+    bscheme="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].binding_scheme // \"\"")"
+    bdigest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].binding_digest // \"\"")"
     evidence="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence // \"\"")"
     evdigest="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].evidence_digest // \"\"")"
     details="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].details // \"\" | length")"
@@ -3648,6 +3741,12 @@ cmd_record_show() {
     printf '\n%2d. %s  %s:%s%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}" "${slot:+ (slot: $slot)}"
     printf '    role: %-22s source: %s\n' "$role" "$source"
     printf '    artifact digest: %s\n' "$dstate"
+    if [[ -n "$bscheme" ]]; then
+      current_binding="$(plan_binding_digest "$root/$rel" "$bscheme" 2>/dev/null || true)"
+      bstate="stale (gate contract changed since)"
+      [[ -n "$bdigest" && -n "$current_binding" && "$bdigest" == "$current_binding" ]] && bstate="current (gate contract unchanged)"
+      printf '    gate binding: %s — %s\n' "$bscheme" "$bstate"
+    fi
     [[ -n "$sha" && "$sha" != "null" ]] && printf '    bound sha: %s\n' "$sha"
     if [[ -n "$evidence" && "$evidence" != "null" ]]; then
       if [[ ! -f "$root/$evidence" ]]; then estate="MISSING (file not found)"
@@ -3827,9 +3926,9 @@ cmd_record() {
       else
         case "$source" in
           discuss-session:*)
-            [[ "$LC_HUMAN" == "$outcome" && "$LC_HUMAN_TARGET" == "$target" ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST" && noop=1 ;;
+            [[ "$LC_HUMAN" == "$outcome" && "$LC_HUMAN_TARGET" == "$target" ]] && lc_human_fact_current && noop=1 ;;
           agent-session:*)
-            [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_current "$LC_REVIEW" "$LC_REVIEW_DIGEST" && noop=1 ;;
+            [[ "$LC_REVIEW" == "$outcome" && "$LC_REVIEW_TARGET" == "$target" ]] && lc_review_fact_current && noop=1 ;;
         esac
       fi ;;
     started|verified|recorded)
@@ -3999,7 +4098,16 @@ cmd_record() {
   fi
 
   local role; role="$(record_role_for "$rtype" "$outcome" "$ART_KIND")"
-  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row"
+  local binding_scheme="" binding_digest=""
+  if [[ "$ART_KIND" == "seam_plan" && ( "$outcome" == "approved" || "$outcome" == "approved_with_notes" ) ]] \
+     && [[ "$rtype" == "plan_review" || "$rtype" == "plan_human" ]] \
+     && fm_block "$file" | yq -p yaml -e 'has("commit_slots")' >/dev/null 2>&1; then
+    binding_scheme="seams-plan-review-v1"
+    [[ "$rtype" == "plan_human" ]] && binding_scheme="seams-plan-human-v1"
+    binding_digest="$(plan_binding_digest "$file" "$binding_scheme")" \
+      || die "cannot compute $binding_scheme binding for $rel — fix the slot declaration (seams matter --check $rel)"
+  fi
+  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row" "$binding_scheme" "$binding_digest"
   usage_autocollect "$root"   # every lifecycle transition sweeps session usage
   artifact_stage "$root" "$rel"
   # Record transitions carry a rich state snapshot, still strictly
@@ -6167,14 +6275,16 @@ cmd_info() {
   status="$STAGE"; slot_label="$(slot_stage_label)"; review="$LC_REVIEW"; handoff="$LC_HANDOFF"
   # Digest is the same sha256 the ledger binds records to, so it doubles as a
   # context-cache token: an agent that read this artifact at digest X can skip a
-  # re-read while the digest is unchanged. unchanged_since_review compares the
-  # current bytes to the digest the last reviewer verdict was recorded against
-  # (the exact comparison the reopen-review logic makes) — 'no' means the
-  # artifact was edited since it was last reviewed, so cached review context is
-  # stale.
+  # re-read while the digest is unchanged. unchanged_since_review reports the
+  # review contract's currency using the exact comparison that reopen-review
+  # routing makes; for projected plans this is deliberately not byte identity.
   local cur_digest="$LC_CUR_DIGEST" since_review=""
-  if [[ -n "$LC_REVIEW" && -n "$LC_REVIEW_DIGEST" && -n "$cur_digest" ]]; then
-    [[ "$cur_digest" == "$LC_REVIEW_DIGEST" ]] && since_review=yes || since_review=no
+  if [[ -n "$LC_REVIEW" ]]; then
+    if [[ -n "$LC_REVIEW_BSCHEME" ]]; then
+      lc_review_fact_current && since_review=yes || since_review=no
+    elif [[ -n "$LC_REVIEW_DIGEST" && -n "$cur_digest" ]]; then
+      [[ "$cur_digest" == "$LC_REVIEW_DIGEST" ]] && since_review=yes || since_review=no
+    fi
   fi
   commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
   if artifact_superseded_rel "$root" "${src#"$root"/}"; then disposition="superseded"; elif seam_is_complete "$root" "$dir" "$seam"; then disposition="shipped"; else disposition="in_flight"; fi

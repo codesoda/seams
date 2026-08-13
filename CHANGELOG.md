@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Projection-bound approvals for slot-declaring seam plans.** New reviewer
+  approvals use `seams-plan-review-v1`, binding every non-slot-section byte plus
+  the canonical Verification-command multiset; human approvals use
+  `seams-plan-human-v1`, binding every byte outside `commit_slots` and the
+  Planned Commits section. Valid slot re-cuts therefore preserve the human gate,
+  while command changes re-gate the reviewer and all other plan edits re-gate
+  both. Pre-upgrade approval records retain whole-file comparison and incur one
+  reapproval after their first byte edit because historical projections cannot
+  be reconstructed.
 - **Durable session lineage and supported session inventory.** The pinned
   pi-subagents runtime now writes Pi `parentSession` headers plus explicit,
   versioned top-level/nested lineage entries for persisted children. Session
@@ -17,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exposes names, full process-local resume handles, Pi session IDs, model/spend,
   and parent/root/agent lineage without requiring ledger greps; malformed
   ledgers fail visibly and seam selection never hides unmatched sessions.
+- **Binding-aware approval audit surfaces.** For projected records,
+  `unchanged_since_review`, `seams feedback`, and `seams record --show` now
+  distinguish gate-contract currency from whole-file artifact-digest currency;
+  legacy record output remains unchanged.
 - **Background-by-default resume-loop specialists.** The pinned pi-subagents
   fork now supports explicit `run_in_background: true` on resumed sessions with
   the same agent ID, concurrency queueing, stop/steer/wait behavior, generation-safe
