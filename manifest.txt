@@ -89,6 +89,7 @@ template/pi/agents/support-pattern-scout.md
 template/pi/agents/support-test-scout.md
 template/shared/boundary-drift.md
 template/shared/context-commands.md
+template/shared/edit-discipline.md
 template/shared/front-matter.md
 template/shared/how-you-run.md
 template/shared/master-plan-template.md

@@ -234,8 +234,13 @@ Before editing an existing seam plan document:
    not whole sections); batch disjoint changes into one edit call.
 4. Stay within the checklist. If you discover more that needs changing, surface
    it to the coordinator/reviewer rather than expanding the edit silently.
-5. If an edit fails twice on the same region, stop retrying — re-read the file
-   and replace that full section wholesale instead of patching within it.
+5. If an edit fails, stop — do not immediately reissue it. Re-read the target
+   region first, then send either one corrected edit or a wholesale replacement
+   of that full section. Never resend the same `oldText` unchanged.
+6. Hard cap: after **three failed edit calls on the same document in a session**,
+   stop patching entirely — rewrite the affected section(s) as full-section
+   replacements from a fresh read, or report blocked with what you tried.
+   Further `oldText` guesses are not an option.
 
 ## What You Do Not Do
 

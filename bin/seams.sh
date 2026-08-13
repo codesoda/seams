@@ -4562,6 +4562,23 @@ cmd_verify() {
       printf -- '-- showing last %s of %s lines (run_id %s — full log: seams evidence %s) --\n' "$show" "$out_lines" "$run_id" "$run_id"
       tail -n "$tail_n" "$tmp_out"
     fi
+    # Consecutive-failure guard: count trailing failed runs of this same check
+    # (same seam+label evidence prefix, newest first) and warn the caller out
+    # of a retry loop. Evidence headers carry '# exit:' so no extra state is
+    # needed; the timestamp in the filename makes lexicographic = chronological
+    # (1s resolution — same-second ties may over-count; advisory only, so the
+    # guard errs toward warning).
+    local cf_prev cf_exit cf_fails=1
+    while IFS= read -r cf_prev; do
+      [[ "$cf_prev" == "$evfile" ]] && continue
+      cf_exit="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$cf_prev" | head -1)"
+      [[ "$cf_exit" =~ ^[0-9]+$ ]] || break
+      [[ "$cf_exit" != 0 ]] || break
+      cf_fails=$((cf_fails + 1))
+    done < <(printf '%s\n' "$evdir/${seam:+$seam-}${label}-"????????T??????Z-????.log | sort -r)
+    if (( cf_fails >= 2 )); then
+      printf 'warning: this check has failed %s consecutive times — do not rerun it as-is. Diagnose first (seams evidence <run-id>), fix the underlying precondition/scope/code issue with the smallest change, then rerun once; if it still fails, stop and report the failure with the run-ids instead of retrying.\n' "$cf_fails"
+    fi
   else
     if [[ -n "$slot" ]]; then
       local lint_out="" lint_rc=0 declared_n plan_rel
