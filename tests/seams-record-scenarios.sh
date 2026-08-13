@@ -1702,8 +1702,65 @@ scenario_plan_first_unchanged_by_spike_work() {
   assert_not_contains "$out" "research" "no research vocabulary without marker"
 }
 
+scenario_projected_binding_surfaces() {
+  local repo plan rel ledger out audit feedback master_line count
+  repo="$(make_repo projected-surfaces)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 1)"; rel=".seams/projected-surfaces/0001-CH-001-scenario-plan.md"
+  sed -i.bak '/^seam_kind:/a\
+commit_slots: 1
+' "$plan"; rm -f "$plan.bak"
+  cat >>"$plan" <<'TABLE'
+
+## Planned Commits
+
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | scope | file | true |
+TABLE
+  record "$repo" "$rel" --outcome approved --source agent-session:projected-review
+  ledger="$repo/.seams/projected-surfaces/records/ledger.jsonl"
+  out="$(ART="$rel" yq ea -p json -o json -I0 'select(.artifact == strenv(ART) and .record == "plan_review")' "$ledger")"
+  assert_contains "$out" '"binding_scheme":"seams-plan-review-v1"' "slot approval carries scheme"
+  audit="$(cd "$repo" && "$SEAMS" record --show "$rel")"
+  assert_contains "$audit" 'gate binding: seams-plan-review-v1 — current (gate contract unchanged)' "audit current gate contract"
+  sed -i.bak 's/| c1 | scope | file |/| c1 | changed | other |/' "$plan"; rm -f "$plan.bak"
+  audit="$(cd "$repo" && "$SEAMS" record --show "$rel")"
+  assert_contains "$audit" 'artifact digest: stale (artifact edited since)' "audit keeps byte digest state"
+  assert_contains "$audit" 'gate binding: seams-plan-review-v1 — current (gate contract unchanged)' "table edit leaves gate current"
+  feedback="$(cd "$repo" && "$SEAMS" feedback "$rel")"
+  assert_contains "$feedback" 'artifact-at-recording: current gate contract (seams-plan-review-v1)' "feedback current gate label"
+  sed -i.bak 's/| c1 | changed | other | true |/| c1 | changed | other | false |/' "$plan"; rm -f "$plan.bak"
+  audit="$(cd "$repo" && "$SEAMS" record --show "$rel")"
+  assert_contains "$audit" 'gate binding: seams-plan-review-v1 — stale (gate contract changed since)' "audit stale gate contract"
+  feedback="$(cd "$repo" && "$SEAMS" feedback "$rel")"
+  assert_contains "$feedback" 'artifact-at-recording: earlier gate contract (seams-plan-review-v1)' "feedback stale gate label"
+
+  # Non-slot approval and master approval remain legacy-shaped; slot
+  # changes_requested also carries no binding fields.
+  plan="$(write_plan "$repo" 0002 1)"; record "$repo" .seams/projected-surfaces/0002-CH-001-scenario-plan.md --outcome approved --source agent-session:legacy-approve
+  out="$(tail -n1 "$ledger")"; assert_not_contains "$out" 'binding_scheme' "non-slot approval has no binding"
+  plan="$(write_plan "$repo" 0003 1)"; sed -i.bak '/^seam_kind:/a\
+commit_slots: 1
+' "$plan"; rm -f "$plan.bak"
+  cat >>"$plan" <<'SLOT'
+
+## Planned Commits
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | scope | file | true |
+SLOT
+  record "$repo" .seams/projected-surfaces/0003-CH-001-scenario-plan.md --outcome changes_requested --source agent-session:slot-change
+  out="$(tail -n1 "$ledger")"; assert_not_contains "$out" 'binding_scheme' "slot changes_requested has no binding"
+  master_line="$(ART='docs/plans/master.md' yq ea -p json -o json -I0 'select(.artifact == strenv(ART) and .record == "master_plan_review")' "$ledger" | head -n1)"
+  assert_not_contains "$master_line" 'binding_scheme' "master approval has no binding"
+  count="$(grep -Fc 'gate binding:' <<<"$(cd "$repo" && "$SEAMS" record --show .seams/projected-surfaces/0002-CH-001-scenario-plan.md)" || true)"; assert_eq "$count" 0 "legacy audit has no gate line"
+  feedback="$(cd "$repo" && "$SEAMS" feedback .seams/projected-surfaces/0002-CH-001-scenario-plan.md)"; assert_contains "$feedback" 'artifact-at-recording: current bytes' "legacy feedback label unchanged"
+  echo "ok: binding ledger shape and binding-aware audit/feedback preserve legacy output"
+}
+
 scenario_author_plan_and_report
 scenario_verify_and_evidence
+scenario_projected_binding_surfaces
 scenario_digest_and_staleness
 scenario_details_required_and_surfaced
 scenario_master_gates_and_digest

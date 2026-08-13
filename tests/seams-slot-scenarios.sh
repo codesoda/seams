@@ -19,6 +19,7 @@ export GIT_COMMITTER_DATE='2026-01-02T03:04:05Z'
 fail() { printf 'Assertion failed: %s\n' "$1" >&2; [[ -n "${2:-}" ]] && printf -- '--- context ---\n%s\n---------------\n' "$2" >&2; exit 1; }
 assert_eq() { [[ "$1" == "$2" ]] || fail "$3: expected '$2', got '$1'"; }
 assert_contains() { grep -Fq -e "$2" <<<"$1" || fail "$3: missing '$2'" "$1"; }
+assert_not_contains() { grep -Fq -e "$2" <<<"$1" && fail "$3: unexpected '$2'" "$1"; return 0; }
 assert_file_absent() { [[ ! -e "$1" ]] || fail "$2: unexpected file $1"; }
 
 capture_cmd() {
@@ -160,6 +161,24 @@ run_parser() {
     plan_slot_table "$fixture" >"$out"
   ); then rc=0; else rc=$?; fi
   printf '%s' "$rc"
+}
+
+binding_digest() {
+  local fixture="$1" scheme="$2"
+  (
+    # shellcheck source=/dev/null
+    SEAMS_SOURCE_ONLY=1 source "$SEAMS"
+    plan_binding_digest "$fixture" "$scheme"
+  )
+}
+
+base_projection() {
+  local fixture="$1"
+  (
+    # shellcheck source=/dev/null
+    SEAMS_SOURCE_ONLY=1 source "$SEAMS"
+    plan_base_projection "$fixture"
+  )
 }
 
 scenario_authoring() {
@@ -1072,7 +1091,7 @@ scenario_read_surfaces_cumulative_final() {
 }
 
 scenario_read_surfaces_byte_identical() {
-  local kind repo issue file rel body checkpoint surface got rc want report rrel sha direct
+  local kind repo issue file rel body checkpoint surface got rc want report rrel sha direct ledger
   mkdir -p "$EXPECTED_OUT"
   for kind in legacy one; do
     issue="slot-read-bytes-$kind"; repo="$(make_repo "$issue")"; approve_master_for_state "$repo"
@@ -1083,6 +1102,13 @@ scenario_read_surfaces_byte_identical() {
       file="$(write_plan "$repo" 0001 'commit_slots: 1' "$body")"
     fi
     rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel" implementation_resume
+    if [[ "$kind" == one ]]; then
+      # Keep the pinned one-slot fixture on the pre-upgrade ledger path. New
+      # projected records have dedicated assertions above and intentionally add
+      # a gate-binding audit line; legacy records must remain byte-identical.
+      ledger="$repo/.seams/$issue/records/ledger.jsonl"
+      yq -p json -o json -I0 'del(.binding_scheme, .binding_digest)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
+    fi
     printf 'legacy-compatible\n' >"$repo/fA"; git -C "$repo" add fA
 
     checkpoint=staged
@@ -1182,6 +1208,145 @@ scenario_read_surfaces_missing_final() {
   echo "ok: missing final object is attributed truthfully and fails cumulative diff loudly"
 }
 
+scenario_binding_projection_unit() {
+  local dir original changed human review d f out
+  dir="$TMP_ROOT/binding-unit"; mkdir -p "$dir"; original="$dir/original.md"
+  cat >"$original" <<'PLAN'
+---
+artifact: seam_plan
+commit_slots: 2
+title: Bound bytes
+---
+# Bound body
+
+## Planned Commits
+
+| Slot | Scope | Files | Verification |
+| --- | --- | --- | --- |
+| c1 | one | a | `test one` |
+| c2 | two | b | test two |
+
+## Risk
+Retained exactly.
+PLAN
+  out="$(base_projection "$original")" || fail "base projection should compute"
+  assert_contains "$out" 'title: Bound bytes' "base retains other front matter"
+  assert_contains "$out" '## Risk' "base retains later sections"
+  assert_not_contains "$out" 'commit_slots:' "base excludes declaration"
+  assert_not_contains "$out" '## Planned Commits' "base excludes table section"
+  human="$(binding_digest "$original" seams-plan-human-v1)"; review="$(binding_digest "$original" seams-plan-review-v1)"
+  [[ "$human" =~ ^[0-9a-f]{64}$ && "$review" =~ ^[0-9a-f]{64}$ ]] || fail "binding digests must be sha256"
+
+  changed="$dir/changed.md"
+  awk '
+    /^\| c1 / { print "| c2 | changed | z | test two |"; next }
+    /^\| c2 / { print "| c1 | moved | y | `test one` |"; next }
+    { print }
+  ' "$original" >"$changed"
+  assert_eq "$(binding_digest "$changed" seams-plan-human-v1)" "$human" "human ignores table edits"
+  assert_eq "$(binding_digest "$changed" seams-plan-review-v1)" "$review" "review binds sorted command multiset"
+  sed -i.bak 's/test two/test three/' "$changed"; rm -f "$changed.bak"
+  assert_eq "$(binding_digest "$changed" seams-plan-human-v1)" "$human" "human ignores command edits"
+  d="$(binding_digest "$changed" seams-plan-review-v1)"; [[ "$d" != "$review" ]] || fail "review command edit must stale"
+
+  f="$dir/added.md"; cp "$original" "$f"; sed -i.bak 's/commit_slots: 2/commit_slots: 3/; /| c2 /a\
+| c3 | three | c | test three |
+' "$f"; rm -f "$f.bak"
+  assert_eq "$(binding_digest "$f" seams-plan-human-v1)" "$human" "human ignores added row"
+  [[ "$(binding_digest "$f" seams-plan-review-v1)" != "$review" ]] || fail "added command must stale reviewer"
+  sed -i.bak 's/commit_slots: 3/commit_slots: 1/; /| c2 /d; /| c3 /d' "$f"; rm -f "$f.bak"
+  assert_eq "$(binding_digest "$f" seams-plan-human-v1)" "$human" "human ignores removed row"
+  [[ "$(binding_digest "$f" seams-plan-review-v1)" != "$review" ]] || fail "removed command must stale reviewer"
+
+  f="$dir/duplicates.md"; cp "$original" "$f"; sed -i.bak 's/test two/test one/' "$f"; rm -f "$f.bak"
+  d="$(binding_digest "$f" seams-plan-review-v1)"; sed -i.bak '/| c2 /d; s/commit_slots: 2/commit_slots: 1/' "$f"; rm -f "$f.bak"
+  [[ "$(binding_digest "$f" seams-plan-review-v1)" != "$d" ]] || fail "duplicate command multiplicity must bind"
+
+  for f in duplicate-heading duplicate-slots unclosed; do cp "$original" "$dir/$f.md"; done
+  printf '\n## Planned Commits\n' >>"$dir/duplicate-heading.md"
+  sed -i.bak '/^commit_slots:/a\
+commit_slots: 2
+' "$dir/duplicate-slots.md"; rm -f "$dir/duplicate-slots.md.bak"
+  # Remove the second delimiter only to leave front matter unclosed.
+  awk 'BEGIN{n=0} /^---$/{n++; if(n==2) next} {print}' "$original" >"$dir/unclosed.md"
+  for f in duplicate-heading duplicate-slots unclosed; do
+    if binding_digest "$dir/$f.md" seams-plan-human-v1 >/dev/null 2>&1; then fail "$f projection must fail closed"; fi
+  done
+  if binding_digest "$original" seams-plan-future-v9 >/dev/null 2>&1; then fail "unknown scheme must fail closed"; fi
+  echo "ok: projected binding byte excision, command multiset, duplicate preservation, and fail-closed cases"
+}
+
+scenario_projected_approval_currency() {
+  local repo file rel ledger out info before after
+  repo="$(make_repo slot-binding-currency)"; approve_master_for_state "$repo"
+  file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"; ledger="$repo/.seams/slot-binding-currency/records/ledger.jsonl"
+  run "$repo" record "$rel" --outcome approved --source agent-session:binding-review >/dev/null
+  out="$(tail -n1 "$ledger")"
+  assert_eq "$(yq -p json -r '.binding_scheme' <<<"$out")" seams-plan-review-v1 "review scheme persisted"
+  [[ "$(yq -p json -r '.binding_digest' <<<"$out")" =~ ^[0-9a-f]{64}$ ]] || fail "review binding digest persisted"
+  sed -i.bak 's/| c1 | scope 1 |/| c1 | changed scope |/' "$file"; rm -f "$file.bak"
+  info="$(run "$repo" info 0001)"; assert_contains "$info" 'status:       implementation' "scope edit remains approved"; assert_contains "$info" 'unchanged_since_review: yes' "info reports review contract"
+  before="$(wc -l <"$ledger" | tr -d ' ')"; out="$(run "$repo" record "$rel" --outcome approved --source agent-session:binding-review)"; after="$(wc -l <"$ledger" | tr -d ' ')"
+  assert_contains "$out" 'already recorded' "binding-neutral approval no-op"; assert_eq "$after" "$before" "no-op adds no record"
+  sed -i.bak 's/| c2 | scope 2 | file2 | true |/| c2 | scope 2 | file2 | false |/' "$file"; rm -f "$file.bak"
+  info="$(run "$repo" info 0001)"; assert_contains "$info" 'status:       plan_review' "command edit reopens review"; assert_contains "$info" 'unchanged_since_review: no' "command edit stales review contract"
+  run "$repo" record "$rel" --outcome approved --source agent-session:binding-review-2 >/dev/null
+  printf '\n## Risk\nNew prose.\n' >>"$file"; assert_contains "$(run "$repo" info 0001)" 'status:       plan_review' "body edit outside Planned Commits reopens review"
+  echo "ok: projected reviewer approval currency, no-op, and info contract labels"
+}
+
+scenario_projected_human_gate() {
+  local repo file rel state ledger
+  repo="$(make_repo slot-binding-human)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"
+  sed -i.bak 's/tier: 1/tier: 3/; s/requires_human_approval: false/requires_human_approval: true/' "$file"; rm -f "$file.bak"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review-1 >/dev/null
+  run "$repo" record "$rel" --outcome approved --source discuss-session:human-1 >/dev/null
+  ledger="$repo/.seams/slot-binding-human/records/ledger.jsonl"
+  assert_eq "$(ART="$rel" yq ea -p json -r 'select(.artifact == strenv(ART) and .record == "plan_human") | .binding_scheme' "$ledger")" seams-plan-human-v1 "human scheme persisted"
+  sed -i.bak 's/commit_slots: 2/commit_slots: 3/; s/| c2 | scope 2 | file2 | true |/| c2 | scope 2 | file2 | false |\
+| c3 | scope 3 | file3 | true |/' "$file"; rm -f "$file.bak"
+  state="$(run "$repo" state)"; assert_contains "$state" 'stage:        plan_review' "recut command change re-gates reviewer"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review-2 >/dev/null
+  state="$(run "$repo" state)"; assert_contains "$state" 'stage:        implementation' "human survives valid recut"
+  sed -i.bak 's/title: "Lifecycle 0001"/title: "Changed title"/' "$file"; rm -f "$file.bak"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review-3 >/dev/null
+  assert_contains "$(run "$repo" state)" 'stage:        plan_human_review' "non-table edit re-gates human"
+  echo "ok: Tier 3 projected human gate survives recuts but not bound-byte edits"
+}
+
+scenario_projected_fail_closed_and_legacy() {
+  local repo file rel original ledger info
+  repo="$(make_repo slot-binding-failclosed)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 2)"; rel="${file#"$repo"/}"; original="$TMP_ROOT/binding-original"; cp "$file" "$original"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review >/dev/null
+  printf '\n## Planned Commits\n' >>"$file"; assert_contains "$(run "$repo" state)" 'stage:        plan_review' "malformed projection fails closed"
+  if run "$repo" matter --check "$rel" >/dev/null; then fail "duplicate heading should fail lint"; fi
+  cp "$original" "$file"; assert_contains "$(run "$repo" state)" 'stage:        implementation' "byte restoration restores projection"
+
+  ledger="$repo/.seams/slot-binding-failclosed/records/ledger.jsonl"
+  yq -p json -o json -I0 'del(.binding_scheme, .binding_digest)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
+  assert_contains "$(run "$repo" state)" 'stage:        implementation' "legacy unchanged approval remains current"
+  sed -i.bak 's/| c1 | scope 1 |/| c1 | legacy scope |/' "$file"; rm -f "$file.bak"
+  info="$(run "$repo" info 0001)"; assert_contains "$info" 'status:       plan_review' "legacy table edit costs reapproval"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review-legacy >/dev/null
+  sed -i.bak 's/| c1 | legacy scope |/| c1 | rebound scope |/' "$file"; rm -f "$file.bak"
+  assert_contains "$(run "$repo" info 0001)" 'status:       implementation' "rebound projected approval permits table edit"
+  echo "ok: malformed projections fail closed and legacy records use whole-file fallback once"
+}
+
+scenario_projected_recut_stales_impl_facts() {
+  local repo file rel c1 state
+  repo="$(make_repo slot-binding-recut)"; approve_master_for_state "$repo"; file="$(write_slot_plan "$repo" 0001 3)"; rel="${file#"$repo"/}"; approve_and_start "$repo" "$rel"
+  c1="$(slot_commit_cycle "$repo" "$rel" 0001 c1)"
+  sed -i.bak 's/| c2 | scope 2 | file2 | true |/| c2 | scope 2 | file2 | false |/' "$file"; rm -f "$file.bak"
+  assert_contains "$(run "$repo" state)" 'stage:        plan_review' "recut stales reviewer"
+  run "$repo" record "$rel" --outcome approved --source agent-session:review-2 >/dev/null
+  state="$(run "$repo" state)"; assert_contains "$state" 'stage:        implementation' "whole-file started fact is stale"
+  run "$repo" record "$rel" --outcome started --source agent-session:impl-2 >/dev/null
+  state="$(run "$repo" state)"; assert_contains "$state" 'stage:        slot_commit' "fresh started resumes slots"; assert_contains "$state" 'committing --slot c2' "c1 commit remains recorded"
+  [[ -n "$c1" ]] || fail "c1 commit missing"
+  echo "ok: projected reapproval does not preserve whole-file implementation facts"
+}
+
 if [[ "${READ_SURFACES_REGEN:-0}" == 1 ]]; then
   scenario_read_surfaces_byte_identical
   exit 0
@@ -1191,6 +1356,11 @@ scenario_authoring
 scenario_contract_pairs_and_field_types
 scenario_row_and_framing_negatives
 scenario_canonical_bytes
+scenario_binding_projection_unit
+scenario_projected_approval_currency
+scenario_projected_human_gate
+scenario_projected_fail_closed_and_legacy
+scenario_projected_recut_stales_impl_facts
 scenario_legacy_and_non_plan
 scenario_guidance_help_and_options
 scenario_malformed_table_hint
