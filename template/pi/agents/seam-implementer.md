@@ -77,10 +77,13 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    work between them and resequence what lands where, to match what the code
    actually shows, without returning to review. That discretion is bounded — you
    may not add scope, weaken any slot's reviewed check, or touch a recorded slot.
-   Changing the *number* of slots is not yours to make: slot ids are positional
-   and the CLI holds you until exactly `N-1` are recorded, so a merge or split
-   means editing `commit_slots`, which stales approval — stop and flag it per
-   **SEAMS Process** Mid-Implementation Divergence. Report every re-cut and its
+   Changing the *number* of slots is bigger than a content re-cut: slot ids are
+   positional and the CLI holds you until exactly `N-1` are recorded. Approval
+   is projection-bound, so editing `commit_slots` and the Planned Commits table
+   does not stale the human gate — but a merge or split that changes any slot's
+   verification command re-gates the reviewer. Stop and flag it per **SEAMS
+   Process** Mid-Implementation Divergence so the coordinator routes the review
+   round; do not edit and continue unreviewed. Report every re-cut and its
    reason in your handoff so the report can carry it as-built.
 4. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,

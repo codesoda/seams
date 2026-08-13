@@ -95,7 +95,7 @@ If the implementer realises during implementation that the approved seam plan is
 
 Write an amended seam plan, get it re-reviewed, then continue.
 
-Slot slicing follows the same rule -- there is **no in-flight restructuring**: no record closes two slots at once, and no merge-range form exists. If implementation shows the slicing is wrong (too fine, too coarse, wrong order), stop and amend the plan's **unrecorded** slots, then re-review; recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
+Slot slicing follows a narrower rule. Content may move among **unrecorded** slots in flight (no added scope, no weakened checks). Record mechanics stay fixed: no record closes two slots at once, and no merge-range form exists. Changing the slot count edits `commit_slots`; under projection-bound approvals this never re-summons the human, and it re-gates the reviewer only when a slot's verification command changes. Recorded slots are immutable -- if a recorded slot itself is wrong, supersede the seam.
 
 ## Deferred Cleanup
 
