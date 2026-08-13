@@ -434,7 +434,11 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
    `seams verify` (full output captured to a run-id evidence file, real exit code
    preserved) and return **run-ids**, not pasted logs. Relay a failure to the
    implementer by **run-id** (`seams evidence <run-id>` reads it) — never by
-   copying transcript into briefings. When all required checks pass, the
+   copying transcript into briefings. **Bound the retry loop:** if the same
+   verification command has failed across two implementer rounds, do not
+   relaunch it a third time — route a diagnosis step instead (what precondition
+   or scope assumption is wrong, per the evidence), and only rerun the check
+   after a concrete corrective change lands. When all required checks pass, the
    **verifier** records `verified --evidence <run-id>` in the ledger as its final
    act; a failing verifier records nothing.
 3. Launch `seam-reporter` to write the report and stage only seam-owned files. On

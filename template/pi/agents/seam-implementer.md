@@ -60,7 +60,17 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    `seams verify --seam <id> --slot c<k>` yourself (the CLI runs the reviewed row's
    command verbatim and returns the required evidence run-id), then record
    `committing --slot c<k>`, create its commit, and record `committed --slot c<k>`
-   with that evidence. Copy every exact record command from `seams state`. Leave
+   with that evidence. Copy every exact record command from `seams state`.
+   **Slot verify failures are bounded to two runs.** On the first failure, do
+   not rerun — read the bounded failure tail (page more with
+   `seams evidence <run-id>` only as needed) and classify it. A seams
+   precondition/scope error (wrong or illegal slot, missing record, staled
+   approval, invalid slot table) is a state/sequence problem: fix the sequence
+   by copying the one legal command from `seams state`, never by retrying the
+   same invocation. A real check failure gets the smallest corrective change,
+   then exactly one rerun. If the same slot check fails a second time, stop and
+   report to the coordinator with both run-ids — never launch a third
+   identical run. Leave
    the final slot **uncommitted** — stage it only if/when the coordinator
    explicitly asks (the Guardrails staging rule); never commit it yourself. If the
    slicing proves wrong, you have discretion over the **unrecorded** slots: move
