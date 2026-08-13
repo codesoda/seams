@@ -88,10 +88,13 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    work between them and resequence what lands where, to match what the code
    actually shows, without returning to review. That discretion is bounded — you
    may not add scope, weaken any slot's reviewed check, or touch a recorded slot.
-   Changing the *number* of slots is not yours to make: slot ids are positional
-   and the CLI holds you until exactly `N-1` are recorded, so a merge or split
-   means editing `commit_slots`, which stales approval — stop and flag it per
-   **SEAMS Process** Mid-Implementation Divergence. Report every re-cut and its
+   Changing the *number* of slots is bigger than a content re-cut: slot ids are
+   positional and the CLI holds you until exactly `N-1` are recorded. Approval
+   is projection-bound, so editing `commit_slots` and the Planned Commits table
+   does not stale the human gate — but a merge or split that changes any slot's
+   verification command re-gates the reviewer. Stop and flag it per **SEAMS
+   Process** Mid-Implementation Divergence so the coordinator routes the review
+   round; do not edit and continue unreviewed. Report every re-cut and its
    reason in your handoff so the report can carry it as-built.
 4. **Self-check against the Quality Standards.** **Tier 3 (behavior/schema):**
    trace downstream assumptions, transaction consistency, contract additivity,
@@ -342,7 +345,7 @@ Write an amended seam plan, get it re-reviewed, then continue.
 
 Slot slicing is a partial exception, because the Planned Commits table is the planner's expected shape rather than part of what the human approved. If implementation shows the slicing is wrong, the implementer may **re-cut the unrecorded slots in flight** -- move work between them, resequence what lands where -- without re-review, provided the seam's scope is unchanged, every commit still carries its own verification evidence, and no slot's reviewed check is weakened. The rows will then diverge from the ledger's `slot_row` snapshots; that divergence is an advisory note, and the seam report explains it.
 
-The **number** of slots is not free in the same way. Slot ids are positional (`c1..cN` in order) and the CLI holds implementation at `slot_commit` until exactly `N-1` intermediate slots are recorded, so merging or splitting slots means editing `commit_slots` -- a plan edit, which stales approval and routes back to review like any other. Re-cut what goes *in* the slots freely; changing *how many* costs a review round. One record still closes one slot -- no record closes two at once, and no merge-range form exists. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
+The **number** of slots follows the approval binding, not a byte rule. Slot ids are positional (`c1..cN` in order) and the CLI holds implementation at `slot_commit` until exactly `N-1` intermediate slots are recorded. Projection-bound approvals exclude `commit_slots` and the Planned Commits section from both approval digests, so merging or splitting **unrecorded** slots never stales the human's approval. The reviewer's digest additionally binds the table's verification-command multiset: a re-cut that adds, drops, or edits any slot command stales the reviewer's approval and routes back to plan review; a re-cut that keeps the same commands re-gates nobody. Any plan edit outside those slot surfaces stales both approvals. (Approvals recorded before projection binding are whole-file-bound; any byte edit stales them.) One record still closes one slot -- no record closes two at once, and no merge-range form exists. Recorded slots stay recorded -- you cannot un-commit -- so if a recorded commit is itself wrong, supersede the seam.
 
 ## Deferred Cleanup
 

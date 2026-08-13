@@ -4,15 +4,14 @@ This is a review-order index, not a second workflow state store. GitHub issue
 state and each issue's acceptance criteria remain authoritative. Update this
 table when priorities, blockers, or issue states change.
 
-_Last reviewed: 2026-08-11_
+_Last reviewed: 2026-08-13_
 
 ## Actionable Queue
 
 | Priority | Issue | Relevance | Next bounded step |
 |---:|---|---|---|
-| 1 | [#41 — Projected plan approval digest](https://github.com/codesoda/seams/issues/41) | The runtime implementation is in review: role-specific projected approval bindings preserve the human gate across valid slot re-cuts while verification-command changes still re-gate the reviewer. | Verify and review the runtime seam, then update the deferred template/docs guidance in a separate seam. |
-| 2 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | The 2026-08-11 checkpoint is now reproducible in `docs/performance.md`: fences and reports improved, but aggregate T3 plans remain 369 lines and revisions still re-stream whole plans. Later review changes prevent causal attribution. | Keep routing changes gated on #11 telemetry. Address the measured misses in bounded follow-ups: patch-style revisions first, then test a tighter T3 depth/length control; do not start a broad six-section rewrite from this confounded cohort. |
-| 3 | [#21 — Pier/deep-swe agentic evaluations](https://github.com/codesoda/seams/issues/21) | Large evaluation-infrastructure project rather than a bounded runner task. A proper full-pipeline agentic evaluation will likely require adding Pi support to Pier/Harbor before SEAMS can be evaluated faithfully. | Treat as the final actionable item. First design and scope the Pi/Pier/Harbor integration and reproducibility contract; only then pin revisions, establish preserved baselines, and build the evaluation runner and SEAMS adapter. |
+| 1 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | The 2026-08-11 checkpoint is now reproducible in `docs/performance.md`: fences and reports improved, but aggregate T3 plans remain 369 lines and revisions still re-stream whole plans. Later review changes prevent causal attribution. | Keep routing changes gated on #11 telemetry. Address the measured misses in bounded follow-ups: patch-style revisions first, then test a tighter T3 depth/length control; do not start a broad six-section rewrite from this confounded cohort. |
+| 2 | [#21 — Pier/deep-swe agentic evaluations](https://github.com/codesoda/seams/issues/21) | Large evaluation-infrastructure project rather than a bounded runner task. A proper full-pipeline agentic evaluation will likely require adding Pi support to Pier/Harbor before SEAMS can be evaluated faithfully. | Treat as the final actionable item. First design and scope the Pi/Pier/Harbor integration and reproducibility contract; only then pin revisions, establish preserved baselines, and build the evaluation runner and SEAMS adapter. |
 
 ## Deferred, Blocked, or Tracking
 
@@ -33,4 +32,5 @@ _Last reviewed: 2026-08-11_
 | [#36](https://github.com/codesoda/seams/issues/36) | Current slot runner executes complete cells through `bash -c`. |
 | [#37](https://github.com/codesoda/seams/issues/37) | Scope-only seams now remain current and in flight across state, progress, JSON, and Mermaid output, then transition normally when their plan appears. |
 | [#39](https://github.com/codesoda/seams/issues/39) | Post-change cohort reached 3.14 commits/seam; no further sizing nudge needed. |
-| [#40](https://github.com/codesoda/seams/issues/40) | Slot-guide phases 1–2 shipped; remaining digest concern is #41. |
+| [#40](https://github.com/codesoda/seams/issues/40) | Slot-guide phases 1–2 shipped; remaining digest concern moved to #41. |
+| [#41](https://github.com/codesoda/seams/issues/41) | Projection-bound plan approvals now allow slot-count and slicing changes without re-gating the human, while verification-command changes still re-gate the reviewer; templates and user documentation now describe the shipped behavior. |
