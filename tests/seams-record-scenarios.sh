@@ -211,6 +211,31 @@ PLAN
   printf '%s' "$file"
 }
 
+write_scope() {
+  local repo="$1" id="$2" tier="$3" file
+  file="$repo/.seams/$(basename "$repo")/$id-CH-001-scenario-scope.md"
+  cat >"$file" <<SCOPE
+---
+artifact: seam_scope
+issue: $(basename "$repo")
+seam_id: "$id"
+checklist_ids: ["CH-001"]
+accomplishes: "Scope $id outcome"
+boundary: "Only the focused lifecycle regression"
+non_scope: ["unrelated lifecycle changes"]
+provisional_tier: $tier
+risk_flags: []
+expected_surface:
+  files: ["bin/seams.sh"]
+  subsystems: ["cli-state"]
+  languages: ["bash"]
+known_unknowns: []
+task_kind_hint: localized_implementation
+---
+SCOPE
+  printf '%s' "$file"
+}
+
 pr_candidate_json() {
   local number="$1" state="$2" head="$3" base="$4" head_ref="${5:-feature/test}" base_ref="${6:-main}" merged=null raw
   raw="$(printf '%s' "$state" | tr '[:upper:]' '[:lower:]')"
@@ -1414,7 +1439,7 @@ scenario_handoff_resolver() {
 }
 
 scenario_superseded_and_done() {
-  local repo plan report rel prel out
+  local repo scope plan report srel rel prel out
   repo="$(make_repo superseded)"; approve_master "$repo"
   plan="$(write_plan "$repo" 0001 1)"; prel=".seams/superseded/0001-CH-001-scenario-plan.md"
   expect_fail "done with pending plan" bash -c 'cd "$1" && "$2" set done true' _ "$repo" "$SEAMS"
@@ -1425,14 +1450,19 @@ scenario_superseded_and_done() {
   (cd "$repo" && "$SEAMS" set done true >/dev/null)
   (cd "$repo" && "$SEAMS" set done false >/dev/null)
 
-  # Superseding only the report falls back to the still-active plan.
+  # Effective-source precedence falls back report -> plan -> scope, ignoring
+  # each superseded candidate; only superseding all three closes the seam.
   repo="$(make_repo superseded-report)"; approve_master "$repo"
+  scope="$(write_scope "$repo" 0001 1)"; srel="${scope#$repo/}"
+  record "$repo" "$srel" --outcome recorded --source agent-session:planner-scope-1
   plan="$(write_plan "$repo" 0001 1)"; prel=".seams/superseded-report/0001-CH-001-scenario-plan.md"
   ready_implementation_plan "$repo" "$prel" 1
   report="$(write_report "$repo" 0001 1)"; rel=".seams/superseded-report/0001-CH-001-scenario-report.md"
   record "$repo" "$rel" --outcome superseded --source agent-session:coord-1
   assert_eq "$(state_field "$repo" stage)" report_write "superseded report falls back to verified plan"
   record "$repo" "$prel" --outcome superseded --source agent-session:coord-1
+  assert_eq "$(state_field "$repo" stage)" scope_recorded "superseded plan falls back to active scope"
+  record "$repo" "$srel" --outcome superseded --source agent-session:coord-1
   assert_eq "$(state_field "$repo" stage)" fresh_seam "fully superseded seam is closed"
 }
 
@@ -1527,6 +1557,68 @@ scenario_prompts_have_no_obsolete_commands() {
     grep -q 'seams gate ' "$f" && fail "obsolete 'seams gate' in $f"
   done
   return 0
+}
+
+# A scope is durable seam state before its plan exists. Recording advances its
+# own stage; adding the same-id plan then takes precedence without deleting the
+# routing input.
+scenario_scope_only_lifecycle() {
+  local repo scope srel plan prel out state_json progress_json mermaid
+  repo="$(make_repo scope-only-lifecycle)"
+  approve_master "$repo"
+  scope="$(write_scope "$repo" 0001 2)"
+  srel="${scope#$repo/}"
+
+  # The just-authored scope is already the current seam and remains recordable.
+  out="$(state_out "$repo")"
+  assert_eq "$(state_field "$repo" stage)" scope_open "unrecorded scope is current"
+  assert_contains "$out" "seams record $srel --outcome recorded" "scope_open tells the user to record the exact scope"
+  assert_contains "$out" "scope:   $srel" "scope_open state displays the scope path"
+  state_json="$(cd "$repo" && "$SEAMS" state --json 2>/dev/null)"
+  assert_eq "$(yq -p json -oy -r '.current_seam.title' <<<"$state_json")" "Scope 0001 outcome" "scope title falls back to accomplishes"
+  assert_eq "$(yq -p json -oy -r '.current_seam.tier' <<<"$state_json")" 2 "scope tier falls back to provisional_tier"
+  assert_eq "$(yq -p json -oy -r '.focus.artifact' <<<"$state_json")" "$srel" "scope_open JSON focus path"
+  assert_eq "$(yq -p json -oy -r '.focus.kind' <<<"$state_json")" seam_scope "scope_open JSON focus kind"
+
+  record "$repo" "$srel" --outcome recorded --source agent-session:planner-scope-1
+  expect_fail "done with active scope" bash -c 'cd "$1" && "$2" set done true' _ "$repo" "$SEAMS"
+
+  out="$(state_out "$repo")"
+  assert_eq "$(state_field "$repo" stage)" scope_recorded "recorded scope remains current"
+  assert_contains "$out" "Launch the seam planner for seam 0001 using scope $srel" "scope_recorded routes the exact seam and scope"
+  assert_contains "$out" "scope:   $srel" "scope_recorded state displays the scope path"
+  state_json="$(cd "$repo" && "$SEAMS" state --json 2>/dev/null)"
+  assert_eq "$(yq -p json -oy -r '.stage' <<<"$state_json")" scope_recorded "recorded scope JSON stage"
+  assert_eq "$(yq -p json -oy -r '.current_seam.display_status' <<<"$state_json")" scope_recorded "recorded scope JSON display status"
+  assert_eq "$(yq -p json -oy -r '.focus.artifact' <<<"$state_json")" "$srel" "recorded scope JSON focus"
+
+  out="$(progress "$repo")"
+  assert_contains "$out" "## In flight (1)" "scope-only seam is in flight"
+  assert_contains "$out" '0001  CH-001  "Scope 0001 outcome"' "progress uses scope accomplishes"
+  assert_contains "$out" "tier:    2" "progress uses provisional tier"
+  assert_contains "$out" "status:  scope_recorded" "progress displays recorded scope stage"
+  assert_contains "$out" "scope:   $srel" "progress displays scope path"
+  progress_json="$(cd "$repo" && "$SEAMS" progress --json 2>/dev/null)"
+  assert_eq "$(yq -p json -oy -r '.counts.in_flight' <<<"$progress_json")" 1 "scope-only progress JSON count"
+  assert_eq "$(yq -p json -oy -r '.seams[0].state' <<<"$progress_json")" in_flight "scope-only progress JSON disposition"
+  assert_eq "$(yq -p json -oy -r '.seams[0].stage' <<<"$progress_json")" scope_recorded "scope-only progress JSON stage"
+  assert_eq "$(yq -p json -oy -r '.seams[0].display_status' <<<"$progress_json")" scope_recorded "scope-only progress JSON display status"
+  assert_eq "$(yq -p json -oy -r '.seams[0].title' <<<"$progress_json")" "Scope 0001 outcome" "scope-only progress JSON title"
+  assert_eq "$(yq -p json -oy -r '.seams[0].tier' <<<"$progress_json")" 2 "scope-only progress JSON tier"
+  assert_eq "$(yq -p json -oy -r '.seams[0].scope' <<<"$progress_json")" "$srel" "scope-only progress JSON path"
+  mermaid="$(cd "$repo" && "$SEAMS" progress --mermaid 2>/dev/null)"
+  assert_contains "$mermaid" "0001 · T2 · Scope 0001 outcome" "scope-only Mermaid node label"
+  assert_contains "$mermaid" "scope_recorded" "scope-only Mermaid status"
+  assert_contains "$mermaid" "class s0001 pending" "scope-only Mermaid pending class"
+
+  plan="$(write_plan "$repo" 0001 2)"
+  prel="${plan#$repo/}"
+  assert_eq "$(state_field "$repo" stage)" plan_review "same-id active plan replaces scope lifecycle state"
+  state_json="$(cd "$repo" && "$SEAMS" state --json 2>/dev/null)"
+  assert_eq "$(yq -p json -oy -r '.current_seam.title' <<<"$state_json")" "Plan 0001" "plan title replaces scope accomplishes"
+  assert_eq "$(yq -p json -oy -r '.focus.artifact' <<<"$state_json")" "$prel" "plan becomes JSON focus"
+  assert_eq "$(yq -p json -oy -r '.focus.kind' <<<"$state_json")" seam_plan "plan becomes JSON focus kind"
+  echo "ok: scope-only lifecycle is current/pending and transitions to same-id plan review"
 }
 
 # Spike-first burn-up: plan_draft phase, research seam lifecycle, carving
@@ -1628,6 +1720,7 @@ scenario_handoff_pr_binding
 scenario_handoff_resolver
 scenario_superseded_and_done
 scenario_ledger_derivation_and_expect
+scenario_scope_only_lifecycle
 scenario_spike_first_burn_up
 scenario_plan_first_unchanged_by_spike_work
 scenario_rebuild_setting_and_state_bake
