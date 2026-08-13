@@ -369,10 +369,16 @@ mod tests {
         )
         .unwrap();
         let mut registry = initial(directory.path());
-        registry.projects.get_mut(root.as_ref()).unwrap().last_activity =
-            Utc.timestamp_opt(10, 500_000_000).unwrap();
+        registry
+            .projects
+            .get_mut(root.as_ref())
+            .unwrap()
+            .last_activity = Utc.timestamp_opt(10, 500_000_000).unwrap();
         assert_eq!(recover(&mut registry), 1);
-        assert_eq!(registry.projects[root.as_ref()].status, LifecycleStatus::Done);
+        assert_eq!(
+            registry.projects[root.as_ref()].status,
+            LifecycleStatus::Done
+        );
     }
 
     #[test]
@@ -392,7 +398,10 @@ mod tests {
         project.session_started = Utc.timestamp_opt(10, 800_000_000).unwrap();
         project.last_activity = project.session_started;
         assert_eq!(recover(&mut registry), 0);
-        assert_eq!(registry.projects[root.as_ref()].status, LifecycleStatus::Active);
+        assert_eq!(
+            registry.projects[root.as_ref()].status,
+            LifecycleStatus::Active
+        );
     }
 
     #[test]
@@ -417,7 +426,10 @@ mod tests {
             .unwrap();
         let mut registry = Registry::default();
         assert_eq!(recover_outbox(&paths, &mut registry).unwrap(), 1);
-        assert_eq!(registry.projects["/gone/worktree"].status, LifecycleStatus::Done);
+        assert_eq!(
+            registry.projects["/gone/worktree"].status,
+            LifecycleStatus::Done
+        );
         assert!(!paths.outbox.exists());
         assert!(paths.state.exists());
         assert_eq!(recover_outbox(&paths, &mut registry).unwrap(), 0);
@@ -461,7 +473,10 @@ mod tests {
         .unwrap();
 
         let mut registry = Registry::default();
-        let mut project = initial(Path::new("/repo")).projects.remove("/repo").unwrap();
+        let mut project = initial(Path::new("/repo"))
+            .projects
+            .remove("/repo")
+            .unwrap();
         project.session_started = Utc.timestamp_opt(3_000, 0).unwrap();
         let seam = |id: &str| crate::model::Seam {
             id: id.to_owned(),
