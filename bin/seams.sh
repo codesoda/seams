@@ -1959,7 +1959,7 @@ artifact_dir() { local i; i="$(seams_issue "$1")"; [[ -n "$i" ]] && printf '%s/.
 # surrounding quotes stripped) plus the simple arrays — inline `key: [a, b]`
 # and indented `- item` blocks — joined with newlines. Lifecycle facts never
 # live in front matter (ledger owns those). Anything fancier: use fm_get.
-FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind="" FM_commit_slots=""
+FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_accomplishes="" FM_tier="" FM_seam_kind="" FM_commit_slots=""
 FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
 FM_checklist_ids="" FM_depends_on="" FM_changed_files="" FM_provisional_tier=""
 
@@ -1983,7 +1983,7 @@ _fm_append_list() {
 
 fm_load() {
   local file="$1" line key val rest first=1 lastkey=""
-  FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_tier="" FM_seam_kind="" FM_commit_slots=""
+  FM_artifact="" FM_issue="" FM_seam_id="" FM_title="" FM_accomplishes="" FM_tier="" FM_seam_kind="" FM_commit_slots=""
   FM_requires_human_approval="" FM_next_seam="" FM_verification_summary=""
   FM_checklist_ids="" FM_depends_on="" FM_changed_files="" FM_provisional_tier=""
   [[ -n "$file" && -f "$file" ]] || return 0
@@ -2020,7 +2020,7 @@ fm_load() {
           lastkey="$key"   # block-style array follows
         fi
         ;;
-      artifact|issue|seam_id|title|tier|seam_kind|commit_slots|requires_human_approval|next_seam|verification_summary|provisional_tier)
+      artifact|issue|seam_id|title|accomplishes|tier|seam_kind|commit_slots|requires_human_approval|next_seam|verification_summary|provisional_tier)
         _fmv="$val"; _fm_unquote
         printf -v "FM_$key" '%s' "$_fmv"
         ;;
@@ -5524,12 +5524,14 @@ EOF
 }
 
 seam_effective_source() {
-  local root="$1" dir="$2" id="$3" pf rf
-  pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"
-  # The later artifact wins while active. Superseding only a report falls back
-  # to its still-active plan; abandoning the whole seam requires superseding both.
+  local root="$1" dir="$2" id="$3" sf pf rf
+  sf="$(seam_scope_file "$dir" "$id")"; pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"
+  # The latest lifecycle artifact wins while active. Superseding a later
+  # artifact falls back through report -> plan -> scope; abandoning the whole
+  # seam requires superseding every artifact for that seam id.
   if [[ -n "$rf" ]] && ! artifact_superseded_rel "$root" "${rf#"$root"/}"; then printf '%s' "$rf"; return; fi
   if [[ -n "$pf" ]] && ! artifact_superseded_rel "$root" "${pf#"$root"/}"; then printf '%s' "$pf"; return; fi
+  if [[ -n "$sf" ]] && ! artifact_superseded_rel "$root" "${sf#"$root"/}"; then printf '%s' "$sf"; return; fi
 }
 
 seam_is_complete() {
@@ -5669,20 +5671,23 @@ run_state() {
     fi
   fi
 
-  local cur="" cur_plan="" cur_report="" active_plan="" active_report="" tier="" title="" status="" slot_label="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
+  local cur="" cur_scope="" cur_plan="" cur_report="" active_scope="" active_plan="" active_report="" tier="" title="" status="" slot_label="" src="" inprog=0 nocur="n/a (no seams yet)" commit_disp=""
   if [[ ( "$phase" == "seams_in_progress" || "$phase" == "plan_draft" ) && -n "$dir" && -d "$dir" ]]; then
     cur="$(latest_incomplete_seam_id "$root" "$dir")"
     if [[ -n "$cur" ]]; then
-      cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
+      cur_scope="$(seam_scope_file "$dir" "$cur")"; cur_plan="$(seam_plan_file "$dir" "$cur")"; cur_report="$(seam_report_file "$dir" "$cur")"
+      [[ -n "$cur_scope" ]] && ! artifact_superseded_rel "$root" "${cur_scope#"$root"/}" && active_scope="$cur_scope"
       [[ -n "$cur_plan" ]] && ! artifact_superseded_rel "$root" "${cur_plan#"$root"/}" && active_plan="$cur_plan"
       [[ -n "$cur_report" ]] && ! artifact_superseded_rel "$root" "${cur_report#"$root"/}" && active_report="$cur_report"
-      src="${active_report:-$active_plan}"; inprog=1
-      fm_load "$src"; title="$FM_title"; tier="$FM_tier"
+      src="${active_report:-${active_plan:-$active_scope}}"; inprog=1
+      fm_load "$src"; title="${FM_title:-$FM_accomplishes}"; tier="${FM_tier:-$FM_provisional_tier}"
       focus_rel="${src#"$root"/}"
       artifact_stage "$root" "$focus_rel"
       stage="$STAGE"; status="$STAGE"; slot_label="$(slot_stage_label)"; focus_kind="$ART_KIND"; legal_stage=""
       [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
       case "$STAGE" in
+        scope_open) next_action="Record the seam scope with 'seams record $focus_rel --outcome recorded --source agent-session:<planner-session-id>'." ;;
+        scope_recorded) next_action="Launch the seam planner for seam $cur using scope $focus_rel." ;;
         plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
         plan_revision) next_action="Resume the seam planner with the recorded findings; editing the plan file automatically reopens review." ;;
         plan_human_review) next_action="Open /discuss for the Tier 3 seam plan, then record the completed session verdict." ;;
@@ -5770,7 +5775,8 @@ stage:        $stage
 next_action:  $next_action
 EOF
   if [[ "$inprog" == 1 ]]; then
-    local pl="(none yet)" rp="(none yet)"
+    local sc="(none yet)" pl="(none yet)" rp="(none yet)"
+    [[ -n "$active_scope" ]] && sc="${active_scope#$root/}"
     [[ -n "$active_plan" ]] && pl="${active_plan#$root/}"
     [[ -n "$active_report" ]] && rp="${active_report#$root/}"
     printf 'current_seam: %s\n' "$cur"
@@ -5784,6 +5790,7 @@ EOF
       printf '  %-8s %s\n' 'verify:' "seams verify --seam $cur --slot $SLOT_NEXT"
     fi
     [[ -n "$commit_disp" ]] && printf '  %-8s %s\n' 'commit:' "$commit_disp"
+    [[ -n "$active_scope" ]] && printf '  %-8s %s\n' 'scope:' "$sc"
     printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"
     [[ -n "$dir" ]] && print_seam_sessions "$root" "$dir" "$cur"
@@ -5917,15 +5924,16 @@ cmd_progress() {
   done
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
   local research_done="" n_res=0 kind json_rows=""
-  local pf rf commit tier title ch stg stage_code slot_label ns plrel rprel disposition
-  local mm="" deps dline mm_cls mm_stat
+  local sf pf rf commit tier title ch stg stage_code slot_label ns screl plrel rprel disposition
+  local mm="" deps dline mm_cls mm_stat scope_detail
   for id in ${ids[@]+"${ids[@]}"}; do
-    pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
+    sf="$(seam_scope_file "$dir" "$id")"; pf="$(seam_plan_file "$dir" "$id")"; rf="$(seam_report_file "$dir" "$id")"; src="$(seam_effective_source "$root" "$dir" "$id")"
     if [[ -z "$src" ]]; then
       superseded+="$(printf '%s  superseded' "$id")"$'\n'; n_super=$((n_super+1))
       [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"superseded"$'\t'"?"$'\t'$'\t'"superseded"$'\t'$'\n'
       if [[ "$json" == 1 ]]; then
-        json_rows+="$(ID="$id" yq -n -o json -I0 '{"id":strenv(ID),"title":"","tier":"","kind":"","state":"superseded","stage":"done","display_status":"superseded","commit":"","checklist":"","plan":"","report":""}')"
+        screl=""; [[ -n "$sf" ]] && screl="${sf#$root/}"
+        json_rows+="$(ID="$id" SCOPE_REL="$screl" yq -n -o json -I0 '{"id":strenv(ID),"title":"","tier":"","kind":"","state":"superseded","stage":"done","display_status":"superseded","commit":"","checklist":"","scope":strenv(SCOPE_REL),"plan":"","report":""}')"
         json_rows+=", "
       fi
       continue
@@ -5940,12 +5948,13 @@ cmd_progress() {
       done <<<"$FM_depends_on"
     fi
     fm_load "$src"   # one parse; capture before artifact_stage re-parses
-    title="$FM_title"; tier="$FM_tier"; ch="${FM_checklist_ids%%$'\n'*}"; kind="$FM_seam_kind"
+    title="${FM_title:-$FM_accomplishes}"; tier="${FM_tier:-$FM_provisional_tier}"; ch="${FM_checklist_ids%%$'\n'*}"; kind="$FM_seam_kind"
     ns="$FM_next_seam"
     [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"
     # Lifecycle facts come from the records ledger, never from front matter.
     artifact_stage "$root" "${src#"$root"/}"
     commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
+    screl="(none)"; [[ -n "$sf" ]] && screl="${sf#$root/}"
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
     rprel="(none)"; [[ -n "$rf" ]] && rprel="${rf#$root/}"
     mm_cls=""; mm_stat=""; disposition=""; stage_code="$STAGE"; stg="$STAGE"
@@ -5964,13 +5973,14 @@ cmd_progress() {
       [[ -n "$commit" && "$LC_HANDOFF" != "complete" ]] && stg="committed (handoff pending)"
       [[ "$LC_REOPENED" == 1 && "$LC_HANDOFF" != "complete" ]] && stg="$STAGE (reopened post-handoff)"
       slot_label="$(slot_stage_label)"; [[ -n "$slot_label" ]] && stg="$slot_label"
-      inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
+      scope_detail=""; [[ -n "$sf" ]] && scope_detail=$'\n'"      scope:   $screl"
+      inflight+="$(printf '%s  %s  \"%s\"\n      tier:    %s\n      status:  %s%s\n      plan:    %s\n      report:  %s' "$id" "${ch:--}" "$title" "${tier:-?}" "$stg" "$scope_detail" "$plrel" "$rprel")"$'\n'; n_fly=$((n_fly+1))
       mm_cls=pending; mm_stat="$stg"; disposition="in_flight"
     fi
     if [[ "$json" == 1 ]]; then
       json_rows+="$(ID="$id" TITLE="$title" TIER="$tier" KIND="$kind" DISPOSITION="$disposition" STAGE_VALUE="$stage_code" DISPLAY_STATUS="$stg" \
-        COMMIT_VALUE="$commit" CHECKLIST="$ch" PLAN_REL="$plrel" REPORT_REL="$rprel" \
-        yq -n -o json -I0 '{"id":strenv(ID),"title":strenv(TITLE),"tier":strenv(TIER),"kind":strenv(KIND),"state":strenv(DISPOSITION),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE),"checklist":strenv(CHECKLIST),"plan":strenv(PLAN_REL),"report":strenv(REPORT_REL)}')"
+        COMMIT_VALUE="$commit" CHECKLIST="$ch" SCOPE_REL="$screl" PLAN_REL="$plrel" REPORT_REL="$rprel" \
+        yq -n -o json -I0 '{"id":strenv(ID),"title":strenv(TITLE),"tier":strenv(TIER),"kind":strenv(KIND),"state":strenv(DISPOSITION),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE),"checklist":strenv(CHECKLIST),"scope":strenv(SCOPE_REL),"plan":strenv(PLAN_REL),"report":strenv(REPORT_REL)}')"
       json_rows+=", "
     fi
     [[ "$mermaid" == 1 ]] && mm+="$id"$'\t'"$mm_cls"$'\t'"${tier:-?}"$'\t'"$title"$'\t'"$mm_stat"$'\t'"$deps"$'\n'

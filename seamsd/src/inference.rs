@@ -56,6 +56,8 @@ pub fn normalize_stage(stage: &str) -> Option<&'static str> {
         | "master_plan_revision"
         | "plan_draft"
         | "fresh_seam"
+        | "scope_open"
+        | "scope_recorded"
         | "plan_revision"
         | "plan_human_blocked" => Some("planning"),
         "master_plan_review"
@@ -178,6 +180,10 @@ mod tests {
         assert_eq!(infer_stage(&value), Some("implementing"));
         value.detail = json!({"stage": "report_review"});
         assert_eq!(infer_stage(&value), Some("report-reviewing"));
+        value.detail = json!({"stage": "scope_open"});
+        assert_eq!(infer_stage(&value), Some("planning"));
+        value.detail = json!({"stage": "scope_recorded"});
+        assert_eq!(infer_stage(&value), Some("planning"));
     }
 
     #[test]
