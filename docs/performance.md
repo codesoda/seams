@@ -320,3 +320,17 @@ Recommended follow-ups (out of #35's minimal set): retire the grandfather
 "Tier 3 Callout" clause (a `template/` edit needing `./install.sh`); stamp
 `VERSION`/prompt hash into artifact front matter to close the
 `created_at` ≠ toolchain attribution gap.
+
+## Prospective section-patch checkpoint (#35)
+
+Frozen pre-patch baseline: 109 heuristic revision sessions, median $2.25,
+about 32% of planner spend, with $2.96 for the legacy full-restream revision.
+No live post-change cohort exists yet.
+
+Future instrumented cohorts filter command rows to `exit == 0`, then compare
+plan/report `author_mode` counts for `create`, `patch`, and `overwrite` plus
+`input_bytes` distributions. Failed attempts retain requested-mode diagnostics
+but do not belong in successful-mode cohort counts. Cost/session joins remain
+heuristic because session naming and ledger timing do not provide a causal join
+key. Treat any cost or review-round movement as directional, not as a causal
+effect of section patching.

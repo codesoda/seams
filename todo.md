@@ -4,13 +4,13 @@ This is a review-order index, not a second workflow state store. GitHub issue
 state and each issue's acceptance criteria remain authoritative. Update this
 table when priorities, blockers, or issue states change.
 
-_Last reviewed: 2026-08-13_
+_Last reviewed: 2026-08-14_
 
 ## Actionable Queue
 
 | Priority | Issue | Relevance | Next bounded step |
 |---:|---|---|---|
-| 1 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | The 2026-08-11 checkpoint is now reproducible in `docs/performance.md`: fences and reports improved, but aggregate T3 plans remain 369 lines and revisions still re-stream whole plans. Later review changes prevent causal attribution. | Keep routing changes gated on #11 telemetry. Address the measured misses in bounded follow-ups: patch-style revisions first, then test a tighter T3 depth/length control; do not start a broad six-section rewrite from this confounded cohort. |
+| 1 | [#35 — Measure the #34 lean-out](https://github.com/codesoda/seams/issues/35) | The reproducible 2026-08-11 checkpoint found aggregate T3 plans at 369 lines and 109 heuristic full-restream revision sessions (median $2.25; ~32% of planner spend). Validated single-section plan/report patches and structured author-mode/input-byte telemetry now provide a bounded replacement and a durable measurement surface, but no live post-change cohort exists yet. | Land the section-patch change, then collect successful (`exit == 0`) revision rows and compare patch/overwrite share, input bytes, and heuristic session cost against the frozen baseline. After that, separately test tighter T3 depth/length control. Keep routing gated on #11 and avoid a broad six-section rewrite. |
 | 2 | [#21 — Pier/deep-swe agentic evaluations](https://github.com/codesoda/seams/issues/21) | Large evaluation-infrastructure project rather than a bounded runner task. A proper full-pipeline agentic evaluation will likely require adding Pi support to Pier/Harbor before SEAMS can be evaluated faithfully. | Treat as the final actionable item. First design and scope the Pi/Pier/Harbor integration and reproducibility contract; only then pin revisions, establish preserved baselines, and build the evaluation runner and SEAMS adapter. |
 
 ## Deferred, Blocked, or Tracking

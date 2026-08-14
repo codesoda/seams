@@ -418,13 +418,14 @@ scenario_digest_and_staleness() {
   out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
   assert_contains "$out" 'unchanged_since_review: yes' "unedited artifact matches its review digest"
 
-  # Editing the artifact flips the flag and changes the digest.
-  (cd "$repo" && printf '## Discovery\nv2 revised\n' | "$SEAMS" plan --seam 1 --checklist CH-001 \
-     --slug widget --tier 2 --title 'Widget' --overwrite >/dev/null)
+  # A validated section patch flips the digest and reopens review.
+  (cd "$repo" && printf '## Discovery\nv2 revised\n' | "$SEAMS" plan --seam 1 \
+     --patch --section '## Discovery' >/dev/null)
   out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
   d2="$(awk '/^digest:/{print $2}' <<<"$out")"
-  [[ "$d2" != "$d1" ]] || fail "digest did not change after edit"
-  assert_contains "$out" 'unchanged_since_review: no' "edited artifact no longer matches its review digest"
+  [[ "$d2" != "$d1" ]] || fail "digest did not change after patch"
+  assert_contains "$out" 'unchanged_since_review: no' "patched artifact no longer matches its review digest"
+  assert_eq "$(state_field "$repo" stage)" plan_review "patch reopens plan review"
 }
 
 scenario_author_plan_and_report() {

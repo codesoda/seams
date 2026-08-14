@@ -128,10 +128,17 @@ tier/gate expectation):
    for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
    lifecycle lives in the records ledger, never in front matter.
 
-   **Revision rounds edit the registered plan in place** — one targeted `edit`
-   per numbered finding (the digest change reopens review automatically); never
-   re-stream the whole body. Reserve a fresh draft + `--overwrite` for a
-   structural rewrite (the reviewer asked for a split, or the design changed).
+   **Revision rounds patch the registered plan by section.** For each numbered
+   finding that changes one section, stream exactly that full H2 section through
+   the validated path:
+   ```bash
+   seams plan --seam 0009 --patch --section "## Exact Heading" < section.md
+   ```
+   The fragment includes the `## Exact Heading` line. Use one command per
+   finding. The digest change reopens review automatically. Use targeted `edit`
+   only when a finding spans sections but remains mechanically narrow. Reserve a
+   fresh draft + `--overwrite` for a structural rewrite such as a split or design
+   change. Never use overwrite for an ordinary section finding.
 
    The body must **pin decisions, not instructions**: every contestable choice
    fixed (exact files, symbols, signatures, data shape, error mapping,

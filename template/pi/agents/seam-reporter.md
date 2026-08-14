@@ -65,9 +65,13 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    ```
    It writes to the canonical `.seams/{issue}/NNNN-{ids}-{slug}-report.md`,
    validates the artifact, and prints the resulting stage. **Revision rounds
-   edit the registered report in place** — one targeted `edit` per numbered
-   finding (the digest change reopens review); never re-stream the whole body.
-   Reserve a fresh draft + `--overwrite` for a structural rewrite. Use `--set` for
+   patch the registered report by section.** For each numbered finding that
+   changes one section, stream exactly that full H2 section, including its
+   heading, through `seams report --seam 0009 --patch --section "## Exact Heading"
+   < section.md`. Use targeted `edit` only for a mechanically narrow finding
+   spanning sections. Reserve a fresh draft + `--overwrite` for a truly
+   structural rewrite. Never overwrite for an ordinary section finding. The
+   digest change reopens review automatically. Use `--set` for
    scalar fields and repeat `--list key=value` to build array fields
    (`changed_files`, extra `checklist_ids`). Include every verification command
    and its exact result **by reference** — cite each `seams verify` run-id and its
