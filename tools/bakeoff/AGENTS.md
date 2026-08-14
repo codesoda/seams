@@ -64,12 +64,17 @@ run, and interpret a bake-off without fooling yourself or the user.
 ## Running
 
 - Launch via the pi workflow tool: `script` = the appropriate file under
-  `workflows/` (`bakeoff-flow.js` for official generation/judging/synthesis or
-  `shadow-judge-flow.js` for isolated judge calibration), `args` = parsed
-  config. Run long workflows with `background: true` and cap concurrency (~8)
-  on big runs. Shadow runs must use a separate `results/shadow-<judge>-<run>/`
-  directory and never write official judge files, mappings, reports, or
-  synthesis inputs.
+  `workflows/` (`bakeoff-flow.js` for ordinary official
+  generation/judging/synthesis, `bakeoff-generation-flow.js` for a registered
+  split run that needs coordinator-executed deterministic validation before
+  judging, or `shadow-judge-flow.js` for isolated judge calibration), `args` =
+  parsed config. A split run must stop after generation, validate directly,
+  then run `bakeoff-flow.js` with `preGeneratedCandidates` and the verified
+  evidence path/hash/count; a model must never stand in for that deterministic
+  gate. Run long workflows with `background: true` and cap concurrency (~8) on
+  big runs. Shadow runs must use a separate
+  `results/shadow-<judge>-<run>/` directory and never write official judge
+  files, mappings, reports, or synthesis inputs.
 - Archive before re-running: `mv results results-runN`. Never overwrite a
   run that produced a decision.
 - Budget expectation from history: ~0.35M tokens per candidate + judge
