@@ -232,6 +232,8 @@ git_local_ignore_global() {
 # with exit=0: the CLI's own work succeeded and handed off. Nested/internal
 # calls pass a leading --no-log and are skipped. Never fatal.
 LOG_ARMED=0 LOG_TS="" LOG_CMD="" LOG_ARGS="" LOG_CWD="" LOG_BRANCH="" LOG_FILE="" LOG_START_US="" LOG_TERMINAL_EMITTED=0
+LOG_AUTHOR_ARTIFACT="" LOG_AUTHOR_MODE="" LOG_AUTHOR_INPUT_BYTES="" LOG_AUTHOR_SECTION=""
+LOG_AUTHOR_TEMP_1="" LOG_AUTHOR_TEMP_2=""
 
 # Microsecond wall clock: EPOCHREALTIME (bash 5+; always six decimals), else
 # whole seconds. Either way the math below yields milliseconds.
@@ -244,9 +246,13 @@ log_invocation() {
   local cmd="${1:-run}"
   case "$cmd" in -h|--help|help|--version|version|tools) return 0 ;; esac
   shift 2>/dev/null || true
-  local root; root="$(project_root 2>/dev/null)" || return 0
-  [[ -d "$root/.seams" ]] || return 0
-  LOG_FILE="${SEAMS_CMD_LOG:-$root/.seams/commands.jsonl}"
+  local root canonical_root canonical_state
+  root="$(project_root 2>/dev/null)" || return 0
+  [[ -d "$root/.seams" && ! -L "$root/.seams" ]] || return 0
+  canonical_root="$(cd "$root" 2>/dev/null && pwd -P)" || return 0
+  canonical_state="$(cd "$root/.seams" 2>/dev/null && pwd -P)" || return 0
+  [[ "$canonical_state" == "$canonical_root/.seams" ]] || return 0
+  LOG_FILE="${SEAMS_CMD_LOG:-$canonical_state/commands.jsonl}"
   LOG_TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   LOG_BRANCH="$(git -C "$root" branch --show-current 2>/dev/null || true)"
   LOG_CMD="$cmd" LOG_ARGS="$*" LOG_CWD="$root" LOG_START_US="$(now_us)"
@@ -256,6 +262,8 @@ log_invocation() {
 
 log_invocation_flush() {
   local code="${1:-0}"
+  rm -f -- "${LOG_AUTHOR_TEMP_1:-}" "${LOG_AUTHOR_TEMP_2:-}" 2>/dev/null || true
+  LOG_AUTHOR_TEMP_1="" LOG_AUTHOR_TEMP_2=""
   [[ "$LOG_ARMED" == 1 ]] || return 0
   LOG_ARMED=0
   local end_us dur_ms version row seam="" logged=0
@@ -266,6 +274,13 @@ log_invocation_flush() {
     CODE="$code" DUR="$dur_ms" VER="$version" \
     yq -n -o json -I0 '{"ts":strenv(TS),"agent":strenv(AGENT),"cmd":strenv(CMD),"args":strenv(ARGS),"cwd":strenv(CWD),"branch":strenv(BRANCH),"exit":env(CODE),"duration_ms":env(DUR),"version":strenv(VER)}' \
     2>/dev/null || true)"
+  if [[ -n "$row" && -n "$LOG_AUTHOR_ARTIFACT" ]]; then
+    row="$(ARTIFACT="$LOG_AUTHOR_ARTIFACT" AUTHOR_MODE="$LOG_AUTHOR_MODE" INPUT_BYTES="${LOG_AUTHOR_INPUT_BYTES:-0}" SECTION="$LOG_AUTHOR_SECTION" \
+      yq -p json -o json -I0 '. + {"artifact":strenv(ARTIFACT),"author_mode":strenv(AUTHOR_MODE),"input_bytes":(strenv(INPUT_BYTES) | tonumber)}' <<<"$row" 2>/dev/null || true)"
+    if [[ -n "$row" && "$LOG_AUTHOR_MODE" == patch ]]; then
+      row="$(SECTION="$LOG_AUTHOR_SECTION" yq -p json -o json -I0 '. + {"section":strenv(SECTION)}' <<<"$row" 2>/dev/null || true)"
+    fi
+  fi
   if [[ -n "$row" ]] && { printf '%s\n' "$row" >> "$LOG_FILE"; } 2>/dev/null; then logged=1; fi
 
   # The command log is also the daemon heartbeat stream. Publishing is always
@@ -295,7 +310,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   usage     record model+thinking+tokens actually used by a dispatch
   sessions  recorded sessions + lineage
   feedback  all review rounds for one artifact
-  plan|report  author a seam plan/report: FM from flags, body from stdin
+  plan|report  author or patch a validated artifact
   verify    run a command, capture output to evidence, keep exit code
   evidence  peek captured evidence by run-id [--tail|--head N|A-B]
   ci-watch  wait for PR CI; one CI_RESULT line
@@ -357,13 +372,14 @@ Usage:
   seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3>
                     --title <t> [--seam-kind ..] [--commit-slots <N> (plan only)]
                     [--set k=v] [--list k=v] [--overwrite] [--allow-long <reason>]
-                        Author a seam plan/report in one pass: front matter from
-                        args (validated), markdown body from stdin — redirect
-                        a section-by-section draft (... < draft.md), then
-                        delete the draft. Existing file needs --overwrite.
-                        Bodies over 2x the tier length guideline are refused
-                        unless --allow-long gives a reason (recorded as
-                        length_waiver in front matter for reviewers)
+                        Create or overwrite a fully validated artifact from stdin.
+                        Bodies over 2x the tier guideline need --allow-long.
+  seams plan|report --seam <id> --patch --section "## Exact heading"
+                        Replace exactly one unfenced H2 section from stdin while
+                        preserving front matter and all other sections. The input
+                        must include that H2 heading and no second unfenced H2.
+                        Patch mode re-runs full artifact, lint, slot, and length
+                        validation and is exclusive with all authoring flags.
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
   seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
@@ -2408,6 +2424,14 @@ canonical_regular_file() {
   printf '%s/%s' "$d" "$b"
 }
 
+path_identity() {
+  stat -f '%d:%i' "$1" 2>/dev/null || stat -c '%d:%i' "$1" 2>/dev/null
+}
+
+file_permission_mode() {
+  stat -f '%Lp' "$1" 2>/dev/null || stat -c '%a' "$1" 2>/dev/null
+}
+
 # Count exact Planned Commits section headings in the body. This intentionally
 # does no row parsing: legacy plans pay only this cheap probe.
 plan_slot_heading_count() {
@@ -4147,6 +4171,159 @@ cmd_record() {
   return 0
 }
 
+# Count unfenced H2 headings and report whether the body fence state is
+# balanced. Exact headings travel through ENVIRON so awk cannot reinterpret
+# their backslashes. A closing fence must match the opening character and
+# width, and may contain only trailing whitespace.
+markdown_h2_scan() {
+  local file="$1" exact="${2:-}"
+  EXACT="$exact" awk '
+    BEGIN { exact=ENVIRON["EXACT"] }
+    function fence(line,    s,c,n,spaces,rest) {
+      s=line; spaces=0
+      while (spaces < 3 && substr(s,1,1) == " ") { s=substr(s,2); spaces++ }
+      c=substr(s,1,1); if (c != "`" && c != "~") return 0
+      n=0; while (substr(s,n+1,1)==c) n++
+      if (n < 3) return 0
+      rest=substr(s,n+1)
+      if (!infence) { infence=1; fc=c; fw=n; return 1 }
+      if (c==fc && n>=fw && rest ~ /^[[:space:]]*$/) { infence=0; fc=""; fw=0; return 1 }
+      return 0
+    }
+    NR==1 && /^---[[:space:]]*$/ { infm=1; next }
+    infm && /^---[[:space:]]*$/ { infm=0; next }
+    infm { next }
+    { if (fence($0)) next; if (!infence && $0 ~ /^##[[:space:]]+/ && (exact=="" || $0==exact)) count++ }
+    END { printf "%d\t%s\n", count+0, (infence ? "unbalanced" : "balanced") }
+  ' "$file"
+}
+
+# Replace one exact unfenced H2 section. Caller proves source and fragment each
+# contain one target heading and have balanced fences. Output is a candidate
+# artifact, never the target. Fragment paths and headings travel through
+# ENVIRON so awk cannot reinterpret their backslashes.
+markdown_patch_h2() {
+  local source="$1" fragment="$2" heading="$3" output="$4"
+  HEADING="$heading" FRAGMENT="$fragment" awk '
+    BEGIN { heading=ENVIRON["HEADING"]; fragment=ENVIRON["FRAGMENT"] }
+    function fence(line,    s,c,n,spaces,rest) {
+      s=line; spaces=0
+      while (spaces < 3 && substr(s,1,1) == " ") { s=substr(s,2); spaces++ }
+      c=substr(s,1,1); if (c != "`" && c != "~") return 0
+      n=0; while (substr(s,n+1,1)==c) n++
+      if (n < 3) return 0
+      rest=substr(s,n+1)
+      if (!infence) { infence=1; fc=c; fw=n; return 1 }
+      if (c==fc && n>=fw && rest ~ /^[[:space:]]*$/) { infence=0; fc=""; fw=0; return 1 }
+      return 0
+    }
+    function emit_fragment(    line) {
+      while ((getline line < fragment) > 0) print line
+      close(fragment)
+    }
+    {
+      if (NR==1 && $0 ~ /^---[[:space:]]*$/) infm=1
+      else if (infm && $0 ~ /^---[[:space:]]*$/) infm=0
+      isf=0
+      if (!infm) isf=fence($0)
+      ish2=(!infm && !isf && !infence && $0 ~ /^##[[:space:]]+/)
+      if (!skip && ish2 && $0==heading) { emit_fragment(); skip=1; next }
+      if (skip && ish2) skip=0
+      if (!skip) print
+    }
+  ' "$source" >"$output"
+}
+
+cmd_author_patch() {
+  local artifact_kind="$1" suffix="$2" seam="$3" section="$4" root="$5" dir="$6" issue="$7"
+  local -a matches=()
+  local candidate="" input="" target="" target_lookup="" rel tier guideline hard_cap body_lines waiver digest findings vkind count
+  local scan fence_state canonical_root canonical_parent parent_identity target_identity original_digest target_mode
+  local current_target current_parent current_digest current_parent_identity current_target_identity
+  trap 'rm -f -- "${input:-}" "${candidate:-}"' RETURN
+  [[ -t 0 ]] && die "the replacement section comes from stdin (include the exact '$section' heading)"
+  input="$(mktemp "$dir/.patch-input.XXXXXX")" || die "failed to create patch input"
+  LOG_AUTHOR_TEMP_1="$input"
+  [[ "$LOG_ARMED" == 1 ]] || trap 'rm -f -- "${LOG_AUTHOR_TEMP_1:-}" "${LOG_AUTHOR_TEMP_2:-}" 2>/dev/null || true' EXIT
+  cat >"$input"
+  LOG_AUTHOR_INPUT_BYTES="$(wc -c <"$input" | tr -d ' ')"
+  shopt -s nullglob
+  matches=("$dir/$seam"-*-${suffix}.md)
+  shopt -u nullglob
+  (( ${#matches[@]} == 1 )) || {
+    if (( ${#matches[@]} == 0 )); then die "seam $seam has no existing $suffix to patch"; fi
+    die "seam $seam has multiple $suffix targets; patch requires exactly one existing artifact"
+  }
+  target_lookup="${matches[0]}"; rel=".seams/$issue/${target_lookup##*/}"
+  target="$(canonical_regular_file "$target_lookup" 2>/dev/null || true)"
+  [[ -n "$target" ]] || die "patch target is not a regular non-symlink file: $rel"
+  canonical_root="$(cd "$root" && pwd -P)"
+  canonical_parent="$(cd "$(dirname "$target_lookup")" 2>/dev/null && pwd -P)" || die "cannot resolve patch target parent: $rel"
+  [[ "$target" == "$canonical_root"/* && "$canonical_parent" == "$dir" ]] || die "patch target resolves outside the canonical project artifact directory: $rel"
+  parent_identity="$(path_identity "$canonical_parent")" || die "cannot identify patch target parent: $rel"
+  target_identity="$(path_identity "$target")" || die "cannot identify patch target: $rel"
+  original_digest="$(sha256_file "$target")" || die "cannot digest patch target: $rel"
+  target_mode="$(file_permission_mode "$target")" || die "cannot read patch target permissions: $rel"
+  candidate="$(mktemp "$dir/.author.XXXXXX")" || die "failed to create patch candidate"
+  LOG_AUTHOR_TEMP_2="$candidate"
+  grep -q '[^[:space:]]' "$input" || die "the streamed patch section is empty"
+  [[ "$(sed -n '1p' "$input")" == "$section" ]] || die "the streamed patch must start with the exact --section heading: $section"
+  awk 'NR > 1 && /[^[:space:]]/ { found=1 } END { exit !found }' "$input" || die "the streamed patch section content is empty; include content after the heading"
+  scan="$(markdown_h2_scan "$input")"; count="${scan%%$'\t'*}"; fence_state="${scan#*$'\t'}"
+  [[ "$fence_state" == balanced ]] || die "the streamed patch section has an unclosed or mismatched fenced code block"
+  [[ "$count" == 1 ]] || die "the streamed patch must contain exactly one unfenced H2 section (found $count)"
+  scan="$(markdown_h2_scan "$input" "$section")"; count="${scan%%$'\t'*}"
+  [[ "$count" == 1 ]] || die "the streamed patch heading does not equal --section: $section"
+  scan="$(markdown_h2_scan "$target" "$section")"; count="${scan%%$'\t'*}"; fence_state="${scan#*$'\t'}"
+  [[ "$fence_state" == balanced ]] || die "patch target has an unclosed or mismatched fenced code block; section matching is ambiguous"
+  [[ "$count" == 1 ]] || {
+    [[ "$count" == 0 ]] && die "target section not found: $section"
+    die "target section is duplicated ($count matches): $section"
+  }
+  markdown_patch_h2 "$target" "$input" "$section" "$candidate"
+  validate_record_artifact "$candidate"
+  vkind="$(fm_get "$candidate" '.artifact')"
+  [[ "$vkind" == "$artifact_kind" ]] || die "patch target type '$vkind' != expected '$artifact_kind'"
+  tier="$(fm_get "$candidate" '.tier')"
+  case "$tier" in 1) guideline=60 ;; 2) guideline=150 ;; 3) guideline=250 ;; *) die "patch target has invalid tier: $tier" ;; esac
+  hard_cap=$((guideline * 2))
+  body_lines="$(awk 'NR==1 && /^---[[:space:]]*$/ {fm=1; next} fm && /^---[[:space:]]*$/ {fm=0; body=1; next} body && $0 !~ /^[[:space:]]*$/ {n++} END {print n+0}' "$candidate")"
+  waiver="$(fm_get "$candidate" '.length_waiver')"
+  if (( body_lines > hard_cap )) && [[ -z "$waiver" ]]; then
+    die "patched body would be $body_lines nonblank lines — more than 2x the Tier $tier guideline (hard cap $hard_cap) without an existing length_waiver. Patch a shorter section, or use a reviewed full rewrite with --overwrite --allow-long \"<reason>\". Target is unchanged."
+  fi
+  if [[ "$artifact_kind" == seam_plan ]]; then
+    if ! findings="$(slot_lint_findings "$candidate")"; then die "slot contract violation(s) in patched artifact:"$'\n'"$findings"; fi
+    if ! findings="$(plan_lint_findings "$candidate")"; then die "plan lint finding(s) — fix the patch before review (target is unchanged):"$'\n'"$findings"; fi
+  fi
+  if ! findings="$(matter_check_file "$candidate")"; then
+    die "artifact metadata lint finding(s) — fix the target metadata before patching (target is unchanged):"$'\n'"$findings"
+  fi
+  chmod "$target_mode" "$candidate" || die "failed to preserve patch target permissions: $rel"
+  current_parent="$(cd "$(dirname "$target_lookup")" 2>/dev/null && pwd -P)" || die "patch target parent changed during validation: $rel"
+  current_target="$(canonical_regular_file "$target_lookup" 2>/dev/null || true)"
+  current_parent_identity="$(path_identity "$current_parent" 2>/dev/null || true)"
+  current_target_identity="$(path_identity "$current_target" 2>/dev/null || true)"
+  current_digest="$(sha256_file "$current_target" 2>/dev/null || true)"
+  [[ "$current_parent" == "$canonical_parent" && "$current_parent_identity" == "$parent_identity" &&
+     "$current_target" == "$target" && "$current_target_identity" == "$target_identity" &&
+     "$current_digest" == "$original_digest" ]] || die "patch target or parent changed during validation; target is unchanged by this command: $rel"
+  mv -f "$candidate" "$target"
+  candidate=""; LOG_AUTHOR_TEMP_2=""
+  ledger_invalidate
+  digest="$(sha256_file "$target" 2>/dev/null || true)"
+  artifact_stage "$root" "$rel"
+  printf 'wrote %s (patched %s)\n' "$rel" "$section"
+  if (( body_lines > hard_cap )); then
+    printf 'warning: body is %d nonblank lines — over the %d-line hard cap for Tier %s; existing length_waiver remains in force\n' "$body_lines" "$hard_cap" "$tier"
+  elif (( body_lines > guideline )); then
+    printf 'warning: body is %d nonblank lines; Tier %s guideline is ~%d (Writing Style) — cut non-load-bearing detail before review\n' "$body_lines" "$tier" "$guideline"
+  fi
+  [[ "$artifact_kind" == seam_plan ]] && plan_lint_warnings "$target"
+  [[ -n "$digest" ]] && printf 'digest: %s\n' "$digest"
+  printf 'stage: %s\n' "$STAGE"
+}
+
 # seams plan|report — author a seam artifact in one pass: front matter is
 # composed and validated from typed args, the markdown body streams from stdin
 # (heredoc). The CLI owns front-matter correctness (closed fences, required
@@ -4154,71 +4331,88 @@ cmd_record() {
 # corrupts stage derivation. Identity/required fields are first-class flags;
 # the evolving long tail rides --set key=value (scalar) and a repeatable
 # --list key=value (appends to an array), mirroring helm/gh conventions.
-# Full-rewrite only: an existing
-# file requires --overwrite (surgical edits stay the domain of the edit tool;
-# re-authoring reopens review via the digest binding).
+# Existing artifacts may be revised either by a full --overwrite or by the
+# validated --patch path, which replaces one exact unfenced H2 section.
 cmd_author() {
   local artifact_kind="$1"; shift
   local suffix seam="" slug="" tier="" title="" seam_kind="" commit_slots="" commit_slots_set=0 overwrite=0 req_human=0 allow_long=""
+  local patch=0 section="" create_flags=0
   local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=()
   case "$artifact_kind" in
     seam_plan)   suffix=plan ;;
     seam_report) suffix=report ;;
     *) die "cmd_author: unknown artifact kind '$artifact_kind'" ;;
   esac
+  LOG_AUTHOR_ARTIFACT="$suffix"; LOG_AUTHOR_MODE="create"
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --seam)       seam="${2:-}"; shift 2 ;;
-      --checklist)  checklists+=("${2:-}"); shift 2 ;;
-      --slug)       slug="${2:-}"; shift 2 ;;
-      --tier)       tier="${2:-}"; shift 2 ;;
-      --title)      title="${2:-}"; shift 2 ;;
-      --seam-kind)  seam_kind="${2:-}"; shift 2 ;;
+      --patch)      patch=1; LOG_AUTHOR_MODE=patch; shift ;;
+      --section)
+        [[ "$#" -ge 2 && "$2" != --* ]] || die "--section requires a value such as \"## Exact heading\""
+        section="$2"; LOG_AUTHOR_SECTION="$section"; shift 2 ;;
+      --checklist)  checklists+=("${2:-}"); create_flags=1; shift 2 ;;
+      --slug)       slug="${2:-}"; create_flags=1; shift 2 ;;
+      --tier)       tier="${2:-}"; create_flags=1; shift 2 ;;
+      --title)      title="${2:-}"; create_flags=1; shift 2 ;;
+      --seam-kind)  seam_kind="${2:-}"; create_flags=1; shift 2 ;;
       --commit-slots)
-        commit_slots="${2:-}"; commit_slots_set=1
+        commit_slots="${2:-}"; commit_slots_set=1; create_flags=1
         if [[ "$#" -ge 2 ]]; then shift 2; else shift; fi ;;
-      --requires-human) req_human=1; shift ;;
+      --requires-human) req_human=1; create_flags=1; shift ;;
       --allow-long)
-        allow_long="${2:-}"; shift 2
+        allow_long="${2:-}"; create_flags=1; shift 2
         [[ "$allow_long" == *[![:space:]]* ]] || die "--allow-long requires a non-empty reason explaining why this artifact must exceed 2x the tier length guideline" ;;
-      --overwrite)  overwrite=1; shift ;;
+      --overwrite)  overwrite=1; LOG_AUTHOR_MODE=overwrite; shift ;;
       --set)
-        local pair="${2:-}"; shift 2
+        local pair="${2:-}"; shift 2; create_flags=1
         [[ "$pair" == *=* ]] || die "--set expects key=value (got '$pair')"
         [[ "${pair%%=*}" != "commit_slots" ]] || die "use --commit-slots <N>"
         set_keys+=("${pair%%=*}"); set_vals+=("${pair#*=}") ;;
       --list)
-        local lpair="${2:-}"; shift 2
+        local lpair="${2:-}"; shift 2; create_flags=1
         [[ "$lpair" == *=* ]] || die "--list expects key=value (got '$lpair')"
         [[ "${lpair%%=*}" != "commit_slots" ]] || die "use --commit-slots <N>"
         list_keys+=("${lpair%%=*}"); list_vals+=("${lpair#*=}") ;;
       --agent) shift 2 ;;
+      -h|--help)
+        printf 'Usage: seams %s --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t>\n       [--seam-kind <kind>] [--commit-slots <N> (plan only)] [--requires-human]\n       [--set k=v] [--list k=v] [--allow-long <reason>] [--overwrite] < body.md\n       seams %s --seam <id> --patch --section "## Exact heading" < section.md\n' "$suffix" "$suffix"
+        return 0 ;;
       -*) die "unknown $suffix option: $1" ;;
       *) die "$suffix takes no positional args (body comes from stdin); unexpected: $1" ;;
     esac
   done
 
-  # Required identity fields — these derive the path and the core front matter.
+  [[ "$patch" == 1 ]] && LOG_AUTHOR_MODE=patch
   [[ -n "$seam" ]] || die "--seam <id> is required"
   [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
   [[ "$seam" =~ ^[0-9]{4}$ ]] || die "--seam must be a numeric id (e.g. 9 or 0009)"
-  [[ "${#checklists[@]}" -gt 0 ]] || die "at least one --checklist <ID> is required"
-  local c; for c in "${checklists[@]}"; do
-    [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || die "--checklist must look like CH-001 (got '$c')"
-  done
-  [[ -n "$slug" ]] || die "--slug <short-slug> is required"
-  [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "--slug must be lowercase words joined by hyphens (got '$slug')"
-  case "$tier" in 1|2|3) ;; *) die "--tier must be 1, 2, or 3" ;; esac
-  [[ -n "$title" ]] || die "--title <text> is required"
-  if [[ "$commit_slots_set" == 1 ]]; then
-    [[ "$artifact_kind" == "seam_plan" ]] || die "--commit-slots applies to seam plans only"
-    [[ "$commit_slots" =~ ^[1-9][0-9]*$ ]] || die "--commit-slots must be an integer >= 1"
-    (( 10#$commit_slots <= SLOT_HARD_MAX )) || die "--commit-slots $commit_slots is more slots than one seam can carry — reconsider whether this is a single reviewable outcome, or carve it smaller"
-  fi
-  if [[ "$artifact_kind" == "seam_plan" ]]; then
-    case "$seam_kind" in ""|implementation|plan_only) ;; *) die "--seam-kind must be implementation or plan_only" ;; esac
+  if [[ "$patch" == 1 ]]; then
+    [[ "$overwrite" == 0 && "$create_flags" == 0 ]] || die "--patch is mutually exclusive with --overwrite and create/front-matter flags"
+    [[ -n "$section" ]] || die "--patch requires --section \"## Exact heading\""
+    [[ "$section" =~ ^##[[:space:]]+[^#[:space:]].*$ && "$section" != *$'\n'* ]] || die "--section must be one exact H2 heading, including its '## Heading' line"
   else
-    case "$seam_kind" in ""|research) ;; *) die "--seam-kind for a report may only be research" ;; esac
+    [[ -z "$section" ]] || die "--section requires --patch"
+    [[ "${#checklists[@]}" -gt 0 ]] || die "at least one --checklist <ID> is required"
+  fi
+  if [[ "$patch" == 0 ]]; then
+    local c; for c in "${checklists[@]}"; do
+      [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || die "--checklist must look like CH-001 (got '$c')"
+    done
+    [[ -n "$slug" ]] || die "--slug <short-slug> is required"
+    [[ "$slug" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "--slug must be lowercase words joined by hyphens (got '$slug')"
+    case "$tier" in 1|2|3) ;; *) die "--tier must be 1, 2, or 3" ;; esac
+    [[ -n "$title" ]] || die "--title <text> is required"
+    if [[ "$commit_slots_set" == 1 ]]; then
+      [[ "$artifact_kind" == "seam_plan" ]] || die "--commit-slots applies to seam plans only"
+      [[ "$commit_slots" =~ ^[1-9][0-9]*$ ]] || die "--commit-slots must be an integer >= 1"
+      (( 10#$commit_slots <= SLOT_HARD_MAX )) || die "--commit-slots $commit_slots is more slots than one seam can carry — reconsider whether this is a single reviewable outcome, or carve it smaller"
+    fi
+    if [[ "$artifact_kind" == "seam_plan" ]]; then
+      case "$seam_kind" in ""|implementation|plan_only) ;; *) die "--seam-kind must be implementation or plan_only" ;; esac
+    else
+      case "$seam_kind" in ""|research) ;; *) die "--seam-kind for a report may only be research" ;; esac
+    fi
   fi
 
   local root dir issue canonical_root
@@ -4228,7 +4422,19 @@ cmd_author() {
   dir="$(artifact_dir "$root")"; [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
   issue="$(seams_issue "$root")"
   canonical_root="$(cd "$root" && pwd -P)"
+  [[ "$issue" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ && "$issue" != "." && "$issue" != ".." ]] || die "configured issue must be one safe path component"
+  local canonical_state canonical_dir
+  [[ -d "$root/.seams" && ! -L "$root/.seams" ]] || die "project .seams state directory must be a real directory inside the checkout"
+  canonical_state="$(cd "$root/.seams" 2>/dev/null && pwd -P)" || die "cannot resolve project .seams state directory"
+  [[ "$canonical_state" == "$canonical_root/.seams" ]] || die "project .seams state directory resolves outside the canonical project root"
   mkdir -p "$dir"
+  canonical_dir="$(cd "$dir" 2>/dev/null && pwd -P)" || die "cannot resolve artifact directory"
+  [[ "$canonical_dir" == "$canonical_root/.seams/$issue" ]] || die "artifact directory resolves outside the canonical project root: $dir"
+  dir="$canonical_dir"
+  if [[ "$patch" == 1 ]]; then
+    cmd_author_patch "$artifact_kind" "$suffix" "$seam" "$section" "$root" "$dir" "$issue"
+    return 0
+  fi
 
   # Canonical filename: NNNN-{checklist ids}-{slug}-{plan|report}.md
   local ids; ids="$(IFS=-; printf '%s' "${checklists[*]}")"
@@ -4246,7 +4452,16 @@ cmd_author() {
 
   # Read the markdown body from stdin (validate args first, then stream).
   [[ -t 0 ]] && die "the markdown body comes from stdin — author it section-by-section into a draft file, then redirect it (e.g. seams $suffix ... < .seams/{issue}/.draft-NNNN-$suffix.md && rm <draft>)"
-  local body; body="$(cat)"
+  local body_input body
+  body_input="$(mktemp "$dir/.author-input.XXXXXX")" || die "failed to create author input"
+  LOG_AUTHOR_TEMP_1="$body_input"
+  [[ "$LOG_ARMED" == 1 ]] || trap 'rm -f -- "${LOG_AUTHOR_TEMP_1:-}" "${LOG_AUTHOR_TEMP_2:-}" 2>/dev/null || true' EXIT
+  trap 'rm -f -- "${body_input:-}"' RETURN
+  cat >"$body_input"
+  LOG_AUTHOR_INPUT_BYTES="$(wc -c <"$body_input" | tr -d ' ')"
+  body="$(cat "$body_input")"
+  rm -f "$body_input"
+  LOG_AUTHOR_TEMP_1=""
   [[ "$body" == *[![:space:]]* ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
   if [[ "$commit_slots_set" == 1 ]] && [[ "$(plan_slot_heading_count <(printf -- '---\n---\n\n%s\n' "$body"))" == 0 ]]; then
     body+=$'\n\n## Planned Commits\n\n| Slot | Scope | Files | Verification |\n| --- | --- | --- | --- |'
@@ -4310,8 +4525,8 @@ cmd_author() {
 
   # Assemble, validate as a real artifact, then place atomically.
   local tmp; tmp="$(mktemp "$dir/.author.XXXXXX")" || die "failed to create temp file"
-  # shellcheck disable=SC2064
-  trap "rm -f '$tmp'" RETURN
+  LOG_AUTHOR_TEMP_2="$tmp"
+  trap 'rm -f -- "${tmp:-}"' RETURN
   { printf -- '---\n%s\n---\n\n%s\n' "$fm" "$body"; } >"$tmp"
   validate_record_artifact "$tmp"
   if [[ "$artifact_kind" == "seam_plan" ]]; then
@@ -4327,9 +4542,15 @@ cmd_author() {
       die "plan lint finding(s) — fix these before review (your draft file is untouched):"$'\n'"$author_plan_findings"
     fi
   fi
+  local author_matter_findings
+  if ! author_matter_findings="$(matter_check_file "$tmp")"; then
+    die "artifact metadata lint finding(s) — fix these before review (your draft file is untouched):"$'\n'"$author_matter_findings"
+  fi
   local vkind; vkind="$(fm_get "$tmp" '.artifact')"
   [[ "$vkind" == "$artifact_kind" ]] || die "composed artifact type '$vkind' != expected '$artifact_kind'"
   mv -f "$tmp" "$path"
+  tmp=""; LOG_AUTHOR_TEMP_2=""
+  if [[ "$overwrite" == 1 && -n "$existing" ]]; then LOG_AUTHOR_MODE=overwrite; else LOG_AUTHOR_MODE=create; fi
   ledger_invalidate
 
   local digest; digest="$(sha256_file "$path" 2>/dev/null || true)"
@@ -4914,8 +5135,12 @@ matter_check_file() {
     elif [[ ! "$id" =~ ^[0-9]{4}$ ]]; then _mc "seam_id must be a zero-padded 4-digit id (got '$id')"; fi
     [[ -n "$(fm_get "$f" '.accomplishes')" ]] || _mc "missing 'accomplishes:'"
     [[ -n "$(fm_get "$f" '.boundary')" ]] || _mc "missing 'boundary:'"
-    cl="$(fm_get "$f" '.checklist_ids | length')"
-    if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"; fi
+    if ! fm_block "$f" | yq -p yaml -e '.checklist_ids | tag == "!!seq"' >/dev/null 2>&1; then
+      _mc "checklist_ids must be a YAML sequence (e.g. [\"CH-001\"])"
+    else
+      cl="$(fm_get "$f" '.checklist_ids | length')"
+      if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"; fi
+    fi
     local lk2
     for lk2 in status review_verdict human_approval implementation_status commit handoff_status revision_target; do
       [[ -n "$(fm_get "$f" ".$lk2")" ]] && _mc "lifecycle field '$lk2:' does not belong in front matter (the ledger owns lifecycle; remove it)"
@@ -4932,13 +5157,17 @@ matter_check_file() {
     id="$(fm_get "$f" '.seam_id')"
     if [[ -z "$id" ]]; then _mc "missing 'seam_id:'"
     elif [[ ! "$id" =~ ^[0-9]{4}$ ]]; then _mc "seam_id must be a zero-padded 4-digit id (got '$id')"; fi
-    cl="$(fm_get "$f" '.checklist_ids | length')"
-    if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"
+    if ! fm_block "$f" | yq -p yaml -e '.checklist_ids | tag == "!!seq"' >/dev/null 2>&1; then
+      _mc "checklist_ids must be a YAML sequence (e.g. [\"CH-001\"])"
     else
-      while IFS= read -r c; do
-        [[ -z "$c" ]] && continue
-        [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || _mc "checklist id '$c' must look like CH-001"
-      done < <(fm_get "$f" '.checklist_ids[]')
+      cl="$(fm_get "$f" '.checklist_ids | length')"
+      if [[ -z "$cl" || "$cl" == "0" ]]; then _mc "checklist_ids must list at least one id (e.g. [\"CH-001\"])"
+      else
+        while IFS= read -r c; do
+          [[ -z "$c" ]] && continue
+          [[ "$c" =~ ^[A-Za-z0-9]+-[A-Za-z0-9]+$ ]] || _mc "checklist id '$c' must look like CH-001"
+        done < <(fm_get "$f" '.checklist_ids[]')
+      fi
     fi
   fi
   kind="$(fm_get "$f" '.seam_kind')"

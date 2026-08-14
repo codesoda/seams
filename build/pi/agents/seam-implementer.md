@@ -162,7 +162,8 @@ Read a full plan/report **body** only when a decision needs it. `seams info` rep
 
 ### Producing / recording artifacts (one pass, deterministic)
 
-- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — author a seam plan/report: front matter from validated flags, markdown body from **stdin** (heredoc). One call writes + validates the artifact.
+- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — create or structurally overwrite a seam plan/report: front matter from validated flags, markdown body from **stdin**. One call writes + validates the full artifact.
+- `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md` — preferred revision path for one section finding. Input must be exactly one complete H2 section including the heading. The command preserves front matter and every unrelated section, rejects missing/duplicate headings atomically, and re-runs full artifact, lint, slot, and length validation.
 - `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`.
 - `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
 

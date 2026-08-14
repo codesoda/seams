@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Validated section patches for plan/report revisions.** `seams plan|report
+  --seam <id> --patch --section "## Exact Heading"` replaces one exact,
+  unfenced H2 section while preserving front matter and unrelated sections. It
+  re-runs artifact metadata, fence, plan, slot, and length validation. Successful
+  command telemetry records effective create/overwrite/patch mode plus input
+  bytes; failed patch rows retain requested patch diagnostics.
 - **Projection-bound approvals for slot-declaring seam plans.** New reviewer
   approvals use `seams-plan-review-v1`, binding every non-slot-section byte plus
   the canonical Verification-command multiset; human approvals use

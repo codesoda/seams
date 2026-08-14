@@ -171,10 +171,17 @@ tier/gate expectation):
    for Tier 3 and `--seam-kind plan_only` only for a true plan-only seam —
    lifecycle lives in the records ledger, never in front matter.
 
-   **Revision rounds edit the registered plan in place** — one targeted `edit`
-   per numbered finding (the digest change reopens review automatically); never
-   re-stream the whole body. Reserve a fresh draft + `--overwrite` for a
-   structural rewrite (the reviewer asked for a split, or the design changed).
+   **Revision rounds patch the registered plan by section.** For each numbered
+   finding that changes one section, stream exactly that full H2 section through
+   the validated path:
+   ```bash
+   seams plan --seam 0009 --patch --section "## Exact Heading" < section.md
+   ```
+   The fragment includes the `## Exact Heading` line. Use one command per
+   finding. The digest change reopens review automatically. Use targeted `edit`
+   only when a finding spans sections but remains mechanically narrow. Reserve a
+   fresh draft + `--overwrite` for a structural rewrite such as a split or design
+   change. Never use overwrite for an ordinary section finding.
 
    The body must **pin decisions, not instructions**: every contestable choice
    fixed (exact files, symbols, signatures, data shape, error mapping,
@@ -230,14 +237,20 @@ Before editing an existing seam plan document:
    acceptance criterion for each.
 2. Re-read each target section immediately before editing — never edit from
    memory of an earlier read.
-3. Keep `oldText` anchors small and unique (a heading plus 1–2 adjacent lines,
+3. For a plan/report finding bounded to one H2, prefer the safe validated patch
+   path: stream exactly one complete section, including its heading, with
+   `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md`.
+   The CLI preserves front matter and unrelated sections, rejects ambiguous
+   headings atomically, and re-runs artifact, lint, slot, and length validation.
+4. Use targeted `edit` for narrow cross-section changes. Keep `oldText` anchors
+   small and unique (a heading plus 1–2 adjacent lines,
    not whole sections); batch disjoint changes into one edit call.
-4. Stay within the checklist. If you discover more that needs changing, surface
+5. Stay within the checklist. If you discover more that needs changing, surface
    it to the coordinator/reviewer rather than expanding the edit silently.
-5. If an edit fails, stop — do not immediately reissue it. Re-read the target
+6. If an edit fails, stop — do not immediately reissue it. Re-read the target
    region first, then send either one corrected edit or a wholesale replacement
    of that full section. Never resend the same `oldText` unchanged.
-6. Hard cap: after **three failed edit calls on the same document in a session**,
+7. Hard cap: after **three failed edit calls on the same document in a session**,
    stop patching entirely — rewrite the affected section(s) as full-section
    replacements from a fresh read, or report blocked with what you tried.
    Further `oldText` guesses are not an option.
@@ -279,7 +292,8 @@ Read a full plan/report **body** only when a decision needs it. `seams info` rep
 
 ### Producing / recording artifacts (one pass, deterministic)
 
-- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — author a seam plan/report: front matter from validated flags, markdown body from **stdin** (heredoc). One call writes + validates the artifact.
+- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — create or structurally overwrite a seam plan/report: front matter from validated flags, markdown body from **stdin**. One call writes + validates the full artifact.
+- `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md` — preferred revision path for one section finding. Input must be exactly one complete H2 section including the heading. The command preserves front matter and every unrelated section, rejects missing/duplicate headings atomically, and re-runs full artifact, lint, slot, and length validation.
 - `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`.
 - `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
 
