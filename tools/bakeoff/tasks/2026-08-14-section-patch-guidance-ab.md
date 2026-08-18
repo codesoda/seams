@@ -116,7 +116,46 @@ adoption and cost movement.
   `openrouter/google/gemini-3.1-pro-preview`/high. Persisted cost: **$0.35722925**
   (67,014 tokens). No aliases, fallback, or effort mismatch observed.
 - Full-run estimate stated before launch: **$15-30**, plus the identity gate.
+- Run 1 persisted records: generation `msta6nac-qe6oir` (30 agents,
+  $14.303134), judging `mstb13q4-fqln2r` ($5.8343446), judging retry
+  `msteyy54-2tdhxs` ($6.40554425). Run 1 total with gate: **$26.90**.
 
 ## Outcome
+
+**Run 1 (2026-08-14): `revise`.** Gate 4/5. Quality parity (overall gap
+−0.009 vs within-arm sd 0.244; no blocker regression). All B candidates
+validate; 40/40 protected sections preserved. B dominates attribution
+(15/15 complete chains vs 9/15; 0 vs 5 unattributable revisions).
+Condition 3 failed: patch adoption 10/10 passed but median
+`recorded_input_bytes_total / final_bytes` = 0.757 ≥ 0.50. Audit cause:
+every failing candidate patched each target section twice (draft pass,
+then refinement pass). Exemplar `candidate-18` (one patch per section)
+scored 0.501. Registered rule applied: guidance revised, mechanism arm
+rerun. Full detail: `../bakeoffs/section-patch-guidance/results-run1/report.md`.
+
+## Run 2 registration (2026-08-18)
+
+- **Trigger**: run 1 verdict `revise` under the registered gate rule.
+- **Guidance revision applied** (PR #51): the shipped revision loop now
+  composes each section's final body once and issues exactly one
+  `--patch --section` per changed section per round; never the same
+  section twice. `variants/B-section-patch.md` updated to the shipped
+  blocks verbatim; that file is the **only** changed input
+  (`frozen-inputs.sha256` re-pinned — CLI, fixtures, key, tasks, rubric,
+  workflows byte-identical to run 1).
+- **Procedure**: identical to the registered design — full A/B
+  regeneration (both arms fresh, single judging session), same generator,
+  judges, gate, and run requirements. Run 1 results archived at
+  `results-run1/`.
+- **Pre-registered predictions (run 2)**:
+  - B tasks-1/2 median `recorded_input_bytes_total / final_bytes` falls
+    below 0.50 (mechanism: the second per-section pass disappears;
+    exemplar behaviour becomes the norm).
+  - B patch adoption stays ≥ 8/10 on tasks 1–2; structural control stays
+    ≥ 4/5 overwrite on task 3.
+  - Quality remains at parity (gap within the larger within-arm sd).
+- **Estimate stated before launch**: **$25–30** (run 1 actual: $26.90).
+
+### Run 2 outcome
 
 Pending.
