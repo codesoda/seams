@@ -129,13 +129,17 @@ tier/gate expectation):
    lifecycle lives in the records ledger, never in front matter.
 
    **Revision rounds patch the registered plan by section.** For each numbered
-   finding that changes one section, stream exactly that full H2 section through
-   the validated path:
+   finding that changes one section, compose the section's **final** body first
+   — draft and refine in your working context, not through the CLI — then
+   stream that full H2 section once through the validated path:
    ```bash
    seams plan --seam 0009 --patch --section "## Exact Heading" < section.md
    ```
-   The fragment includes the `## Exact Heading` line. Use one command per
-   finding. The digest change reopens review automatically. Use targeted `edit`
+   The fragment includes the `## Exact Heading` line. **One command per changed
+   section per round; never patch the same section twice.** A second patch to
+   the same section means the body was not final and doubles the transmitted
+   bytes. When several findings touch one section, fold them into one composed
+   body. The digest change reopens review automatically. Use targeted `edit`
    only when a finding spans sections but remains mechanically narrow. Reserve a
    fresh draft + `--overwrite` for a structural rewrite such as a split or design
    change. Never use overwrite for an ordinary section finding.
