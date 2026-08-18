@@ -797,9 +797,15 @@ scenario_stale_snapshot_floor_and_legacy_shape() {
   broken="$TMP_ROOT/row-deleted"; cp "$file" "$broken"; sed '/^| c1 /d' "$broken" >"$file"
   state="$(run "$repo" state)"; assert_contains "$state" 'Planned Commits table has 2 rows but commit_slots is 3' "blocked lint finding"
   assert_contains "$state" 'recorded slot c1 has no row' "blocked missing-row finding"
+  # Binding approvals get the projection-aware repair hint, never the byte demand.
+  assert_contains "$state" 'repair the slot contract' "blocked binding-aware hint"
+  assert_contains "$state" 'Repair the slot contract' "blocked binding-aware next_action"
+  if grep -Fq 'restore the plan bytes exactly' <<<"$state"; then fail "binding records must not demand byte restoration" "$state"; fi
+  if grep -Fq 'Restore the recorded slot contract bytes exactly' <<<"$state"; then fail "binding records must not get the legacy next_action" "$state"; fi
   legal="$(awk '/^## Legal Records/{shown=1; next} shown && /^$/{exit} shown{print}' <<<"$state")"
   if out="$(run "$repo" record "$rel" --outcome approved --source agent-session:nope)"; then fail "lint-invalid blocked approval" "$out"; fi
   if grep -q 'slot contract violation(s)' <<<"$out"; then fail "pre-stage slot lint preempted blocked routing" "$out"; fi
+  assert_contains "$out" 'repair the slot contract' "record rejection binding-aware hint"
   assert_eq "$(sed -n '/The only legal records right now are:/,$p' <<<"$out" | tail -n +2)" "$legal" "state/rejection legal records match"
   cmd="$(grep '^  seams record' <<<"$state" | sed 's/^  //; s/<coordinator-session-id>/slot-test-coordinator/')"
   seams() { "$SEAMS" "$@"; }

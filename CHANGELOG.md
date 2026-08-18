@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Binding-aware `slot_blocked` repair hint.** When a blocked plan's approvals
+  are projection-bound, `seams state` and the record rejection now say to repair
+  the slot contract (well-formed Planned Commits table, `commit_slots` >=
+  recorded slots + 1) instead of demanding byte-exact restoration — advice that
+  would destroy legitimate slot re-cuts. Legacy whole-file approvals keep the
+  original hint byte-identical.
+
 ### Added
 - **Validated section patches for plan/report revisions.** `seams plan|report
   --seam <id> --patch --section "## Exact Heading"` replaces one exact,

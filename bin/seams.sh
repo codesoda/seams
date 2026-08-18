@@ -2663,6 +2663,18 @@ slot_floor_findings() {
 
 # Only structural invalidity (lint) and the recorded-slot floor may block. Row
 # drift is advisory and routes to slot_drift_findings.
+# Repair hint for slot_blocked. Projection-bound approvals (any recorded
+# binding_scheme on the plan's approvals) hold the plan outside the slot
+# surfaces, so the repair is a valid slot contract — not the approved bytes.
+# Legacy whole-file approvals keep the original hint byte-identical.
+slot_blocked_repair_hint() {
+  if [[ -n "$LC_REVIEW_BSCHEME$LC_HUMAN_BSCHEME" ]]; then
+    printf 'repair the slot contract — restore a well-formed Planned Commits table and keep commit_slots at recorded slots + 1 or more. Approvals are projection-bound: they hold the plan outside the slot surfaces (the reviewer also holds the command multiset), so a valid repair resumes the loop without byte-exact restoration. Or record superseded; the sanctioned repair lane ships with FR-15\n'
+  else
+    printf 'restore the plan bytes exactly (byte-exact restoration restores the approved digest and resumes the loop), or record superseded; the sanctioned repair lane ships with FR-15\n'
+  fi
+}
+
 slot_block_findings() {
   local root="$1" rel="$2" plan_file="$3" slots_n="$4" lint="" floor=""
   if lint="$(slot_lint_findings "$plan_file")"; then :; fi
@@ -3887,7 +3899,7 @@ cmd_record() {
   if [[ "$STAGE" == "slot_blocked" && "$outcome" != "superseded" ]]; then
     {
       printf '[seams] ERROR: the recorded slot contract for %s is blocked:\n%s\n' "$rel" "$SLOT_BLOCK_FINDINGS"
-      printf 'restore the plan bytes exactly (byte-exact restoration restores the approved digest and resumes the loop), or record superseded; the sanctioned repair lane ships with FR-15\n'
+      slot_blocked_repair_hint
       printf 'The only legal records right now are:\n'
       print_legal_records "$rel" "$STAGE" "$ART_KIND"
     } >&2
@@ -6049,7 +6061,9 @@ run_state() {
         implementation) next_action="Launch the seam implementer for the approved plan; it records started as its first act." ;;
         slot_commit) next_action="Run seams verify --seam $cur --slot $SLOT_NEXT, record the slot intent, create its commit, then record the SHA with the captured evidence." ;;
         slot_commit_reconcile) next_action="Inspect HEAD and record the already-created $SLOT_NEXT commit with its seams verify evidence." ;;
-        slot_blocked) next_action="Restore the recorded slot contract bytes exactly or record the seam superseded." ;;
+        slot_blocked)
+          if [[ -n "$LC_REVIEW_BSCHEME$LC_HUMAN_BSCHEME" ]]; then next_action="Repair the slot contract (well-formed Planned Commits table, commit_slots >= recorded slots + 1) or record the seam superseded."
+          else next_action="Restore the recorded slot contract bytes exactly or record the seam superseded."; fi ;;
         implementation_resume)
           if [[ -n "$SLOT_TOTAL" ]]; then next_action="Finish and stage final slot $SLOT_NEXT (no slot record for the final slot), then launch the seam verifier — it owns both checks below: smoke is an optional commit-local row check, extended is the gate-feeding pass whose run-id is the required verified evidence."
           else next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass."; fi ;;
@@ -6161,7 +6175,7 @@ EOF
   if [[ -n "$focus_rel" && "$stage" == "slot_blocked" && -n "$SLOT_BLOCK_FINDINGS" ]]; then
     printf '\n## Slot Contract Blocked\n'
     printf '%s\n' "$SLOT_BLOCK_FINDINGS" | sed 's/^/  /'
-    printf '  restore the plan bytes exactly (byte-exact restoration restores the approved digest and resumes the loop), or record superseded; the sanctioned repair lane ships with FR-15\n'
+    slot_blocked_repair_hint | sed 's/^/  /'
   fi
   if [[ -n "$focus_rel" && -n "$SLOT_DRIFT_FINDINGS" ]]; then
     printf '\n## Slot Notes (advisory; the loop is not blocked)\n'
