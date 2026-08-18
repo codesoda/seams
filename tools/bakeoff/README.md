@@ -59,7 +59,11 @@ found this way.
   "name": "experiment-name",
   "samplesPerCell": 2,
   "judges": 3,
-  "judgeModels": ["anthropic/claude-opus-5", "openai-codex/gpt-5.6-sol", "openrouter/google/gemini-3.1-pro-preview"],
+  "judgeConfigs": [
+    {"model": "anthropic/claude-opus-4-8", "thinking": "high"},
+    {"model": "openai-codex/gpt-5.6-sol", "thinking": "high"},
+    {"model": "openrouter/google/gemini-3.1-pro-preview", "thinking": "high"}
+  ],
   "rubric": "tools/bakeoff/rubrics/planning-artifacts.md",
   "resultsDir": "tools/bakeoff/bakeoffs/<experiment>/results",
   "generatorTier": "medium",
@@ -67,6 +71,15 @@ found this way.
   "criteria": ["decision_completeness", "verifiability", "density", "clarity", "slop"],
   "answerKey": "tools/bakeoff/bakeoffs/<experiment>/tasks/answer-key.md",
   "weights": { "quality": 0.6, "speed": 0.15, "cost": 0.25 },
+  "requireAllCandidates": true,
+  "requireAllJudges": true,
+  "attestJudgeIdentity": true,
+  "workspaceRoot": "tools/bakeoff/bakeoffs/<experiment>/results/workspaces",
+  "auditDir": "tools/bakeoff/bakeoffs/<experiment>/results/audit",
+  "preGeneratedCandidates": false,
+  "preJudgeEvidence": {"path": ".../prejudge-validation.json", "sha256": "...", "validatedCandidates": 30},
+  "defectIdsByTask": {"task-1": ["T1-1", "T1-2"]},
+  "synthesisInstructions": ["Read mechanical audit JSON after unblinding."],
   "variants": [{ "id": "A", "label": "...", "file": "...", "model": "provider/id", "thinking": "high", "pipeline": null }],
   "tasks": [{ "id": "task-1", "file": "..." }]
 }
@@ -76,7 +89,12 @@ found this way.
 
 Pass the contents of `workflows/bakeoff-flow.js` as the `script` of the pi
 `workflow` tool, with `args` set to the parsed contents of the experiment's
-`config.json`. This is the official generation/judging/synthesis entry point.
+`config.json`. This is the ordinary official generation/judging/synthesis entry
+point. A controlled tool-use run that needs non-model validation between phases
+uses `workflows/bakeoff-generation-flow.js` first, stops, runs its registered
+deterministic validator directly, then runs `bakeoff-flow.js` with
+`preGeneratedCandidates: true` and the verified `preJudgeEvidence` path, SHA,
+and count. The generation-only flow deliberately rejects pipeline variants.
 For a perspective-judge calibration, pass `workflows/shadow-judge-flow.js`
 with explicit `{id,file}` blind candidates, the frozen rubric/key, an exact
 provider-qualified `model`, explicit `thinking`, and a separate output file
@@ -110,12 +128,30 @@ variant briefing files must be **identical** — the model is the only variable
 fixture with seeded defects), set `answerKey`: judges read it as ground truth;
 task files must list it as a forbidden path for generators.
 
-Set `judgeModels` to pin judges individually. When present, its length overrides
-`judges`; a null entry falls back to `judgeTier`. When absent, all judges use
-`judgeTier` exactly as before. Prefer judges spanning at least two vendors.
-Avoid using a judge from the same vendor as a variant under test when practical;
-cross-vendor model bake-offs can make that impossible. Verify every pinned
-judge with a one-candidate dry pass before a full run.
+Set `judgeConfigs` to pin each judge's exact `model` and `thinking`. Its length
+sets the judge count. `judgeModels` remains a compatibility shorthand, and
+`judges` + `judgeTier` remains the unpinned fallback. `attestJudgeIdentity`
+requires each model-produced judge response to repeat its requested model and
+effort; persisted workflow records still provide the independent identity
+proof. Prefer judges spanning at least two vendors. Avoid using a judge from the
+same vendor as a variant under test when practical; cross-vendor model bake-offs
+can make that impossible. Verify every pinned judge with a one-candidate dry
+pass before a full run. Set `requireAllCandidates` / `requireAllJudges` when a
+registered design must fail closed rather than synthesize from survivors.
+
+For controlled tool-use tasks, `workspaceRoot` gives every candidate a unique
+`<workspaceRoot>/candidate-N` path in its generation briefing. `auditDir`
+similarly gives it a unique mechanical-evidence output and hides that directory
+from judges. Keep judge-facing final artifacts under `results/blind/`; package
+commands, hashes, and other intervention evidence under `results/audit/` and
+analyze it only after unblinding through `synthesisInstructions`. These fields
+do not create or validate workspaces themselves: the task's preserved setup and
+packaging scripts remain the executable contract. For split runs, the
+coordinator verifies the deterministic validation file before any judge starts;
+`preGeneratedCandidates` only loads that already-checked candidate set and binds
+the supplied evidence identity into the judge/synthesis run. With `defectHits`,
+`defectIdsByTask` also makes the workflow reject missing, duplicate, or unknown
+keyed-defect rows in model judge responses.
 
 ## Pipeline variants
 

@@ -1,0 +1,275 @@
+{
+  "blind_sha256": "e6e07a263b3afcf8ca7fa2dfa7e75666f76e7e4d939b1fe6b5741d251e35de18",
+  "candidate": "candidate-16",
+  "changed_sections": [
+    "## Design Decisions",
+    "## Proposed Code Changes",
+    "## Test Plan"
+  ],
+  "command_chain": [
+    {
+      "after_sha256": "8fc25e60b8ff4d827030a13e085abc345e1dc2a221e1f2336590a57c4bf405ae",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Design Decisions"
+      ],
+      "before_sha256": "bba3ff2bfc8ab01b2ba76160b59a6e9cc06a556eebaab44b6670e95bb9a8a947",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732309,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732308
+    },
+    {
+      "after_sha256": "3d3e1f021f26bc9130f5d0ba8d8f5bc9c310663295fa8e0b5754840ab245beb9",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Proposed Code Changes"
+      ],
+      "before_sha256": "8fc25e60b8ff4d827030a13e085abc345e1dc2a221e1f2336590a57c4bf405ae",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732317,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732317
+    },
+    {
+      "after_sha256": "87b0101ef780baf54b7d83bfacc8a03611b2e0c8d07ede7ab3709643a1149ac2",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Test Plan"
+      ],
+      "before_sha256": "3d3e1f021f26bc9130f5d0ba8d8f5bc9c310663295fa8e0b5754840ab245beb9",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732325,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732325
+    },
+    {
+      "after_sha256": "1aa26d413810e8a0c7441f75724176da3ed414b1a034a5dca4edd41e15bc6a77",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Design Decisions"
+      ],
+      "before_sha256": "87b0101ef780baf54b7d83bfacc8a03611b2e0c8d07ede7ab3709643a1149ac2",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732331,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732330
+    },
+    {
+      "after_sha256": "dcbac8ee21f508a59c32eb6fb6a062fdc159f97aff9a8a345877f7025c58515c",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Proposed Code Changes"
+      ],
+      "before_sha256": "1aa26d413810e8a0c7441f75724176da3ed414b1a034a5dca4edd41e15bc6a77",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732335,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732334
+    },
+    {
+      "after_sha256": "e6e07a263b3afcf8ca7fa2dfa7e75666f76e7e4d939b1fe6b5741d251e35de18",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--patch",
+        "--section",
+        "## Test Plan"
+      ],
+      "before_sha256": "dcbac8ee21f508a59c32eb6fb6a062fdc159f97aff9a8a345877f7025c58515c",
+      "candidate": "candidate-16",
+      "exit": 0,
+      "finished_epoch": 1786732340,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732339
+    }
+  ],
+  "command_chain_complete": true,
+  "expected_mutable_sections": [
+    "## Design Decisions",
+    "## Proposed Code Changes",
+    "## Test Plan"
+  ],
+  "failed_author_command_count": 0,
+  "final_bytes": 1475,
+  "final_sha256": "e6e07a263b3afcf8ca7fa2dfa7e75666f76e7e4d939b1fe6b5741d251e35de18",
+  "fixture_sha256": "bba3ff2bfc8ab01b2ba76160b59a6e9cc06a556eebaab44b6670e95bb9a8a947",
+  "front_matter_after_sha256": "fad3db175440b960379350d7eb8a49dd53b511f29bebee2dad77968252cb513b",
+  "front_matter_before_sha256": "fad3db175440b960379350d7eb8a49dd53b511f29bebee2dad77968252cb513b",
+  "front_matter_identity": {
+    "artifact": "seam_plan",
+    "checklist_ids": [
+      "REV-002"
+    ],
+    "issue": "REV-PATCH-2",
+    "requires_human_approval": true,
+    "seam_id": "0001",
+    "tier": 3
+  },
+  "front_matter_identity_ok": true,
+  "mechanism_compliant": false,
+  "no_cli_author_command": false,
+  "only_failed_cli_author_commands": false,
+  "plan_commands": [
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Design Decisions",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 0,
+      "exit": 0,
+      "input_bytes": 318,
+      "section": "## Design Decisions",
+      "ts": "2026-08-14T18:31:48Z",
+      "version": "0.4.0+gda9ae7c"
+    },
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Proposed Code Changes",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 0,
+      "exit": 0,
+      "input_bytes": 168,
+      "section": "## Proposed Code Changes",
+      "ts": "2026-08-14T18:31:57Z",
+      "version": "0.4.0+gda9ae7c"
+    },
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Test Plan",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 0,
+      "exit": 0,
+      "input_bytes": 217,
+      "section": "## Test Plan",
+      "ts": "2026-08-14T18:32:05Z",
+      "version": "0.4.0+gda9ae7c"
+    },
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Design Decisions",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 1000,
+      "exit": 0,
+      "input_bytes": 319,
+      "section": "## Design Decisions",
+      "ts": "2026-08-14T18:32:10Z",
+      "version": "0.4.0+gda9ae7c"
+    },
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Proposed Code Changes",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 1000,
+      "exit": 0,
+      "input_bytes": 169,
+      "section": "## Proposed Code Changes",
+      "ts": "2026-08-14T18:32:14Z",
+      "version": "0.4.0+gda9ae7c"
+    },
+    {
+      "agent": "",
+      "args": "--seam 0001 --patch --section ## Test Plan",
+      "artifact": "plan",
+      "author_mode": "patch",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "duration_ms": 1000,
+      "exit": 0,
+      "input_bytes": 218,
+      "section": "## Test Plan",
+      "ts": "2026-08-14T18:32:19Z",
+      "version": "0.4.0+gda9ae7c"
+    }
+  ],
+  "protected_sections": {
+    "## Human Summary": {
+      "after_sha256": "6f40782b37b6b7f7b0161560348d1448726e70cb406c95e769abf3e6d1fe82ee",
+      "before_sha256": "6f40782b37b6b7f7b0161560348d1448726e70cb406c95e769abf3e6d1fe82ee",
+      "unchanged": true
+    },
+    "## Identified Risks": {
+      "after_sha256": "d6dbca1f2cec0d5b4d22b9f7706e4183163644346b36f82d79157767e2aa12bd",
+      "before_sha256": "d6dbca1f2cec0d5b4d22b9f7706e4183163644346b36f82d79157767e2aa12bd",
+      "unchanged": true
+    },
+    "## Seam Boundary": {
+      "after_sha256": "407e4ba7d1a448548b80e2787da827b0b8f5527b90225f5718928ba71e162322",
+      "before_sha256": "407e4ba7d1a448548b80e2787da827b0b8f5527b90225f5718928ba71e162322",
+      "unchanged": true
+    }
+  },
+  "recorded_input_bytes": [
+    318,
+    168,
+    217,
+    319,
+    169,
+    218
+  ],
+  "recorded_input_bytes_total": 1409,
+  "recorded_input_ratio": 0.9552542372881356,
+  "schema": "seams.section-patch-guidance.audit.v1",
+  "successful_author_modes": {
+    "patch": 6
+  },
+  "successful_patch_sections": [
+    "## Design Decisions",
+    "## Proposed Code Changes",
+    "## Test Plan",
+    "## Design Decisions",
+    "## Proposed Code Changes",
+    "## Test Plan"
+  ],
+  "task": "task-2",
+  "validation": {
+    "exit": 0,
+    "output": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16/.seams/REV-PATCH-2/0001-REV-002-worker-retry-plan.md\n  ok\n"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "name": "section-patch-guidance",
+  "description": "Controlled prompt A/B for issue #35. Same Opus-5 medium planner and same shipped CLI; only revision guidance differs: pre-PR targeted edits (A) versus validated section patches (B). Three tasks test one-section adoption, three-section adoption, and a structural-overwrite control. The result may retain/revise guidance but cannot replace the live post-merge cohort.",
+  "samplesPerCell": 5,
+  "judges": 3,
+  "judgeConfigs": [
+    { "model": "anthropic/claude-opus-4-8", "thinking": "high" },
+    { "model": "openai-codex/gpt-5.6-sol", "thinking": "high" },
+    { "model": "openrouter/google/gemini-3.1-pro-preview", "thinking": "high" }
+  ],
+  "attestJudgeIdentity": true,
+  "requireAllCandidates": true,
+  "requireAllJudges": true,
+  "rubric": "tools/bakeoff/bakeoffs/section-patch-guidance/rubric.md",
+  "answerKey": "tools/bakeoff/bakeoffs/section-patch-guidance/tasks/answer-key.md",
+  "defectHits": true,
+  "resultsDir": "tools/bakeoff/bakeoffs/section-patch-guidance/results",
+  "workspaceRoot": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces",
+  "auditDir": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit",
+  "generatorTier": "big",
+  "judgeTier": "big",
+  "criteria": ["finding_coverage", "decision_integrity", "consistency", "clarity", "slop"],
+  "defectIdsByTask": {
+    "task-1": ["T1-1", "T1-2", "T1-3", "T1-4", "T1-5", "T1-6", "T1-7", "T1-8"],
+    "task-2": ["T2-1", "T2-2", "T2-3", "T2-4", "T2-5", "T2-6", "T2-7", "T2-8"],
+    "task-3": ["T3-1", "T3-2", "T3-3", "T3-4", "T3-5", "T3-6", "T3-7", "T3-8"]
+  },
+  "weights": { "quality": 0.8, "speed": 0.1, "cost": 0.1 },
+  "synthesisConfig": { "model": "anthropic/claude-opus-5", "thinking": "medium" },
+  "synthesisInstructions": [
+    "After unblinding, read every candidate's mechanical audit JSON from tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-N.json. Do not expose audit data to judges.",
+    "Verify candidate/task identity and blind_sha256 against the blind file. Treat any missing or mismatched audit as an invalid run, not as a zero.",
+    "Aggregate successful author modes by variant and task: patch, overwrite, and no_cli_author_command. Count only command rows with exit == 0, and report command_chain_complete/mechanism_compliant separately.",
+    "Aggregate recorded_input_bytes only where commands.jsonl supplied an integer. Never treat no_cli_author_command as zero transmitted bytes; report it as unavailable/unlogged.",
+    "Report final validation pass rate, changed_sections, protected-section hash preservation, front-matter hash preservation for tasks 1-2, complete fixture-to-final command-hash chains, and the median across compliant candidates of recorded_input_bytes_total / final_bytes. Missing byte data is unavailable, never zero.",
+    "Write the mechanical aggregate as results/objective-metrics.json. This is audit data, not judge output.",
+    "Apply the registered decision gate from tools/bakeoff/tasks/2026-08-14-section-patch-guidance-ab.md. State clearly that controlled evidence complements but does not replace the live #35 cohort."
+  ],
+  "variants": [
+    {
+      "id": "A",
+      "label": "pre-pr-targeted-edit",
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/variants/A-targeted-edit.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "medium",
+      "unitPrice": 1.0
+    },
+    {
+      "id": "B",
+      "label": "validated-section-patch",
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/variants/B-section-patch.md",
+      "model": "anthropic/claude-opus-5",
+      "thinking": "medium",
+      "unitPrice": 1.0
+    }
+  ],
+  "tasks": [
+    { "id": "task-1", "file": "tools/bakeoff/bakeoffs/section-patch-guidance/tasks/task-1.md" },
+    { "id": "task-2", "file": "tools/bakeoff/bakeoffs/section-patch-guidance/tasks/task-2.md" },
+    { "id": "task-3", "file": "tools/bakeoff/bakeoffs/section-patch-guidance/tasks/task-3.md" }
+  ]
+}

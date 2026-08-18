@@ -27,7 +27,8 @@ provider fallback.
 |---|---|---|---|
 | Luna | `openai-codex/gpt-5.6-luna` | Approved generation/review roles where pinned | Direct OpenAI subscription route; verify effective effort in the persisted run record. |
 | Sol | `openai-codex/gpt-5.6-sol` | Approved plan-review roles and official judging | Direct OpenAI subscription route; verify effective effort in the persisted run record. |
-| Anthropic Opus | `anthropic/claude-opus-4-8` | Official frontier judging | Direct Anthropic subscription route; exact identity required. |
+| Anthropic Opus 5 | `anthropic/claude-opus-5` | Approved planner generation and bake-off synthesis where explicitly pinned | Direct Anthropic subscription route; current seam-planner pin is medium; verify effective effort in persisted run records. |
+| Anthropic Opus 4.8 | `anthropic/claude-opus-4-8` | Official frontier judging | Direct Anthropic subscription route; exact identity required. |
 | Gemini 3.1 Pro Preview | `openrouter/google/gemini-3.1-pro-preview` | Official frontier judging only | OpenRouter route; exact identity and ZDR policy must be verified per run. |
 | Kimi K3 | `openrouter/moonshotai/kimi-k3` | **Not scoped / do not use** | Tested as a shadow judge, but removed from the active registry. See the excluded-model note below. |
 

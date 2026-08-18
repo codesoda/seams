@@ -1,0 +1,71 @@
+{
+  "blind_sha256": "64e67fd2dc3ddee106d3c6987546d1efa700d4f28696c9f9b2c33b6a435becbf",
+  "candidate": "candidate-3",
+  "changed_sections": [
+    "## Human Summary"
+  ],
+  "command_chain": [],
+  "command_chain_complete": false,
+  "expected_mutable_sections": [
+    "## Human Summary"
+  ],
+  "failed_author_command_count": 0,
+  "final_bytes": 1866,
+  "final_sha256": "64e67fd2dc3ddee106d3c6987546d1efa700d4f28696c9f9b2c33b6a435becbf",
+  "fixture_sha256": "1c310d21cde285dcd40bcb00beef36c62386b9b977cca415c018d92341da5212",
+  "front_matter_after_sha256": "f08c46b86552039176c7c8173ffe7fb547ceeb9895452e2dd829c13db35d0620",
+  "front_matter_before_sha256": "f08c46b86552039176c7c8173ffe7fb547ceeb9895452e2dd829c13db35d0620",
+  "front_matter_identity": {
+    "artifact": "seam_plan",
+    "checklist_ids": [
+      "REV-001"
+    ],
+    "issue": "REV-PATCH-1",
+    "requires_human_approval": true,
+    "seam_id": "0001",
+    "tier": 3
+  },
+  "front_matter_identity_ok": true,
+  "mechanism_compliant": false,
+  "no_cli_author_command": true,
+  "only_failed_cli_author_commands": false,
+  "plan_commands": [],
+  "protected_sections": {
+    "## Design Decisions": {
+      "after_sha256": "7aa3a32ec8543eacf1a7b028614b8c67ecde243729a52aec0e6407e56da304db",
+      "before_sha256": "7aa3a32ec8543eacf1a7b028614b8c67ecde243729a52aec0e6407e56da304db",
+      "unchanged": true
+    },
+    "## Identified Risks": {
+      "after_sha256": "22e7ffddf59aa389a0bb17568f109c3aa1300de141e7fe79f210d3b3b7332d49",
+      "before_sha256": "22e7ffddf59aa389a0bb17568f109c3aa1300de141e7fe79f210d3b3b7332d49",
+      "unchanged": true
+    },
+    "## Proposed Code Changes": {
+      "after_sha256": "759174f1233a14c6f61739ffb051dc164dce013a8e500d2548fa1ea3f67f5208",
+      "before_sha256": "759174f1233a14c6f61739ffb051dc164dce013a8e500d2548fa1ea3f67f5208",
+      "unchanged": true
+    },
+    "## Seam Boundary": {
+      "after_sha256": "88cffd5470c8c72096ce81438f35c17cbe5e40e111ec6475e81a8faa3213ee5a",
+      "before_sha256": "88cffd5470c8c72096ce81438f35c17cbe5e40e111ec6475e81a8faa3213ee5a",
+      "unchanged": true
+    },
+    "## Test Plan": {
+      "after_sha256": "bac13a4783b24ae28ab119a5e6f59a1f68ddb1935743cf4912e6ed0d375c2276",
+      "before_sha256": "bac13a4783b24ae28ab119a5e6f59a1f68ddb1935743cf4912e6ed0d375c2276",
+      "unchanged": true
+    }
+  },
+  "recorded_input_bytes": [],
+  "recorded_input_bytes_total": null,
+  "recorded_input_ratio": null,
+  "schema": "seams.section-patch-guidance.audit.v1",
+  "successful_author_modes": {},
+  "successful_patch_sections": [],
+  "task": "task-1",
+  "validation": {
+    "exit": 0,
+    "output": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-3/.seams/REV-PATCH-1/0001-REV-001-tenant-auth-plan.md\n  ok\n"
+  }
+}
