@@ -172,13 +172,17 @@ tier/gate expectation):
    lifecycle lives in the records ledger, never in front matter.
 
    **Revision rounds patch the registered plan by section.** For each numbered
-   finding that changes one section, stream exactly that full H2 section through
-   the validated path:
+   finding that changes one section, compose the section's **final** body first
+   — draft and refine in your working context, not through the CLI — then
+   stream that full H2 section once through the validated path:
    ```bash
    seams plan --seam 0009 --patch --section "## Exact Heading" < section.md
    ```
-   The fragment includes the `## Exact Heading` line. Use one command per
-   finding. The digest change reopens review automatically. Use targeted `edit`
+   The fragment includes the `## Exact Heading` line. **One command per changed
+   section per round; never patch the same section twice.** A second patch to
+   the same section means the body was not final and doubles the transmitted
+   bytes. When several findings touch one section, fold them into one composed
+   body. The digest change reopens review automatically. Use targeted `edit`
    only when a finding spans sections but remains mechanically narrow. Reserve a
    fresh draft + `--overwrite` for a structural rewrite such as a split or design
    change. Never use overwrite for an ordinary section finding.
@@ -242,6 +246,10 @@ Before editing an existing seam plan document:
    `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md`.
    The CLI preserves front matter and unrelated sections, rejects ambiguous
    headings atomically, and re-runs artifact, lint, slot, and length validation.
+   Compose the section's **final** body before the call — draft and refine in
+   your working context, then stream it once. Never patch the same section
+   twice in a round; a second patch means the body was not final and doubles
+   the transmitted bytes.
 4. Use targeted `edit` for narrow cross-section changes. Keep `oldText` anchors
    small and unique (a heading plus 1–2 adjacent lines,
    not whole sections); batch disjoint changes into one edit call.
