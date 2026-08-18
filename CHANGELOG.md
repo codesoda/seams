@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Interactive worktree cleanup.** Running `seams cleanup` without arguments
+  from the main checkout now lists registered SEAMS worktrees with their
+  purpose, progress, and done state, supports multi-selection, and reuses the
+  existing archive-and-delete safety path.
 - **Validated section patches for plan/report revisions.** `seams plan|report
   --seam <id> --patch --section "## Exact Heading"` replaces one exact,
   unfenced H2 section while preserving front matter and unrelated sections. It

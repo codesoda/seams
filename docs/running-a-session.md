@@ -71,7 +71,7 @@ seams progress   # show shipped, in-flight, and pending-handoff seams
 seams tools      # PATH-only snapshot of required SEAMS + configured helpers
 seams handoff    # focused live PR range proof/status, only at stage: handoff
 seams status     # print current status
-seams cleanup    # tear down local scaffolding when finished
+seams cleanup    # pick finished worktrees, or tear down the current session
 ```
 
 `seams run` starts the parent Pi coordinator session: it reads `.pi/agents/coordinator.md` (front matter → Pi flags, body → system prompt), preloads `seams state`, `seams progress`, and exactly one `seams tools` snapshot, and then drives the workflow — spawning specialist subagents from `.pi/agents/` with the `Agent` tool as each phase needs them. The coordinator trusts/reuses the tool snapshot until its config or PATH changes rather than repeating command discovery. Only when the initial durable stage is `handoff`, startup appends exactly one separate `seams handoff` text packet after tools; unresolved tools/handoff packets are still injected so their guards reach the coordinator without aborting startup. Tool presence never replaces handoff's live, commit-anchored GitHub proof. You only talk to the coordinator.
