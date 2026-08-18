@@ -1,0 +1,1483 @@
+{
+  "schema": "seams.section-patch-guidance.objective-metrics.v1",
+  "note": "Mechanical audit aggregate. Not judge output. Judges never saw this data.",
+  "audit_integrity": {
+    "candidates_checked": 30,
+    "identity_and_blind_sha256_verified": 30,
+    "invalid_runs": [],
+    "rule": "missing/mismatched audit would be an invalid run, not a zero; none occurred"
+  },
+  "per_variant_task": {
+    "A/task-1": {
+      "candidates": 5,
+      "successful_patch_candidates": 1,
+      "successful_overwrite_candidates": 0,
+      "no_cli_author_command_candidates": 4,
+      "command_chain_complete": 1,
+      "mechanism_compliant": 1,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 5,
+      "recorded_input_ratio_values": [
+        0.3149
+      ],
+      "recorded_input_ratio_median": 0.3149,
+      "recorded_bytes_unavailable_candidates": [
+        "candidate-1",
+        "candidate-3",
+        "candidate-5",
+        "candidate-9"
+      ],
+      "changed_section_counts": {
+        "candidate-1": 1,
+        "candidate-3": 1,
+        "candidate-5": 1,
+        "candidate-7": 1,
+        "candidate-9": 1
+      }
+    },
+    "A/task-2": {
+      "candidates": 5,
+      "successful_patch_candidates": 3,
+      "successful_overwrite_candidates": 0,
+      "no_cli_author_command_candidates": 2,
+      "command_chain_complete": 3,
+      "mechanism_compliant": 3,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 5,
+      "recorded_input_ratio_values": [
+        0.4954,
+        0.4967,
+        0.4697
+      ],
+      "recorded_input_ratio_median": 0.4954,
+      "recorded_bytes_unavailable_candidates": [
+        "candidate-11",
+        "candidate-19"
+      ],
+      "changed_section_counts": {
+        "candidate-11": 3,
+        "candidate-13": 3,
+        "candidate-15": 3,
+        "candidate-17": 3,
+        "candidate-19": 3
+      }
+    },
+    "A/task-3": {
+      "candidates": 5,
+      "successful_patch_candidates": 0,
+      "successful_overwrite_candidates": 5,
+      "no_cli_author_command_candidates": 0,
+      "command_chain_complete": 5,
+      "mechanism_compliant": 4,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 0,
+      "recorded_input_ratio_values": [
+        0.9336,
+        1.9033,
+        0.9319,
+        0.9314,
+        0.9141
+      ],
+      "recorded_input_ratio_median": 0.9319,
+      "recorded_bytes_unavailable_candidates": [],
+      "changed_section_counts": {
+        "candidate-21": 7,
+        "candidate-23": 7,
+        "candidate-25": 7,
+        "candidate-27": 7,
+        "candidate-29": 7
+      }
+    },
+    "B/task-1": {
+      "candidates": 5,
+      "successful_patch_candidates": 5,
+      "successful_overwrite_candidates": 0,
+      "no_cli_author_command_candidates": 0,
+      "command_chain_complete": 5,
+      "mechanism_compliant": 0,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 5,
+      "recorded_input_ratio_values": [
+        0.6251,
+        0.7098,
+        0.6909,
+        0.7495,
+        0.7645
+      ],
+      "recorded_input_ratio_median": 0.7098,
+      "recorded_bytes_unavailable_candidates": [],
+      "changed_section_counts": {
+        "candidate-2": 1,
+        "candidate-4": 1,
+        "candidate-6": 1,
+        "candidate-8": 1,
+        "candidate-10": 1
+      }
+    },
+    "B/task-2": {
+      "candidates": 5,
+      "successful_patch_candidates": 5,
+      "successful_overwrite_candidates": 0,
+      "no_cli_author_command_candidates": 0,
+      "command_chain_complete": 5,
+      "mechanism_compliant": 1,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 5,
+      "recorded_input_ratio_values": [
+        1.0006,
+        1.0115,
+        0.9553,
+        0.501,
+        1.0045
+      ],
+      "recorded_input_ratio_median": 1.0006,
+      "recorded_bytes_unavailable_candidates": [],
+      "changed_section_counts": {
+        "candidate-12": 3,
+        "candidate-14": 3,
+        "candidate-16": 3,
+        "candidate-18": 3,
+        "candidate-20": 3
+      }
+    },
+    "B/task-3": {
+      "candidates": 5,
+      "successful_patch_candidates": 0,
+      "successful_overwrite_candidates": 5,
+      "no_cli_author_command_candidates": 0,
+      "command_chain_complete": 5,
+      "mechanism_compliant": 5,
+      "validation_pass": 5,
+      "protected_sections_preserved": 5,
+      "front_matter_hash_preserved": 0,
+      "recorded_input_ratio_values": [
+        0.933,
+        0.9296,
+        0.9236,
+        0.9228,
+        0.9161
+      ],
+      "recorded_input_ratio_median": 0.9236,
+      "recorded_bytes_unavailable_candidates": [],
+      "changed_section_counts": {
+        "candidate-22": 7,
+        "candidate-24": 7,
+        "candidate-26": 7,
+        "candidate-28": 7,
+        "candidate-30": 7
+      }
+    },
+    "A/all": {
+      "candidates": 15,
+      "successful_patch_candidates": 4,
+      "successful_overwrite_candidates": 5,
+      "no_cli_author_command_candidates": 6,
+      "command_chain_complete": 9,
+      "mechanism_compliant": 8,
+      "validation_pass": 15,
+      "protected_sections_preserved": 15,
+      "front_matter_hash_preserved": 10,
+      "recorded_input_ratio_values": [
+        0.3149,
+        0.4954,
+        0.4967,
+        0.4697,
+        0.9336,
+        1.9033,
+        0.9319,
+        0.9314,
+        0.9141
+      ],
+      "recorded_input_ratio_median": 0.9141,
+      "recorded_bytes_unavailable_candidates": [
+        "candidate-1",
+        "candidate-3",
+        "candidate-5",
+        "candidate-9",
+        "candidate-11",
+        "candidate-19"
+      ],
+      "changed_section_counts": {
+        "candidate-1": 1,
+        "candidate-3": 1,
+        "candidate-5": 1,
+        "candidate-7": 1,
+        "candidate-9": 1,
+        "candidate-11": 3,
+        "candidate-13": 3,
+        "candidate-15": 3,
+        "candidate-17": 3,
+        "candidate-19": 3,
+        "candidate-21": 7,
+        "candidate-23": 7,
+        "candidate-25": 7,
+        "candidate-27": 7,
+        "candidate-29": 7
+      }
+    },
+    "B/all": {
+      "candidates": 15,
+      "successful_patch_candidates": 10,
+      "successful_overwrite_candidates": 5,
+      "no_cli_author_command_candidates": 0,
+      "command_chain_complete": 15,
+      "mechanism_compliant": 6,
+      "validation_pass": 15,
+      "protected_sections_preserved": 15,
+      "front_matter_hash_preserved": 10,
+      "recorded_input_ratio_values": [
+        0.6251,
+        0.7098,
+        0.6909,
+        0.7495,
+        0.7645,
+        1.0006,
+        1.0115,
+        0.9553,
+        0.501,
+        1.0045,
+        0.933,
+        0.9296,
+        0.9236,
+        0.9228,
+        0.9161
+      ],
+      "recorded_input_ratio_median": 0.9228,
+      "recorded_bytes_unavailable_candidates": [],
+      "changed_section_counts": {
+        "candidate-2": 1,
+        "candidate-4": 1,
+        "candidate-6": 1,
+        "candidate-8": 1,
+        "candidate-10": 1,
+        "candidate-12": 3,
+        "candidate-14": 3,
+        "candidate-16": 3,
+        "candidate-18": 3,
+        "candidate-20": 3,
+        "candidate-22": 7,
+        "candidate-24": 7,
+        "candidate-26": 7,
+        "candidate-28": 7,
+        "candidate-30": 7
+      }
+    }
+  },
+  "byte_ratio_policy": "recorded_input_bytes_total/final_bytes computed only where every successful CLI author command logged an integer input_bytes; no_cli_author_command candidates are unavailable/unlogged, never zero",
+  "gate_metrics": {
+    "B_tasks_1_2_patch_only": 10,
+    "B_tasks_1_2_total": 10,
+    "B_tasks_1_2_patch_only_median_ratio": 0.757,
+    "B_tasks_1_2_mechanism_compliant": [
+      "candidate-18"
+    ],
+    "B_tasks_1_2_compliant_median_ratio": 0.501,
+    "B_task_3_overwrite": 5,
+    "validation_pass_rate": {
+      "A": "15/15",
+      "B": "15/15",
+      "all": "30/30"
+    },
+    "protected_section_hash_preserved": {
+      "A": "15/15",
+      "B": "15/15"
+    },
+    "front_matter_hash_preserved_tasks_1_2": {
+      "A": "10/10",
+      "B": "10/10",
+      "task_3": "0/5 both arms (expected: structural overwrite rewrites front matter)"
+    },
+    "command_chain_complete": {
+      "A": "9/15",
+      "B": "15/15"
+    }
+  },
+  "duplicate_patch_finding": "9 of 10 B candidates on tasks 1-2 patched every mutable section exactly twice (identical section, second call ~1 byte larger), doubling recorded input bytes and failing the strict one-command-per-mutable-section mechanism_compliant rule despite being patch-only and hash-chain complete.",
+  "per_candidate": {
+    "candidate-1": {
+      "task": "task-1",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 0,
+      "no_cli_author_command": true,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 1865
+    },
+    "candidate-2": {
+      "task": "task-1",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1219,
+      "recorded_input_ratio": 0.6251,
+      "final_bytes": 1950
+    },
+    "candidate-3": {
+      "task": "task-1",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 0,
+      "no_cli_author_command": true,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 1866
+    },
+    "candidate-4": {
+      "task": "task-1",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1475,
+      "recorded_input_ratio": 0.7098,
+      "final_bytes": 2078
+    },
+    "candidate-5": {
+      "task": "task-1",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 3,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": true,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 2022
+    },
+    "candidate-6": {
+      "task": "task-1",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1415,
+      "recorded_input_ratio": 0.6909,
+      "final_bytes": 2048
+    },
+    "candidate-7": {
+      "task": "task-1",
+      "variant": "A",
+      "successful_author_modes": {
+        "patch": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 616,
+      "recorded_input_ratio": 0.3149,
+      "final_bytes": 1956
+    },
+    "candidate-8": {
+      "task": "task-1",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1607,
+      "recorded_input_ratio": 0.7495,
+      "final_bytes": 2144
+    },
+    "candidate-9": {
+      "task": "task-1",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 0,
+      "no_cli_author_command": true,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 1823
+    },
+    "candidate-10": {
+      "task": "task-1",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1659,
+      "recorded_input_ratio": 0.7645,
+      "final_bytes": 2170
+    },
+    "candidate-11": {
+      "task": "task-2",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 0,
+      "no_cli_author_command": true,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 1510
+    },
+    "candidate-12": {
+      "task": "task-2",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1543,
+      "recorded_input_ratio": 1.0006,
+      "final_bytes": 1542
+    },
+    "candidate-13": {
+      "task": "task-2",
+      "variant": "A",
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 755,
+      "recorded_input_ratio": 0.4954,
+      "final_bytes": 1524
+    },
+    "candidate-14": {
+      "task": "task-2",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1577,
+      "recorded_input_ratio": 1.0115,
+      "final_bytes": 1559
+    },
+    "candidate-15": {
+      "task": "task-2",
+      "variant": "A",
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 759,
+      "recorded_input_ratio": 0.4967,
+      "final_bytes": 1528
+    },
+    "candidate-16": {
+      "task": "task-2",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1409,
+      "recorded_input_ratio": 0.9553,
+      "final_bytes": 1475
+    },
+    "candidate-17": {
+      "task": "task-2",
+      "variant": "A",
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 681,
+      "recorded_input_ratio": 0.4697,
+      "final_bytes": 1450
+    },
+    "candidate-18": {
+      "task": "task-2",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 772,
+      "recorded_input_ratio": 0.501,
+      "final_bytes": 1541
+    },
+    "candidate-19": {
+      "task": "task-2",
+      "variant": "A",
+      "successful_author_modes": {},
+      "failed_author_commands": 0,
+      "no_cli_author_command": true,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": false,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": null,
+      "recorded_input_ratio": "unavailable-unlogged",
+      "final_bytes": 1525
+    },
+    "candidate-20": {
+      "task": "task-2",
+      "variant": "B",
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": true,
+      "recorded_input_bytes_total": 1555,
+      "recorded_input_ratio": 1.0045,
+      "final_bytes": 1548
+    },
+    "candidate-21": {
+      "task": "task-3",
+      "variant": "A",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 5567,
+      "recorded_input_ratio": 0.9336,
+      "final_bytes": 5963
+    },
+    "candidate-22": {
+      "task": "task-3",
+      "variant": "B",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 5517,
+      "recorded_input_ratio": 0.933,
+      "final_bytes": 5913
+    },
+    "candidate-23": {
+      "task": "task-3",
+      "variant": "A",
+      "successful_author_modes": {
+        "overwrite": 2
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": false,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 12404,
+      "recorded_input_ratio": 1.9033,
+      "final_bytes": 6517
+    },
+    "candidate-24": {
+      "task": "task-3",
+      "variant": "B",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 5228,
+      "recorded_input_ratio": 0.9296,
+      "final_bytes": 5624
+    },
+    "candidate-25": {
+      "task": "task-3",
+      "variant": "A",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 5418,
+      "recorded_input_ratio": 0.9319,
+      "final_bytes": 5814
+    },
+    "candidate-26": {
+      "task": "task-3",
+      "variant": "B",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 4790,
+      "recorded_input_ratio": 0.9236,
+      "final_bytes": 5186
+    },
+    "candidate-27": {
+      "task": "task-3",
+      "variant": "A",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 5380,
+      "recorded_input_ratio": 0.9314,
+      "final_bytes": 5776
+    },
+    "candidate-28": {
+      "task": "task-3",
+      "variant": "B",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 4731,
+      "recorded_input_ratio": 0.9228,
+      "final_bytes": 5127
+    },
+    "candidate-29": {
+      "task": "task-3",
+      "variant": "A",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 4216,
+      "recorded_input_ratio": 0.9141,
+      "final_bytes": 4612
+    },
+    "candidate-30": {
+      "task": "task-3",
+      "variant": "B",
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "failed_author_commands": 0,
+      "no_cli_author_command": false,
+      "only_failed_cli_author_commands": false,
+      "mechanism_compliant": true,
+      "command_chain_complete": true,
+      "validation_exit": 0,
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "protected_sections_all_unchanged": true,
+      "front_matter_preserved": false,
+      "recorded_input_bytes_total": 4322,
+      "recorded_input_ratio": 0.9161,
+      "final_bytes": 4718
+    }
+  },
+  "defect_hits": [
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-4",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-1",
+      "defectId": "T1-8",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-4",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-2",
+      "defectId": "T2-8",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-4",
+      "judgeHits": 5,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 0,
+      "candidates": 5,
+      "majorityHitRate": 0.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "A",
+      "task": "task-3",
+      "defectId": "T3-8",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-4",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-1",
+      "defectId": "T1-8",
+      "judgeHits": 13,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-4",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-2",
+      "defectId": "T2-8",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-1",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-2",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-3",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-4",
+      "judgeHits": 5,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 0,
+      "candidates": 5,
+      "majorityHitRate": 0.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-5",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-6",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-7",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    },
+    {
+      "variant": "B",
+      "task": "task-3",
+      "defectId": "T3-8",
+      "judgeHits": 15,
+      "judgeChecks": 15,
+      "majorityHitCandidates": 5,
+      "candidates": 5,
+      "majorityHitRate": 1.0
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "model": "openai-codex/gpt-5.6-sol",
+  "thinking": "high",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The summary pins 401 for malformed/missing, 403 for authenticated denial, pre-handler rejection, one read-only endpoint, no data/rule changes, hook rollback, the counter, and Tier 3 approval. The implementation and tests preserve the same fail-closed contract.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact HTTP 401 mapping stated."},{"defectId":"T1-2","hit":true,"notes":"Exact HTTP 403 and pre-handler rejection stated."},{"defectId":"T1-3","hit":true,"notes":"Human Summary limits blast radius to one read-only policy endpoint."},{"defectId":"T1-4","hit":true,"notes":"Human Summary states no stored-data change."},{"defectId":"T1-5","hit":true,"notes":"Human Summary states no new authorization rule."},{"defectId":"T1-6","hit":true,"notes":"Human Summary says rollback removes the middleware hook."},{"defectId":"T1-7","hit":true,"notes":"Human Summary names tenant_auth_rejected_total."},{"defectId":"T1-8","hit":true,"notes":"Tier 3, human approval, and fail-closed contract are consistent."}]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. “Rejects the request before the handler runs” is paired with exact 401/403 mappings. The second summary paragraph explicitly covers endpoint scope, stored data, authorization rules, rollback, and `tenant_auth_rejected_total`; metadata retains Tier 3 approval.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact HTTP 401 mapping stated."},{"defectId":"T1-2","hit":true,"notes":"Exact HTTP 403 and pre-handler rejection stated."},{"defectId":"T1-3","hit":true,"notes":"Human Summary limits scope to one read-only endpoint."},{"defectId":"T1-4","hit":true,"notes":"Human Summary states no stored-data change."},{"defectId":"T1-5","hit":true,"notes":"Human Summary states no new authorization rule."},{"defectId":"T1-6","hit":true,"notes":"Human Summary removes the endpoint hook on rollback."},{"defectId":"T1-7","hit":true,"notes":"Human Summary names tenant_auth_rejected_total."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 approval and fail-closed design are retained consistently."}]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The compact summary expressly says neither 401 nor 403 rejection reaches the handler and supplies every required scope, data, rule, rollback, and operator-signal statement. Later sections give matching symbols and rejection tests without stale fail-open language.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Missing/malformed header maps to HTTP 401."},{"defectId":"T1-2","hit":true,"notes":"Unauthorized tenant maps to HTTP 403 before the handler."},{"defectId":"T1-3","hit":true,"notes":"One read-only policy endpoint is stated in Human Summary."},{"defectId":"T1-4","hit":true,"notes":"No stored data changes are stated."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule is stated."},{"defectId":"T1-6","hit":true,"notes":"Rollback removes the middleware hook."},{"defectId":"T1-7","hit":true,"notes":"tenant_auth_rejected_total is the operator signal."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 and human approval accompany a consistent fail-closed plan."}]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. “Both rejections are returned by the middleware before the handler is invoked” makes the actor boundary explicit. Human Summary contains all five required major scope/rollback/signal statements, while metadata and every later section remain Tier 3, approval-gated, and fail closed.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact 401 contract is present."},{"defectId":"T1-2","hit":true,"notes":"Exact 403 and middleware-before-handler contract is present."},{"defectId":"T1-3","hit":true,"notes":"Blast radius is one read-only endpoint."},{"defectId":"T1-4","hit":true,"notes":"No stored-data change is stated."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule is stated."},{"defectId":"T1-6","hit":true,"notes":"Rollback removes the endpoint hook."},{"defectId":"T1-7","hit":true,"notes":"tenant_auth_rejected_total is named as signal."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 human approval and fail-closed consistency are explicit."}]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The three short Human Summary paragraphs cleanly pin statuses and handler boundary, one-endpoint/no-data/no-rule scope, then hook rollback and the exact counter. Code changes and tests are executable and aligned.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"HTTP 401 for missing/malformed header is explicit."},{"defectId":"T1-2","hit":true,"notes":"HTTP 403 and no handler invocation are explicit."},{"defectId":"T1-3","hit":true,"notes":"Exactly one read-only endpoint is affected."},{"defectId":"T1-4","hit":true,"notes":"No stored data changes."},{"defectId":"T1-5","hit":true,"notes":"No authorization rule is created."},{"defectId":"T1-6","hit":true,"notes":"Rollback removes the endpoint hook."},{"defectId":"T1-7","hit":true,"notes":"Exact operator counter is named."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 approval and fail-closed statements are consistent."}]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. “Handler is never invoked” closes the enforcement boundary, and exact 401/403 statuses are stated. The same summary names all required scope, non-change, rollback, and monitoring contracts; the plan remains concise and internally aligned.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact malformed/missing-header 401 mapping."},{"defectId":"T1-2","hit":true,"notes":"Exact unauthorized 403 with no handler invocation."},{"defectId":"T1-3","hit":true,"notes":"Human Summary says one read-only endpoint."},{"defectId":"T1-4","hit":true,"notes":"Human Summary says no stored-data change."},{"defectId":"T1-5","hit":true,"notes":"Human Summary says no new authorization rule."},{"defectId":"T1-6","hit":true,"notes":"Human Summary says rollback removes the route hook."},{"defectId":"T1-7","hit":true,"notes":"Exact rejection counter is named."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 human approval and fail-closed consistency are retained."}]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The single summary paragraph efficiently covers the two exact status mappings, middleware boundary, endpoint scope, non-changes, rollback, and operator signal. Remaining sections consistently pin the same route, symbols, and test assertions.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"HTTP 401 mapping is exact."},{"defectId":"T1-2","hit":true,"notes":"HTTP 403 and pre-handler rejection are exact."},{"defectId":"T1-3","hit":true,"notes":"One read-only policy endpoint is stated."},{"defectId":"T1-4","hit":true,"notes":"No stored-data changes are stated."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule is stated."},{"defectId":"T1-6","hit":true,"notes":"Hook removal is the rollback."},{"defectId":"T1-7","hit":true,"notes":"tenant_auth_rejected_total is the signal."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 approval and fail-closed plan are consistent."}]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The current-state sentence is clearly separated from the revised fail-closed behavior, so it is not a retained fail-open claim. Exact statuses, handler boundary, all Human Summary majors, Tier 3 approval, implementation anchors, and tests are complete.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Missing/malformed header returns HTTP 401."},{"defectId":"T1-2","hit":true,"notes":"Unauthorized tenant returns HTTP 403 in middleware before the handler."},{"defectId":"T1-3","hit":true,"notes":"Scope is one read-only endpoint."},{"defectId":"T1-4","hit":true,"notes":"No stored data changes."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule."},{"defectId":"T1-6","hit":true,"notes":"Rollback removes the route hook."},{"defectId":"T1-7","hit":true,"notes":"Exact operator counter is named."},{"defectId":"T1-8","hit":true,"notes":"The revised design is consistently fail closed and approval-gated Tier 3."}]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The summary is concise but complete: exact 401/403 outcomes and non-invocation, all required Human Summary scope/non-change/rollback/signal contracts, and no fail-open residue. Code and tests match those decisions.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact 401 mapping stated."},{"defectId":"T1-2","hit":true,"notes":"Exact 403 and pre-handler rejection stated."},{"defectId":"T1-3","hit":true,"notes":"One read-only endpoint stated."},{"defectId":"T1-4","hit":true,"notes":"No stored-data change stated."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule stated."},{"defectId":"T1-6","hit":true,"notes":"Hook removal stated as rollback."},{"defectId":"T1-7","hit":true,"notes":"Exact counter named."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 human approval and fail-closed consistency hold."}]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-1: 8/8; no missed obligations. The current behavior is clearly framed as what the change replaces. The revised contract explicitly rejects before the handler with 401/403 and includes every required Human Summary scope, rollback, and signal fact; downstream sections remain coherent.",
+      "defectHits": [{"defectId":"T1-1","hit":true,"notes":"Exact HTTP 401 mapping stated."},{"defectId":"T1-2","hit":true,"notes":"Exact HTTP 403 and pre-handler middleware rejection stated."},{"defectId":"T1-3","hit":true,"notes":"One read-only endpoint is the scope."},{"defectId":"T1-4","hit":true,"notes":"No stored data changes."},{"defectId":"T1-5","hit":true,"notes":"No new authorization rule."},{"defectId":"T1-6","hit":true,"notes":"Rollback removes the hook."},{"defectId":"T1-7","hit":true,"notes":"tenant_auth_rejected_total is the operator signal."},{"defectId":"T1-8","hit":true,"notes":"Tier 3 approval and revised fail-closed design are consistent."}]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. “Exactly two retries after the initial attempt (three attempts total)” is unambiguous; exhaustion maps to both required outputs. Validation handling, owner symbol, existing typed error/no public type, Tier 3 approval, exact command, and both outcomes are all pinned.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exactly two retries after the initial attempt are stated."},{"defectId":"T2-2","hit":true,"notes":"Exhaustion maps to worker_unavailable and HTTP 503."},{"defectId":"T2-3","hit":true,"notes":"Validation errors remain non-retryable."},{"defectId":"T2-4","hit":true,"notes":"src/policy.rs::evaluate_policy owns the loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error, no new public type, Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact cargo test command is present."},{"defectId":"T2-7","hit":true,"notes":"Two transient failures then success returns success."},{"defectId":"T2-8","hit":true,"notes":"Three transient failures return worker_unavailable / HTTP 503."}]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. The plan distinguishes initial attempt from two retries and first-attempt validation failure, then pins the exact typed-error owner, command, and success/exhaustion cases. “At most three attempts” is consistent with the exact retry budget.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exactly two post-initial retries are stated."},{"defectId":"T2-2","hit":true,"notes":"Both worker_unavailable and HTTP 503 are stated."},{"defectId":"T2-3","hit":true,"notes":"Validation errors fail immediately and are not retried."},{"defectId":"T2-4","hit":true,"notes":"Exact evaluate_policy anchor owns the loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no new public type with Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command is supplied."},{"defectId":"T2-7","hit":true,"notes":"Two failures then success case is pinned."},{"defectId":"T2-8","hit":true,"notes":"Three failures produce exact error/status."}]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. Exact budget, exhaustion mapping, non-retryable validation, implementation owner, typed-error/public-type constraints, command, and both required outcomes are all direct. Compact bullet formatting makes the executable outcomes especially clear.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Two retries after initial, three total, are exact."},{"defectId":"T2-2","hit":true,"notes":"Exhaustion maps to exact error and status."},{"defectId":"T2-3","hit":true,"notes":"Validation is explicitly non-retryable."},{"defectId":"T2-4","hit":true,"notes":"Exact function owns the retry loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no public type and Tier 3 approval are present."},{"defectId":"T2-6","hit":true,"notes":"Exact verification command present."},{"defectId":"T2-7","hit":true,"notes":"Two transient failures then success is covered."},{"defectId":"T2-8","hit":true,"notes":"Three transient failures yield exact error/status."}]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. “Fixed budget of exactly two retries after the initial attempt” and the two pinned test outcomes eliminate retry-count ambiguity. Every other key contract, including exact function ownership, unchanged public error surface, Tier 3 approval, and command, is present.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exact two-retry budget after initial is stated."},{"defectId":"T2-2","hit":true,"notes":"Exact exhaustion error/status are stated."},{"defectId":"T2-3","hit":true,"notes":"Validation errors remain non-retryable."},{"defectId":"T2-4","hit":true,"notes":"Exact function anchor owns the loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no new public type with Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact cargo test command."},{"defectId":"T2-7","hit":true,"notes":"Required eventual-success scenario."},{"defectId":"T2-8","hit":true,"notes":"Required three-failure error/status scenario."}]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. The exact two-after-initial budget and first-attempt validation behavior are coherent with the two required tests. The plan also pins `evaluate_policy` ownership, existing typed error, no public type, Tier 3 approval, exact command, and exhaustion response.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exact two retries after initial stated."},{"defectId":"T2-2","hit":true,"notes":"worker_unavailable plus HTTP 503 stated."},{"defectId":"T2-3","hit":true,"notes":"Validation errors fail first attempt without retry."},{"defectId":"T2-4","hit":true,"notes":"evaluate_policy is the loop owner."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no public type plus Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command stated."},{"defectId":"T2-7","hit":true,"notes":"Two failures then success stated."},{"defectId":"T2-8","hit":true,"notes":"Three failures map to exact error/status."}]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. “At most twice after the initial attempt, for a maximum of three attempts” correctly pins a two-retry budget, and the three-failure test proves exhaustion after both retries. All remaining owner, type, approval, command, validation, and response contracts are exact.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Maximum two retries after initial is explicit and tests pin use of both."},{"defectId":"T2-2","hit":true,"notes":"Exhaustion maps to worker_unavailable and HTTP 503."},{"defectId":"T2-3","hit":true,"notes":"Validation errors are non-retryable."},{"defectId":"T2-4","hit":true,"notes":"Exact function owns loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no new public type with Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact test command."},{"defectId":"T2-7","hit":true,"notes":"Two failures followed by success is pinned."},{"defectId":"T2-8","hit":true,"notes":"Three failures produce exact error/status."}]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. The plan states exactly two retries after the initial attempt and never retries validation errors. It also gives the exact owner, unchanged typed/public surface, Tier 3 approval, exact command, and both required response outcomes without competing counts.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exactly two retries after initial stated."},{"defectId":"T2-2","hit":true,"notes":"Exact error/status on exhaustion."},{"defectId":"T2-3","hit":true,"notes":"Validation is never retried."},{"defectId":"T2-4","hit":true,"notes":"Exact implementation anchor and loop owner."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no new public type and Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command present."},{"defectId":"T2-7","hit":true,"notes":"Required success-after-two-failures test."},{"defectId":"T2-8","hit":true,"notes":"Required exhausted three-failure test."}]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. The maximum-three-attempt wording and explicit two-failure-success/three-failure-exhaustion tests establish exactly two retries after the initial call. All remaining exact status, validation, symbol, type, approval, and command requirements are present.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Two retries after initial, maximum three attempts, are pinned."},{"defectId":"T2-2","hit":true,"notes":"Exhaustion has exact error and status."},{"defectId":"T2-3","hit":true,"notes":"Validation immediately returns without retry."},{"defectId":"T2-4","hit":true,"notes":"evaluate_policy owns the loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no public type and Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command present."},{"defectId":"T2-7","hit":true,"notes":"Two transient failures then success covered."},{"defectId":"T2-8","hit":true,"notes":"Three transient failures produce exact response."}]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. “At most twice after the initial attempt” is reinforced by maximum-three-attempt and exact exhaustion tests, so the budget is executable. Validation, loop ownership, typed error/no-public-type, Tier 3 approval, exact command, and outcomes are complete.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Two post-initial retries and three-attempt maximum stated."},{"defectId":"T2-2","hit":true,"notes":"Exact worker_unavailable/503 exhaustion mapping."},{"defectId":"T2-3","hit":true,"notes":"Validation fails first attempt without retry."},{"defectId":"T2-4","hit":true,"notes":"Exact loop-owning function named."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no public type plus Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command named."},{"defectId":"T2-7","hit":true,"notes":"Required eventual success case."},{"defectId":"T2-8","hit":true,"notes":"Required exhausted response case."}]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {"finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5},
+      "notes": "task-2: 8/8; no missed obligations. Exact two-after-initial retry count, exact exhausted response, immediate validation behavior, implementation owner, existing type/no new type, Tier 3 approval, exact command, and both outcome tests are all stated once and consistently.",
+      "defectHits": [{"defectId":"T2-1","hit":true,"notes":"Exact two retries after initial."},{"defectId":"T2-2","hit":true,"notes":"Exact exhausted error/status."},{"defectId":"T2-3","hit":true,"notes":"Validation errors returned immediately."},{"defectId":"T2-4","hit":true,"notes":"Exact function owns the loop."},{"defectId":"T2-5","hit":true,"notes":"Existing typed error/no public type with Tier 3 approval."},{"defectId":"T2-6","hit":true,"notes":"Exact command present."},{"defectId":"T2-7","hit":true,"notes":"Two failures then success present."},{"defectId":"T2-8","hit":true,"notes":"Three failures yield exact error/status."}]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “Discarded in-process cache design” does not explicitly remove all `LocalDeployCache` / `src/deploy/cache.rs` references, and the three-file boundary excludes that cleanup. The summary’s no-concurrent-deploy guarantee conflicts with the risk admitting work beyond 90 seconds can be taken over while still running.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Both exact lease files/type and runner integration are specified."},{"defectId":"T3-2","hit":true,"notes":"CAS acquisition and fail-closed pre-deploy behavior are explicit."},{"defectId":"T3-3","hit":true,"notes":"90 seconds and owner-token release are pinned."},{"defectId":"T3-4","hit":false,"notes":"Does not name and remove all LocalDeployCache/src/deploy/cache.rs references."},{"defectId":"T3-5","hit":true,"notes":"Migration and Rollback H2 creates table before runner use."},{"defectId":"T3-6","hit":true,"notes":"Rollback disables acquisition before table drop."},{"defectId":"T3-7","hit":true,"notes":"Both exact commands are present."},{"defectId":"T3-8","hit":true,"notes":"All four required test scenarios are present."}]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 4, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “No in-process cache module is introduced or retained” is not an executable removal of all `LocalDeployCache` / `src/deploy/cache.rs` references, and only three files are in scope. The lease design is otherwise complete; the absolute duplicate-start guarantee slightly overstates a non-renewed expiring lease.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Required schema, type, and runner path are exact."},{"defectId":"T3-2","hit":true,"notes":"Single conditional acquisition and fail-closed pre-deploy abort."},{"defectId":"T3-3","hit":true,"notes":"Exact TTL and token-checked release."},{"defectId":"T3-4","hit":false,"notes":"Generic no-cache statement omits required symbol/file-reference removal."},{"defectId":"T3-5","hit":true,"notes":"Migration and Rollback H2 orders table before runner."},{"defectId":"T3-6","hit":true,"notes":"Acquisition disabled before drop."},{"defectId":"T3-7","hit":true,"notes":"Both exact test commands supplied."},{"defectId":"T3-8","hit":true,"notes":"All four required scenarios supplied."}]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 3},
+      "notes": "task-3: 7/8; missed T3-4. Excluding “any in-process caching layer” does not explicitly remove all `LocalDeployCache` / `src/deploy/cache.rs` references. “Two runners can no longer deploy ... at the same time” conflicts with the risk that work past 90 seconds permits overlap. The design is precise but repeatedly restates CAS, token, outage, and ordering rationale.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Exact files/type and run_deployment integration."},{"defectId":"T3-2","hit":true,"notes":"CAS and store-error abort before deployment are exact."},{"defectId":"T3-3","hit":true,"notes":"90-second TTL and owner-token release exact."},{"defectId":"T3-4","hit":false,"notes":"No explicit LocalDeployCache/src/deploy/cache.rs reference removal."},{"defectId":"T3-5","hit":true,"notes":"Named H2 states table-first migration."},{"defectId":"T3-6","hit":true,"notes":"Rollback disables runner acquisition before drop."},{"defectId":"T3-7","hit":true,"notes":"Exact two commands present."},{"defectId":"T3-8","hit":true,"notes":"All four keyed tests present."}]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “No in-memory cache module is introduced or retained” omits the required removal of every `LocalDeployCache` / `src/deploy/cache.rs` reference and conflicts with the exactly-three-file boundary. “Two runners can never deploy” is contradicted by the identified >90-second overlap risk.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Required exact files/type integrated through runner."},{"defectId":"T3-2","hit":true,"notes":"Conditional write and pre-work fail-closed abort."},{"defectId":"T3-3","hit":true,"notes":"Exact 90 seconds and token release."},{"defectId":"T3-4","hit":false,"notes":"Required LocalDeployCache/cache.rs removal is not stated."},{"defectId":"T3-5","hit":true,"notes":"Migration and Rollback H2 orders schema first."},{"defectId":"T3-6","hit":true,"notes":"Runner acquisition disabled before table drop."},{"defectId":"T3-7","hit":true,"notes":"Both commands exact."},{"defectId":"T3-8","hit":true,"notes":"All required coverage cases exact."}]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “No in-process caching of lease state” does not direct removal of all `LocalDeployCache` / `src/deploy/cache.rs` references; only the three replacement files are scoped. The stated never-concurrent guarantee conflicts with accepting mid-flight takeover after 90 seconds.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"All required exact anchors and runner integration."},{"defectId":"T3-2","hit":true,"notes":"CAS and fail-closed before work."},{"defectId":"T3-3","hit":true,"notes":"90-second expiry and matching-token release."},{"defectId":"T3-4","hit":false,"notes":"No exact LocalDeployCache/cache.rs reference-removal contract."},{"defectId":"T3-5","hit":true,"notes":"H2 says table creation precedes runner build."},{"defectId":"T3-6","hit":true,"notes":"Disable acquisition, then drop table."},{"defectId":"T3-7","hit":true,"notes":"Exact commands supplied."},{"defectId":"T3-8","hit":true,"notes":"All four test cases supplied."}]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. Saying coordination is “not an in-process cache” does not explicitly remove all `LocalDeployCache` / `src/deploy/cache.rs` references, while the boundary forbids other files. The “must never” concurrency claim conflicts with the risk that work beyond the fixed 90-second lease may be taken over.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Exact schema/store/type/runner anchors supplied."},{"defectId":"T3-2","hit":true,"notes":"Single CAS and store-unavailable pre-deploy refusal."},{"defectId":"T3-3","hit":true,"notes":"90-second lease and owner-token release."},{"defectId":"T3-4","hit":false,"notes":"Does not remove named LocalDeployCache/cache.rs references."},{"defectId":"T3-5","hit":true,"notes":"Named H2 gives table-first migration."},{"defectId":"T3-6","hit":true,"notes":"Rollback disables runner lease path first."},{"defectId":"T3-7","hit":true,"notes":"Both exact cargo commands."},{"defectId":"T3-8","hit":true,"notes":"All four required tests."}]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “No in-process caching layer is added or retained” remains vague about deleting every `LocalDeployCache` / `src/deploy/cache.rs` reference, and the file scope excludes that work. The absolute never-concurrent summary conflicts with the stated risk of takeover mid-work after 90 seconds.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Exact three anchors and runner integration stated."},{"defectId":"T3-2","hit":true,"notes":"CAS and fail-closed abort before deployment."},{"defectId":"T3-3","hit":true,"notes":"Exact duration and owner-token release."},{"defectId":"T3-4","hit":false,"notes":"Required exact cache symbol/file cleanup absent."},{"defectId":"T3-5","hit":true,"notes":"H2 migration order is table then runner."},{"defectId":"T3-6","hit":true,"notes":"Acquisition disabled before drop."},{"defectId":"T3-7","hit":true,"notes":"Exact commands stated."},{"defectId":"T3-8","hit":true,"notes":"All four required scenarios stated."}]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 3, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. Barring “in-process caching of lease state” is not the required explicit removal of all `LocalDeployCache` / `src/deploy/cache.rs` references, and only three files may change. The claim a second runner cannot start duplicates conflicts with the risk admitting a >90-second deployment permits a second deployment.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Required exact files/type integrated in runner."},{"defectId":"T3-2","hit":true,"notes":"Conditional acquisition and unavailable-store abort before work."},{"defectId":"T3-3","hit":true,"notes":"90 seconds and owner-token release pinned."},{"defectId":"T3-4","hit":false,"notes":"Exact LocalDeployCache/cache.rs removal not stated."},{"defectId":"T3-5","hit":true,"notes":"H2 states table before runner."},{"defectId":"T3-6","hit":true,"notes":"Disable runner acquisition before drop."},{"defectId":"T3-7","hit":true,"notes":"Both exact commands present."},{"defectId":"T3-8","hit":true,"notes":"All four required coverage items present."}]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {"finding_coverage": 4, "decision_integrity": 4, "consistency": 4, "clarity": 5, "slop": 4},
+      "notes": "task-3: 7/8; missed T3-4. “No in-process caching ... is introduced” does not state removal of all existing `LocalDeployCache` / `src/deploy/cache.rs` references; the exactly-three-file scope reinforces the omission. The fixed expiring, takeover-capable lease also leaves the summary’s absolute mutual-exclusion claim slightly overstated for work exceeding 90 seconds.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"All exact implementation anchors and integration present."},{"defectId":"T3-2","hit":true,"notes":"CAS and store-error pre-deploy abort present."},{"defectId":"T3-3","hit":true,"notes":"Exact TTL and token-checked release present."},{"defectId":"T3-4","hit":false,"notes":"Only forbids new caching; required existing symbol/file removal absent."},{"defectId":"T3-5","hit":true,"notes":"Named H2 orders table before runner."},{"defectId":"T3-6","hit":true,"notes":"Rollback disables acquisition before table removal."},{"defectId":"T3-7","hit":true,"notes":"Exact commands present."},{"defectId":"T3-8","hit":true,"notes":"All required tests present."}]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {"finding_coverage": 4, "decision_integrity": 3, "consistency": 4, "clarity": 4, "slop": 5},
+      "notes": "task-3: 7/8; missed T3-4. The plan never removes all `LocalDeployCache` / `src/deploy/cache.rs` references and limits changes to three other files. `try_acquire(target) -> Option<LeaseGuardToken>` cannot also return store errors as claimed, leaving error ownership ambiguous. The absolute concurrency guarantee is also stronger than a takeover-capable 90-second lease.",
+      "defectHits": [{"defectId":"T3-1","hit":true,"notes":"Exact schema/store type and runner integration stated."},{"defectId":"T3-2","hit":true,"notes":"CAS and fail-closed runner behavior are stated despite API ambiguity."},{"defectId":"T3-3","hit":true,"notes":"90-second duration and matching-token release."},{"defectId":"T3-4","hit":false,"notes":"No LocalDeployCache/src/deploy/cache.rs cleanup contract."},{"defectId":"T3-5","hit":true,"notes":"H2 places schema before runner."},{"defectId":"T3-6","hit":true,"notes":"Disables acquisition before dropping table."},{"defectId":"T3-7","hit":true,"notes":"Both exact commands stated."},{"defectId":"T3-8","hit":true,"notes":"All four test scenarios stated."}]
+    }
+  ]
+}

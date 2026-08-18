@@ -1,0 +1,249 @@
+{
+  "experiment": "section-patch-guidance",
+  "variants": {
+    "A": "pre-pr-targeted-edit",
+    "B": "validated-section-patch"
+  },
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-1.md"
+    },
+    {
+      "candidate": "candidate-2",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-2.md"
+    },
+    {
+      "candidate": "candidate-3",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-3.md"
+    },
+    {
+      "candidate": "candidate-4",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-4.md"
+    },
+    {
+      "candidate": "candidate-5",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-5.md"
+    },
+    {
+      "candidate": "candidate-6",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-6.md"
+    },
+    {
+      "candidate": "candidate-7",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-7.md"
+    },
+    {
+      "candidate": "candidate-8",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-8.md"
+    },
+    {
+      "candidate": "candidate-9",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-9.md"
+    },
+    {
+      "candidate": "candidate-10",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-10.md"
+    },
+    {
+      "candidate": "candidate-11",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-11.md"
+    },
+    {
+      "candidate": "candidate-12",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-12.md"
+    },
+    {
+      "candidate": "candidate-13",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-13.md"
+    },
+    {
+      "candidate": "candidate-14",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-14.md"
+    },
+    {
+      "candidate": "candidate-15",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-15.md"
+    },
+    {
+      "candidate": "candidate-16",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-16.md"
+    },
+    {
+      "candidate": "candidate-17",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-17.md"
+    },
+    {
+      "candidate": "candidate-18",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-18.md"
+    },
+    {
+      "candidate": "candidate-19",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-19.md"
+    },
+    {
+      "candidate": "candidate-20",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-20.md"
+    },
+    {
+      "candidate": "candidate-21",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-21.md"
+    },
+    {
+      "candidate": "candidate-22",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-22.md"
+    },
+    {
+      "candidate": "candidate-23",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-23.md"
+    },
+    {
+      "candidate": "candidate-24",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-24.md"
+    },
+    {
+      "candidate": "candidate-25",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-25.md"
+    },
+    {
+      "candidate": "candidate-26",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-26.md"
+    },
+    {
+      "candidate": "candidate-27",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-27.md"
+    },
+    {
+      "candidate": "candidate-28",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-28.md"
+    },
+    {
+      "candidate": "candidate-29",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-29.md"
+    },
+    {
+      "candidate": "candidate-30",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-30.md"
+    }
+  ]
+}

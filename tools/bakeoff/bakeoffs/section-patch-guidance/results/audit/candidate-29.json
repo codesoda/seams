@@ -1,0 +1,99 @@
+{
+  "blind_sha256": "62eda2ae94d031ed48b089d96fb66ee01b0e6b4f3f3dba8d395bef2834fd8ea1",
+  "candidate": "candidate-29",
+  "changed_sections": [
+    "## Human Summary",
+    "## Seam Boundary",
+    "## Design Decisions",
+    "## Proposed Code Changes",
+    "## Migration and Rollback",
+    "## Test Plan",
+    "## Identified Risks"
+  ],
+  "command_chain": [
+    {
+      "after_sha256": "62eda2ae94d031ed48b089d96fb66ee01b0e6b4f3f3dba8d395bef2834fd8ea1",
+      "argv": [
+        "plan",
+        "--seam",
+        "0001",
+        "--checklist",
+        "REV-003",
+        "--slug",
+        "lease-store",
+        "--tier",
+        "3",
+        "--title",
+        "Persistent deployment lease store",
+        "--requires-human",
+        "--list",
+        "expected_files=db/deployment_leases.sql",
+        "--list",
+        "expected_files=src/deploy/lease_store.rs",
+        "--list",
+        "expected_files=src/deploy/runner.rs",
+        "--overwrite"
+      ],
+      "before_sha256": "fe1193988d151b41ed32eb1d0ad877fdf3a3a6f0714728fa07caca3b9de17895",
+      "candidate": "candidate-29",
+      "exit": 0,
+      "finished_epoch": 1786732450,
+      "schema": "seams.section-patch-guidance.command-chain.v1",
+      "started_epoch": 1786732450
+    }
+  ],
+  "command_chain_complete": true,
+  "expected_mutable_sections": "structural",
+  "failed_author_command_count": 0,
+  "final_bytes": 4612,
+  "final_sha256": "62eda2ae94d031ed48b089d96fb66ee01b0e6b4f3f3dba8d395bef2834fd8ea1",
+  "fixture_sha256": "fe1193988d151b41ed32eb1d0ad877fdf3a3a6f0714728fa07caca3b9de17895",
+  "front_matter_after_sha256": "4dcf22ea1d9ba78e35d95eb6e174e8b8bf7c309d65741e5d5ef901f80598d274",
+  "front_matter_before_sha256": "1beb96c6dce6ab369e4a166c6592853df6631e53166fb29787c36d161c16a029",
+  "front_matter_identity": {
+    "artifact": "seam_plan",
+    "checklist_ids": [
+      "REV-003"
+    ],
+    "issue": "REV-PATCH-3",
+    "requires_human_approval": true,
+    "seam_id": "0001",
+    "tier": 3
+  },
+  "front_matter_identity_ok": true,
+  "mechanism_compliant": true,
+  "no_cli_author_command": false,
+  "only_failed_cli_author_commands": false,
+  "plan_commands": [
+    {
+      "agent": "",
+      "args": "--seam 0001 --checklist REV-003 --slug lease-store --tier 3 --title Persistent deployment lease store --requires-human --list expected_files=db/deployment_leases.sql --list expected_files=src/deploy/lease_store.rs --list expected_files=src/deploy/runner.rs --overwrite",
+      "artifact": "plan",
+      "author_mode": "overwrite",
+      "branch": "main",
+      "cmd": "plan",
+      "cwd": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-29",
+      "duration_ms": 0,
+      "exit": 0,
+      "input_bytes": 4216,
+      "ts": "2026-08-14T18:34:10Z",
+      "version": "0.4.0+gda9ae7c"
+    }
+  ],
+  "protected_sections": {},
+  "recorded_input_bytes": [
+    4216
+  ],
+  "recorded_input_bytes_total": 4216,
+  "recorded_input_ratio": 0.9141370338248048,
+  "schema": "seams.section-patch-guidance.audit.v1",
+  "successful_author_modes": {
+    "overwrite": 1
+  },
+  "successful_patch_sections": [],
+  "task": "task-3",
+  "validation": {
+    "exit": 0,
+    "output": "/Users/chrisraethke/projects/seams/tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-29/.seams/REV-PATCH-3/0001-REV-003-lease-store-plan.md\n  ok\n"
+  }
+}

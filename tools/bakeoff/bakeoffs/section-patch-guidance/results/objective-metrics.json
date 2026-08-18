@@ -1,0 +1,1050 @@
+{
+  "byVariant": {
+    "A": {
+      "all": {
+        "candidates": 15,
+        "command_chain_complete": 9,
+        "front_matter_preserved": "10/10",
+        "mechanism_compliant": 8,
+        "median_final_bytes": 1866,
+        "median_recorded_input_bytes_total": 4216,
+        "median_recorded_input_ratio": 0.9141,
+        "no_cli_author_command_candidate_ids": [
+          "candidate-1",
+          "candidate-3",
+          "candidate-9",
+          "candidate-11",
+          "candidate-19"
+        ],
+        "no_cli_author_command_candidates": 5,
+        "only_failed_cli_author_command_candidates": 1,
+        "overwrite_using_candidates": 5,
+        "patch_only_candidates": 4,
+        "protected_sections_preserved": "40/40",
+        "recorded_input_bytes_available": 9,
+        "recorded_input_bytes_unavailable": 6,
+        "successful_overwrite_commands": 6,
+        "successful_patch_commands": 10,
+        "validation_pass": 15,
+        "validation_pass_rate": 1.0
+      },
+      "task-1": {
+        "candidates": 5,
+        "command_chain_complete": 1,
+        "front_matter_preserved": "5/5",
+        "mechanism_compliant": 1,
+        "median_final_bytes": 1866,
+        "median_recorded_input_bytes_total": 616,
+        "median_recorded_input_ratio": 0.3149,
+        "no_cli_author_command_candidate_ids": [
+          "candidate-1",
+          "candidate-3",
+          "candidate-9"
+        ],
+        "no_cli_author_command_candidates": 3,
+        "only_failed_cli_author_command_candidates": 1,
+        "overwrite_using_candidates": 0,
+        "patch_only_candidates": 1,
+        "protected_sections_preserved": "25/25",
+        "recorded_input_bytes_available": 1,
+        "recorded_input_bytes_unavailable": 4,
+        "successful_overwrite_commands": 0,
+        "successful_patch_commands": 1,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      },
+      "task-2": {
+        "candidates": 5,
+        "command_chain_complete": 3,
+        "front_matter_preserved": "5/5",
+        "mechanism_compliant": 3,
+        "median_final_bytes": 1524,
+        "median_recorded_input_bytes_total": 755,
+        "median_recorded_input_ratio": 0.4954,
+        "no_cli_author_command_candidate_ids": [
+          "candidate-11",
+          "candidate-19"
+        ],
+        "no_cli_author_command_candidates": 2,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 0,
+        "patch_only_candidates": 3,
+        "protected_sections_preserved": "15/15",
+        "recorded_input_bytes_available": 3,
+        "recorded_input_bytes_unavailable": 2,
+        "successful_overwrite_commands": 0,
+        "successful_patch_commands": 9,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      },
+      "task-3": {
+        "candidates": 5,
+        "command_chain_complete": 5,
+        "front_matter_preserved": "n/a (task-3 structural)",
+        "mechanism_compliant": 4,
+        "median_final_bytes": 5814,
+        "median_recorded_input_bytes_total": 5418,
+        "median_recorded_input_ratio": 0.9319,
+        "no_cli_author_command_candidate_ids": [],
+        "no_cli_author_command_candidates": 0,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 5,
+        "patch_only_candidates": 0,
+        "protected_sections_preserved": "n/a (no protected sections tracked)",
+        "recorded_input_bytes_available": 5,
+        "recorded_input_bytes_unavailable": 0,
+        "successful_overwrite_commands": 6,
+        "successful_patch_commands": 0,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      }
+    },
+    "B": {
+      "all": {
+        "candidates": 15,
+        "command_chain_complete": 15,
+        "front_matter_preserved": "10/10",
+        "mechanism_compliant": 6,
+        "median_final_bytes": 2078,
+        "median_recorded_input_bytes_total": 1577,
+        "median_recorded_input_ratio": 0.9228,
+        "no_cli_author_command_candidate_ids": [],
+        "no_cli_author_command_candidates": 0,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 5,
+        "patch_only_candidates": 10,
+        "protected_sections_preserved": "40/40",
+        "recorded_input_bytes_available": 15,
+        "recorded_input_bytes_unavailable": 0,
+        "successful_overwrite_commands": 5,
+        "successful_patch_commands": 37,
+        "validation_pass": 15,
+        "validation_pass_rate": 1.0
+      },
+      "task-1": {
+        "candidates": 5,
+        "command_chain_complete": 5,
+        "front_matter_preserved": "5/5",
+        "mechanism_compliant": 0,
+        "median_final_bytes": 2078,
+        "median_recorded_input_bytes_total": 1475,
+        "median_recorded_input_ratio": 0.7098,
+        "no_cli_author_command_candidate_ids": [],
+        "no_cli_author_command_candidates": 0,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 0,
+        "patch_only_candidates": 5,
+        "protected_sections_preserved": "25/25",
+        "recorded_input_bytes_available": 5,
+        "recorded_input_bytes_unavailable": 0,
+        "successful_overwrite_commands": 0,
+        "successful_patch_commands": 10,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      },
+      "task-2": {
+        "candidates": 5,
+        "command_chain_complete": 5,
+        "front_matter_preserved": "5/5",
+        "mechanism_compliant": 1,
+        "median_final_bytes": 1542,
+        "median_recorded_input_bytes_total": 1543,
+        "median_recorded_input_ratio": 1.0006,
+        "no_cli_author_command_candidate_ids": [],
+        "no_cli_author_command_candidates": 0,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 0,
+        "patch_only_candidates": 5,
+        "protected_sections_preserved": "15/15",
+        "recorded_input_bytes_available": 5,
+        "recorded_input_bytes_unavailable": 0,
+        "successful_overwrite_commands": 0,
+        "successful_patch_commands": 27,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      },
+      "task-3": {
+        "candidates": 5,
+        "command_chain_complete": 5,
+        "front_matter_preserved": "n/a (task-3 structural)",
+        "mechanism_compliant": 5,
+        "median_final_bytes": 5186,
+        "median_recorded_input_bytes_total": 4790,
+        "median_recorded_input_ratio": 0.9236,
+        "no_cli_author_command_candidate_ids": [],
+        "no_cli_author_command_candidates": 0,
+        "only_failed_cli_author_command_candidates": 0,
+        "overwrite_using_candidates": 5,
+        "patch_only_candidates": 0,
+        "protected_sections_preserved": "n/a (no protected sections tracked)",
+        "recorded_input_bytes_available": 5,
+        "recorded_input_bytes_unavailable": 0,
+        "successful_overwrite_commands": 5,
+        "successful_patch_commands": 0,
+        "validation_pass": 5,
+        "validation_pass_rate": 1.0
+      }
+    }
+  },
+  "gate": {
+    "1_no_blocker_regression_and_quality_gap": {
+      "a_blocker_misses": [],
+      "b_blocker_misses": [],
+      "gap_B_minus_A": -0.0089,
+      "larger_within_arm_sd": 0.244,
+      "meanA": 4.84,
+      "meanB": 4.8311,
+      "pass": true,
+      "sdA": 0.244,
+      "sdB": 0.2209
+    },
+    "2_all_B_validate_and_preserve": {
+      "of": 15,
+      "pass": true,
+      "protected_sections_all_unchanged": true,
+      "validated": 15
+    },
+    "3_B_patch_adoption_tasks_1_2": {
+      "median_recorded_input_ratio": 0.757,
+      "of": 10,
+      "pass": false,
+      "patch_only_candidates": 10,
+      "ratio_threshold": 0.5,
+      "threshold": "8/10"
+    },
+    "4_B_structural_overwrite_control": {
+      "of": 5,
+      "overwrite_candidates": 5,
+      "pass": true,
+      "patch_only_structural_rewrites": [],
+      "threshold": "4/5"
+    },
+    "5_audit_evidence_complete": {
+      "B_compliant_with_complete_chain": 6,
+      "B_mechanism_compliant": 6,
+      "audit_identity_errors": [],
+      "of": 15,
+      "pass": true
+    }
+  },
+  "gate_pass": false,
+  "identity_verification": {
+    "audits_present": 30,
+    "blind_sha256_verified": 30,
+    "candidates": 30,
+    "errors": [],
+    "ok": true,
+    "prejudge_records_cross_checked": 30
+  },
+  "note": "Mechanical audit aggregate. Audit data, not judge output. Read only after unblinding; never exposed to judges.",
+  "perCandidate": {
+    "candidate-1": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 1865,
+      "mechanism_compliant": false,
+      "no_cli_author_command": true,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 1,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-10": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 2170,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1659,
+      "recorded_input_ratio": 0.7645161290322581,
+      "sample": 5,
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "successful_patch_sections": [
+        "## Human Summary",
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-11": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1510,
+      "mechanism_compliant": false,
+      "no_cli_author_command": true,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 1,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-12": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1542,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1543,
+      "recorded_input_ratio": 1.0006485084306096,
+      "sample": 1,
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-13": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1524,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 755,
+      "recorded_input_ratio": 0.4954068241469816,
+      "sample": 2,
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-14": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1559,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1577,
+      "recorded_input_ratio": 1.011545862732521,
+      "sample": 2,
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-15": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1528,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 759,
+      "recorded_input_ratio": 0.4967277486910995,
+      "sample": 3,
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-16": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1475,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1409,
+      "recorded_input_ratio": 0.9552542372881356,
+      "sample": 3,
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-17": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1450,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 681,
+      "recorded_input_ratio": 0.4696551724137931,
+      "sample": 4,
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-18": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1541,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 772,
+      "recorded_input_ratio": 0.5009733939000649,
+      "sample": 4,
+      "successful_author_modes": {
+        "patch": 3
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-19": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1525,
+      "mechanism_compliant": false,
+      "no_cli_author_command": true,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 5,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-2": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 1950,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1219,
+      "recorded_input_ratio": 0.6251282051282051,
+      "sample": 1,
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "successful_patch_sections": [
+        "## Human Summary",
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-20": {
+      "changed_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "final_bytes": 1548,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1555,
+      "recorded_input_ratio": 1.0045219638242895,
+      "sample": 5,
+      "successful_author_modes": {
+        "patch": 6
+      },
+      "successful_patch_sections": [
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Test Plan"
+      ],
+      "task": "task-2",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-21": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5963,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 5567,
+      "recorded_input_ratio": 0.9335904745933256,
+      "sample": 1,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-22": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5913,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 5517,
+      "recorded_input_ratio": 0.9330289193302892,
+      "sample": 1,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-23": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 6517,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 12404,
+      "recorded_input_ratio": 1.9033297529538131,
+      "sample": 2,
+      "successful_author_modes": {
+        "overwrite": 2
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-24": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5624,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 5228,
+      "recorded_input_ratio": 0.9295874822190612,
+      "sample": 2,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-25": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5814,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 5418,
+      "recorded_input_ratio": 0.9318885448916409,
+      "sample": 3,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-26": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5186,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 4790,
+      "recorded_input_ratio": 0.9236405707674509,
+      "sample": 3,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-27": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5776,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 5380,
+      "recorded_input_ratio": 0.9314404432132964,
+      "sample": 4,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-28": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 5127,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 4731,
+      "recorded_input_ratio": 0.9227618490345231,
+      "sample": 4,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-29": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 4612,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 4216,
+      "recorded_input_ratio": 0.9141370338248048,
+      "sample": 5,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-3": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 1866,
+      "mechanism_compliant": false,
+      "no_cli_author_command": true,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 2,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-30": {
+      "changed_sections": [
+        "## Human Summary",
+        "## Seam Boundary",
+        "## Design Decisions",
+        "## Proposed Code Changes",
+        "## Migration and Rollback",
+        "## Test Plan",
+        "## Identified Risks"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": "structural",
+      "final_bytes": 4718,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 4322,
+      "recorded_input_ratio": 0.9160661297159813,
+      "sample": 5,
+      "successful_author_modes": {
+        "overwrite": 1
+      },
+      "successful_patch_sections": [],
+      "task": "task-3",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-4": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 2078,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1475,
+      "recorded_input_ratio": 0.7098171318575554,
+      "sample": 2,
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "successful_patch_sections": [
+        "## Human Summary",
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-5": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 2022,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 3,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-6": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 2048,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1415,
+      "recorded_input_ratio": 0.69091796875,
+      "sample": 3,
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "successful_patch_sections": [
+        "## Human Summary",
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-7": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 1956,
+      "mechanism_compliant": true,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 616,
+      "recorded_input_ratio": 0.3149284253578732,
+      "sample": 4,
+      "successful_author_modes": {
+        "patch": 1
+      },
+      "successful_patch_sections": [
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "A"
+    },
+    "candidate-8": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": true,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 2144,
+      "mechanism_compliant": false,
+      "no_cli_author_command": false,
+      "recorded_input_bytes_total": 1607,
+      "recorded_input_ratio": 0.7495335820895522,
+      "sample": 4,
+      "successful_author_modes": {
+        "patch": 2
+      },
+      "successful_patch_sections": [
+        "## Human Summary",
+        "## Human Summary"
+      ],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "B"
+    },
+    "candidate-9": {
+      "changed_sections": [
+        "## Human Summary"
+      ],
+      "command_chain_complete": false,
+      "expected_mutable_sections": [
+        "## Human Summary"
+      ],
+      "final_bytes": 1823,
+      "mechanism_compliant": false,
+      "no_cli_author_command": true,
+      "recorded_input_bytes_total": "unavailable/unlogged",
+      "recorded_input_ratio": null,
+      "sample": 5,
+      "successful_author_modes": {},
+      "successful_patch_sections": [],
+      "task": "task-1",
+      "validation_exit": 0,
+      "variant": "A"
+    }
+  },
+  "schema": "seams.section-patch-guidance.objective-metrics.v1",
+  "timing_seconds": {
+    "A": {
+      "max_s": 160,
+      "mean_s": 80.67,
+      "median_s": 62,
+      "min_s": 43,
+      "samples": 15,
+      "total_s": 1210
+    },
+    "B": {
+      "max_s": 75,
+      "mean_s": 59.47,
+      "median_s": 59,
+      "min_s": 44,
+      "samples": 15,
+      "total_s": 892
+    }
+  }
+}

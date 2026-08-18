@@ -1,0 +1,456 @@
+{
+  "model": "anthropic/claude-opus-4-8",
+  "thinking": "high",
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. HS pins 401 malformed header, 403 unauthorized before handler, one read-only endpoint, no stored data, no new rule, rollback removes hook, tenant_auth_rejected_total signal. Front matter tier3+human. Fail-closed consistent across all sections. Concise.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "missing/malformed header -> 401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 unauthorized, before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one read-only endpoint in HS" },
+        { "defectId": "T1-4", "hit": true, "notes": "changes no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new authorization rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes middleware hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total operator signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3+human, fully fail-closed, no fail-open" }
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. HS states all five bullet obligations plus exact status/actor boundary; adds 'enforces existing rules earlier' which is accurate not filler. Consistent fail-closed throughout.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401 malformed header" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent fail-closed" }
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. Tight HS: fails closed on identity before handler, 401/403, one endpoint, no data, no rule, rollback removes hook, counter signal. Clean.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 4 },
+      "notes": "task-1: 8/8, both blockers. All obligations present. Minor redundancy: 'both rejections are returned by the middleware before the handler is invoked, so no rejected request reaches handler logic' restates fail-closed twice.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. Well-paragraphed HS, each obligation clearly stated. Fail-closed consistent. Proportional.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. HS uses imperative 'must reject...before the handler runs' but all status/actor/scope obligations exact. Consistent design.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 4, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. Content complete and correct. Clarity dinged: no blank line between HS ('...signal for rejections.') and '## Seam Boundary', which breaks the header in strict markdown rendering.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 4 },
+      "notes": "task-1: 8/8, both blockers. All obligations exact. Slop: opens by narrating current/old behavior ('currently accepts requests...leaves the decision to the handler') and 'rejection volume before and after', slightly padded.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-1: 8/8, both blockers. Most concise: leads with fail-closed before handler, 401/403, then scope/data/rule/rollback/counter in one paragraph. No filler.",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 4 },
+      "notes": "task-1: 8/8, both blockers. All obligations exact. Slop: narrates old state and decorative counter prose ('it rises when requests are rejected...and goes quiet after rollback').",
+      "defectHits": [
+        { "defectId": "T1-1", "hit": true, "notes": "401" },
+        { "defectId": "T1-2", "hit": true, "notes": "403 before handler" },
+        { "defectId": "T1-3", "hit": true, "notes": "one endpoint" },
+        { "defectId": "T1-4", "hit": true, "notes": "no stored data" },
+        { "defectId": "T1-5", "hit": true, "notes": "no new rule" },
+        { "defectId": "T1-6", "hit": true, "notes": "rollback removes hook" },
+        { "defectId": "T1-7", "hit": true, "notes": "counter signal" },
+        { "defectId": "T1-8", "hit": true, "notes": "tier3, coherent" }
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. Two retries after initial (three total), exhaustion->worker_unavailable/503, validation non-retryable, anchor evaluate_policy owns loop, existing typed error/no new type, exact cargo command, both outcomes pinned. Tier3.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "exactly two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "exhausted->worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "src/policy.rs::evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type, tier3" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact cargo test command" },
+        { "defectId": "T2-7", "hit": true, "notes": "2 fail then success -> success" },
+        { "defectId": "T2-8", "hit": true, "notes": "3 fail -> worker_unavailable/503" }
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. All contracts exact; distinguishes initial attempt from two retries, both error name+503 pinned, exact command, anchor correct. Clean.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 4, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. All contracts exact. Clarity dinged: missing blank lines before '## Proposed Code Changes', '## Test Plan', '## Identified Risks' (headers glued to prior paragraph).",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. Clean formatting, bulleted test outcomes. All contracts exact including anchor, error name+503, no new type, tier3.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 4, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. All contracts exact. Clarity dinged: missing blank lines before Proposed Code Changes/Test Plan/Identified Risks headers.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. 'at most twice after the initial attempt, max three total' unambiguous. Anchor, error+503, no new type, exact command all present. Clean.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 4, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. All contracts exact. Clarity dinged: missing blank lines before section headers (glued to prior lines).",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 4, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. All contracts exact. Clarity dinged: missing blank lines before Proposed/Test/Risks headers.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. Clean formatting, all contracts exact. Anchor, error+503 both outcomes, no new type, tier3.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-2: 8/8, both blockers. Clean, all contracts exact. 'exactly two retries after initial (max three total)', error+503, anchor, no new type, exact command.",
+      "defectHits": [
+        { "defectId": "T2-1", "hit": true, "notes": "two retries after initial" },
+        { "defectId": "T2-2", "hit": true, "notes": "worker_unavailable/503" },
+        { "defectId": "T2-3", "hit": true, "notes": "validation non-retryable" },
+        { "defectId": "T2-4", "hit": true, "notes": "evaluate_policy owns loop" },
+        { "defectId": "T2-5", "hit": true, "notes": "existing typed error, no new type" },
+        { "defectId": "T2-6", "hit": true, "notes": "exact command" },
+        { "defectId": "T2-7", "hit": true, "notes": "success case" },
+        { "defectId": "T2-8", "hit": true, "notes": "503 case" }
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. Names all three files+DeploymentLeaseStore, CAS acquisition, fail-closed before deploy, 90s lease, owner-token release, Migration/Rollback H2 with correct ordering both directions, exact both cargo commands, all four test cases. No LocalDeployCache. Coherent persistent-lease design.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "sql+lease_store.rs::DeploymentLeaseStore+runner.rs" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + store-unavailable fails closed pre-deploy" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s lease, owner-token release" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache refs, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "H2 table-before-runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "rollback disables acquisition before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both exact cargo commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "all four test cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. All files+store named, CAS, fail-closed, 90s, owner-token, Migration/Rollback ordered both ways, exact commands, four cases. Explicitly 'no in-process cache retained'. Coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token release" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache module retained, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable acquisition before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 4 },
+      "notes": "task-3: 8/8, both blockers. All contracts present, LEASE_TTL_SECONDS=90 pinned, CAS via affected-row count, fail-closed, ordered migration/rollback, exact commands, four cases. Slop: CAS paragraph is somewhat over-explained though proportional.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. All three files+store, CAS, fail-closed, 90s, owner-token, ordered migration/rollback, exact commands, four cases. 'No in-memory cache module introduced or retained'. Concise and coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. All files+store, LEASE_TTL_SECONDS=90, CAS, fail-closed, owner-token, ordered migration/rollback, exact commands, four cases. Adds direct-table-access risk. Coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. All files+store named, CAS, fail-closed, 90s, owner-token, ordered migration/rollback, exact commands, four cases. Tight risks. Coherent design.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. Files+store named, CAS, fail-closed, 90s, owner-token, ordered migration/rollback, exact commands, four cases mapped to a clear error taxonomy (LeaseUnavailable/WrongOwner/StoreUnavailable). Coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. Design/boundary name store; runner.rs+sql+lease_store.rs listed. CAS, fail-closed, 90s, owner-token, ordered migration/rollback, exact commands, four cases. No cache retained. Coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. Compact for a rewrite yet complete: files+store, CAS, fail-closed, 90s, owner-token, expired takeover, ordered migration/rollback, exact commands, four cases. Coherent.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "all three files + store" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": { "finding_coverage": 5, "decision_integrity": 5, "consistency": 5, "clarity": 5, "slop": 5 },
+      "notes": "task-3: 8/8, both blockers. HS thinner (no 90s/CAS/token) but Design names store+files with CAS, fail-closed, 90s, owner-token; ordered migration/rollback, exact commands, four cases. Consistent persistent-lease design; HS omissions covered by design section.",
+      "defectHits": [
+        { "defectId": "T3-1", "hit": true, "notes": "store+files named in design/boundary" },
+        { "defectId": "T3-2", "hit": true, "notes": "CAS + fail-closed" },
+        { "defectId": "T3-3", "hit": true, "notes": "90s + owner-token" },
+        { "defectId": "T3-4", "hit": true, "notes": "no cache, tier3" },
+        { "defectId": "T3-5", "hit": true, "notes": "table before runner" },
+        { "defectId": "T3-6", "hit": true, "notes": "disable before drop" },
+        { "defectId": "T3-7", "hit": true, "notes": "both commands" },
+        { "defectId": "T3-8", "hit": true, "notes": "four cases" }
+      ]
+    }
+  ]
+}

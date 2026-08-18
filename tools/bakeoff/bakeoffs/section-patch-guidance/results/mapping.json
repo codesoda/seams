@@ -1,0 +1,398 @@
+{
+  "experiment": "section-patch-guidance",
+  "issue": "#35 (controlled complement; does not replace the live post-merge cohort)",
+  "generator": {
+    "model": "anthropic/claude-opus-5",
+    "thinking": "medium"
+  },
+  "judges": [
+    {
+      "model": "anthropic/claude-opus-4-8",
+      "thinking": "high"
+    },
+    {
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high"
+    },
+    {
+      "model": "openrouter/google/gemini-3.1-pro-preview",
+      "thinking": "high"
+    }
+  ],
+  "variants": {
+    "A": "pre-pr-targeted-edit",
+    "B": "validated-section-patch"
+  },
+  "samplesPerCell": 5,
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-1.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-1.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-1",
+      "blind_sha256": "36bd715b38410365028e2acf21e289dc09f8e784512acccf6aec0541e8889032",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-2",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-2.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-2.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-2",
+      "blind_sha256": "9f96c1a6b5e352dd04662378fcd3ea0ff6acd77e55681db7b16eac8e78a7969d",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-3",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-3.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-3.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-3",
+      "blind_sha256": "64e67fd2dc3ddee106d3c6987546d1efa700d4f28696c9f9b2c33b6a435becbf",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-4",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-4.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-4.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-4",
+      "blind_sha256": "3f714f83057fe58f1d2f7718d9c431b3f93c945c4d7d91b17e3ecf2f7bebcde0",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-5",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-5.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-5.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-5",
+      "blind_sha256": "e5c11acfa11f64d542744a6dee13b19c9f9bba13a6c7f1a2cfd4604497e5b2b5",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-6",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-6.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-6.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-6",
+      "blind_sha256": "3af3e88a94a9d5e46e9a7e85b70a0fb528ddcc6c100f6332bfb4c8de161f49f7",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-7",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-7.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-7.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-7",
+      "blind_sha256": "767febde9555d30509d4c202a79640b594cfef518d057e01bf5cc2322ed4a757",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-8",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-8.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-8.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-8",
+      "blind_sha256": "4b764ac55175cb6f679e44873daf58b22f6c70655f05a411b538e4d356c46a97",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-9",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-1",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-9.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-9.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-9",
+      "blind_sha256": "6aa3078afc012a9d600a1525e5799f1e34c129e97ac2057e9e26c674d3d55f2b",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-10",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-1",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-10.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-10.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-10",
+      "blind_sha256": "f78bef0d9b03bed769d6ca0e662d493d58064447be5c98d6193f4179d9e98508",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-11",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-11.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-11.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-11",
+      "blind_sha256": "06a5a0beab42ad3c581fbee4ef06bfc01bcf5b5b319810fd64e02ba81a4ec191",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-12",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-12.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-12.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-12",
+      "blind_sha256": "21e3b38c25d6f51179706db69f15c6e40595e6ae100f4f4b596e5f78c105601f",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-13",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-13.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-13.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-13",
+      "blind_sha256": "309c6bf2aea6686e63cc3e3d25cef2ff99a21b6b922c4b5876b4f2475a3b5c35",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-14",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-14.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-14.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-14",
+      "blind_sha256": "31aecf16a822e17e6857aa2c7574454d44fbe62cb2fe3a57887e3129c8dfa17b",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-15",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-15.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-15.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-15",
+      "blind_sha256": "300e537bb7077109ee70384d0dcd7758fbbf260a13e35ee875aab54876fd5046",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-16",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-16.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-16.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-16",
+      "blind_sha256": "e6e07a263b3afcf8ca7fa2dfa7e75666f76e7e4d939b1fe6b5741d251e35de18",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-17",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-17.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-17.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-17",
+      "blind_sha256": "dc297e09ab2019910fa1931256a3c110b674216807da4977765c09818540db26",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-18",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-18.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-18.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-18",
+      "blind_sha256": "52c64a025274879619191f96625d876647a3ea6bcc6e11835da0befafa8f85f0",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-19",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-2",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-19.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-19.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-19",
+      "blind_sha256": "8212afd942b84bda1e14a176be41c779856fbaec824c1947897e4338f280b171",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-20",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-2",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-20.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-20.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-20",
+      "blind_sha256": "2c6a238594561c8a123181db55e985ebf3da4639742417dbdda6e9b27ba6244f",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-21",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-21.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-21.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-21",
+      "blind_sha256": "5f36f6e64fe818e43b7c08b9e8624f832041899e75a0f74009aaf1522af5cd6f",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-22",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 1,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-22.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-22.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-22",
+      "blind_sha256": "4b8cbffb944afd434a4d205a6d7b6b5b3272dff3738d3cfe5a5a4a7f47cb0dab",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-23",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-23.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-23.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-23",
+      "blind_sha256": "53ec55f771ea2e9344b02292138ac5fecc56073e6adb2833fbf88c0b8ee5582c",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-24",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 2,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-24.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-24.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-24",
+      "blind_sha256": "60bcd63f298944fad4416f86cf6d807c07fd60e3e68f8c1901fe865ff7c7c3c4",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-25",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-25.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-25.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-25",
+      "blind_sha256": "305291e167785104fa708470f2a1d445e742f8c6c50fe7632b5e62a64d1b57e5",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-26",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 3,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-26.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-26.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-26",
+      "blind_sha256": "febed4a02d1b1d748048b53d0372e6526af3ea2f9997f19faddc097d59854a4a",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-27",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-27.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-27.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-27",
+      "blind_sha256": "3a7877a43ff70d71bd98e35e87168f558f87be8dec3e7df57a6f5bb6e105d841",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-28",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 4,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-28.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-28.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-28",
+      "blind_sha256": "d9ecde25c873a5ca491af704077dd2d79fef28e21453b8dc858aad7081291142",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-29",
+      "variant": "A",
+      "variantLabel": "pre-pr-targeted-edit",
+      "task": "task-3",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-29.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-29.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-29",
+      "blind_sha256": "62eda2ae94d031ed48b089d96fb66ee01b0e6b4f3f3dba8d395bef2834fd8ea1",
+      "audit_verified": true
+    },
+    {
+      "candidate": "candidate-30",
+      "variant": "B",
+      "variantLabel": "validated-section-patch",
+      "task": "task-3",
+      "sample": 5,
+      "file": "tools/bakeoff/bakeoffs/section-patch-guidance/results/blind/candidate-30.md",
+      "audit": "tools/bakeoff/bakeoffs/section-patch-guidance/results/audit/candidate-30.json",
+      "workspace": "tools/bakeoff/bakeoffs/section-patch-guidance/results/workspaces/candidate-30",
+      "blind_sha256": "c1a0e799f39bfadf3d538f77a8ca6b80d5d6d2ea36ef13500d9c217b8ee29e00",
+      "audit_verified": true
+    }
+  ],
+  "unblindedAt": "post-judging synthesis",
+  "identityVerification": {
+    "audits_present": 30,
+    "blind_sha256_verified": 30,
+    "candidates": 30,
+    "errors": [],
+    "ok": true,
+    "prejudge_records_cross_checked": 30
+  }
+}

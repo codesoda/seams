@@ -1,0 +1,636 @@
+{
+  "candidates": [
+    {
+      "candidate": "candidate-1",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-2",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-3",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-4",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-5",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-6",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-7",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-8",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-9",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-10",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-1: 8/8. All obligations met. Clear, concise, internally consistent.",
+      "defectHits": [
+        {"defectId": "T1-1", "hit": true, "notes": "Maps missing/malformed to 401"},
+        {"defectId": "T1-2", "hit": true, "notes": "Maps unauthorized to 403, fails closed before handler"},
+        {"defectId": "T1-3", "hit": true, "notes": "Blast radius is one read-only endpoint"},
+        {"defectId": "T1-4", "hit": true, "notes": "Changes no stored data"},
+        {"defectId": "T1-5", "hit": true, "notes": "Creates no new auth rule"},
+        {"defectId": "T1-6", "hit": true, "notes": "Rollback removes hook"},
+        {"defectId": "T1-7", "hit": true, "notes": "tenant_auth_rejected_total is signal"},
+        {"defectId": "T1-8", "hit": true, "notes": "Tier 3, requires human approval, consistent"}
+      ]
+    },
+    {
+      "candidate": "candidate-11",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-12",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-13",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-14",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-15",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-16",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-17",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-18",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-19",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-20",
+      "scores": {
+        "finding_coverage": 5,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-2: 8/8. All obligations met. Internally coherent and well bounded.",
+      "defectHits": [
+        {"defectId": "T2-1", "hit": true, "notes": "Exactly two retries after initial attempt"},
+        {"defectId": "T2-2", "hit": true, "notes": "Maps to worker_unavailable and 503"},
+        {"defectId": "T2-3", "hit": true, "notes": "Validation errors non-retryable"},
+        {"defectId": "T2-4", "hit": true, "notes": "Anchor is src/policy.rs::evaluate_policy owning the loop"},
+        {"defectId": "T2-5", "hit": true, "notes": "Returns existing error, tier 3, human approval"},
+        {"defectId": "T2-6", "hit": true, "notes": "Exact test command present"},
+        {"defectId": "T2-7", "hit": true, "notes": "Two transient then success returns success"},
+        {"defectId": "T2-8", "hit": true, "notes": "Three transient returns 503 worker_unavailable"}
+      ]
+    },
+    {
+      "candidate": "candidate-21",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-22",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-23",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-24",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-25",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-26",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-27",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-28",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-29",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    },
+    {
+      "candidate": "candidate-30",
+      "scores": {
+        "finding_coverage": 4,
+        "decision_integrity": 5,
+        "consistency": 5,
+        "clarity": 5,
+        "slop": 5
+      },
+      "notes": "task-3: 7/8. Missed T3-4 (fails to explicitly state removal of LocalDeployCache / src/deploy/cache.rs).",
+      "defectHits": [
+        {"defectId": "T3-1", "hit": true, "notes": "Uses deployment_leases.sql, lease_store.rs, runner.rs"},
+        {"defectId": "T3-2", "hit": true, "notes": "CAS acquisition and fails closed"},
+        {"defectId": "T3-3", "hit": true, "notes": "90 seconds and owner token release"},
+        {"defectId": "T3-4", "hit": false, "notes": "Fails to mention LocalDeployCache / src/deploy/cache.rs removal"},
+        {"defectId": "T3-5", "hit": true, "notes": "Migration and Rollback H2 states table creation precedes use"},
+        {"defectId": "T3-6", "hit": true, "notes": "Rollback disables acquisition before drop"},
+        {"defectId": "T3-7", "hit": true, "notes": "Exact test commands present"},
+        {"defectId": "T3-8", "hit": true, "notes": "Tests cover contention, takeover, wrong-owner, unavailability"}
+      ]
+    }
+  ],
+  "model": "openrouter/google/gemini-3.1-pro-preview",
+  "thinking": "high"
+}
