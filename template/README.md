@@ -21,7 +21,7 @@ seams tools         # PATH-only snapshot of SEAMS + configured helpers (--json)
 seams tool add NAME # idempotently opt in one optional helper
 seams handoff       # focused live PR range proof/status (only at stage: handoff)
 seams status        # basic setup/session status
-seams cleanup       # remove finished session scaffolding (--force to override)
+seams cleanup       # pick worktree sessions, or remove the current one (--force to override)
 seams setup         # scripted setup — escape hatch for scripts/CI
 seams --version     # version (+ clone SHA when run from a checkout)
 ```
@@ -159,9 +159,11 @@ commands instead of crawling files — meta and pointers, not file bodies:
 - **`seams matter <file>`** — an artifact's front matter (`--fields`, `--all`, `--json`).
 - **`seams ask --agent <type> "<q>"`** — logged context-request fallback that points
   to the right artifact.
-- **`seams cleanup`** — removes the SEAMS-owned `.pi/agents` links and `.seams/`.
-  Refuses an unfinished session unless `--force`. Leaves databases and the
-  pi-subagents extension entry untouched.
+- **`seams cleanup`** — from the main checkout, interactively selects registered
+  worktree sessions; from a named worktree (or inside one), it removes the
+  SEAMS-owned `.pi/agents` links and `.seams/`. Refuses an unfinished session
+  unless `--force`. Leaves databases and the pi-subagents extension entry
+  untouched.
 
 Top-level invocations are logged to `.seams/commands.jsonl` with their exit
 code, wall-clock `duration_ms`, and the seams version+SHA, so sessions can be

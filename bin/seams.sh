@@ -423,7 +423,7 @@ Usage:
                         roll until the plan is done (SEAMS_MAX_ROLLS caps it)
   seams roll-check      Is now a safe point to end the session? Exit 0 = yes.
                         --json emits the stable seams.roll-check.v1 API
-  seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y)
+  seams cleanup [<wt>]  Archive artifacts to ~/.seams/archive, then remove scaffolding (--force, -y); no args from main opens a picker
   seams daemon <args>   Delegate to seamsd (start|open|stop|status|publish|logs)
   seams --help          Show the short command index
   seams help --full     Show this full help
@@ -6882,7 +6882,122 @@ run_status() {
   fi
 }
 
+# Arrays populated by cleanup_picker_scan. They deliberately contain only
+# registered, existing worktrees with a SEAMS session scaffold.
+CLEANUP_PICKER_PATHS=()
+CLEANUP_PICKER_NAMES=()
+CLEANUP_PICKER_PURPOSES=()
+CLEANUP_PICKER_PROGRESS=()
+CLEANUP_PICKER_DONE=()
+
+cleanup_picker_scan() {
+  local main="$1" line path issue plan plan_file purpose progress_json shipped inflight anomalies done_value done progress
+  CLEANUP_PICKER_PATHS=()
+  CLEANUP_PICKER_NAMES=()
+  CLEANUP_PICKER_PURPOSES=()
+  CLEANUP_PICKER_PROGRESS=()
+  CLEANUP_PICKER_DONE=()
+
+  while IFS= read -r line; do
+    case "$line" in
+      worktree\ *)
+        path="${line#worktree }"
+        [[ "$path" != "$main" && -d "$path" && -f "$path/.seams/seams.toml" ]] || continue
+        path="$(cd "$path" && pwd -P)"
+        issue="$(seams_issue "$path")"
+        [[ -n "$issue" ]] || issue="$(basename "$path")"
+        plan="$(seams_plan_path "$path")"
+        plan_file="$plan"
+        case "$plan_file" in
+          /*) : ;;
+          *) plan_file="$path/$plan_file" ;;
+        esac
+        purpose=""
+        [[ -f "$plan_file" ]] && purpose="$(fm_get "$plan_file" '.title')"
+        [[ -n "$purpose" && "$purpose" != "null" ]] || purpose="$issue"
+
+        progress_json="$(cd "$path" && cmd_progress --json 2>/dev/null || true)"
+        if [[ -n "$progress_json" ]]; then
+          shipped="$(printf '%s' "$progress_json" | yq -p json -oy -r '.counts.shipped // 0' 2>/dev/null || printf '0')"
+          inflight="$(printf '%s' "$progress_json" | yq -p json -oy -r '.counts.in_flight // 0' 2>/dev/null || printf '0')"
+          anomalies="$(printf '%s' "$progress_json" | yq -p json -oy -r '.counts.anomalies // 0' 2>/dev/null || printf '0')"
+          progress="$shipped shipped, $inflight in flight"
+          [[ "$anomalies" == "0" ]] || progress="$progress, $anomalies anomalous"
+        else
+          progress="unavailable"
+        fi
+        done_value="$(yq -p toml -oy -r '.seams.done // false' "$path/.seams/seams.toml" 2>/dev/null || printf 'false')"
+        done="no"
+        case "$(printf '%s' "$done_value" | tr '[:upper:]' '[:lower:]')" in
+          1|true|yes|done) done="yes" ;;
+        esac
+
+        CLEANUP_PICKER_PATHS+=("$path")
+        CLEANUP_PICKER_NAMES+=("$(basename "$path")")
+        CLEANUP_PICKER_PURPOSES+=("$purpose")
+        CLEANUP_PICKER_PROGRESS+=("$progress")
+        CLEANUP_PICKER_DONE+=("$done")
+        ;;
+    esac
+  done < <(git -C "$main" worktree list --porcelain 2>/dev/null)
+}
+
+cleanup_picker() {
+  local main="$1" reply tok idx i selected_count
+  local -a selected=()
+  while :; do
+    cleanup_picker_scan "$main"
+    if [[ "${#CLEANUP_PICKER_NAMES[@]}" -eq 0 ]]; then
+      log "no registered SEAMS worktrees to clean up"
+      return 0
+    fi
+
+    {
+      printf '\nSEAMS sessions available for cleanup:\n'
+      for ((i = 0; i < ${#CLEANUP_PICKER_NAMES[@]}; i++)); do
+        printf '  %2d. %s\n' "$((i + 1))" "${CLEANUP_PICKER_NAMES[i]}"
+        printf '      Purpose: %s\n' "${CLEANUP_PICKER_PURPOSES[i]}"
+        printf '      Progress: %s · Done: %s\n' "${CLEANUP_PICKER_PROGRESS[i]}" "${CLEANUP_PICKER_DONE[i]}"
+      done
+      printf '\n[number ...] clean selected · a clean all · q exit > '
+    } >&2
+    IFS= read -r reply || reply="q"
+    case "$reply" in
+      q|Q|"") log "cleanup picker exited"; return 0 ;;
+      a|A) selected=(); for ((i = 0; i < ${#CLEANUP_PICKER_NAMES[@]}; i++)); do selected+=("$i"); done ;;
+      *)
+        selected=()
+        for tok in $reply; do
+          case "$tok" in
+            *[!0-9]*) log "unrecognised selection: $tok" ;;
+            *)
+              idx=$((10#$tok - 1))
+              if [[ "$idx" -ge 0 && "$idx" -lt "${#CLEANUP_PICKER_NAMES[@]}" ]]; then
+                selected+=("$idx")
+              else
+                log "no cleanup session number $tok"
+              fi
+              ;;
+          esac
+        done
+        ;;
+    esac
+    selected_count="${#selected[@]}"
+    [[ "$selected_count" -gt 0 ]] || continue
+
+    # Use the established named cleanup path for every selection. Each run is
+    # isolated so an unfinished session or a declined confirmation does not
+    # prevent the remaining selections from being considered.
+    for idx in "${selected[@]}"; do
+      if ! (run_cleanup "${CLEANUP_PICKER_NAMES[idx]}"); then
+        log "could not clean ${CLEANUP_PICKER_NAMES[idx]}; leaving it available"
+      fi
+    done
+  done
+}
+
 run_cleanup() {
+  local original_argc="$#"
   local root main gcd is_worktree=0 force=0 dry=0 assume_yes=0 name=""
   local target seams_dir done_value="" done_truthy=0 f tgt path link_tgt base
   local root_canon remove_worktree=0
@@ -6895,7 +7010,9 @@ run_cleanup() {
         cat <<'USAGE'
 Usage: seams cleanup [<worktree>] [--force] [--yes] [--dry-run]
 
-Archive this session's artifacts, then remove the local SEAMS scaffolding.
+With no arguments from the main checkout, interactively choose registered
+worktree sessions to clean. Otherwise archive this session's artifacts, then
+remove the local SEAMS scaffolding.
 
 Before anything is deleted, the session's records are copied into
   ~/.seams/archive/<repo>/<issue>-<timestamp>/
@@ -6929,6 +7046,14 @@ USAGE
   gcd="$(cd "$gcd" && pwd -P)"
   main="$(cd "$gcd/.." && pwd -P)"
   [[ "$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null)" != "$gcd" ]] && is_worktree=1
+
+  # Preserve the existing no-name behavior inside a worktree. From the main
+  # checkout, the previously-invalid no-argument form is the interactive
+  # picker; all named/flagged forms continue through the original path below.
+  if [[ "$original_argc" -eq 0 && "$is_worktree" != 1 ]]; then
+    cleanup_picker "$main"
+    return $?
+  fi
 
   # Resolve which checkout to clean.
   if [[ -n "$name" ]]; then
