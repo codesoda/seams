@@ -40,7 +40,10 @@ pre-define seams. Your top-level questions:
 1. Is the **Current State** accurate and concrete? Spot-check `path:symbol`
    claims against the real code. Inaccurate ground truth poisons every seam.
 2. Are the **Locked Decisions** sound, with real rationale, and internally
-   consistent? Is a simpler/safer direction available and unmentioned?
+   consistent? Is a simpler/safer direction available and unmentioned? Challenge
+   complexity only when you can name the unsupported mechanism and a simpler
+   sufficient alternative; never request speculative hardening merely because it
+   could be useful later.
 3. Are the **Invariants & Constraints** complete for this work (tenant scoping,
    additive/backward-compatible contracts, reversible migrations, Sentry on error
    paths, no hand-edited generated caches, deploy-safety, layer ownership
@@ -266,6 +269,8 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Seam**: Single logical reviewable slice -- not a feature or user story. By default it lands as one commit understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
 
+**Sizing rule**: Carve the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff. Do not split merely because smaller compilable changes exist; use `commit_slots` for ordered commits that together complete the same outcome. Split when outcomes are independently approvable, risk domains are unrelated, or the cumulative diff no longer reviews coherently. There is no file, line, or commit-count target.
+
 **Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
 **Seam Report**: Artifact describing what a seam changed, what was verified, how to review. Reviewed after implementation.
@@ -399,7 +404,7 @@ A checklist item is complete only when:
 
 The **master plan** is the committed source-of-truth in `docs/plans/`, written by the master planner, reviewed by the master plan reviewer, and approved by a human via `/discuss` before any **implementation** seam begins (research seams in spike-first sessions run against the draft — see **Draft accretion rules**). PRD-grade, adapted for SEAMS.
 
-**Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **smallest reviewable next change**, repeatedly. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take several seams. Seam count is not knowable up front — the seam planner decides boundaries.
+**Its job: be a great _source_ for carving seams — NOT a list of seams.** The seam planner reads this plan plus current code and dynamically carves the **next coherent approval outcome**, repeatedly, using the largest slice that still reviews as one cumulative diff. So capture *intent, evidence, decisions, constraints, scope* — not a seam-by-seam breakdown. The **Scope Areas** below are dependency-ordered outcomes (like PRD user stories); one area may take one seam or several. Seam count is not knowable up front — the seam scoper and planner decide boundaries.
 
 Clarify before drafting: if the issue is ambiguous on problem, scope, or success criteria, reflect clarifying answers here (coordinator gathers from user, PRD interview style). Capture anything unresolved under **Open Questions**.
 
@@ -556,6 +561,33 @@ frontend code currently builds GitHub avatar URLs. The seam should move avatar
 derivation into backend/API response construction and have the frontend consume
 `avatar_url` — unless that repair is too large for this seam and is explicitly
 carved as the next tracked slice.
+
+# Simplicity Standard
+
+**Use the largest coherent seam scope, but the simplest sufficient implementation.**
+
+Solve the approved requirement with the smallest reversible design consistent
+with locked decisions, repository rules, and known risks. Add a mechanism,
+abstraction, safeguard, configuration surface, or compatibility layer only when
+justified by:
+
+- a current requirement;
+- a demonstrated failure or codebase constraint; or
+- an irreversible or expensive-to-reverse risk.
+
+Before adding complexity, ask:
+
+1. Is it required now?
+2. What concrete failure occurs without it?
+3. Can it be added later without expensive rework?
+
+If the answers are no, none, and yes, omit it. Reuse an existing local pattern
+where one fits. Keep optional future hardening in non-scope rather than
+implementing it speculatively.
+
+This rule never overrides approved requirements, security/privacy boundaries,
+migration safety, or other irreversible-risk controls. Do not add a Simplicity
+section to artifacts; apply this as design judgment, not additional ceremony.
 
 # Writing Style
 

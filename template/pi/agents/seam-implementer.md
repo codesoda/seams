@@ -134,6 +134,8 @@ self-checking, requesting verification, fixing finding k).
 
 {{@../../shared/quality-standards.md}}
 
+{{@../../shared/simplicity.md}}
+
 {{@../../shared/front-matter.md}}
 
 {{@config/_verification.md}}

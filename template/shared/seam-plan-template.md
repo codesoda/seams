@@ -57,12 +57,13 @@ plan assumptions. Not a reading list of files or instruction docs consulted.
 
 ## Seam Boundary
 
-- **Smallest slice now**: the exact change this seam makes — one commit by default, or the declared Planned Commits sequence on a `commit_slots` plan.
-- **Checklist coverage**: checklist IDs this seam contributes to — traceability
-  tags, not permission to finish the full item.
-- **Explicit non-scope**: remaining parts of those IDs left for later seams.
-- **Why this is not smaller**: why the slice cannot be split further without losing
-  compile, test, review, or deploy coherence.
+- **Approval outcome now**: the coherent outcome this seam completes — one commit by default, or the declared Planned Commits sequence on a `commit_slots` plan.
+- **Checklist coverage**: checklist IDs this seam advances or completes —
+  traceability tags, not predetermined seam boundaries.
+- **Explicit non-scope**: genuinely adjacent outcomes left for later seams.
+- **Why this is one seam**: why the work belongs at one approval gate and reviews
+  as one cumulative diff; identify ordered steps handled as slots and any
+  independently approvable work split out.
 
 ## Tier Rationale and Gates
 

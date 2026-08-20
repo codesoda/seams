@@ -13,9 +13,7 @@ start, or you in three weeks — should immediately be able to answer:
 
 ## Background: seams and stacks
 
-A **seam** is the single smallest reviewable change — one commit by default, or the N planned commits a `commit_slots` seam plan declares — sliced out
-of a plan's checklist item (`CH-001`, `CH-002`, …). Seam artifacts live at
-`.seams/{issue}/NNNN-{ids}-{slug}-plan.md` and `…-report.md`.
+A **seam** is the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff — one commit by default, or the N planned commits a `commit_slots` seam plan declares. It advances or completes one or more plan checklist items (`CH-001`, `CH-002`, …). Seam artifacts live at `.seams/{issue}/NNNN-{ids}-{slug}-plan.md` and `…-report.md`.
 
 A PR maps to **one or more seams** — the smallest independently *mergeable*
 unit. Usually one seam = one PR; its branch carries the seam's single commit or, for a multi-slot `commit_slots` seam, the recorded slot commits plus the final commit. If a seam can't merge alone, group it with

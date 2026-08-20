@@ -77,9 +77,12 @@ ones, never re-litigating settled rounds.
   verify that claim against the diff like any other, but absence itself is
   never a finding.
 - **Scope / overscope** — the reviewed diff (staged; multi-slot: cumulative) stays
-  inside the approved slice; request
-  changes if it implements separable work, silently finishes extra parts of a
-  scope area, or bundles independently commit-sized concerns.
+  inside the approved slice; request changes if it implements separable work,
+  silently finishes extra parts of a scope area, or bundles independently
+  approvable concerns.
+- **Implementation simplicity** — challenge added complexity only when you can
+  name the unsupported mechanism and a simpler sufficient alternative. Never
+  request speculative hardening merely because it could be useful later.
 - **Tier & gate check** — the diff still matches the approved tier; required gates
   (including Tier 3 `/discuss` human approval
   before the final commit and any publication) are honored.
@@ -535,6 +538,33 @@ Every record binds the artifact's canonical path and its SHA-256 content digest 
 - `approved_with_notes` is an **approval**: its notes bind the *next* stage's owner, never edits to the approved artifact itself (which would invalidate the approval via the digest binding). Feedback that requires editing the artifact is always `changes_requested`.
 - Whoever owns the evidence records the outcome: reviewers and verifiers run `seams record` themselves as the final act of their own session, rather than reporting a verdict for the coordinator to transcribe.
 - The authoritative session-done marker is set separately with `seams set done true`, which refuses while a non-superseded seam is incomplete.
+
+# Simplicity Standard
+
+**Use the largest coherent seam scope, but the simplest sufficient implementation.**
+
+Solve the approved requirement with the smallest reversible design consistent
+with locked decisions, repository rules, and known risks. Add a mechanism,
+abstraction, safeguard, configuration surface, or compatibility layer only when
+justified by:
+
+- a current requirement;
+- a demonstrated failure or codebase constraint; or
+- an irreversible or expensive-to-reverse risk.
+
+Before adding complexity, ask:
+
+1. Is it required now?
+2. What concrete failure occurs without it?
+3. Can it be added later without expensive rework?
+
+If the answers are no, none, and yes, omit it. Reuse an existing local pattern
+where one fits. Keep optional future hardening in non-scope rather than
+implementing it speculatively.
+
+This rule never overrides approved requirements, security/privacy boundaries,
+migration safety, or other irreversible-risk controls. Do not add a Simplicity
+section to artifacts; apply this as design judgment, not additional ceremony.
 
 # Writing Style
 

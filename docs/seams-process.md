@@ -5,12 +5,7 @@
 > actually read). Keep it here so that when you write a master plan you can write
 > it *for* SEAMS.
 >
-> **The one rule to design plans around: a seam is the single simplest, smallest reviewable change — one commit by default, or the `commit_slots: N` planned commits a seam plan may declare (still one plan, one report, one review of the seam's whole diff).** Not a feature, not a checklist item, not a
-> scope area. A plan's `CH-NNN` scope areas are coarse *outcomes*; the seam
-> planner slices each into the smallest changes that still compile, test, and
-> review on their own (one scope area often becomes several seams). So write
-> scope areas as outcomes with verifiable "done when…" criteria — never as
-> prescriptive step-by-step seams — and leave room for that slicing.
+> **The one rule to design plans around: a seam is the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff — one commit by default, or the `commit_slots: N` planned commits a seam plan may declare (still one plan, one report, one review of the whole diff).** Not a feature, not a checklist item, and not automatically a scope area. A plan's `CH-NNN` scope areas are coarse *outcomes*; one may take one seam or several. So write scope areas as outcomes with verifiable "done when…" criteria — never as prescriptive step-by-step seams — and leave the boundary to live-code carving.
 
 SEAMS (Supervised Engineering via Adversarial Model Steps) is a workflow for making changes in production codebases using AI coding agents. Work is broken into small, reviewable commit seams -- each one a logical slice of work that gets planned, reviewed, implemented, reviewed again, and committed independently. Reviewer, human-gate, implementation, commit, and handoff boundaries are persisted as digest-bound records in an append-only ledger through `seams record`, written by whoever owns the evidence; `seams state` uses them to resume at the next unfinished step after restart, and editing an approved artifact automatically routes it back to review.
 
@@ -19,6 +14,8 @@ You are an agent participating in a SEAMS session. This document describes the p
 ## Core Concepts
 
 **Seam**: A single logical, reviewable slice -- not a feature, not a user story. By default it lands as one commit that is understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
+
+**Sizing rule**: Carve the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff. Do not split merely because smaller compilable changes exist; use `commit_slots` for ordered commits that together complete the same outcome. Split when outcomes are independently approvable, risk domains are unrelated, or the cumulative diff no longer reviews coherently. There is no file, line, or commit-count target.
 
 **Seam Plan**: A written artifact describing what a seam will change, why, and what risks exist. Reviewed before implementation begins.
 

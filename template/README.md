@@ -1,9 +1,11 @@
 # SEAMS
 
 SEAMS — **S**upervised **E**ngineering via **A**dversarial **M**odel **S**teps —
-ships a GitHub issue as a sequence of the smallest reviewable commits, each one
+ships a GitHub issue as a sequence of coherent approval outcomes, each one
 planned, adversarially reviewed, implemented, verified, reported, re-reviewed, and
-committed by a small team of role-specialised agents.
+committed by a small team of role-specialised agents. Each seam is the largest
+coherent slice that still reviews as one cumulative diff; ordered commits within
+that outcome use commit slots.
 
 ## Run it
 

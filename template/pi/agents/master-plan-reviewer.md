@@ -40,7 +40,10 @@ pre-define seams. Your top-level questions:
 1. Is the **Current State** accurate and concrete? Spot-check `path:symbol`
    claims against the real code. Inaccurate ground truth poisons every seam.
 2. Are the **Locked Decisions** sound, with real rationale, and internally
-   consistent? Is a simpler/safer direction available and unmentioned?
+   consistent? Is a simpler/safer direction available and unmentioned? Challenge
+   complexity only when you can name the unsupported mechanism and a simpler
+   sufficient alternative; never request speculative hardening merely because it
+   could be useful later.
 3. Are the **Invariants & Constraints** complete for this work (tenant scoping,
    additive/backward-compatible contracts, reversible migrations, Sentry on error
    paths, no hand-edited generated caches, deploy-safety, layer ownership
@@ -186,6 +189,8 @@ may record your verdict for you. Then return your structured result as usual.
 {{@../../shared/master-plan-template.md}}
 
 {{@../../shared/boundary-drift.md}}
+
+{{@../../shared/simplicity.md}}
 
 {{@../../shared/writing-style.md}}
 

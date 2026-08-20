@@ -236,6 +236,8 @@ You are an agent in a SEAMS session. Follow this process.
 
 **Seam**: Single logical reviewable slice -- not a feature or user story. By default it lands as one commit understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
 
+**Sizing rule**: Carve the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff. Do not split merely because smaller compilable changes exist; use `commit_slots` for ordered commits that together complete the same outcome. Split when outcomes are independently approvable, risk domains are unrelated, or the cumulative diff no longer reviews coherently. There is no file, line, or commit-count target.
+
 **Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
 **Seam Report**: Artifact describing what a seam changed, what was verified, how to review. Reviewed after implementation.
@@ -448,6 +450,33 @@ Before writing code, investigate:
 - Report concretely: "CH-005 largely done -- gap is the fallback branch" is useful; "I looked at the code" is not.
 
 Prevents implementing something already done, unneeded, or mis-scoped.
+
+# Simplicity Standard
+
+**Use the largest coherent seam scope, but the simplest sufficient implementation.**
+
+Solve the approved requirement with the smallest reversible design consistent
+with locked decisions, repository rules, and known risks. Add a mechanism,
+abstraction, safeguard, configuration surface, or compatibility layer only when
+justified by:
+
+- a current requirement;
+- a demonstrated failure or codebase constraint; or
+- an irreversible or expensive-to-reverse risk.
+
+Before adding complexity, ask:
+
+1. Is it required now?
+2. What concrete failure occurs without it?
+3. Can it be added later without expensive rework?
+
+If the answers are no, none, and yes, omit it. Reuse an existing local pattern
+where one fits. Keep optional future hardening in non-scope rather than
+implementing it speculatively.
+
+This rule never overrides approved requirements, security/privacy boundaries,
+migration safety, or other irreversible-risk controls. Do not add a Simplicity
+section to artifacts; apply this as design judgment, not additional ceremony.
 
 # Seam Front Matter
 

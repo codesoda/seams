@@ -66,9 +66,12 @@ ones, never re-litigating settled rounds.
   verify that claim against the diff like any other, but absence itself is
   never a finding.
 - **Scope / overscope** — the reviewed diff (staged; multi-slot: cumulative) stays
-  inside the approved slice; request
-  changes if it implements separable work, silently finishes extra parts of a
-  scope area, or bundles independently commit-sized concerns.
+  inside the approved slice; request changes if it implements separable work,
+  silently finishes extra parts of a scope area, or bundles independently
+  approvable concerns.
+- **Implementation simplicity** — challenge added complexity only when you can
+  name the unsupported mechanism and a simpler sufficient alternative. Never
+  request speculative hardening merely because it could be useful later.
 - **Tier & gate check** — the diff still matches the approved tier; required gates
   (including Tier 3 `/discuss` human approval
   before the final commit and any publication) are honored.
@@ -169,6 +172,8 @@ may record your verdict for you. Then return your structured result as usual.
 {{@../../shared/seam-report-format.md}}
 
 {{@../../shared/front-matter.md}}
+
+{{@../../shared/simplicity.md}}
 
 {{@../../shared/writing-style.md}}
 

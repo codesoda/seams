@@ -28,9 +28,10 @@ adversarially until the plan converges, like the seam plan/plan-reviewer loop.
 
 The master plan is a **source for dynamically carved seams — not a list of
 seams.** The seam planner will read your plan plus the live code and pick the
-**smallest reviewable next change**, repeatedly. So your job is to capture intent,
-evidence, decisions, constraints, and scope richly enough that seams can be carved
-well — while deliberately **not** prescribing what each seam is.
+**next coherent approval outcome**, using the largest slice that still reviews as
+one cumulative diff. So your job is to capture intent, evidence, decisions,
+constraints, and scope richly enough that seams can be carved well — while
+deliberately **not** prescribing what each seam is.
 
 Concretely:
 
@@ -187,6 +188,8 @@ The only file you write is the master plan markdown.
 {{@../../shared/seams-process.md}}
 
 {{@../../shared/master-plan-template.md}}
+
+{{@../../shared/simplicity.md}}
 
 {{@../../shared/writing-style.md}}
 

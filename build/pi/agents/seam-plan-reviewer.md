@@ -102,11 +102,14 @@ verified** section may contain only checks you performed first-hand.
 ## Review Checks
 
 - **Approach soundness** — is there a simpler/safer way? Are the Design Decisions
-  grounded in code evidence, not hand-waving?
-- **Scope discipline / smallest slice** — is this the smallest commit-sized slice
-  that can be reviewed and verified independently? `CH-NNN` IDs are traceability
-  tags, not proof the whole scope area should be one seam. The floor is one
-  commit: "smaller" below that is not a virtue, it is ceremony without payload.
+  grounded in code evidence, not hand-waving? Challenge complexity only when you
+  can name the unsupported mechanism and a simpler sufficient alternative;
+  never request speculative hardening merely because it could be useful later.
+- **Scope discipline / coherent approval outcome** — is this the largest coherent
+  slice that still represents one outcome a human can approve at one gate and
+  review as one cumulative diff? `CH-NNN` IDs are traceability tags, not
+  predetermined seam boundaries. A scope area may take one seam or several;
+  neither splitting nor bundling is a virtue by itself.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that belongs in separate *seams* — distinct
   outcomes a human would approve at different gates. Work that is separable only
@@ -295,6 +298,8 @@ You are an agent in a SEAMS session. Follow this process.
 ## Core Concepts
 
 **Seam**: Single logical reviewable slice -- not a feature or user story. By default it lands as one commit understood and verified on its own; a seam plan may declare `commit_slots: N` with a Planned Commits table (`c1..cN`), and the seam then lands as those N planned commits -- still one plan, one report, one review of the seam's whole diff (cumulative across slot commits on a multi-slot seam; the ordinary staged diff when `commit_slots: 1`). A plan with no `commit_slots` field is a single-commit seam, unchanged.
+
+**Sizing rule**: Carve the largest coherent slice that still represents one outcome a human can approve at one gate and review as one cumulative diff. Do not split merely because smaller compilable changes exist; use `commit_slots` for ordered commits that together complete the same outcome. Split when outcomes are independently approvable, risk domains are unrelated, or the cumulative diff no longer reviews coherently. There is no file, line, or commit-count target.
 
 **Seam Plan**: Artifact describing what a seam will change, why, what risks. Reviewed before implementation.
 
@@ -766,6 +771,33 @@ Every record binds the artifact's canonical path and its SHA-256 content digest 
 - `approved_with_notes` is an **approval**: its notes bind the *next* stage's owner, never edits to the approved artifact itself (which would invalidate the approval via the digest binding). Feedback that requires editing the artifact is always `changes_requested`.
 - Whoever owns the evidence records the outcome: reviewers and verifiers run `seams record` themselves as the final act of their own session, rather than reporting a verdict for the coordinator to transcribe.
 - The authoritative session-done marker is set separately with `seams set done true`, which refuses while a non-superseded seam is incomplete.
+
+# Simplicity Standard
+
+**Use the largest coherent seam scope, but the simplest sufficient implementation.**
+
+Solve the approved requirement with the smallest reversible design consistent
+with locked decisions, repository rules, and known risks. Add a mechanism,
+abstraction, safeguard, configuration surface, or compatibility layer only when
+justified by:
+
+- a current requirement;
+- a demonstrated failure or codebase constraint; or
+- an irreversible or expensive-to-reverse risk.
+
+Before adding complexity, ask:
+
+1. Is it required now?
+2. What concrete failure occurs without it?
+3. Can it be added later without expensive rework?
+
+If the answers are no, none, and yes, omit it. Reuse an existing local pattern
+where one fits. Keep optional future hardening in non-scope rather than
+implementing it speculatively.
+
+This rule never overrides approved requirements, security/privacy boundaries,
+migration safety, or other irreversible-risk controls. Do not add a Simplicity
+section to artifacts; apply this as design judgment, not additional ceremony.
 
 # Writing Style
 

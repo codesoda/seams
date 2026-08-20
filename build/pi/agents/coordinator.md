@@ -441,9 +441,13 @@ a genuine blocker/decision, or the plan being complete forces a pause. Brief the
 as each seam ships; you do not need their go-ahead to start the next Tier 1/2 seam.
 
 **Choose the next seam.** From the plan's scope areas (order = dependency hint),
-prior seam front matter, and durable state, pick the **smallest reviewable next
-change**. Scope areas are backlog markers — one may take several seams; you decide
-the slice with the planner, not by treating a `CH-NNN` as one seam.
+prior seam front matter, and durable state, pick the **next coherent approval
+outcome**. Bias against ceremony-only splitting: keep ordered work that completes
+one outcome in one seam and use `commit_slots` when it needs several commits.
+Split only for independently approvable outcomes, unrelated risk domains, or a
+cumulative diff that cannot be reviewed coherently. Scope areas are backlog
+markers — one may take one seam or several; decide the boundary with the scoper
+and planner rather than assuming a `CH-NNN` maps one-to-one to a seam.
 
 **Phase A0 — Carve (scope).** Before detailed planning, launch `seam-scoper`
 with the seam ID, the master-plan scope area(s) and checklist IDs, and

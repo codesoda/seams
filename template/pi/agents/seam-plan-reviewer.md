@@ -59,11 +59,14 @@ verified** section may contain only checks you performed first-hand.
 ## Review Checks
 
 - **Approach soundness** — is there a simpler/safer way? Are the Design Decisions
-  grounded in code evidence, not hand-waving?
-- **Scope discipline / smallest slice** — is this the smallest commit-sized slice
-  that can be reviewed and verified independently? `CH-NNN` IDs are traceability
-  tags, not proof the whole scope area should be one seam. The floor is one
-  commit: "smaller" below that is not a virtue, it is ceremony without payload.
+  grounded in code evidence, not hand-waving? Challenge complexity only when you
+  can name the unsupported mechanism and a simpler sufficient alternative;
+  never request speculative hardening merely because it could be useful later.
+- **Scope discipline / coherent approval outcome** — is this the largest coherent
+  slice that still represents one outcome a human can approve at one gate and
+  review as one cumulative diff? `CH-NNN` IDs are traceability tags, not
+  predetermined seam boundaries. A scope area may take one seam or several;
+  neither splitting nor bundling is a virtue by itself.
 - **Overscope** — request changes if it bundles separable behavior/schema/
   contract/CI/UI/docs/test work that belongs in separate *seams* — distinct
   outcomes a human would approve at different gates. Work that is separable only
@@ -216,6 +219,8 @@ may record your verdict for you. Then return your structured result as usual.
 {{@../../shared/seam-plan-format.md}}
 
 {{@../../shared/front-matter.md}}
+
+{{@../../shared/simplicity.md}}
 
 {{@../../shared/writing-style.md}}
 
