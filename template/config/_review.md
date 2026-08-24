@@ -21,7 +21,7 @@ The reviewer reads:
 The reviewer reads:
 1. The seam report file.
 2. The corresponding seam plan (to understand what was intended).
-3. The seam's reviewed diff — the staged diff (`git diff --cached`); on a multi-slot seam, the cumulative diff: every recorded slot commit plus the staged final slot (`seams diff <seam-id>` renders `<first-slot-sha>^` through the final state).
+3. The seam's verification packet (`seams diff <seam-id> --packet`) — the ledger-resolved reviewed diff (staged; on a multi-slot seam, cumulative: every recorded slot commit plus the staged final slot) together with its binding hash, slot records, and every verification run's computed currency flag. The packet is the single reviewed-diff input; evidence marked `current` is verified without re-execution, evidence marked `stale`/`tampered`/absent is unverified regardless of the report's prose.
 4. The plan document.
 5. Prior seam plans and reports in sequence.
 
