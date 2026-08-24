@@ -653,6 +653,27 @@ Pass `plan_only: true` to
    `seams ci-watch --await-review`; a `pending_review` return is not complete.
    Until then, a recorded commit is still in flight and a restart must resume
    `stage: handoff`.
+6. **Capture external PR feedback into the ledger.** When the handoff packet
+   routes `reconcile_required` (the PR is already MERGED), and on demand after
+   any merge (`seams pr-feedback --seam <id>` works on shipped seams), run
+   `seams pr-feedback`: a read-only sweep that records every human review
+   comment, bot finding (Copilot, Sentry, …), review verdict, and failed
+   check as append-only `external_feedback` facts — anchored to the recorded
+   commit SHA, deduplicated by comment id. **Captured feedback never opens
+   review rounds, never invalidates approvals, never triggers work.** Then
+   triage the batch cheaply with `seams pr-feedback --triage <id>
+   --disposition <d>`: every substantive item is a defect that escaped every
+   gate, so an `escaped-defect` verdict must attribute the gate that should
+   have caught it (`--gate plan|verification|adversarial-pass|lint|none`).
+   Treat bot findings as skeptically as internal reviewers: `escaped-defect`
+   on a bot/CI item requires `--details` confirming the defect is real;
+   otherwise record `false-positive` (bot-precision data). Escaped defects
+   then ride `seams state` into the next seam's context; route an
+   *actionable* escape to a **t1/t2 follow-up seam — never a full-ceremony
+   t3 by default** — whose scope line cites the `ef-…` feedback id, and give
+   the PR thread the fix's commit SHA through the normal handoff flow. A
+   `lint`-attributed escape is a promotion candidate for `seams matter
+   --check`.
 
 **Batch the human gates.** Four gates cleared in one sitting cost a fraction of
 four hit serially hours apart. When two or more artifacts await Tier 3 approval,
