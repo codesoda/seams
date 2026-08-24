@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Decidable review gates: round caps, blocker/note severity floor,
+  lint-not-review, and loop-spiral escalation (#62).** Every review gate now
+  has a terminating decision procedure. (1) *Severity floor* — at the three
+  pre-commit review gates (master plan review, seam plan review, and the
+  generated-report pass from #61) every `changes_requested` finding carries a
+  `[blocker]` or `[note]` tag (or a `severity: blocker|note` line);
+  `seams record` rejects findings without a severity and all-notes verdicts
+  (an all-notes verdict is `approved_with_notes` by definition — only
+  blockers open a round), and flags a `[blocker]`-tagged note inside an
+  approval as a category error. (2) *Round caps, enforced at record time* —
+  `changes_requested` rounds per review loop are tier-capped (t1/t2: 1;
+  t3 and the master plan: 2; table-driven in one place, `review_round_cap`,
+  for the tier-parameterization work in #63); an approval resets the loop
+  counter. An over-cap verdict is rejected and prints a compact **escalation
+  packet** for the human — gate, tier, cap, per-round blocker/note counts,
+  pointers to `seams feedback`/`seams summary` for deltas and cost, and the
+  four options: accept-with-notes, one human-authorized extra round
+  (`--escalate "<who authorized / why>"`, stored as `escalation` in the
+  record — the only path through the cap), re-scope, or one round from a
+  differently-primed reviewer. (3) *Lint-not-review* — `seams matter --check`
+  now covers the measured ritual-finding surface: body length vs tier
+  guideline (hard cap fails without a `length_waiver`; guideline overage is
+  a note), Human Summary constraints (file-path-shaped lines fail a report,
+  note a plan; ~20-line bound noted), `TODO @agent: CH-XXX` citation shape,
+  and the present-tense comment rule — and a lint-clean artifact is the
+  CLI-enforced precondition for review verdicts at these gates, so a finding
+  a lint could have expressed is structurally illegal (lint-shaped
+  `changes_requested` findings are additionally flagged). Reviewer prompts
+  (`master-plan-reviewer`, `seam-plan-reviewer`, `seam-report-reviewer`) gain
+  the severity discipline, the lint-illegality rule, the repository/state-
+  fact citation rule (a blocker asserting a repo/state fact must cite the
+  command output proving it), and lose language licensing style/length
+  findings; the coordinator gains the loop-spiral escalation protocol
+  (round 3+ at any gate is an anomaly routed to the human, never routine).
 - **Evidence-first reporting: the seam report is generated, not authored
   (#61).** `seams report --seam <id> --from-verification` deterministically
   assembles the report from the ledger + verification packet — binding stamp
