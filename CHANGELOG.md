@@ -8,6 +8,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Evidence-first reporting: the seam report is generated, not authored
+  (#61).** `seams report --seam <id> --from-verification` deterministically
+  assembles the report from the ledger + verification packet — binding stamp
+  (front matter carries `generated: from_verification`, `binding_scheme`,
+  `binding_hash`, `plan_path`), a per-criterion table (`criterion | check
+  command | PASS/FAIL/N-A | evidence run-id`), diff manifest, slot records,
+  and evidence runs — zero model tokens, byte-reproducible for a given
+  ledger + tree, exempt from the prose length gate. PASS/FAIL cite `current`
+  evidence only (a recorded slot's criterion is satisfied by its committed
+  slot record's bound evidence); a FAIL row routes directly to the
+  implementer; `--na c<k>="<reason>"` marks a criterion N-A and refuses an
+  empty reason (unexplained N-A is illegal output). The model authors exactly
+  two sections — Human Summary and Risk Notes and Deferred Cleanup — via
+  `--patch`, and they are preserved across `--overwrite` regeneration; prose
+  edits never flip the binding hash, so authoring the summary triggers zero
+  re-verification. Prompt pipeline updated to match: the verifier becomes the
+  **verifier-reporter** (executes the plan's acceptance criteria per the
+  packet's incremental rule, records `verified`, generates the report; primed
+  "do not trust the implementer" — its inputs are the approved plan + packet,
+  never the implementer narrative), the reporter is reduced to authoring the
+  two prose sections, and the report-review loop is replaced by **one
+  blockers-only adversarial pass** with an enumerated four-point charter —
+  [evidence] authenticity, [coverage] of criteria, [scope]/blast radius,
+  [summary] accuracy — blockers route once (implementer for code, reporter
+  for the summary) with at most one re-pass; everything else rides as
+  `approved_with_notes`, and format/length findings are lint territory.
+  `seams record` flags untagged `changes_requested` findings on a generated
+  report against the charter (advisory; hard enforcement lands with the
+  decidable-gates work, #62). Plan-side prerequisite: acceptance criteria
+  must be decidable — each names its check command or concrete observable —
+  and a criterion with no executable check is a plan-review blocker
+  (seam-plan format, planner, and plan-reviewer prompts updated).
 - **Verification packet.** `seams diff <seam-id> --packet [--json]` emits one
   deterministic, ledger-resolved artifact — the single input for
   post-implementation verification, adversarial review, and handoff — with six
