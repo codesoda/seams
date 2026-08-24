@@ -8,6 +8,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **External PR feedback capture: escape analysis, gate attribution, and a
+  real-world defect corpus (#66).** New read-only `seams pr-feedback
+  [--seam <id>] [--since <ts>] [--json]` extends the `seams handoff`
+  GitHub-resolution machinery (PR identity proven from the ledger's recorded
+  full commit SHA — never branch names — now also for shipped seams at stage
+  `complete`) to sweep a seam's PR for review comments and threads (verbatim
+  body, author, file/line anchor, GraphQL thread-resolution status, parent
+  review verdict), bot annotations (author type distinguishes `human:<login>`
+  from `bot:<app>`, with a `bot_apps` allowlist in `seams.toml` for
+  app-authored comments whose API type degrades to User), review verdicts
+  with prose, and failed CI checks (names + conclusions, never full logs).
+  Each item lands as an append-only `external_feedback` ledger record
+  (schema documented next to the writer in `bin/seams.sh` — seam id, PR
+  number, commit-SHA anchor, source, path/line, verbatim body, thread
+  status, capture timestamp, stable citable `feedback_id`), deduplicated by
+  comment id so re-running adds nothing. `--triage <id> --disposition
+  <escaped-defect|style-nit|question|false-positive|praise-noop>` appends a
+  separate `feedback_triage` record (re-triage appends, latest wins —
+  captured facts are never rewritten); `escaped-defect` requires `--gate
+  plan|verification|adversarial-pass|lint|none` attributing the gate that
+  should have caught it, and a bot/CI finding triaged `escaped-defect`
+  requires `--details` confirming the defect is real (else it records
+  `false-positive` — bot-precision data). Consumption: `seams state` (text +
+  JSON `external_feedback` key, present only when records exist) surfaces
+  captured/pending-triage counts and escaped defects to the next seam;
+  actionable escapes route to t1/t2 follow-up seams (never t3 by default)
+  citing the `ef-…` record id; the #64 reflector consumes `external_feedback`
+  records as escape-analysis ground truth; and escaped defects accrete into a
+  bake-off fixture corpus (backlog row `escaped-defect-corpus` +
+  `tools/bakeoff/tasks/2026-08-24-escaped-defect-corpus.md`). Guard rails
+  (normative): capture is read-only against GitHub, and captured feedback
+  never auto-opens review rounds, never auto-invalidates approvals, never
+  auto-triggers work. Prompts: `coordinator.md` (capture at
+  reconcile/post-merge, batched triage, t1/t2 escape routing) and
+  `context-commands.md` (command reference).
 - **Decidable review gates: round caps, blocker/note severity floor,
   lint-not-review, and loop-spiral escalation (#62).** Every review gate now
   has a terminating decision procedure. (1) *Severity floor* — at the three
