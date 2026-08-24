@@ -286,7 +286,7 @@ depends_on: ["0006"]
 # Plan body
 PLAN
   (cd "$repo" && "$SEAMS" record ".seams/route-attempt/0007-CH-004-selector-plan.md" \
-    --outcome changes_requested --source agent-session:reviewer-1 --details "needs work") >/dev/null 2>&1 \
+    --outcome changes_requested --source agent-session:reviewer-1 --details "[blocker] needs work") >/dev/null 2>&1 \
     || fail "plan changes_requested record must succeed"
 
   route "$repo" seam-planner --seam 0007 >/dev/null || fail "planner route must exit 0"
