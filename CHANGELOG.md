@@ -42,6 +42,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command output proving it), and lose language licensing style/length
   findings; the coordinator gains the loop-spiral escalation protocol
   (round 3+ at any gate is an anomaly routed to the human, never routine).
+- **Tiered ceremony: t1 fixer / t2 minimal / t3 full — tiers select which
+  stages exist (#63).** The tier no longer modulates only the approval gate;
+  it selects the stage set per the normative stage-existence matrix in
+  **Approval Tiers** (`template/config/_tiers.md`), table-driven in one place
+  (`tier_cap()`) so the decidable-gates work (#62) can bind round caps and
+  severity floors to it. **t1 (fixer)**: the whole lifecycle rides the scope
+  artifact — one-line scope record with a required `--details` tier
+  justification, new `t1_fix` stage, fixer-style change, one executed
+  `seams verify` recorded as `verified --evidence <run-id>` on the scope (the
+  non-negotiable floor; the CLI rejects verified-without-evidence and
+  commits without a tree-bound verified), then commit/handoff records — zero
+  plan/report documents, zero review rounds, fully resumable from the ledger,
+  and `seams state` never prints plan/report record commands for it.
+  **t2 (minimal)**: brief plan, one plan-review round max, generated report
+  whose Human Summary is replaced by a "(not authored below Tier 3)" stamp,
+  one blockers-only pass, no human gate. **t3 (full)** is unchanged.
+  **Tier changes are ledger records with asymmetric friction**: any agent
+  escalates free and unilaterally (`--outcome escalated --target <2|3>
+  --source agent-session:… --details "<reason>"`, idempotent, overrides the
+  front-matter tier including the t3 human-gate requirement); de-escalation
+  is rejected without a human source (`--outcome deescalated … --source
+  human:<who>`). `seams progress` reports the tier distribution per run (text
+  line + `tiers` counts in `seams.progress.v1`). Prompts route the tiers:
+  the coordinator gains the t1 fixer lane and enforces the asymmetry, the
+  scoper proposes the tier with its recorded one-line justification (no
+  upward bias — escalation is the cheap recovery), and `seam-fixer` gains a
+  Tier 1 seam mode alongside CI-fix mode. Master-plan text amendments are t1
+  by definition.
 - **Evidence-first reporting: the seam report is generated, not authored
   (#61).** `seams report --seam <id> --from-verification` deterministically
   assembles the report from the ledger + verification packet — binding stamp
