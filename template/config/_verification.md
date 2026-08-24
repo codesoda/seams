@@ -85,7 +85,7 @@ cd agent-tests && bugatti test manager-invites-collaborators.test.toml
 
 ## Repair Re-Verification (FR-15)
 
-After a report-round implementation finding (`changes_requested --target implementation`), review outcomes are illegal until the verifier re-runs the extended pass and records a fresh digest-current `verified` with `--evidence <seams-verify-run-id>` on the seam report. The only progression record at that stage is that verifier-session `verified` (terminal `superseded` abandonment stays available, as at every pre-handoff stage); the fresh `verified` re-legalizes review (agent reviewer, then the Tier 3 human gate per **Approval Tiers**). Slot-level runs never substitute for this extended pass.
+After a report-round implementation finding (`changes_requested --target implementation`), review outcomes are illegal until the verifier re-runs the extended pass and records a fresh tree-current `verified` with `--evidence <seams-verify-run-id>` on the seam report. `verified` binds the tree hash of the staged/cumulative change — the code fix is what stales it and demands this re-run; report prose edits never do. The only progression record at that stage is that verifier-session `verified` (terminal `superseded` abandonment stays available, as at every pre-handoff stage); the fresh `verified` re-legalizes review (agent reviewer, then the Tier 3 human gate per **Approval Tiers**). Slot-level runs never substitute for this extended pass.
 
 ## Reporting
 

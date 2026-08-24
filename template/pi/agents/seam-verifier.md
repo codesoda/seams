@@ -83,7 +83,9 @@ per **Verification Policy** (Repair Re-Verification, FR-15).
    composing it (use `$PI_SESSION_ID` if set, else
    `seam-verifier-<UTC-timestamp>`; if you ran several checks, cite the primary
    test run's run-id). If **any** check failed, record nothing — just report the
-   failures with their run-ids.
+   failures with their run-ids. The `verified` record binds the **tree hash of
+   the staged/cumulative change** — the code you checked — so later report/plan
+   prose edits never stale it; only a staged code change demands a fresh run.
 8. Return a `verification_result` as your final result. Cite **run-ids and evidence
    paths by reference** — never embed full command output (mark cited-not-rerun
    checks with the packet's run-id):
