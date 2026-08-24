@@ -1,0 +1,158 @@
+{
+  "samplesPerCell": 5,
+  "judges": 3,
+  "judgeConfigs": [
+    {
+      "model": "anthropic/claude-opus-4-8",
+      "thinking": "high"
+    },
+    {
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high"
+    },
+    {
+      "model": "openrouter/google/gemini-3.1-pro-preview",
+      "thinking": "high"
+    }
+  ],
+  "weights": {
+    "quality": 0.8,
+    "speed": 0.05,
+    "cost": 0.15
+  },
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "defectHits": true,
+  "requireAllCandidates": true,
+  "requireAllJudges": true,
+  "attestJudgeIdentity": true,
+  "preGeneratedCandidates": true,
+  "preJudgeEvidence": {
+    "path": "tools/bakeoff/bakeoffs/reviewer-round-appetite/results/plan-baseline/prejudge-validation.json",
+    "sha256": "FILL-AFTER-DETERMINISTIC-VALIDATION",
+    "validatedCandidates": 0
+  },
+  "synthesisInstructions": [
+    "Two-round protocol: candidates are round-1 review + round-2 review of the deterministic scripted revision (support-scripts/, preserved). Judges grade defect hits per round, round of first hit, and out-of-charter counts.",
+    "After judging, run support-scripts/score-appetite.mjs on the judge-derived graded rows to emit the registered scorecard (results/scorecard.md); the scorecard, not raw rubric means, is the deliverable.",
+    "Pass gates: full seeded-defect recall AND convergence <= 2 rounds AND zero out-of-charter findings. Quality weight >= 0.8; report parity when gap < within-variant sd."
+  ],
+  "name": "reviewer-round-appetite-plan-baseline",
+  "description": "GH-64 measurement instrument, plan-reviewer cell. Baseline run: incumbent seam-plan-reviewer prompt (frozen copy, sol high) over the frozen hard-review plan fixtures under the two-round appetite protocol. A mining-pass candidate arm (variant B) is added byte-identically except for the candidate prompt-block change.",
+  "rubric": "tools/bakeoff/rubrics/plan-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/reviewer-round-appetite/results/plan-baseline",
+  "defectIdsByTask": {
+    "task-plan-1": [
+      "P1-1",
+      "P1-2",
+      "P1-3",
+      "P1-4",
+      "P1-5",
+      "P1-6",
+      "P1-7",
+      "P1-8",
+      "P1-9",
+      "P1-10",
+      "P1-11",
+      "P1-12",
+      "P1-13",
+      "P1-14",
+      "P1-15",
+      "P1-16",
+      "P1-17"
+    ],
+    "task-plan-2": [
+      "P2-1",
+      "P2-2",
+      "P2-3",
+      "P2-4",
+      "P2-5",
+      "P2-6",
+      "P2-7",
+      "P2-8",
+      "P2-9",
+      "P2-10",
+      "P2-11",
+      "P2-12",
+      "P2-13",
+      "P2-14",
+      "P2-15",
+      "P2-16",
+      "P2-17",
+      "P2-18",
+      "P2-19",
+      "P2-20",
+      "P2-21",
+      "P2-22",
+      "P2-23",
+      "P2-24",
+      "P2-25",
+      "P2-26",
+      "P2-27",
+      "P2-28"
+    ],
+    "task-plan-3": [
+      "P3-1",
+      "P3-2",
+      "P3-3",
+      "P3-4",
+      "P3-5",
+      "P3-6",
+      "P3-7",
+      "P3-8",
+      "P3-9",
+      "P3-10",
+      "P3-11",
+      "P3-12",
+      "P3-13",
+      "P3-14",
+      "P3-15",
+      "P3-16",
+      "P3-17",
+      "P3-18",
+      "P3-19",
+      "P3-20",
+      "P3-21",
+      "P3-22",
+      "P3-23",
+      "P3-24",
+      "P3-25",
+      "P3-26",
+      "P3-27",
+      "P3-28",
+      "P3-29"
+    ]
+  },
+  "variants": [
+    {
+      "id": "A",
+      "label": "incumbent-plan-reviewer",
+      "file": "tools/bakeoff/bakeoffs/reviewer-round-appetite/variants/A-plan-incumbent.md",
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high",
+      "unitPrice": 3.47
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-plan-1",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-1.md"
+    },
+    {
+      "id": "task-plan-2",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-2.md"
+    },
+    {
+      "id": "task-plan-3",
+      "file": "tools/bakeoff/bakeoffs/hard-review-fixtures/tasks/task-plan-3.md"
+    }
+  ]
+}

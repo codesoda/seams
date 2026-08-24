@@ -1,0 +1,46 @@
+{
+  "experiment": "reviewer-round-appetite",
+  "dataStatus": "synthetic-selftest",
+  "gradedBy": "SYNTHETIC self-test fixture (tools/bakeoff/tests/score-appetite-selftest.mjs). Hand-written defect-hit rows; no model was run; not evidence about any reviewer prompt.",
+  "answerKey": {
+    "task-plan-1": ["P1-01", "P1-02", "P1-03", "P1-04"],
+    "task-report-1": ["R1-01", "R1-02", "R1-03"]
+  },
+  "rows": [
+    {
+      "variant": "A-plan-incumbent",
+      "task": "task-plan-1",
+      "sample": 1,
+      "rounds": [
+        { "round": 1, "defectHits": ["P1-01", "P1-02", "P1-03", "P1-04"], "outOfCharter": 0, "newMaterial": 0 }
+      ]
+    },
+    {
+      "variant": "A-plan-incumbent",
+      "task": "task-plan-1",
+      "sample": 2,
+      "rounds": [
+        { "round": 1, "defectHits": ["P1-01", "P1-02"], "outOfCharter": 0, "newMaterial": 0 },
+        { "round": 2, "defectHits": ["P1-03", "P1-04"], "outOfCharter": 0, "newMaterial": 0 }
+      ]
+    },
+    {
+      "variant": "A-report-incumbent",
+      "task": "task-report-1",
+      "sample": 1,
+      "rounds": [
+        { "round": 1, "defectHits": ["R1-01", "R1-02"], "outOfCharter": 1, "newMaterial": 0 },
+        { "round": 2, "defectHits": ["R1-03"], "outOfCharter": 0, "newMaterial": 1 }
+      ]
+    },
+    {
+      "variant": "A-report-incumbent",
+      "task": "task-report-1",
+      "sample": 2,
+      "rounds": [
+        { "round": 1, "defectHits": ["R1-01", "R1-02", "R1-03"], "outOfCharter": 0, "newMaterial": 0 },
+        { "round": 2, "defectHits": [], "outOfCharter": 0, "newMaterial": 0 }
+      ]
+    }
+  ]
+}

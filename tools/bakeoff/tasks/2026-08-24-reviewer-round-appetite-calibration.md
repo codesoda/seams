@@ -1,6 +1,7 @@
 # Task: Reviewer round-appetite calibration (GH-64 measurement instrument)
 
-**Status**: ready
+**Status**: ready — harness execution-ready (deterministic instrument built
+and self-tested; the funded model run has NOT been executed)
 **Priority**: P1 — GH-64's learning loop needs this scorecard before any
 mining-pass prompt change ships to a reviewer prompt.
 **Read first**: `../AGENTS.md`, `../README.md`, `../BAKEOFFS.md`, and
@@ -74,6 +75,27 @@ count, pass rate. The composite verdict weights quality >= 0.8 (gate role).
   out-of-charter finding per ~3 samples (lint-shaped or sub-blocker).
 - Round-2 new-material rate discriminates variants more than round-1 recall
   (recall is near ceiling on the frozen fixtures for sol).
+
+## Harness status (2026-08-24, GH-64 PR)
+
+Everything deterministic about this run now exists under
+`../bakeoffs/reviewer-round-appetite/` (see its README for the full
+inventory): full-cell configs for both roles (5 samples/cell, 3
+identity-attested panel judges, `defectIdsByTask` mechanical grading rows,
+quality weight 0.8, split-run protocol), frozen byte-copies of the incumbent
+reviewer prompts as variant A briefings, and the pre-registered scorecard
+generator `support-scripts/score-appetite.mjs` (aggregates judge-graded
+rows into recall % / mean rounds-to-converge / out-of-charter count /
+round-2 new-material / pass rate; never grades, never writes judge files,
+stamps its output with the input's data status). Its self-test
+(`../tests/score-appetite-selftest.mjs`, synthetic input clearly labeled as
+such) proves the harness emits the registered scorecard format.
+
+**Cost estimate, stated out loud**: ~$15–30 for both baseline cells (30
+generations + 3 judges × 30 artifacts per cell; historical band
+$6.83–$21.70/run, judge reading load dominates). The run launches only
+after the user approves that spend; no reviewer evidence exists until then,
+and none may be fabricated.
 
 ## Bookkeeping (mandatory)
 

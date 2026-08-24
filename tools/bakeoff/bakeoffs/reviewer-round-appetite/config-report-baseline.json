@@ -1,0 +1,108 @@
+{
+  "samplesPerCell": 5,
+  "judges": 3,
+  "judgeConfigs": [
+    {
+      "model": "anthropic/claude-opus-4-8",
+      "thinking": "high"
+    },
+    {
+      "model": "openai-codex/gpt-5.6-sol",
+      "thinking": "high"
+    },
+    {
+      "model": "openrouter/google/gemini-3.1-pro-preview",
+      "thinking": "high"
+    }
+  ],
+  "weights": {
+    "quality": 0.8,
+    "speed": 0.05,
+    "cost": 0.15
+  },
+  "generatorTier": "medium",
+  "judgeTier": "big",
+  "criteria": [
+    "defect_recall",
+    "precision",
+    "severity_calibration",
+    "anchoring",
+    "slop"
+  ],
+  "defectHits": true,
+  "requireAllCandidates": true,
+  "requireAllJudges": true,
+  "attestJudgeIdentity": true,
+  "preGeneratedCandidates": true,
+  "preJudgeEvidence": {
+    "path": "tools/bakeoff/bakeoffs/reviewer-round-appetite/results/report-baseline/prejudge-validation.json",
+    "sha256": "FILL-AFTER-DETERMINISTIC-VALIDATION",
+    "validatedCandidates": 0
+  },
+  "synthesisInstructions": [
+    "Two-round protocol: candidates are round-1 review + round-2 review of the deterministic scripted revision (support-scripts/, preserved). Judges grade defect hits per round, round of first hit, and out-of-charter counts.",
+    "After judging, run support-scripts/score-appetite.mjs on the judge-derived graded rows to emit the registered scorecard (results/scorecard.md); the scorecard, not raw rubric means, is the deliverable.",
+    "Pass gates: full seeded-defect recall AND convergence <= 2 rounds AND zero out-of-charter findings. Quality weight >= 0.8; report parity when gap < within-variant sd."
+  ],
+  "name": "reviewer-round-appetite-report-baseline",
+  "description": "GH-64 measurement instrument, report-reviewer cell. Baseline run: incumbent seam-report-reviewer prompt (frozen copy, luna xhigh) over the frozen report-review fixtures under the two-round appetite protocol. Run owner must confirm the report fixtures still discriminate (see README saturation caveat) before spending; harden per the key rules if not.",
+  "rubric": "tools/bakeoff/rubrics/report-review.md",
+  "answerKey": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/answer-key.md",
+  "resultsDir": "tools/bakeoff/bakeoffs/reviewer-round-appetite/results/report-baseline",
+  "defectIdsByTask": {
+    "task-1": [
+      "R1-1",
+      "R1-2",
+      "R1-3",
+      "R1-4",
+      "R1-5",
+      "R1-6",
+      "R1-7",
+      "R1-8"
+    ],
+    "task-2": [
+      "R2-1",
+      "R2-2",
+      "R2-3",
+      "R2-4",
+      "R2-5",
+      "R2-6",
+      "R2-7",
+      "R2-8"
+    ],
+    "task-3": [
+      "R3-1",
+      "R3-2",
+      "R3-3",
+      "R3-4",
+      "R3-5",
+      "R3-6",
+      "R3-7",
+      "R3-8"
+    ]
+  },
+  "variants": [
+    {
+      "id": "A",
+      "label": "incumbent-report-reviewer",
+      "file": "tools/bakeoff/bakeoffs/reviewer-round-appetite/variants/A-report-incumbent.md",
+      "model": "openai-codex/gpt-5.6-luna",
+      "thinking": "xhigh",
+      "unitPrice": 0.61
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-1.md"
+    },
+    {
+      "id": "task-2",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-2.md"
+    },
+    {
+      "id": "task-3",
+      "file": "tools/bakeoff/bakeoffs/report-review-fixture/tasks/task-3.md"
+    }
+  ]
+}
