@@ -79,7 +79,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plus backlog row) pointing the harness at reviewer round appetite: seeded
   defects, two-round protocol with a deterministic scripted revision, pass =
   all defects caught AND <=2 rounds AND zero out-of-charter findings — the
-  scorecard that gates mining-pass prompt changes before they ship.
+  scorecard that gates mining-pass prompt changes before they ship. The
+  experiment is execution-ready under
+  `tools/bakeoff/bakeoffs/reviewer-round-appetite/`: full-cell run configs
+  for both reviewer roles, frozen byte-copies of the incumbent prompts as
+  variant briefings, and a deterministic scorecard generator
+  (`support-scripts/score-appetite.mjs` — recall %, mean rounds-to-converge,
+  out-of-charter count, round-2 new-material, pass rate) with a
+  synthetic-data self-test (`tools/bakeoff/tests/score-appetite-selftest.mjs`)
+  proving the harness emits the registered scorecard format. The funded
+  model run itself (~$15–30, estimate stated in the task file) remains
+  gated on explicit cost approval per `tools/bakeoff/AGENTS.md`; no
+  reviewer evidence exists until it executes, and none may be fabricated.
 - **Decidable review gates: round caps, blocker/note severity floor,
   lint-not-review, and loop-spiral escalation (#62).** Every review gate now
   has a terminating decision procedure. (1) *Severity floor* — at the three
