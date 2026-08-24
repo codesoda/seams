@@ -1,5 +1,7 @@
 # SEAMS Progress  —  <issue>
 
+tier distribution: t1=1 t2=0 t3=0   (tiers select which stages exist — #63; chronic over-tiering is a smell)
+
 ## Shipped (1 committed)
 seam   item      tier  commit      title
 0001   CH-003    1     <sha9>   Lifecycle report 0001

@@ -14,6 +14,10 @@ current_seam: 0001
 ## Legal Records (the only mutations allowed right now)
   seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome verified --source verifier-session:<verifier-session-id>
       use when: verification passed for the implemented seam
+  seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome escalated --target 2 --source agent-session:<session-id> --details "<one-line reason>"
+      use when: mid-seam complexity: promote this seam to t2 and continue under the higher tier (free and unilateral; no approval needed)
+  seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome escalated --target 3 --source agent-session:<session-id> --details "<one-line reason>"
+      use when: mid-seam complexity: promote this seam to t3 and continue under the higher tier (free and unilateral; no approval needed)
   seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome superseded --source agent-session:<coordinator-session-id>
       use when: abandon this artifact (terminal)
 

@@ -369,6 +369,11 @@ Usage:
                         [blocker]|[note] severity; rounds are tier-capped and
                         an over-cap round records only with --escalate
                         "<human authorization>"
+                        Tier changes (#63): --outcome escalated --target <2|3>
+                        is free for any agent; --outcome deescalated --target
+                        <1|2> requires the human (--source human:<who>).
+                        A Tier 1 seam's whole lifecycle (verified with
+                        --evidence, commit, handoff) records on its scope
   seams record --show <artifact>
                         Read-only evidence audit: every record for the
                         artifact with its source, digest currency, bound SHA,
@@ -2364,7 +2369,7 @@ artifact_lifecycle() {
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
   LC_IMPL_TREE="" LC_IMPL_AFTER_COMMIT=0 LC_CUR_TREE="" LC_SEAM_COMMIT=""
   LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
-  LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST="" LC_REPAIR=0 LC_REPAIR_FRESH=0
+  LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST="" LC_REPAIR=0 LC_REPAIR_FRESH=0 LC_TIER=""
   if [[ -f "$root/$rel" ]]; then
     if [[ "$_DIG_PATH" == "$root/$rel" && -n "$_DIG_VAL" ]]; then LC_CUR_DIGEST="$_DIG_VAL"
     else
@@ -2438,6 +2443,10 @@ artifact_lifecycle() {
           [[ -z "$LC_COMMIT_SHA" ]] && LC_COMMIT_SHA="$sha"
         fi ;;
       complete) LC_HANDOFF="complete" ;;
+      # Tiered ceremony (#63): a recorded tier change overrides the artifact's
+      # front-matter tier from that point on. Escalation is free and
+      # unilateral; the de-escalation record itself required the human.
+      escalated|deescalated) LC_TIER="$target" ;;
       superseded) LC_SUPERSEDED=1 ;;
     esac
   done < <(artifact_record_rows "$root" "$rel")
@@ -2571,6 +2580,33 @@ seam_verified_citation() {
   [[ -n "$out" && "$out" != "null" ]] || return 0
   out="${out##*/}"; out="${out%.log}"
   printf '%s' "$out"
+  return 0
+}
+
+# ── Tiered ceremony (#63): tiers select which stages EXIST ──────────────────
+# Single source of truth for the tier → stage-existence/caps matrix. Keep
+# every tier-dependent value here, table-driven: #62 (decidable gates) reads
+# the round caps and severity-floor strictness from this table, so the
+# branches merge cleanly. Tiers drop documents and judgment, never execution
+# and records — the t1 floor (ledger records + one executed verification with
+# captured evidence) is non-negotiable.
+#   t1 fixer:   one-line scope record, no plan doc, no plan review, no report
+#               doc, no adversarial pass, no human gate.
+#   t2 minimal: brief plan (decidable criteria), 1 plan-review round max,
+#               generated report without Human Summary, 1 blockers-only pass,
+#               no human gate.
+#   t3 full:    full plan, ≤2 review rounds, generated report + hand-authored
+#               Human Summary, /discuss human gate.
+tier_cap() {
+  local tier="$1" key="$2"
+  case "$key" in
+    plan_doc)          case "$tier" in 1) printf 'none' ;; 2) printf 'brief' ;; *) printf 'full' ;; esac ;;
+    plan_rounds_max)   case "$tier" in 1) printf 0 ;; 2) printf 1 ;; *) printf 2 ;; esac ;;
+    report_rounds_max) case "$tier" in 1) printf 0 ;; 2) printf 1 ;; *) printf 2 ;; esac ;;
+    human_gate)        case "$tier" in 3) printf 1 ;; *) printf 0 ;; esac ;;
+    human_summary)     case "$tier" in 3) printf 1 ;; *) printf 0 ;; esac ;;
+    *) printf '' ;;
+  esac
   return 0
 }
 
@@ -3271,11 +3307,12 @@ validate_record_artifact() {
 # ledger. Leaves lifecycle facts in LC_* and sets ART_KIND, ART_TIER,
 # ART_REQ_HUMAN, PLAN_KIND, RELATED_PLAN_REL, RELATED_REPORT_REL, STAGE.
 artifact_stage() {
-  local root="$1" rel="$2" file dir seam_id plan_slots slots_n report_ok=0 rfile pfile
+  local root="$1" rel="$2" file dir seam_id plan_slots slots_n report_ok=0 rfile pfile fm_req_human
   file="$root/$rel"; dir="$(artifact_dir "$root")"
   fm_load "$file"   # one parse; capture before any nested fm_load clobbers FM_*
   ART_KIND="$FM_artifact"
   ART_TIER="$FM_tier"
+  fm_req_human="$FM_requires_human_approval"
   [[ "$ART_KIND" == "seam_scope" && -z "$ART_TIER" ]] && ART_TIER="$FM_provisional_tier"
   PLAN_KIND="${FM_seam_kind:-implementation}"
   [[ "$ART_KIND" == "seam_report" ]] && PLAN_KIND="${FM_seam_kind:-}"
@@ -3296,6 +3333,14 @@ artifact_stage() {
     plan_supports_report "$root" "$RELATED_PLAN_REL" && report_ok=1
   fi
   artifact_lifecycle "$root" "$rel"
+  # Tiered ceremony (#63): a recorded tier change (escalation is free;
+  # de-escalation carried the human's record) overrides the front-matter tier
+  # for this artifact, including the Tier 3 human-gate requirement.
+  if [[ -n "$LC_TIER" && "$ART_KIND" != "master_plan" ]]; then
+    ART_TIER="$LC_TIER"
+    ART_REQ_HUMAN=0
+    [[ "$ART_TIER" == "3" || "$fm_req_human" == "true" ]] && ART_REQ_HUMAN=1
+  fi
   STAGE=""
   case "$ART_KIND" in
     master_plan)
@@ -3377,8 +3422,21 @@ artifact_stage() {
     seam_scope)
       # Scopes are single-shot routing inputs: written by the scope-only
       # planner launch, recorded once (digest-bound), superseded on re-carve.
+      # For a Tier 1 (fixer) seam the whole lifecycle rides the scope artifact
+      # (#63): no plan or report documents exist — fix, one executed
+      # verification (the non-negotiable floor), commit, handoff — and every
+      # step is a ledger record so the seam stays resumable.
       if [[ "$LC_SUPERSEDED" == 1 ]]; then STAGE=superseded
-      elif [[ "$LC_IMPL" == "recorded" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; then STAGE=scope_recorded
+      elif [[ "$ART_TIER" == "1" && -n "$LC_IMPL" ]]; then
+        if [[ "$LC_HANDOFF" == "complete" ]]; then STAGE=complete
+        elif [[ -n "$LC_COMMIT_SHA" ]]; then STAGE=handoff
+        elif lc_committing_current; then STAGE=commit_reconcile
+        elif lc_impl_verified_current; then STAGE=commit
+        elif [[ "$LC_IMPL" == "recorded" ]] && ! lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; then STAGE=scope_open
+        else STAGE=t1_fix; fi
+      elif [[ "$LC_IMPL" == "recorded" ]]; then
+        if lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; then STAGE=scope_recorded; else STAGE=scope_open; fi
+      elif [[ -n "$LC_IMPL" ]]; then STAGE=scope_recorded   # t1 work exists but the seam escalated: plan next
       else STAGE=scope_open; fi ;;
     *) die "unsupported artifact type '$ART_KIND'" ;;
   esac
@@ -3904,6 +3962,9 @@ legal_records() {
     implementation)
       printf 'implementation|started||agent-session:<implementer-session-id>|implementation work on the approved plan is beginning\n'
       ;;
+    t1_fix)
+      printf 'implementation|verified||agent-session:<fixer-session-id>|the t1 fix is implemented and ONE verification executed — bind the capture with --evidence <seams-verify-run-id> (the non-negotiable t1 floor, #63)\n'
+      ;;
     research_open)
       printf 'research|started||agent-session:<coordinator-session-id>|the inquiry is opened; the report declares the question\n'
       ;;
@@ -3948,7 +4009,12 @@ legal_records() {
         printf '%s|changes_requested|report|agent-session:<reviewer-session-id>|CI/review feedback requires only report revisions\n' "$rev_rec"
       else
         printf 'handoff|complete||pr:<pr-url-or-number>|required PR, CI, and automated review are all-clear (verified live via gh; the record binds to the PR head)\n'
-        printf '%s|changes_requested||agent-session:<reviewer-session-id>|CI/review feedback reopens this plan-only seam\n' "$rev_rec"
+        # A t1 scope has no review record type; CI/review feedback on a t1
+        # seam escalates the seam (tier record below) instead of reopening a
+        # review loop that does not exist (#63).
+        if [[ -n "$rev_rec" ]]; then
+          printf '%s|changes_requested||agent-session:<reviewer-session-id>|CI/review feedback reopens this plan-only seam\n' "$rev_rec"
+        fi
       fi
       ;;
     complete)
@@ -3963,17 +4029,45 @@ legal_records() {
       fi
       ;;
     scope_open)
-      printf 'scope|recorded||agent-session:<planner-session-id>|the seam scope is complete; its fields become the routing input for downstream dispatches\n'
+      printf 'scope|recorded||agent-session:<planner-session-id>|the seam scope is complete; --details carries the one-line tier justification (#63) and the fields become the routing input for downstream dispatches\n'
       ;;
     scope_recorded) ;;
     # A broken recorded-slot contract permits only the trailing supersede row.
     slot_blocked|report_blocked|plan_locked|superseded|master_plan_approved|report_write) ;;
   esac
+  # Tiered ceremony (#63): escalation (t1→t2→t3) is free and unilateral — any
+  # working agent records it and continues under the higher tier from that
+  # point. De-escalation requires the human (source human:<attribution>).
+  # Asymmetric friction is the design; the tier decision itself is never a
+  # review surface.
+  # Blocked stages (FR-15 repair, broken slot contracts, unsupported reports)
+  # stay fail-closed and tight: their escape hatches are fresh evidence or
+  # supersede, never a tier change.
+  local tc_t tc_cur="${ART_TIER:-}"
+  case "$kind" in
+    seam_scope|seam_plan|seam_report)
+      case "$stage" in
+        superseded|complete|plan_locked|implementation_revision|slot_blocked|report_blocked) ;;
+        *)
+          if [[ "$tc_cur" == 1 || "$tc_cur" == 2 || "$tc_cur" == 3 ]]; then
+            for tc_t in 2 3; do
+              if (( tc_t > tc_cur )); then
+                printf 'tier|escalated|%s|agent-session:<session-id>|mid-seam complexity: promote this seam to t%s and continue under the higher tier (free and unilateral; no approval needed)\n' "$tc_t" "$tc_t"
+              fi
+            done
+            for tc_t in 1 2; do
+              if (( tc_t < tc_cur )); then
+                printf 'tier|deescalated|%s|human:<who-or-channel>|the HUMAN lowered this seam to t%s — agents never de-escalate; --details carries the human'\''s instruction\n' "$tc_t" "$tc_t"
+              fi
+            done
+          fi ;;
+      esac ;;
+  esac
   # Superseding stays legal for seam artifacts until handoff completes.
   case "$kind" in
     seam_scope)
       case "$stage" in
-        superseded) ;;
+        superseded|complete) ;;
         *) printf 'supersede|superseded||agent-session:<coordinator-session-id>|abandon this scope (terminal; re-carve writes a fresh one)\n' ;;
       esac ;;
     seam_plan|seam_report)
@@ -3982,13 +4076,16 @@ legal_records() {
         *) printf 'supersede|superseded||agent-session:<coordinator-session-id>|abandon this artifact (terminal)\n' ;;
       esac ;;
   esac
+  return 0
 }
 
 # Outcomes whose entire purpose is to hand feedback to the next agent must
 # carry that feedback inline, so a restart or context loss never strands the
 # findings. Clean approvals and lifecycle transitions do not.
 record_requires_details() {
-  case "$1" in changes_requested|approved_with_notes) return 0 ;; *) return 1 ;; esac
+  # recorded: the scope record carries the one-line tier justification (#63).
+  # escalated/deescalated: the tier change carries its one-line reason (#63).
+  case "$1" in changes_requested|approved_with_notes|recorded|escalated|deescalated) return 0 ;; *) return 1 ;; esac
 }
 
 print_legal_records() {
@@ -3996,7 +4093,14 @@ print_legal_records() {
   while IFS='|' read -r rtype outcome target src use; do
     [[ -n "$rtype" ]] || continue
     any=1
-    det=""; record_requires_details "$outcome" && det=' --details "<findings>"'
+    det=""
+    if record_requires_details "$outcome"; then
+      case "$outcome" in
+        recorded) det=' --details "<one-line tier justification>"' ;;
+        escalated|deescalated) det=' --details "<one-line reason>"' ;;
+        *) det=' --details "<findings>"' ;;
+      esac
+    fi
     if [[ "$rtype" == "slot_commit" ]]; then
       printf '  seams record %s --outcome %s --slot %s%s --source %s%s%s\n      use when: %s\n' \
         "$rel" "$outcome" "${SLOT_NEXT:-c?}" "${target:+ --target $target}" "$src" \
@@ -4004,7 +4108,7 @@ print_legal_records() {
     else
       printf '  seams record %s --outcome %s%s --source %s%s%s\n      use when: %s\n' \
         "$rel" "$outcome" "${target:+ --target $target}" "$src" \
-        "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
+        "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report || "$kind" == seam_scope ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
     fi
   done < <(legal_records "$stage" "$kind")
   [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
@@ -4025,6 +4129,7 @@ record_role_for() {
     slot_commit) printf 'seam-implementer' ;;
     commit|handoff) printf 'seam-github' ;;
     research) printf 'coordinator' ;;
+    tier) if [[ "$outcome" == "deescalated" ]]; then printf 'human'; else printf 'agent'; fi ;;
     supersede) printf 'coordinator' ;;
     *) printf 'unknown' ;;
   esac
@@ -4145,8 +4250,8 @@ cmd_record() {
     [[ -z "$outcome$target$source$details$evidence$slot_opt$escalate" ]] || die "--show is read-only and takes no other record options"
     cmd_record_show "$requested"; return 0
   fi
-  [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] [--slot c<k>] --source <structured-evidence> [--escalate <human-authorization>]"
-  case "$target" in ""|implementation|report) ;; *) die "--target must be implementation|report" ;; esac
+  [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report|1|2|3] [--slot c<k>] --source <structured-evidence> [--escalate <human-authorization>]"
+  case "$target" in ""|implementation|report|1|2|3) ;; *) die "--target must be implementation|report (or the tier 1|2|3 for a tier record, #63)" ;; esac
 
   local root dir plan configured_abs file file_dir rel
   root="$(project_root)"; dir="$(artifact_dir "$root")"; plan="$(seams_plan_path "$root")"
@@ -4179,8 +4284,16 @@ cmd_record() {
   # Spike-first carving gate: while the master plan is a draft (not approved,
   # digest-current), only research seams may record. Implementation work still
   # requires the approved plan; approval is the key that unlocks writing code.
+  # Scope records themselves (recorded/superseded/tier changes) are carving
+  # acts and stay legal while the plan is a draft; a Tier 1 fixer lifecycle on
+  # the scope (#63: verified/commit/handoff) is implementation work and stays
+  # behind the approved master plan like every other implementation record.
+  local spike_scope_exempt=0
+  if [[ "$artifact_kind" == "seam_scope" ]]; then
+    case "$outcome" in recorded|superseded|escalated|deescalated) spike_scope_exempt=1 ;; esac
+  fi
   if [[ "$TOML_WORKFLOW" == "spike-first" && "$artifact_kind" != "master_plan" \
-        && "$artifact_kind" != "seam_scope" \
+        && "$spike_scope_exempt" == 0 \
         && "$(fm_get "$file" '.seam_kind')" != "research" ]]; then
     local mp_approved=0 mp_stage=""
     if [[ -n "$configured_abs" ]]; then
@@ -4301,6 +4414,9 @@ cmd_record() {
       fi ;;
     committing) lc_committing_current && noop=1 ;;
     complete) [[ "$LC_HANDOFF" == "complete" ]] && noop=1 ;;
+    # Tier changes (#63): re-recording the tier the seam already carries is a
+    # restart-safe no-op.
+    escalated|deescalated) [[ -n "$LC_TIER" && "$LC_TIER" == "$target" ]] && noop=1 ;;
     superseded) [[ "$LC_SUPERSEDED" == 1 ]] && noop=1 ;;
   esac
   if [[ "$noop" == 1 ]]; then printf 'already recorded: %s for %s\n' "$outcome" "$rel"; return 0; fi
@@ -4337,10 +4453,13 @@ cmd_record() {
     if [[ "$ART_KIND" == "seam_report" && -z "$evidence" ]]; then
       slot_record_reject "repair verified requires --evidence <seams-verify-run-id> — the fresh extended-pass capture (FR-15)"
     fi
+    if [[ "$ART_KIND" == "seam_scope" && -z "$evidence" ]]; then
+      slot_record_reject "t1 verified requires --evidence <seams-verify-run-id> — the tier-1 floor is one executed verification with captured evidence (#63)"
+    fi
     if [[ "$ART_KIND" == "seam_plan" && "$STAGE" == "implementation_resume" && -n "$SLOT_TOTAL" && -z "$evidence" ]]; then
       slot_record_reject "multi-slot verified requires --evidence <seams-verify-run-id> — the verifier's non-slot extended-pass capture (or authorized e2e report path)"
     fi
-    if [[ -n "$evidence" && ( "$ART_KIND" == "seam_report" || "$STAGE" == "implementation_resume" ) ]]; then
+    if [[ -n "$evidence" && ( "$ART_KIND" == "seam_report" || "$ART_KIND" == "seam_scope" || "$STAGE" == "implementation_resume" ) ]]; then
       local vev_findings vev_adopt_tmp
       if ! slot_evidence_pin "$root" "$evidence"; then
         [[ -n "$EV_SNAP" ]] && rm -f "$EV_SNAP"
@@ -4368,7 +4487,10 @@ cmd_record() {
   if [[ -z "$slot_opt" && ( "$outcome" == "committed" || "$outcome" == "committing" ) ]]; then
     local gate_verified=0 gate_tree="" gate_desc=""
     if [[ "$ART_KIND" == "seam_report" && "$PLAN_KIND" != "research" ]]; then gate_verified=1
-    elif [[ "$ART_KIND" == "seam_plan" && "$PLAN_KIND" == "plan_only" ]]; then gate_verified=1; fi
+    elif [[ "$ART_KIND" == "seam_plan" && "$PLAN_KIND" == "plan_only" ]]; then gate_verified=1
+    # A t1 scope commit carries the same execution-integrity gate (#63): the
+    # floor is one executed verification bound to the exact tree committed.
+    elif [[ "$ART_KIND" == "seam_scope" ]]; then gate_verified=1; fi
     if [[ "$gate_verified" == 1 ]]; then
       if [[ "$outcome" == "committed" ]]; then
         gate_tree="$(commit_tree_hash "$root" "$sha")"; gate_desc="the tree of commit ${sha:0:9}"
@@ -5064,8 +5186,10 @@ cmd_author() {
     [[ -n "$RFV_PRESERVED" ]] && printf 'note: authored section(s) preserved from the existing report (%s) — re-check them against the regenerated facts\n' "$RFV_PRESERVED"
     if [[ -n "$RFV_UNRESOLVED" ]]; then
       printf 'warning: unresolved criteria: %s — a FAIL row routes directly to the implementer; a MISSING row needs `seams verify --seam %s --slot c<k>` (or the exact check command via `seams verify --seam %s -- <command>`), then regenerate with --overwrite\n' "$RFV_UNRESOLVED" "$seam" "$seam"
-    else
+    elif [[ "$(tier_cap "$tier" human_summary)" == 1 ]]; then
       printf 'authored sections: fill "%s" and "%s" via seams report --seam %s --patch --section "## <heading>"\n' "${RFV_SUMMARY_HEADING#\#\# }" "${RFV_RISK_HEADING#\#\# }" "$seam"
+    else
+      printf 'authored sections: fill "%s" via seams report --seam %s --patch --section "## <heading>" — t%s ships no Human Summary (tiers select which stages exist, #63)\n' "${RFV_RISK_HEADING#\#\# }" "$seam" "$tier"
     fi
   elif (( body_lines > hard_cap )); then
     printf 'warning: body is %d nonblank lines — over the %d-line hard cap for Tier %s; accepted only because of --allow-long (length_waiver recorded for reviewers)\n' "$body_lines" "$hard_cap" "$tier"
@@ -6482,6 +6606,7 @@ seam_is_complete() {
         return
       fi ;;
     seam_plan) [[ "$FM_seam_kind" == "plan_only" ]] || return 1 ;;
+    seam_scope) ;;   # a t1 fixer seam lives and completes on its scope (#63)
     *) return 1 ;;
   esac
   artifact_lifecycle "$root" "$rel"
@@ -6615,11 +6740,18 @@ run_state() {
       fm_load "$src"; title="${FM_title:-$FM_accomplishes}"; tier="${FM_tier:-$FM_provisional_tier}"
       focus_rel="${src#"$root"/}"
       artifact_stage "$root" "$focus_rel"
+      tier="${ART_TIER:-$tier}"   # a recorded tier change overrides front matter (#63)
       stage="$STAGE"; status="$STAGE"; slot_label="$(slot_stage_label)"; focus_kind="$ART_KIND"; legal_stage=""
       [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
       case "$STAGE" in
-        scope_open) next_action="Record the seam scope with 'seams record $focus_rel --outcome recorded --source agent-session:<planner-session-id>'." ;;
-        scope_recorded) next_action="Launch the seam planner for seam $cur using scope $focus_rel." ;;
+        scope_open) next_action="Record the seam scope with 'seams record $focus_rel --outcome recorded --source agent-session:<planner-session-id> --details \"<one-line tier justification>\"' (#63: the tier is proposed at scope time and is never a review surface)." ;;
+        scope_recorded)
+          case "$tier" in
+            2) next_action="Launch the seam planner for seam $cur using scope $focus_rel — t2 minimal ceremony: a brief plan with decidable acceptance criteria; $(tier_cap 2 plan_rounds_max) plan-review round max." ;;
+            3) next_action="Launch the seam planner for seam $cur using scope $focus_rel — t3 full ceremony: full plan; up to $(tier_cap 3 plan_rounds_max) plan-review rounds and the /discuss human gate." ;;
+            *) next_action="Launch the seam planner for seam $cur using scope $focus_rel." ;;
+          esac ;;
+        t1_fix) next_action="Tier 1 fixer seam (#63): make the change directly — no plan or report documents, no review rounds — then run one 'seams verify --seam $cur -- <command>' and record verified on the scope with --evidence <run-id> (the non-negotiable floor). If real complexity appears, escalate free with the tier record below and continue at t2." ;;
         plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
         plan_revision) next_action="Resume the seam planner with the recorded findings; editing the plan file automatically reopens review." ;;
         plan_human_review) next_action="Open /discuss for the Tier 3 seam plan, then record the completed session verdict." ;;
@@ -6866,6 +6998,7 @@ cmd_progress() {
   done
   local shipped="" inflight="" anomalies="" superseded="" next_seam="" n_ship=0 n_fly=0 n_anom=0 n_super=0
   local research_done="" n_res=0 kind json_rows=""
+  local n_t1=0 n_t2=0 n_t3=0   # tier distribution (#63) — non-superseded seams by effective tier
   local sf pf rf commit tier title ch stg stage_code slot_label ns screl plrel rprel disposition
   local mm="" deps dline mm_cls mm_stat scope_detail
   for id in ${ids[@]+"${ids[@]}"}; do
@@ -6895,6 +7028,8 @@ cmd_progress() {
     [[ -n "$ns" && "$ns" != "null" ]] && next_seam="$ns"
     # Lifecycle facts come from the records ledger, never from front matter.
     artifact_stage "$root" "${src#"$root"/}"
+    tier="${ART_TIER:-$tier}"   # a recorded tier change overrides front matter (#63)
+    case "$tier" in 1) n_t1=$((n_t1+1)) ;; 2) n_t2=$((n_t2+1)) ;; 3) n_t3=$((n_t3+1)) ;; esac
     commit=""; [[ -n "$LC_COMMIT_SHA" ]] && commit="${LC_COMMIT_SHA:0:9}"
     screl="(none)"; [[ -n "$sf" ]] && screl="${sf#$root/}"
     plrel="(none)"; [[ -n "$pf" ]] && plrel="${pf#$root/}"
@@ -6936,16 +7071,19 @@ cmd_progress() {
     json_rows="${json_rows%, }"
     ISSUE="$issue" ROOT="$root" PLAN_VALUE="$plan" NEXT_SEAM="$next_seam" ROWS="[$json_rows]" \
     N_SHIP="$n_ship" N_FLY="$n_fly" N_ANOM="$n_anom" N_SUPER="$n_super" N_RES="$n_res" \
+    N_T1="$n_t1" N_T2="$n_t2" N_T3="$n_t3" \
       yq -n -o json -I0 '{
         "schema":"seams.progress.v1","project_root":strenv(ROOT),"issue":strenv(ISSUE),
         "master_plan":strenv(PLAN_VALUE),"next_seam":strenv(NEXT_SEAM),
         "counts":{"shipped":env(N_SHIP),"in_flight":env(N_FLY),"anomalies":env(N_ANOM),"superseded":env(N_SUPER),"research_done":env(N_RES)},
+        "tiers":{"t1":env(N_T1),"t2":env(N_T2),"t3":env(N_T3)},
         "seams":(strenv(ROWS) | from_json)
       }'
     return 0
   fi
   [[ -n "$shipped" ]] || shipped=$'(none yet)\n'; [[ -n "$inflight" ]] || inflight=$'(none)\n'
   printf '# SEAMS Progress  —  %s\n\n' "${issue:-?}"
+  printf 'tier distribution: t1=%s t2=%s t3=%s   (tiers select which stages exist — #63; chronic over-tiering is a smell)\n\n' "$n_t1" "$n_t2" "$n_t3"
   printf '## Shipped (%s committed)\n' "$n_ship"
   printf '%-6s %-9s %-5s %-11s %s\n' 'seam' 'item' 'tier' 'commit' 'title'; printf '%s\n' "$shipped"
   [[ "$n_res" -gt 0 ]] && printf 'research (%s): %s\n\n' "$n_res" "$research_done"
@@ -7205,8 +7343,11 @@ seam_diff_resolve() {
   printf -v SD_SEAM '%04d' "$((10#$ref))"
   SD_PLAN_ABS="$(seam_plan_file "$dir" "$SD_SEAM")"
   SD_REPORT_ABS="$(seam_report_file "$dir" "$SD_SEAM")"
-  [[ -n "$SD_PLAN_ABS" || -n "$SD_REPORT_ABS" ]] || return 1
-  diff_src="${SD_REPORT_ABS:-$SD_PLAN_ABS}"
+  # A Tier 1 (fixer) seam has no plan or report (#63): its lifecycle — and
+  # therefore its reviewable range and binding hash — rides the scope artifact.
+  SD_SCOPE_ABS="$(seam_scope_file "$dir" "$SD_SEAM")"
+  [[ -n "$SD_PLAN_ABS" || -n "$SD_REPORT_ABS" || -n "$SD_SCOPE_ABS" ]] || return 1
+  diff_src="${SD_REPORT_ABS:-${SD_PLAN_ABS:-$SD_SCOPE_ABS}}"
   SD_COMMIT="$(artifact_commit_sha "$root" "${diff_src#"$root"/}")"
   [[ "$SD_COMMIT" == "null" ]] && SD_COMMIT=""
   SD_SROWS="" SD_FIRST="" SD_K=0 SD_NSLOTS=0
@@ -7296,6 +7437,12 @@ report_from_verification() {
   [[ -n "$SD_PLAN_ABS" ]] || die "seam $seam has no seam plan — --from-verification derives the criterion table from the plan's Planned Commits checks"
   RFV_PLAN_REL="${SD_PLAN_ABS#"$root"/}"
   local plan_digest; plan_digest="$(sha256_file "$SD_PLAN_ABS")"
+  # Tiered ceremony (#63): the Human Summary is hand-authored at t3 only.
+  # Below t3 the generated sections ARE the record — the section carries a
+  # stamp instead of an authoring TODO and no reporter pass is owed for it.
+  local rfv_tier; rfv_tier="$(fm_get "$SD_PLAN_ABS" '.tier')"
+  artifact_lifecycle "$root" "$RFV_PLAN_REL"
+  [[ -n "$LC_TIER" ]] && rfv_tier="$LC_TIER"
   RFV_BHASH="$(reviewable_binding_hash "$root" "$SD_BASE" "$SD_HEAD")" \
     || die "cannot compute the binding hash for seam $seam — resolve the repository/index state and retry"
   local crit_tsv ev_rows
@@ -7410,13 +7557,16 @@ report_from_verification() {
   local summary_body risk_body preserved=""
   local summary_todo risk_todo
   summary_todo="TODO (authored — the only surface the Tier 3 human gate reads): replace via \`seams report --seam $SD_SEAM --patch --section \"$RFV_SUMMARY_HEADING\"\` with <= ~20 plain-language lines that stand alone: what shipped (product language), divergence from plan, verification outcome, and (Tier 3) the risky change + blast radius."
+  if [[ "$(tier_cap "$rfv_tier" human_summary)" != 1 ]]; then
+    summary_todo="(not authored below Tier 3 — tiers select which stages exist (#63): the generated sections are the record and no human gate reads this report)"
+  fi
   risk_todo="TODO (authored): replace via \`seams report --seam $SD_SEAM --patch --section \"$RFV_RISK_HEADING\"\` with divergence from plan, unresolved risks, and every deferred cleanup with its \`TODO @agent: CH-XXX\` owner — or state \"None.\""
   summary_body="" risk_body=""
   if [[ -n "$existing" && -f "$existing" ]]; then
     summary_body="$(report_h2_body "$existing" "$RFV_SUMMARY_HEADING")"
     risk_body="$(report_h2_body "$existing" "$RFV_RISK_HEADING")"
   fi
-  if [[ "$summary_body" == *[![:space:]]* && "$summary_body" != *"TODO (authored"* ]]; then
+  if [[ "$summary_body" == *[![:space:]]* && "$summary_body" != *"TODO (authored"* && "$summary_body" != *"not authored below Tier 3"* ]]; then
     summary_body="$(printf '%s' "$summary_body" | sed -e '/./,$!d' | sed -e ':a' -e '/^[[:space:]]*$/{$d;N;ba' -e '}')"
     preserved+="Human Summary, "
   else

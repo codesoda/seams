@@ -167,7 +167,7 @@ scenario_scope_artifact() {
 
   out="$(cd "$repo" && "$SEAMS" matter --check "$rel" 2>&1)" || fail "valid scope must pass matter --check" "$out"
 
-  out="$(cd "$repo" && "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
+  out="$(cd "$repo" && "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 --details "t2: single-area change with tests" 2>&1)" \
     || fail "scope record must succeed" "$out"
   out="$(cd "$repo" && "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
     || fail "scope re-record must be a no-op" "$out"
@@ -496,7 +496,7 @@ SESS
 
   # A plain `seams record` (scope recording) must sweep the store.
   rel="$(write_scope "$repo" route-autocollect)"
-  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 2>&1)" \
+  out="$(cd "$repo" && PI_CODING_AGENT_SESSION_DIR="$base" "$SEAMS" record "$rel" --outcome recorded --source agent-session:planner-1 --details "t2: single-area change" 2>&1)" \
     || fail "record must succeed" "$out"
   [[ -f "$uf" ]] || fail "seams record must auto-collect session usage"
   urec="$(yq ea -p json -o json -I0 '[.] | map(select(.session_id == "sess-auto")) | .[-1]' "$uf")"

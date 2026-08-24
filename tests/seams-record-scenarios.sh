@@ -129,6 +129,7 @@ record() {
       # default keeps happy-path scenarios legal at severity-enforced gates.
       changes_requested) args+=(--details "[blocker] default test findings\nline two") ;;
       approved_with_notes) args+=(--details "default test findings\nline two") ;;
+      recorded) args+=(--details "default test tier justification") ;;   # #63: scope records carry the one-line tier justification
     esac
   fi
   (cd "$repo" && "$SEAMS" record "$file" "${args[@]}" >/dev/null)
@@ -1468,8 +1469,9 @@ scenario_superseded_and_done() {
 
   # Effective-source precedence falls back report -> plan -> scope, ignoring
   # each superseded candidate; only superseding all three closes the seam.
+  # (Tier 2 scope: a tier-1 scope would fall back into the t1 fixer lane, #63.)
   repo="$(make_repo superseded-report)"; approve_master "$repo"
-  scope="$(write_scope "$repo" 0001 1)"; srel="${scope#$repo/}"
+  scope="$(write_scope "$repo" 0001 2)"; srel="${scope#$repo/}"
   record "$repo" "$srel" --outcome recorded --source agent-session:planner-scope-1
   plan="$(write_plan "$repo" 0001 1)"; prel=".seams/superseded-report/0001-CH-001-scenario-plan.md"
   ready_implementation_plan "$repo" "$prel" 1
