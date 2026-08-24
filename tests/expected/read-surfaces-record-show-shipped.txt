@@ -13,3 +13,4 @@ records: 3   ledger: .seams/<issue>/records/ledger.jsonl
  3. <ts>  implementation:verified
     role: seam-verifier          source: verifier-session:legacy
     artifact digest: current
+    tree binding: current (staged/cumulative tree unchanged; prose edits never stale it)

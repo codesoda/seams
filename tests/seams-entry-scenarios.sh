@@ -109,6 +109,9 @@ make_repo() {
   git init -q "$repo"
   git -C "$repo" config user.name "SEAMS entry test"
   git -C "$repo" config user.email "seams-entry@example.test"
+  # Mirror `seams setup`: .seams/ is git-excluded in real checkouts, so ledger
+  # appends and artifact prose never enter the tree verified evidence binds.
+  mkdir -p "$repo/.git/info"; printf '/.seams/\n' >>"$repo/.git/info/exclude"
   printf '# fixture\n' >"$repo/README.md"
   git -C "$repo" add .
   git -C "$repo" commit -qm seed
@@ -174,6 +177,8 @@ make_coordinator_repo() {
   git init -q "$repo"
   git -C "$repo" config user.name "SEAMS kickoff test"
   git -C "$repo" config user.email "seams-kickoff@example.test"
+  # Mirror `seams setup`: .seams/ is git-excluded in real checkouts.
+  mkdir -p "$repo/.git/info"; printf '/.seams/\n' >>"$repo/.git/info/exclude"
   cat >"$repo/docs/plans/master.md" <<MASTER
 ---
 artifact: master_plan

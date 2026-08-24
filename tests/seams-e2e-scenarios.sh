@@ -102,6 +102,9 @@ make_repo() {
   git init -q "$repo"
   git -C "$repo" config user.name "SEAMS e2e test"
   git -C "$repo" config user.email "seams-e2e@example.test"
+  # Mirror `seams setup`: .seams/ is git-excluded in real checkouts, so ledger
+  # appends and artifact prose never enter the tree verified evidence binds.
+  mkdir -p "$repo/.git/info"; printf '/.seams/\n' >>"$repo/.git/info/exclude"
   cat >"$repo/.seams/seams.toml" <<TOML
 [seams]
 issue = "$name"
@@ -122,7 +125,7 @@ title: Scenario master
 ---
 # Master plan
 MASTER
-  git -C "$repo" add .seams/seams.toml docs/plans/master.md
+  git -C "$repo" add docs/plans/master.md
   git -C "$repo" commit -qm seed
   run "$repo" record docs/plans/master.md --outcome approved --source agent-session:master-review >/dev/null
   run "$repo" record docs/plans/master.md --outcome approved --source discuss-session:master-human >/dev/null

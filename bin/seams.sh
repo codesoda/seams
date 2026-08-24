@@ -2111,8 +2111,75 @@ sha256_file() {
   shasum -a 256 "$f" | awk '{print $1}'
 }
 
+# ---------------------------------------------------------------------------
+# Tree/diff binding hash (issue #60; shared with the verification packet's
+# binding hash, issue #59 — keep this the single implementation).
+#
+# Two integrity guarantees, two bindings:
+#   - execution integrity: `verified` evidence binds the TREE HASH of the
+#     staged/cumulative change (the git tree the ledger-resolved reviewable
+#     diff produces) — report/plan prose edits never stale executed evidence;
+#   - approval integrity: review approvals keep binding the artifact's
+#     content digest exactly as before.
+#
+# staged_tree_hash: the tree `git commit` would create right now (index
+# snapshot). Cached per invocation — the CLI never mutates the index. Empty
+# on failure (unmerged index, no repo): fail closed.
+_TREE_STAGED="" _TREE_STAGED_FOR=""
+staged_tree_hash() {
+  local root="$1"
+  if [[ "$_TREE_STAGED_FOR" != "$root" ]]; then
+    _TREE_STAGED_FOR="$root"
+    _TREE_STAGED="$(git -C "$root" write-tree 2>/dev/null || true)"
+  fi
+  printf '%s' "$_TREE_STAGED"
+  return 0
+}
+
+# commit_tree_hash <root> <sha>: the tree of a recorded commit ('' on failure).
+commit_tree_hash() {
+  git -C "$1" rev-parse --verify "$2^{tree}" 2>/dev/null || true
+  return 0
+}
+
+# seam_commit_sha_for <root> <rel>: the seam's recorded FINAL commit SHA,
+# resolved across the seam's artifacts (the final commit is recorded on the
+# report for implementation seams, on the plan for plan-only seams). Empty
+# when the seam has not committed.
+seam_commit_sha_for() {
+  local root="$1" rel="$2" sha dir seam base cand
+  sha="$(artifact_commit_sha "$root" "$rel")"
+  if [[ -z "$sha" ]]; then
+    base="${rel##*/}"; seam="${base%%-*}"
+    if [[ "$seam" =~ ^[0-9]{4}$ ]]; then
+      dir="$(artifact_dir "$root")"
+      if [[ -n "$dir" && -d "$dir" ]]; then
+        for cand in "$(seam_plan_file "$dir" "$seam")" "$(seam_report_file "$dir" "$seam")"; do
+          [[ -n "$cand" && "${cand#"$root"/}" != "$rel" ]] || continue
+          sha="$(artifact_commit_sha "$root" "${cand#"$root"/}")"
+          [[ -n "$sha" ]] && break
+        done
+      fi
+    fi
+  fi
+  printf '%s' "$sha"
+  return 0
+}
+
+# seam_tree_hash <root> <rel>: the current binding tree hash for the seam that
+# owns <rel>, resolved from the ledger exactly like `seams diff` resolves the
+# reviewable diff — the recorded final commit's tree when one exists (identity
+# frozen at commit), else the staged index tree. Empty on failure.
+seam_tree_hash() {
+  local root="$1" rel="$2" sha
+  sha="$(seam_commit_sha_for "$root" "$rel")"
+  if [[ -n "$sha" ]]; then commit_tree_hash "$root" "$sha"
+  else staged_tree_hash "$root"; fi
+  return 0
+}
+
 # One-pass cached ledger load. LEDGER_TSV rows:
-#   artifact<TAB>record<TAB>outcome<TAB>target<TAB>digest<TAB>sha<TAB>source<TAB>slot<TAB>binding_scheme<TAB>binding_digest
+#   artifact<TAB>record<TAB>outcome<TAB>target<TAB>digest<TAB>sha<TAB>source<TAB>slot<TAB>binding_scheme<TAB>binding_digest<TAB>tree_hash
 # ('-' marks an empty field). One yq parse per invocation instead of one per
 # artifact lookup; filtering happens in bash. Cache lives in the main shell
 # (load it there before reading from process substitutions) and must be
@@ -2125,11 +2192,11 @@ load_ledger() {
   lf="$(records_ledger "$root")"
   [[ -n "$lf" && -f "$lf" ]] || return 0
   LEDGER_TSV="$(yq -p json -o tsv \
-    '[.artifact // "-", .record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-", .slot // "-", .binding_scheme // "-", .binding_digest // "-"]' \
+    '[.artifact // "-", .record // "-", .outcome // "-", .target // "-", .digest // "-", .sha // "-", .source // "-", .slot // "-", .binding_scheme // "-", .binding_digest // "-", .tree_hash // "-"]' \
     "$lf" 2>/dev/null || true)"
   return 0
 }
-ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; _BIND_PATH=""; _BIND_REVIEW=""; _BIND_HUMAN=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; }
+ledger_invalidate() { LEDGER_LOADED_FOR=""; LEDGER_TSV=""; _DIG_PATH=""; _DIG_VAL=""; _BIND_PATH=""; _BIND_REVIEW=""; _BIND_HUMAN=""; DIGEST_TSV=""; DIGEST_LOADED_FOR=""; _TREE_STAGED=""; _TREE_STAGED_FOR=""; }
 
 # The inline feedback (details) from the most recent changes_requested /
 # approved_with_notes record for one artifact. Read straight from the JSONL
@@ -2274,11 +2341,12 @@ artifact_commit_sha() {
 # Sets the LC_* globals. A digest-bound fact is *current* only while the
 # artifact's bytes still match the digest recorded with it.
 artifact_lifecycle() {
-  local root="$1" rel="$2" record outcome target digest sha source slot bscheme bdigest
+  local root="$1" rel="$2" record outcome target digest sha source slot bscheme bdigest tree
   LC_SUPERSEDED=0 LC_REVIEW="" LC_REVIEW_DIGEST="" LC_REVIEW_TARGET=""
   LC_REVIEW_BSCHEME="" LC_REVIEW_BDIGEST="" LC_HUMAN_BSCHEME="" LC_HUMAN_BDIGEST=""
   LC_CUR_REVIEW_BINDING="" LC_CUR_HUMAN_BINDING=""
   LC_HUMAN="" LC_HUMAN_DIGEST="" LC_HUMAN_TARGET="" LC_IMPL="" LC_IMPL_DIGEST=""
+  LC_IMPL_TREE="" LC_IMPL_AFTER_COMMIT=0 LC_CUR_TREE="" LC_SEAM_COMMIT=""
   LC_COMMITTING_DIGEST="" LC_COMMIT_SHA="" LC_HANDOFF="" LC_CUR_DIGEST="" LC_REOPENED=0
   LC_SLOTS="" LC_SLOT_INTENT="" LC_SLOT_INTENT_DIGEST="" LC_REPAIR=0 LC_REPAIR_FRESH=0
   if [[ -f "$root/$rel" ]]; then
@@ -2289,7 +2357,7 @@ artifact_lifecycle() {
     fi
   fi
   load_ledger "$root"   # cache in the main shell before the subshell read below
-  while IFS=$'\t' read -r record outcome target digest sha source slot bscheme bdigest; do
+  while IFS=$'\t' read -r record outcome target digest sha source slot bscheme bdigest tree; do
     [[ -n "$record" ]] || continue
     [[ "$target" == "-" ]] && target=""
     [[ "$digest" == "-" ]] && digest=""
@@ -2297,6 +2365,7 @@ artifact_lifecycle() {
     [[ "$slot" == "-" ]] && slot=""
     [[ "$bscheme" == "-" ]] && bscheme=""
     [[ "$bdigest" == "-" ]] && bdigest=""
+    [[ "$tree" == "-" ]] && tree=""
     case "$outcome" in
       approved|approved_with_notes)
         case "$record" in
@@ -2332,7 +2401,16 @@ artifact_lifecycle() {
         LC_HUMAN_BSCHEME=""; LC_HUMAN_BDIGEST="" ;;
       started|verified|recorded)
         LC_IMPL="$outcome"; LC_IMPL_DIGEST="$digest"
-        [[ "$outcome" == verified ]] && LC_REPAIR_FRESH=1 ;;
+        # Execution integrity (issue #60): verified binds the tree hash of the
+        # staged/cumulative change, never artifact bytes. A verified recorded
+        # AFTER the seam's final commit (post-handoff reopen repair) binds the
+        # live staged tree, not the frozen commit tree.
+        if [[ "$outcome" == verified ]]; then
+          LC_IMPL_TREE="$tree"; LC_REPAIR_FRESH=1
+          LC_IMPL_AFTER_COMMIT=0; [[ -n "$LC_COMMIT_SHA" ]] && LC_IMPL_AFTER_COMMIT=1
+        else
+          LC_IMPL_TREE=""; LC_IMPL_AFTER_COMMIT=0
+        fi ;;
       committing)
         if [[ -n "$slot" ]]; then LC_SLOT_INTENT="$slot"; LC_SLOT_INTENT_DIGEST="$digest"
         else LC_COMMITTING_DIGEST="$digest"; fi ;;
@@ -2347,6 +2425,19 @@ artifact_lifecycle() {
       superseded) LC_SUPERSEDED=1 ;;
     esac
   done < <(artifact_record_rows "$root" "$rel")
+  # Current binding tree for verified currency: the seam's recorded final
+  # commit freezes the tree (shipped seams never go stale as later seams stage
+  # work); until then — and for reopen-repair verifieds — the staged index tree
+  # is the tree being committed.
+  if [[ "$LC_IMPL" == "verified" ]]; then
+    if [[ "$LC_IMPL_AFTER_COMMIT" == 1 ]]; then
+      LC_CUR_TREE="$(staged_tree_hash "$root")"
+    else
+      LC_SEAM_COMMIT="$(seam_commit_sha_for "$root" "$rel")"
+      if [[ -n "$LC_SEAM_COMMIT" ]]; then LC_CUR_TREE="$(commit_tree_hash "$root" "$LC_SEAM_COMMIT")"
+      else LC_CUR_TREE="$(staged_tree_hash "$root")"; fi
+    fi
+  fi
   if [[ -n "$LC_REVIEW_BSCHEME$LC_HUMAN_BSCHEME" && -f "$root/$rel" ]]; then
     if [[ "$_BIND_PATH" == "$root/$rel" ]]; then
       LC_CUR_REVIEW_BINDING="$_BIND_REVIEW"; LC_CUR_HUMAN_BINDING="$_BIND_HUMAN"
@@ -2378,7 +2469,20 @@ lc_human_approved_current()  { [[ "$LC_HUMAN" == approved || "$LC_HUMAN" == appr
 lc_human_changes_current()   { [[ "$LC_HUMAN" == changes_requested ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
 lc_human_blocked_current()   { [[ "$LC_HUMAN" == failed || "$LC_HUMAN" == cancelled ]] && lc_current "$LC_HUMAN" "$LC_HUMAN_DIGEST"; }
 lc_impl_started_current()    { [[ "$LC_IMPL" == started ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
-lc_impl_verified_current()   { [[ "$LC_IMPL" == verified ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"; }
+# Execution integrity (issue #60): a verified record is current iff its
+# recorded tree hash equals the current staged/cumulative tree hash — report
+# and plan prose edits have NO effect on verified currency. Migration: legacy
+# verified records without a tree hash are stale in flight (one fresh verify
+# per in-flight seam at upgrade); once the seam's final commit is recorded the
+# pre-split byte-digest rule keeps already-shipped seams intact.
+lc_impl_verified_current() {
+  [[ "$LC_IMPL" == verified ]] || return 1
+  if [[ -n "$LC_IMPL_TREE" ]]; then
+    [[ -n "$LC_CUR_TREE" && "$LC_IMPL_TREE" == "$LC_CUR_TREE" ]]
+  else
+    [[ -n "$LC_SEAM_COMMIT" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST"
+  fi
+}
 lc_repair_blocked()          { [[ "$LC_REPAIR" == 1 ]] || return 1; [[ "$LC_REPAIR_FRESH" == 0 ]] || ! lc_impl_verified_current; }
 lc_committing_current()      { lc_current "x" "$LC_COMMITTING_DIGEST"; }
 lc_slot_count() { local entry n=0; for entry in $LC_SLOTS; do n=$((n + 1)); done; printf '%s' "$n"; }
@@ -2386,8 +2490,76 @@ lc_slot_recorded() { local wanted="$1" entry; for entry in $LC_SLOTS; do [[ "$en
 lc_slot_sha() { local wanted="$1" entry; for entry in $LC_SLOTS; do [[ "$entry" == "$wanted="* ]] && { printf '%s' "${entry#*=}"; return 0; }; done; return 1; }
 lc_slot_intent_current() { [[ -n "$LC_SLOT_INTENT" ]] && lc_current "x" "$LC_SLOT_INTENT_DIGEST"; }
 
+# Evidence resolves by COVERAGE, not identity (issue #60): the seam's
+# execution integrity holds iff SOME verified record on its plan or report
+# binds the current seam tree — an FR-15 repair verified on the report keeps
+# the seam's support live even though the plan's own (older-tree) verified
+# went stale, regardless of run-id vintage. Clobbers the LC_* globals.
+seam_verified_current() {
+  local root="$1" rel="$2" dir seam base rf
+  artifact_lifecycle "$root" "$rel"
+  [[ "$LC_IMPL" == "verified" ]] || return 1
+  lc_impl_verified_current && return 0
+  base="${rel##*/}"; seam="${base%%-*}"
+  [[ "$seam" =~ ^[0-9]{4}$ ]] || return 1
+  dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || return 1
+  rf="$(seam_report_file "$dir" "$seam")"
+  [[ -n "$rf" && "${rf#"$root"/}" != "$rel" ]] || return 1
+  artifact_lifecycle "$root" "${rf#"$root"/}"
+  lc_impl_verified_current && return 0
+  # An open FR-15 repair round owns the fresh-verify demand: staging the fix
+  # changes the tree (correctly staling the older verifieds), but the seam
+  # stays supported so the report routes to implementation_revision — whose
+  # gate (lc_repair_blocked) requires the fresh tree-bound verified.
+  [[ "$LC_REPAIR" == 1 ]]
+}
+
+# seam_verified_for_tree <root> <rel> <tree>: true iff any verified record on
+# the seam's plan or report binds exactly <tree> — the commit gate's coverage
+# check. Run-id vintage is irrelevant; legacy records (no tree hash) never
+# match.
+seam_verified_for_tree() {
+  local root="$1" rel="$2" want="$3" dir seam base cand r
+  [[ -n "$want" ]] || return 1
+  local -a rels=("$rel")
+  base="${rel##*/}"; seam="${base%%-*}"
+  if [[ "$seam" =~ ^[0-9]{4}$ ]]; then
+    dir="$(artifact_dir "$root")"
+    if [[ -n "$dir" && -d "$dir" ]]; then
+      for cand in "$(seam_plan_file "$dir" "$seam")" "$(seam_report_file "$dir" "$seam")"; do
+        [[ -n "$cand" && "${cand#"$root"/}" != "$rel" ]] && rels+=("${cand#"$root"/}")
+      done
+    fi
+  fi
+  local record outcome target digest sha source slot bscheme bdigest tree
+  for r in "${rels[@]}"; do
+    while IFS=$'\t' read -r record outcome target digest sha source slot bscheme bdigest tree; do
+      [[ "$outcome" == "verified" ]] || continue
+      [[ -n "$tree" && "$tree" != "-" && "$tree" == "$want" ]] && return 0
+    done < <(artifact_record_rows "$root" "$r")
+  done
+  return 1
+}
+
+# "citation satisfied by run <id>" (issue #60): the newest verified record on
+# the seam's plan or report whose tree hash matches the current seam tree.
+# Prints the satisfying run-id (evidence basename) or record source; empty
+# when no coverage. Display-only; always returns 0.
+seam_verified_citation() {
+  local root="$1" prel="$2" rrel="$3" want lf out
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  want="$(seam_tree_hash "$root" "${prel:-$rrel}")"; [[ -n "$want" ]] || return 0
+  out="$(PREL="$prel" RREL="$rrel" TREE="$want" yq ea -p json -oy -r \
+    '[.] | map(select((.artifact == strenv(PREL) or .artifact == strenv(RREL)) and .outcome == "verified" and (.tree_hash // "") == strenv(TREE))) | reverse | (.[0].evidence // .[0].source // "")' \
+    "$lf" 2>/dev/null || true)"
+  [[ -n "$out" && "$out" != "null" ]] || return 0
+  out="${out##*/}"; out="${out%.log}"
+  printf '%s' "$out"
+  return 0
+}
+
 # A report may advance only against a live, fully approved, verified
-# implementation seam plan (all facts digest-current).
+# implementation seam plan (approvals digest-current; verification tree-covered).
 plan_supports_report() {
   local root="$1" plan_rel="$2" tier rha kind req=0
   [[ -n "$plan_rel" && -f "$root/$plan_rel" ]] || return 1
@@ -2400,7 +2572,7 @@ plan_supports_report() {
   if [[ "$req" == 1 ]]; then lc_human_approved_current || return 1; fi
   kind="${FM_seam_kind:-implementation}"
   [[ "$kind" == "implementation" ]] || return 1
-  lc_impl_verified_current
+  seam_verified_current "$root" "$plan_rel"
 }
 # First matching file or nothing; always returns 0 (glob, not ls, to stay pipefail-safe).
 seam_plan_file()   { local m; for m in "$1/$2"-*-plan.md;   do [[ -e "$m" ]] && { printf '%s' "$m"; return 0; }; done; return 0; }
@@ -3149,7 +3321,10 @@ artifact_stage() {
         else STAGE=complete; fi
       else
         if lc_impl_verified_current; then STAGE=report_write
-        elif lc_impl_started_current; then
+        # A tree-stale verified (issue #60: staged code changed since the run)
+        # resumes the implementation loop for a fresh verify — the work exists;
+        # only the evidence is behind the tree.
+        elif lc_impl_started_current || [[ "$LC_IMPL" == verified ]]; then
           if (( slots_n > 1 )) && (( $(lc_slot_count) < slots_n - 1 )); then
             SLOT_DONE="$(lc_slot_count)"; SLOT_TOTAL="$slots_n"
             if lc_slot_intent_current; then STAGE=slot_commit_reconcile; SLOT_NEXT="$LC_SLOT_INTENT"
@@ -3721,13 +3896,13 @@ record_role_for() {
 }
 
 record_append() {
-  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}" bscheme="${15:-}" bdigest="${16:-}"
+  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}" bscheme="${15:-}" bdigest="${16:-}" tree_hash="${17:-}"
   local lf ts issue
   lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
   mkdir -p "$(dirname "$lf")"
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
-  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" BSCHEME="$bscheme" BDIGEST="$bdigest" TS="$ts" \
-  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW)) | with(select(strenv(BSCHEME) != ""); .binding_scheme = strenv(BSCHEME) | .binding_digest = strenv(BDIGEST))' >> "$lf" \
+  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" BSCHEME="$bscheme" BDIGEST="$bdigest" TREEHASH="$tree_hash" TS="$ts" \
+  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW)) | with(select(strenv(BSCHEME) != ""); .binding_scheme = strenv(BSCHEME) | .binding_digest = strenv(BDIGEST)) | with(select(strenv(TREEHASH) != ""); .tree_hash = strenv(TREEHASH))' >> "$lf" \
     || die "failed to append record to ledger"
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
@@ -3751,7 +3926,8 @@ cmd_record_show() {
   printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
   [[ "$n" -eq 0 ]] && return 0
   local ts record role outcome target source sha digest evidence evdigest details slot slot_row dstate estate
-  local bscheme bdigest current_binding bstate
+  local bscheme bdigest current_binding bstate rtree tstate cur_tree=""
+  cur_tree="$(seam_tree_hash "$root" "$rel")"
   for ((i=0; i<n; i++)); do
     ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
     record="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].record // \"\"")"
@@ -3768,11 +3944,24 @@ cmd_record_show() {
     details="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].details // \"\" | length")"
     slot="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].slot // \"\"")"
     slot_row="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].slot_row // \"\"")"
+    rtree="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].tree_hash // \"\"")"
     dstate="stale (artifact edited since)"
     [[ -n "$digest" && "$digest" == "$cur" ]] && dstate="current"
     printf '\n%2d. %s  %s:%s%s%s\n' "$((i + 1))" "${ts:-?}" "$record" "$outcome" "${target:+ (target: $target)}" "${slot:+ (slot: $slot)}"
     printf '    role: %-22s source: %s\n' "$role" "$source"
     printf '    artifact digest: %s\n' "$dstate"
+    # Execution integrity (issue #60): verified currency is the tree binding,
+    # never the artifact digest — prose edits cannot stale executed evidence.
+    if [[ "$outcome" == "verified" ]]; then
+      if [[ -z "$rtree" || "$rtree" == "null" ]]; then
+        tstate="legacy (no tree hash) — stale; record a fresh verified"
+      elif [[ -n "$cur_tree" && "$rtree" == "$cur_tree" ]]; then
+        tstate="current (staged/cumulative tree unchanged; prose edits never stale it)"
+      else
+        tstate="stale (staged/cumulative tree changed since this run)"
+      fi
+      printf '    tree binding: %s\n' "$tstate"
+    fi
     if [[ -n "$bscheme" ]]; then
       current_binding="$(plan_binding_digest "$root/$rel" "$bscheme" 2>/dev/null || true)"
       bstate="stale (gate contract changed since)"
@@ -3966,6 +4155,10 @@ cmd_record() {
     started|verified|recorded)
       if [[ "$outcome" == "verified" && "$LC_REPAIR" == 1 && "$LC_REPAIR_FRESH" == 0 ]]; then
         : # Round-N verification appends instead of no-op'ing on round N-1.
+      elif [[ "$outcome" == "verified" ]]; then
+        # Tree-bound currency (issue #60): re-recording verified for the same
+        # staged/cumulative tree is a restart-safe no-op.
+        lc_impl_verified_current && noop=1
       else
         [[ "$LC_IMPL" == "$outcome" ]] && lc_current "$LC_IMPL" "$LC_IMPL_DIGEST" && noop=1
       fi ;;
@@ -4029,6 +4222,28 @@ cmd_record() {
     fi
   fi
   [[ "$outcome" == "committed" ]] && resolve_commit_source
+
+  # Execution-integrity commit gate (issue #60): committing/committed on a
+  # verified-gated artifact require a verified record whose tree hash equals
+  # the tree being committed — direct tree equality, not a digest chain
+  # through prose. Legacy verified records without a tree hash never satisfy
+  # this gate; they demand one fresh verify.
+  if [[ -z "$slot_opt" && ( "$outcome" == "committed" || "$outcome" == "committing" ) ]]; then
+    local gate_verified=0 gate_tree="" gate_desc=""
+    if [[ "$ART_KIND" == "seam_report" && "$PLAN_KIND" != "research" ]]; then gate_verified=1
+    elif [[ "$ART_KIND" == "seam_plan" && "$PLAN_KIND" == "plan_only" ]]; then gate_verified=1; fi
+    if [[ "$gate_verified" == 1 ]]; then
+      if [[ "$outcome" == "committed" ]]; then
+        gate_tree="$(commit_tree_hash "$root" "$sha")"; gate_desc="the tree of commit ${sha:0:9}"
+      else
+        gate_tree="$(staged_tree_hash "$root")"; gate_desc="the staged tree about to be committed"
+      fi
+      [[ -n "$gate_tree" ]] || die "cannot resolve $gate_desc — fix the repository/index state and retry"
+      seam_verified_for_tree "$root" "$rel" "$gate_tree" || \
+        die "'$outcome' requires verified evidence for the exact tree being committed: no verified record binds tree ${gate_tree:0:12}. Run the verifier against this change (seams verify … then record verified with its run-id) and retry; a verified bound to an earlier tree — or a legacy record without a tree hash — never satisfies the commit gate."
+    fi
+  fi
+
   if [[ "$rtype" == "handoff" && "$outcome" == "complete" ]]; then
     if [[ "${SEAMS_PR_VERIFY:-on}" == "off" ]]; then
       log "SEAMS_PR_VERIFY=off — recording handoff WITHOUT verifying $source against GitHub"
@@ -4130,6 +4345,14 @@ cmd_record() {
   fi
 
   local role; role="$(record_role_for "$rtype" "$outcome" "$ART_KIND")"
+  # Execution integrity (issue #60): verified records bind the tree hash of
+  # the staged/cumulative change (shared with the verification packet's
+  # binding hash, issue #59) — never the artifact's prose bytes.
+  local tree_hash=""
+  if [[ "$rtype" == "implementation" && "$outcome" == "verified" ]]; then
+    tree_hash="$(seam_tree_hash "$root" "$rel")"
+    [[ -n "$tree_hash" ]] || die "cannot compute the staged tree hash for the verified record (git write-tree failed) — resolve the index state and retry"
+  fi
   local binding_scheme="" binding_digest=""
   if [[ "$ART_KIND" == "seam_plan" && ( "$outcome" == "approved" || "$outcome" == "approved_with_notes" ) ]] \
      && [[ "$rtype" == "plan_review" || "$rtype" == "plan_human" ]] \
@@ -4139,7 +4362,7 @@ cmd_record() {
     binding_digest="$(plan_binding_digest "$file" "$binding_scheme")" \
       || die "cannot compute $binding_scheme binding for $rel — fix the slot declaration (seams matter --check $rel)"
   fi
-  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row" "$binding_scheme" "$binding_digest"
+  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row" "$binding_scheme" "$binding_digest" "$tree_hash"
   usage_autocollect "$root"   # every lifecycle transition sweeps session usage
   artifact_stage "$root" "$rel"
   # Record transitions carry a rich state snapshot, still strictly
@@ -6100,11 +6323,20 @@ run_state() {
   # Stable agent-facing API. Text and JSON are projections of the exact same
   # variables computed above; adding fields is compatible, renaming/removing
   # these v1 keys is not.
+  # Evidence citations resolve by coverage, not identity (issue #60): when a
+  # verified record covers the current seam tree, surface which run satisfies
+  # citations — a stale run-id in report prose with current tree coverage is
+  # NOT a finding and demands no re-verify.
+  local vcite=""
+  if [[ "$inprog" == 1 ]]; then
+    vcite="$(seam_verified_citation "$root" "${active_plan:+${active_plan#"$root"/}}" "${active_report:+${active_report#"$root"/}}")"
+  fi
+
   if [[ "$json" == 1 ]]; then
     local current_json="null" focus_json="null" branch_value
     if [[ "$inprog" == 1 ]]; then
-      current_json="$(CUR="$cur" TITLE="$title" TIER="$tier" STAGE_VALUE="${status:-}" DISPLAY_STATUS="${slot_label:-${status:-}}" COMMIT_VALUE="$commit_disp" \
-        yq -n -o json -I0 '{"id":strenv(CUR),"title":strenv(TITLE),"tier":strenv(TIER),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE)}')"
+      current_json="$(CUR="$cur" TITLE="$title" TIER="$tier" STAGE_VALUE="${status:-}" DISPLAY_STATUS="${slot_label:-${status:-}}" COMMIT_VALUE="$commit_disp" VCITE="$vcite" \
+        yq -n -o json -I0 '{"id":strenv(CUR),"title":strenv(TITLE),"tier":strenv(TIER),"stage":strenv(STAGE_VALUE),"display_status":strenv(DISPLAY_STATUS),"commit":strenv(COMMIT_VALUE),"verified_citation":(strenv(VCITE) | select(. != "") // null)}')"
     fi
     if [[ -n "$focus_rel" ]]; then
       focus_json="$(FOCUS_REL="$focus_rel" FOCUS_KIND="$focus_kind" \
@@ -6165,6 +6397,7 @@ EOF
     [[ -n "$active_scope" ]] && printf '  %-8s %s\n' 'scope:' "$sc"
     printf '  %-8s %s\n' 'plan:' "$pl"
     printf '  %-8s %s\n' 'report:' "$rp"
+    [[ -n "$vcite" ]] && printf '  %-8s %s\n' 'evidence:' "citation satisfied by run $vcite (verified binds the code tree; report/plan prose edits never stale it)"
     [[ -n "$dir" ]] && print_seam_sessions "$root" "$dir" "$cur"
   else
     printf 'current_seam: %s\n' "$nocur"
