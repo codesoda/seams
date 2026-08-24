@@ -326,9 +326,10 @@ test_lean_help() {
   grep -q 'prefer `seams` directly' <<<"$out" || fail "lean help should demote setup to a scripts/CI escape hatch" "$out"
   grep -q 'seams help --full' <<<"$out" || fail "lean help should point at help --full" "$out"
   grep -q 'tools.*PATH-only' <<<"$out" || fail "lean help should list the read-only tools packet" "$out"
-  # Budget raised 1800 -> 1950 for the paired `tools` / `tool add` registry entries,
-  # then 1950 -> 2030 for the `pr-feedback` capture command (#66).
-  [[ "${#out}" -lt 2030 ]] || fail "lean help should stay compact (<2030 bytes, got ${#out})"
+  # Budget raised 1800 -> 1950 for the paired `tools` / `tool add` registry entries;
+  # 1950 -> 2030 for the `pr-feedback` capture command (#66);
+  # 2030 -> 2210 for the GH-64 learning-loop rows (hint lifecycle, reflect, mine).
+  [[ "${#out}" -lt 2210 ]] || fail "lean help should stay compact (<2210 bytes, got ${#out})"
   full="$("$SEAMS" help --full 2>/tmp/seams-scenario-helpfull.err)" || fail "seams help --full exited non-zero"
   [[ -z "$(cat /tmp/seams-scenario-helpfull.err)" ]] || fail "seams help --full must not write to stderr"
   grep -q 'Install model' <<<"$full" || fail "help --full should contain the full prose" "$full"

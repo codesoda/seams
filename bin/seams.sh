@@ -323,7 +323,9 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   summary   one-line seam summary
   set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild|daemon)
   get       read a seams.toml key
-  hint      append or manage session hints
+  hint      hints: add|list|rm|merge (hard-capped staging buffer)
+  reflect   post-seam reflection packet (ledger/usage telemetry)
+  mine      mining pass; --promote retires recurring findings
   ask       log a context request; prints where to look
   state     durable stage + legal record commands [--expect]
   handoff   read-only focused handoff PR resolver/status [--json]
@@ -350,7 +352,20 @@ Usage:
   seams setup [args]    Scripted setup — escape hatch for scripts/CI; prefer
                         passing a URL or question to `seams` directly
   seams hint ["text"]   Append a durable session hint (injected at every
-                        coordinator start); with no argument opens the manager
+                        coordinator start); with no argument opens the manager.
+                        Lifecycle subcommands (GH-64): `add "trigger -> action"`
+                        (one line, hard-capped — fails at the cap until merge/
+                        evict), `list [--json]`, `rm <n>...`, `merge <n> <n>
+                        --into "..."`. Hints are a staging buffer: `seams mine`
+                        deletes them on promotion
+  seams reflect [<id>]  seams.reflection.v1 packet: deterministic ledger/usage
+                        telemetry for the post-seam reflector (batch over all
+                        artifacts by default; never blocks the pipeline)
+  seams mine [--json]   Mining pass: review findings recurring across >=2
+                        artifacts (presumptive template/lint defects);
+                        --promote <key> --fix "<ref>" records the promotion,
+                        marks the class illegal as a review finding, and
+                        deletes matching hints in the same change
   seams build [--force] Bake .pi/agents from built prompts + project config
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json);
@@ -4774,6 +4789,22 @@ cmd_record() {
      && grep -Eqi '\[blocker\]|(^|[[:space:]])severity:[[:space:]]*blocker' <<<"$details"; then
     printf 'warning: approved_with_notes carries a [blocker]-tagged finding — a blocker is a defect that must be fixed, which is changes_requested territory; notes never reopen this artifact\n'
   fi
+  # Promoted-finding flag (#64): a finding class the mining pass promoted
+  # upstream is illegal as a review finding — the defect belongs to the
+  # template/lint fix it was promoted into. Advisory (prose matching cannot
+  # prove identity): the round still records, but the reviewer is told the
+  # class was retired and where the fix lives.
+  if [[ "$outcome" == "changes_requested" && -n "$details" && -f "$(promotions_file "$root")" ]]; then
+    local prom_key prom_norm prom_fix prom_dnorm
+    prom_dnorm="$(finding_norm "$details")"
+    while IFS=$'\t' read -r prom_key prom_norm prom_fix; do
+      [[ -n "$prom_norm" && "$prom_norm" != "-" ]] || continue
+      if [[ "$prom_dnorm" == *"$prom_norm"* ]]; then
+        printf 'warning: finding matches promoted class %s — promoted upstream (%s) and ILLEGAL as a review finding; if the defect is real, the promoted template/lint fix regressed — file it there, not as another review round (seams mine)\n' "$prom_key" "$prom_fix"
+        break
+      fi
+    done < <(promotions_rows "$root")
+  fi
   # Lifecycle hooks, anchored to the durable ledger transitions so they fire
   # deterministically (idempotent no-op re-records above return early and do
   # NOT re-fire). seam_start: a seam plan approval means implementation is
@@ -6552,6 +6583,7 @@ role_dispatch_stage() {
     seam-reporter) printf 'reporting' ;;
     seam-report-reviewer) printf 'report_review' ;;
     seam-github) printf 'github' ;;
+    seam-reflector|seam-refiner) printf 'reflection' ;;
     support-*) printf 'discovery' ;;
     *) printf '' ;;
   esac
@@ -8733,11 +8765,18 @@ cmd_get() {
   yq -p toml -oy -r ".seams.${key} // \"\"" "$cf" 2>/dev/null || true
 }
 
-# ── Session hints (CH-015 / CH-016) ──────────────────────────────────────────────────
-# hints[] in seams.toml: user-authored steering notes injected as
-# <user-message> tags into every coordinator start. Unlike ledger records,
-# hints are steering, not evidence — not append-only, not ledger-tracked;
-# the manager may hard-delete them (git log seams.toml keeps history).
+# ── Session hints (CH-015 / CH-016 / GH-64) ──────────────────────────────────
+# hints[] in seams.toml: steering notes injected as <user-message> tags into
+# every coordinator start. Unlike ledger records, hints are steering, not
+# evidence — not append-only, not ledger-tracked; the manager may hard-delete
+# them (git log seams.toml keeps history).
+#
+# GH-64 formalizes the lifecycle: hints are a STAGING BUFFER, not a
+# destination. `seams hint add` (the refiner's lane) enforces the one-line
+# `trigger condition -> what to do differently` format and a hard per-project
+# cap; an add past the cap FAILS until the caller merges or evicts. The mining
+# pass (`seams mine`) graduates recurring hints/findings into template or lint
+# changes upstream and deletes the source hint on promotion.
 read_hints() {
   local cf="$1/.seams/seams.toml"
   [[ -f "$cf" ]] || return 0
@@ -8748,6 +8787,48 @@ hint_append() {
   local root="$1" text="$2" cf="$root/.seams/seams.toml"
   [[ -f "$cf" ]] || die "no .seams/seams.toml here; run 'seams' (or 'seams setup') first"
   val="$text" yq -p toml -o toml -i '.seams.hints += [strenv(val)]' "$cf"
+}
+
+# Hard cap on hints per project (GH-64 bloat guard). Default 12, configurable
+# via .seams/seams.toml `hints_cap`, clamped to the normative 10-15 window's
+# ceiling (15) so no config value can reopen unbounded accumulation.
+hints_cap() {
+  local cf="$1/.seams/seams.toml" cap
+  cap="$(yq -p toml -oy -r '.seams.hints_cap // ""' "$cf" 2>/dev/null || true)"
+  case "$cap" in ''|*[!0-9]*) cap=12 ;; esac
+  (( cap < 1 )) && cap=1
+  (( cap > 15 )) && cap=15
+  printf '%s' "$cap"
+}
+
+hint_count() { read_hints "$1" | grep -c . || true; }
+
+# One hint per line, one line per hint. Strict mode (seams hint add / merge —
+# the automated refiner lane) additionally requires the trigger->action arrow.
+hint_check_text() {
+  local text="$1" strict="${2:-0}"
+  [[ -n "$text" ]] || die "hint text must be non-empty"
+  case "$text" in *$'\n'*) die "hints are one line each: 'trigger condition -> what to do differently'" ;; esac
+  if [[ "$strict" == 1 ]] && ! [[ "$text" == *"->"* || "$text" == *"→"* ]]; then
+    die "hint format is 'trigger condition -> what to do differently' (missing '->' separator)"
+  fi
+}
+
+hint_enforce_cap() {
+  local root="$1" cap n
+  cap="$(hints_cap "$root")"; n="$(hint_count "$root")"
+  (( n < cap )) || die "hint cap reached ($n/$cap) — hints are a staging buffer, not a destination. Merge overlapping hints (seams hint merge <n> <n> --into \"...\") or evict one (seams hint rm <n>) first; a recurring hint should graduate upstream via the mining pass (seams mine), which deletes it on promotion."
+}
+
+# Rewrite the whole hints[] array (rm/merge). Positional args after root are
+# the surviving hints, in order.
+hint_write_all() {
+  local root="$1" cf h; shift; cf="$root/.seams/seams.toml"
+  [[ -f "$cf" ]] || die "no .seams/seams.toml here; run 'seams' (or 'seams setup') first"
+  yq -p toml -o toml -i 'del(.seams.hints)' "$cf"
+  for h in "$@"; do
+    val="$h" yq -p toml -o toml -i '.seams.hints += [strenv(val)]' "$cf"
+  done
 }
 
 # Interactive manager: numbered list; a number toggles its removal mark,
@@ -8807,34 +8888,534 @@ hint_manager() {
   done
 }
 
-# seams hint ["text"] — append a durable hint, or open the interactive manager.
+# seams hint [add|list|rm|merge] — the GH-64 hint lifecycle — or, with a bare
+# quoted text / no argument, the legacy append / interactive manager.
 cmd_hint() {
-  local text="" root
+  local root sub="" text="" n cap
+  case "${1:-}" in add|list|rm|merge) sub="$1"; shift ;; esac
+  root="$(project_root)"
+  case "$sub" in
+    add)
+      [[ "${1:-}" != "-h" && "${1:-}" != "--help" ]] || { cmd_hint --help; return 0; }
+      [[ "$#" -eq 1 ]] || die "usage: seams hint add \"trigger condition -> what to do differently\""
+      text="$1"
+      hint_check_text "$text" 1
+      hint_enforce_cap "$root"
+      hint_append "$root" "$text"
+      n="$(hint_count "$root")"; cap="$(hints_cap "$root")"
+      log "hint added ($n/$cap); hints are injected at every coordinator start and deleted when the mining pass promotes them upstream"
+      return 0 ;;
+    list)
+      local as_json=0 i=1 line
+      case "${1:-}" in --json) as_json=1 ;; '') ;; *) die "usage: seams hint list [--json]" ;; esac
+      n="$(hint_count "$root")"; cap="$(hints_cap "$root")"
+      if [[ "$as_json" == 1 ]]; then
+        local items="[]"
+        while IFS= read -r line; do
+          [[ -n "$line" ]] || continue
+          items="$(printf '%s' "$items" | I="$i" T="$line" yq -p json -o json -I0 '. + [{"n": (env(I)), "text": strenv(T)}]')"
+          i=$((i + 1))
+        done < <(read_hints "$root")
+        ITEMS="$items" N="$n" CAP="$cap" yq -n -o json -I0 \
+          '{"schema":"seams.hints.v1","count":env(N),"cap":env(CAP),"hints":(strenv(ITEMS) | from_json)}'
+        return 0
+      fi
+      printf 'hints: %s/%s (cap enforced on `seams hint add`)\n' "$n" "$cap"
+      while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        printf '%3d. %s\n' "$i" "$line"; i=$((i + 1))
+      done < <(read_hints "$root")
+      return 0 ;;
+    rm)
+      [[ "$#" -ge 1 ]] || die "usage: seams hint rm <n> [<n>...]"
+      local -a hints=() keep=() drop=()
+      local idx tok line kept=0
+      while IFS= read -r line; do [[ -n "$line" ]] && hints+=("$line"); done < <(read_hints "$root")
+      for tok in "$@"; do
+        [[ "$tok" =~ ^[0-9]+$ ]] || die "hint rm takes 1-based hint numbers (got '$tok')"
+        idx=$((10#$tok))
+        (( idx >= 1 && idx <= ${#hints[@]} )) || die "no hint number $tok (have ${#hints[@]})"
+        drop+=("$idx")
+      done
+      for ((idx = 1; idx <= ${#hints[@]}; idx++)); do
+        local marked=0
+        for tok in "${drop[@]}"; do [[ "$tok" == "$idx" ]] && marked=1; done
+        if [[ "$marked" == 0 ]]; then keep+=("${hints[idx-1]}"); else kept=$((kept + 1)); fi
+      done
+      hint_write_all "$root" ${keep[@]+"${keep[@]}"}
+      log "removed $kept hint(s); ${#keep[@]} remain"
+      return 0 ;;
+    merge)
+      # merge >=2 hints into one replacement line: the eviction valve that
+      # makes the hard cap workable. Net count strictly decreases.
+      local -a hints=() keep=() picks=()
+      local into="" idx tok line
+      while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+          --into) into="${2:-}"; shift 2 ;;
+          --into=*) into="${1#--into=}"; shift ;;
+          -*) die "unknown hint merge option: $1" ;;
+          *) picks+=("$1"); shift ;;
+        esac
+      done
+      [[ "${#picks[@]}" -ge 2 && -n "$into" ]] || die "usage: seams hint merge <n> <n> [<n>...] --into \"trigger condition -> what to do differently\""
+      hint_check_text "$into" 1
+      while IFS= read -r line; do [[ -n "$line" ]] && hints+=("$line"); done < <(read_hints "$root")
+      for tok in "${picks[@]}"; do
+        [[ "$tok" =~ ^[0-9]+$ ]] || die "hint merge takes 1-based hint numbers (got '$tok')"
+        idx=$((10#$tok))
+        (( idx >= 1 && idx <= ${#hints[@]} )) || die "no hint number $tok (have ${#hints[@]})"
+      done
+      for ((idx = 1; idx <= ${#hints[@]}; idx++)); do
+        local marked=0
+        for tok in "${picks[@]}"; do [[ "$((10#$tok))" == "$idx" ]] && marked=1; done
+        [[ "$marked" == 0 ]] && keep+=("${hints[idx-1]}")
+      done
+      keep+=("$into")
+      hint_write_all "$root" "${keep[@]}"
+      log "merged ${#picks[@]} hint(s) into one; ${#keep[@]}/$(hints_cap "$root") total"
+      return 0 ;;
+  esac
+  # Legacy surfaces: bare text appends (user steering — no arrow required, cap
+  # still binds), no argument opens the interactive manager.
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       -h|--help)
         cat <<'USAGE'
 Usage:
-  seams hint "text"   append a hint to hints[] in .seams/seams.toml
+  seams hint add "trigger condition -> what to do differently"
+                      append one refiner hint (one line, arrow required;
+                      FAILS at the hard cap until you merge or evict)
+  seams hint list [--json]
+                      numbered hints + count/cap
+  seams hint rm <n> [<n>...]
+                      evict hints by number
+  seams hint merge <n> <n> [...] --into "trigger -> action"
+                      replace overlapping hints with one line (net decrease)
+  seams hint "text"   legacy append (user steering; cap still enforced)
   seams hint          interactive manager: list, add, mark for removal, apply
 
 Hints are injected as <user-message> tags at every coordinator start — a
 durable way to narrow scope, add context, or correct assumptions. Later
-hints appear lower in the injected block and take precedence.
+hints appear lower in the injected block and take precedence. Hints are a
+staging buffer: `seams mine` promotes recurring ones upstream and deletes
+them on promotion (GH-64).
 USAGE
         return 0 ;;
       -*) die "unknown hint option: $1" ;;
       *) [[ -z "$text" ]] || die "hint takes exactly one quoted text argument"; text="$1"; shift ;;
     esac
   done
-  root="$(project_root)"
   if [[ -n "$text" ]]; then
+    hint_check_text "$text" 0
+    hint_enforce_cap "$root"
     hint_append "$root" "$text"
-    local n; n="$(read_hints "$root" | grep -c . || true)"
-    log "hint added ($n total); hints are injected at every coordinator start"
+    n="$(hint_count "$root")"; cap="$(hints_cap "$root")"
+    log "hint added ($n/$cap); hints are injected at every coordinator start"
     return 0
   fi
   hint_manager "$root"
+}
+
+# ── Reflect & refine (GH-64): reflection packet, mining pass, promotions ─────
+# The learning loop's deterministic substrate. `seams reflect` compiles the
+# ledger/usage telemetry a seam already produced into one machine-readable
+# packet (the seam-reflector agent's ONLY legal input — never narrative
+# impressions). `seams mine` is the periodic pass over hints + ledger + usage:
+# a review finding recurring across >=2 artifacts is presumptively a
+# template/lint defect; `--promote` records it in .seams/promotions.jsonl,
+# marks the class illegal as a review finding, and deletes matching hints in
+# the same change (hints are a staging buffer). The actual template/lint fix
+# always lands upstream via a reviewed PR — never autonomously.
+
+# ISO-8601 UTC (the ledger's recorded_at format) -> epoch seconds. BSD and
+# GNU date fallbacks; empty output when unparseable (callers treat timing as
+# optional telemetry).
+iso_epoch() {
+  local ts="$1"
+  [[ -n "$ts" ]] || return 0
+  if date -u -j -f '%Y-%m-%dT%H:%M:%SZ' "$ts" +%s 2>/dev/null; then return 0; fi
+  date -u -d "$ts" +%s 2>/dev/null || true
+  return 0
+}
+
+# Normalize free-prose finding text into a recurrence key: lowercase, strip
+# severity/charter tags and list numbering, collapse everything non-alphanumeric.
+# Deliberately coarse — recurrence detection wants "same finding, reworded
+# punctuation" to collide, and promotion match stays advisory at record time.
+finding_norm() {
+  printf '%s' "$1" \
+    | tr '[:upper:]' '[:lower:]' | tr '\n' ' ' \
+    | sed -E 's/\[[a-z]+\]//g; s/(^|[[:space:]])[0-9]+[.)][[:space:]]+/ /g; s/[^a-z0-9]+/ /g' \
+    | tr -s ' ' | sed -E 's/^ +//; s/ +$//'
+}
+
+finding_key() { printf '%s' "$1" | sha256_stdin | cut -c1-12; }
+
+# Promotions live at the PROJECT level (they span issues): one JSON line per
+# promoted finding class, append-only.
+promotions_file() { printf '%s/.seams/promotions.jsonl' "$1"; }
+
+# TSV rows: key <TAB> normalized-text <TAB> fix. Empty when no promotions.
+promotions_rows() {
+  local pf; pf="$(promotions_file "$1")"
+  [[ -f "$pf" ]] || return 0
+  yq -p json -o tsv '[.key // "-", .norm // "-", .fix // "-"]' "$pf" 2>/dev/null || true
+}
+
+# seams reflect [<seam-id|artifact>] — the seams.reflection.v1 packet: per-
+# artifact record trail with per-record wall clock, review rounds with
+# verbatim details, verify/escalation counts, digest currency, cost per role
+# from usage.jsonl, hints + promotions, and any external feedback records
+# (GH-66 — consumed present-if-available, never required). Batch by default:
+# no argument reflects over every artifact, which is what lets the reflector
+# spot cross-seam recurrence.
+cmd_reflect() {
+  local filter="" root lf issue dir tmpd
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --json) shift ;;   # JSON is the only output shape; flag tolerated
+      -h|--help)
+        cat <<'USAGE'
+Usage:
+  seams reflect               reflection input packet over ALL artifacts (batch)
+  seams reflect <seam-id>     limit to one seam's artifacts (4-digit id)
+  seams reflect <artifact>    limit to one artifact path
+
+Emits the seams.reflection.v1 JSON packet: deterministic ledger/usage data
+only (per-record wall clock, review rounds with verbatim details, verify runs,
+escalations, cost per role, hints, promotions, external feedback if present).
+This packet is the seam-reflector agent's only legal input; observations that
+do not cite a record or metric from it are not recordable.
+USAGE
+        return 0 ;;
+      -*) die "unknown reflect option: $1" ;;
+      *) [[ -z "$filter" ]] || die "reflect takes at most one artifact/seam id"; filter="$1"; shift ;;
+    esac
+  done
+  root="$(project_root)"; cd "$root"
+  issue="$(seams_issue "$root")"; [[ -n "$issue" ]] || die "no issue configured; run 'seams setup' first"
+  lf="$(records_ledger "$root")"; dir="$(artifact_dir "$root")"
+  tmpd="$(mktemp -d "${TMPDIR:-/tmp}/seams-reflect.XXXXXX")"
+  trap 'rm -rf "$tmpd"' RETURN
+
+  # Seam-id filters normalize to the 4-digit artifact basename prefix.
+  [[ "$filter" =~ ^[0-9]+$ ]] && printf -v filter '%04d' "$((10#$filter))"
+
+  local arts="" rel
+  if [[ -n "$lf" && -f "$lf" ]]; then
+    arts="$(yq -p json -oy -r '.artifact // ""' "$lf" 2>/dev/null | awk 'NF && $0 != "---" && !seen[$0]++')"
+  fi
+
+  : > "$tmpd/artifacts.jsonl"
+  while IFS= read -r rel; do
+    [[ -n "$rel" ]] || continue
+    if [[ -n "$filter" ]]; then
+      if [[ "$filter" =~ ^[0-9]{4}$ ]]; then
+        case "$(basename "$rel")" in "$filter"-*) ;; *) continue ;; esac
+      else
+        [[ "$rel" == "$(resolve_artifact_rel "$root" "$filter" 2>/dev/null || printf '%s' "$filter")" ]] || continue
+      fi
+    fi
+    local recs n i cur tier="" stage="" prev_epoch="" first_ts="" last_ts=""
+    local rounds=0 cr=0 verified=0 esc=0 total_secs=0 have_secs=0
+    recs="$(ART="$rel" yq ea -p json -o json -I0 \
+      '[.] | map(select(.artifact == strenv(ART)))
+           | map({"record": .record, "outcome": .outcome, "target": (.target // null),
+                  "role": (.role // null), "source": (.source // null),
+                  "recorded_at": (.recorded_at // null), "digest": (.digest // null),
+                  "details": (.details // null), "evidence": (.evidence // null),
+                  "escalation": (.escalation // null)})' "$lf" 2>/dev/null || printf '[]')"
+    n="$(printf '%s' "$recs" | yq -p json 'length' 2>/dev/null || printf 0)"
+    cur=""; [[ -f "$root/$rel" ]] && cur="$(sha256_file "$root/$rel" 2>/dev/null || true)"
+    [[ -f "$root/$rel" ]] && tier="$(fm_get "$root/$rel" '.tier' 2>/dev/null || true)"
+    stage=""
+    stage="$(artifact_stage "$root" "$rel" >/dev/null 2>&1 && printf '%s' "$STAGE")" || stage=""
+    : > "$tmpd/records.jsonl"
+    for ((i = 0; i < n; i++)); do
+      local obj outcome ts digest epoch delta="" round_field=null current_field=null
+      obj="$(printf '%s' "$recs" | yq -p json -o json -I0 ".[$i]")"
+      outcome="$(printf '%s' "$obj" | yq -p json -oy -r '.outcome // ""')"
+      ts="$(printf '%s' "$obj" | yq -p json -oy -r '.recorded_at // ""')"
+      digest="$(printf '%s' "$obj" | yq -p json -oy -r '.digest // ""')"
+      [[ -n "$first_ts" ]] || first_ts="$ts"
+      last_ts="$ts"
+      epoch="$(iso_epoch "$ts")"
+      if [[ -n "$epoch" && -n "$prev_epoch" ]]; then
+        delta=$((epoch - prev_epoch)); (( delta < 0 )) && delta=0
+        total_secs=$((total_secs + delta)); have_secs=1
+      fi
+      [[ -n "$epoch" ]] && prev_epoch="$epoch"
+      case "$outcome" in
+        approved|approved_with_notes|changes_requested|failed|cancelled)
+          rounds=$((rounds + 1)); round_field="$rounds" ;;
+        verified) verified=$((verified + 1)) ;;
+      esac
+      [[ "$outcome" == "changes_requested" ]] && cr=$((cr + 1))
+      [[ "$(printf '%s' "$obj" | yq -p json -oy -r '.escalation // ""')" != "" ]] && esc=$((esc + 1))
+      if [[ -n "$digest" && -n "$cur" ]]; then
+        if [[ "$digest" == "$cur" ]]; then current_field=true; else current_field=false; fi
+      fi
+      REC="$obj" AUG="{\"seconds_since_previous\":${delta:-null},\"round\":${round_field},\"artifact_current\":${current_field}}" \
+        yq -n -o json -I0 '(strenv(REC) | from_json) * (strenv(AUG) | from_json) | del(.digest)' >> "$tmpd/records.jsonl"
+    done
+    local records_json extfb
+    records_json="$(yq ea -p json -o json -I0 '[.]' "$tmpd/records.jsonl" 2>/dev/null || printf '[]')"
+    [[ -s "$tmpd/records.jsonl" ]] || records_json='[]'
+    # GH-66 seam: external feedback (PR review escapes with gate attribution)
+    # arrives as ledger records with record type "external_feedback". Surfaced
+    # separately as the reflector's ground truth when present; absent is legal.
+    extfb="$(printf '%s' "$records_json" | yq -p json -o json -I0 'map(select(.record == "external_feedback"))' 2>/dev/null || printf '[]')"
+    REL="$rel" TIER="$tier" STG="$stage" N="$n" ROUNDS="$rounds" CR="$cr" VER="$verified" ESC="$esc" \
+    SECS="$([[ "$have_secs" == 1 ]] && printf '%s' "$total_secs")" FIRST="$first_ts" LAST="$last_ts" \
+    RECORDS="$records_json" EXTFB="$extfb" \
+      yq -n -o json -I0 '{"artifact": strenv(REL),
+        "tier": (strenv(TIER) | select(. != "") // null),
+        "stage": (strenv(STG) | select(. != "") // null),
+        "records": env(N), "review_rounds": env(ROUNDS),
+        "changes_requested": env(CR), "verified_runs": env(VER),
+        "escalations": env(ESC),
+        "wall_clock_seconds": ((strenv(SECS) | select(. != "") | from_json) // null),
+        "first_recorded_at": (strenv(FIRST) | select(. != "") // null),
+        "last_recorded_at": (strenv(LAST) | select(. != "") // null),
+        "external_feedback": (strenv(EXTFB) | from_json),
+        "records_detail": (strenv(RECORDS) | from_json)}' >> "$tmpd/artifacts.jsonl"
+  done <<< "$arts"
+
+  local artifacts_json usage_json='{"available": false, "by_role": []}' uf
+  artifacts_json="$(yq ea -p json -o json -I0 '[.]' "$tmpd/artifacts.jsonl" 2>/dev/null || printf '[]')"
+  [[ -s "$tmpd/artifacts.jsonl" ]] || artifacts_json='[]'
+  uf="$(usage_ledger "$root")"
+  if [[ -n "$uf" && -f "$uf" ]]; then
+    local by_role
+    by_role="$(yq ea -p json -o json -I0 '[.]
+      | map(select(.schema == "seams.session-usage.v1"))
+      | group_by(.session_id) | map(reverse | .[0])
+      | group_by(.role // "unattributed")
+      | map({"role": (.[0].role // "unattributed"), "sessions": length,
+             "cost_total": (map(.cost_total // 0) | .[] as $i ireduce(0; . + $i)),
+             "tokens_total": (map(.tokens_total // 0) | .[] as $i ireduce(0; . + $i))})' "$uf" 2>/dev/null || printf '[]')"
+    usage_json="$(BR="${by_role:-[]}" yq -n -o json -I0 '{"available": true, "by_role": (strenv(BR) | from_json)}')"
+  fi
+
+  local hints_json="[]" line promos_json="[]" pf
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    hints_json="$(printf '%s' "$hints_json" | T="$line" yq -p json -o json -I0 '. + [strenv(T)]')"
+  done < <(read_hints "$root")
+  pf="$(promotions_file "$root")"
+  [[ -f "$pf" ]] && promos_json="$(yq ea -p json -o json -I0 '[.]' "$pf" 2>/dev/null || printf '[]')"
+
+  ISSUE="$issue" TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)" ARTS="$artifacts_json" USG="$usage_json" \
+  HINTS="$hints_json" CAP="$(hints_cap "$root")" PROMOS="$promos_json" \
+    yq -n -o json -I0 '{"schema": "seams.reflection.v1", "issue": strenv(ISSUE),
+      "generated_at": strenv(TS),
+      "recordable_rule": "only observations that cite a ledger record or metric in this packet AND would have changed an outcome are recordable; narrative impressions are not input and not output",
+      "hints": {"count": ((strenv(HINTS) | from_json) | length), "cap": env(CAP), "items": (strenv(HINTS) | from_json)},
+      "promotions": (strenv(PROMOS) | from_json),
+      "usage": (strenv(USG) | from_json),
+      "artifacts": (strenv(ARTS) | from_json)}'
+  return 0
+}
+
+# seams mine [--json] [--promote <key> --fix <ref> ] — the recurring-finding
+# promotion pass. Scans review-verdict details in the ledger; a normalized
+# finding recurring across >=2 artifacts is presumptively a template/lint
+# defect, not an agent defect. `--promote` records the class in
+# .seams/promotions.jsonl (illegal as a review finding from then on —
+# `seams record` warns on a match) and deletes matching hints in the same
+# change. The fix itself lands upstream (template/ or a lint rule) via a
+# reviewed PR; this command never edits templates. Cross-project mining is the
+# scheduled job's loop: run `seams mine` in each project and aggregate.
+cmd_mine() {
+  local as_json=0 promote="" fix="" root lf
+  local -a hint_picks=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --json) as_json=1; shift ;;
+      --promote) promote="${2:-}"; shift 2 ;;
+      --promote=*) promote="${1#--promote=}"; shift ;;
+      --fix) fix="${2:-}"; shift 2 ;;
+      --fix=*) fix="${1#--fix=}"; shift ;;
+      --hint) hint_picks+=("${2:-}"); shift 2 ;;
+      --hint=*) hint_picks+=("${1#--hint=}"); shift ;;
+      -h|--help)
+        cat <<'USAGE'
+Usage:
+  seams mine                     scan for review findings recurring across >=2
+                                 artifacts (presumptive template/lint defects)
+  seams mine --json              same scan as a seams.mining.v1 packet
+  seams mine --promote <key> --fix "<template/lint change ref>" [--hint <n>]...
+                                 record the promotion: the finding class becomes
+                                 illegal as a review finding and the source
+                                 hint(s) are deleted in the same change — hints
+                                 whose normalized text overlaps the class
+                                 automatically, plus any named with --hint <n>
+                                 (numbers from `seams hint list`)
+
+Promotion never edits template/ itself — the fix lands upstream via a reviewed
+PR; this records the decision and prunes the hint staging buffer.
+USAGE
+        return 0 ;;
+      -*) die "unknown mine option: $1" ;;
+      *) die "unknown mine argument: $1" ;;
+    esac
+  done
+  [[ -z "$promote" || -n "$fix" ]] || die "--promote requires --fix \"<template/lint change ref>\""
+  root="$(project_root)"; cd "$root"
+  lf="$(records_ledger "$root")"
+
+  # Accumulate normalized finding lines from review-verdict details.
+  local -a K_KEY=() K_NORM=() K_TEXT=() K_ARTS=() K_RECS=()
+  local rel details line norm key j found
+  if [[ -n "$lf" && -f "$lf" ]]; then
+    local pairs n i
+    pairs="$(yq ea -p json -o json -I0 \
+      '[.] | map(select((.outcome == "changes_requested" or .outcome == "approved_with_notes") and (.details // "") != ""))
+           | map({"artifact": .artifact, "details": .details})' "$lf" 2>/dev/null || printf '[]')"
+    n="$(printf '%s' "$pairs" | yq -p json 'length' 2>/dev/null || printf 0)"
+    for ((i = 0; i < n; i++)); do
+      rel="$(printf '%s' "$pairs" | yq -p json -oy -r ".[$i].artifact // \"\"")"
+      details="$(printf '%s' "$pairs" | yq -p json -oy -r ".[$i].details // \"\"")"
+      while IFS= read -r line; do
+        norm="$(finding_norm "$line")"
+        # Fewer than three words is not a classifiable finding.
+        [[ "$(printf '%s' "$norm" | wc -w | tr -d ' ')" -ge 3 ]] || continue
+        key="$(finding_key "$norm")"
+        found=""
+        for ((j = 0; j < ${#K_KEY[@]}; j++)); do [[ "${K_KEY[j]}" == "$key" ]] && { found="$j"; break; }; done
+        if [[ -z "$found" ]]; then
+          K_KEY+=("$key"); K_NORM+=("$norm"); K_TEXT+=("$(printf '%s' "$line" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')")
+          K_ARTS+=("$rel"); K_RECS+=(1)
+        else
+          K_RECS[found]=$(( K_RECS[found] + 1 ))
+          case $'\n'"${K_ARTS[found]}"$'\n' in
+            *$'\n'"$rel"$'\n'*) ;;
+            *) K_ARTS[found]="${K_ARTS[found]}"$'\n'"$rel" ;;
+          esac
+        fi
+      done <<< "$details"
+    done
+  fi
+
+  # Promotions already on file (illegal classes).
+  local -a P_KEY=() P_NORM=() P_FIX=()
+  local pkey pnorm pfix
+  while IFS=$'\t' read -r pkey pnorm pfix; do
+    [[ -n "$pkey" ]] || continue
+    P_KEY+=("$pkey"); P_NORM+=("$pnorm"); P_FIX+=("$pfix")
+  done < <(promotions_rows "$root")
+
+  # Recurring = distinct artifacts >= 2.
+  local -a R_IDX=()
+  local arts_n
+  for ((j = 0; j < ${#K_KEY[@]}; j++)); do
+    arts_n="$(printf '%s\n' "${K_ARTS[j]}" | grep -c . || true)"
+    (( arts_n >= 2 )) && R_IDX+=("$j")
+  done
+
+  if [[ -n "$promote" ]]; then
+    local pi="" already=""
+    for ((j = 0; j < ${#P_KEY[@]}; j++)); do [[ "${P_KEY[j]}" == "$promote" ]] && already=1; done
+    [[ -z "$already" ]] || die "finding class $promote is already promoted (illegal as a review finding)"
+    for j in ${R_IDX[@]+"${R_IDX[@]}"}; do [[ "${K_KEY[j]}" == "$promote" ]] && pi="$j"; done
+    [[ -n "$pi" ]] || die "no recurring finding with key $promote — a promotion must reference a recurring finding from 'seams mine'"
+    local pf arts_json="[]" a
+    pf="$(promotions_file "$root")"; mkdir -p "$(dirname "$pf")"
+    while IFS= read -r a; do
+      [[ -n "$a" ]] || continue
+      arts_json="$(printf '%s' "$arts_json" | A="$a" yq -p json -o json -I0 '. + [strenv(A)]')"
+    done <<< "${K_ARTS[pi]}"
+    # Delete the source hint(s) in the SAME change: normalized substring match
+    # in either direction between hint text and the promoted finding class,
+    # plus any hint named explicitly with --hint <n> (for hints that paraphrase
+    # rather than quote the class).
+    local -a hints=() keep=() deleted=()
+    local h hnorm hi tok picked
+    while IFS= read -r h; do [[ -n "$h" ]] && hints+=("$h"); done < <(read_hints "$root")
+    for tok in ${hint_picks[@]+"${hint_picks[@]}"}; do
+      [[ "$tok" =~ ^[0-9]+$ ]] || die "--hint takes 1-based hint numbers from 'seams hint list' (got '$tok')"
+      (( 10#$tok >= 1 && 10#$tok <= ${#hints[@]} )) || die "no hint number $tok (have ${#hints[@]})"
+    done
+    for ((hi = 1; hi <= ${#hints[@]}; hi++)); do
+      h="${hints[hi-1]}"; hnorm="$(finding_norm "$h")"; picked=0
+      for tok in ${hint_picks[@]+"${hint_picks[@]}"}; do [[ "$((10#$tok))" == "$hi" ]] && picked=1; done
+      if [[ "$picked" == 1 ]] || [[ -n "$hnorm" && ( "$hnorm" == *"${K_NORM[pi]}"* || "${K_NORM[pi]}" == *"$hnorm"* ) ]]; then
+        deleted+=("$h")
+      else
+        keep+=("$h")
+      fi
+    done
+    local deleted_json="[]"
+    for h in ${deleted[@]+"${deleted[@]}"}; do
+      deleted_json="$(printf '%s' "$deleted_json" | T="$h" yq -p json -o json -I0 '. + [strenv(T)]')"
+    done
+    KEY="$promote" NORM="${K_NORM[pi]}" TEXT="${K_TEXT[pi]}" FIX="$fix" ARTS="$arts_json" \
+    DEL="$deleted_json" TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)" ISSUE="$(seams_issue "$root")" \
+      yq -n -o json -I0 '{"schema": "seams.promotion.v1", "key": strenv(KEY),
+        "finding": strenv(TEXT), "norm": strenv(NORM), "fix": strenv(FIX),
+        "status": "illegal_as_review_finding",
+        "artifacts": (strenv(ARTS) | from_json),
+        "hints_deleted": (strenv(DEL) | from_json),
+        "issue": strenv(ISSUE), "promoted_at": strenv(TS)}' >> "$pf" \
+      || die "failed to append promotion"
+    if [[ "${#deleted[@]}" -gt 0 ]]; then hint_write_all "$root" ${keep[@]+"${keep[@]}"}; fi
+    printf 'promoted %s: "%s"\n' "$promote" "${K_TEXT[pi]}"
+    printf 'the finding class is now ILLEGAL as a review finding — the defect belongs upstream: %s\n' "$fix"
+    printf 'hints deleted in the same change: %s\n' "${#deleted[@]}"
+    printf 'note: land the upstream fix via a reviewed PR; promotion records the decision, it does not edit templates\n'
+    return 0
+  fi
+
+  # Scan output. A recurring key already on the promotions file is reported as
+  # illegal (the mining pass marks it; seams record warns on a match).
+  if [[ "$as_json" == 1 ]]; then
+    local findings_json="[]" arts_json status
+    for j in ${R_IDX[@]+"${R_IDX[@]}"}; do
+      arts_json="[]"
+      while IFS= read -r rel; do
+        [[ -n "$rel" ]] || continue
+        arts_json="$(printf '%s' "$arts_json" | A="$rel" yq -p json -o json -I0 '. + [strenv(A)]')"
+      done <<< "${K_ARTS[j]}"
+      status="proposed"
+      for ((i = 0; i < ${#P_KEY[@]}; i++)); do [[ "${P_KEY[i]}" == "${K_KEY[j]}" ]] && status="promoted_illegal"; done
+      findings_json="$(printf '%s' "$findings_json" | KEY="${K_KEY[j]}" TEXT="${K_TEXT[j]}" NORM="${K_NORM[j]}" RECS="${K_RECS[j]}" ARTS="$arts_json" ST="$status" \
+        yq -p json -o json -I0 '. + [{"key": strenv(KEY), "finding": strenv(TEXT), "norm": strenv(NORM),
+          "records": env(RECS), "artifacts": (strenv(ARTS) | from_json), "status": strenv(ST)}]')"
+    done
+    local promos_json="[]" pfile
+    pfile="$(promotions_file "$root")"
+    [[ -f "$pfile" ]] && promos_json="$(yq ea -p json -o json -I0 '[.]' "$pfile" 2>/dev/null || printf '[]')"
+    FINDINGS="$findings_json" PROMOS="$promos_json" TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)" ISSUE="$(seams_issue "$root")" \
+      yq -n -o json -I0 '{"schema": "seams.mining.v1", "issue": strenv(ISSUE), "generated_at": strenv(TS),
+        "rule": "a review finding recurring across >=2 artifacts is presumptively a template/lint defect; promote it upstream, then it is illegal as a review finding",
+        "recurring_findings": (strenv(FINDINGS) | from_json),
+        "promotions": (strenv(PROMOS) | from_json)}'
+    return 0
+  fi
+
+  printf '# Mining pass — recurring review findings\n\n'
+  if [[ "${#R_IDX[@]}" -eq 0 ]]; then
+    printf 'No finding recurs across >=2 artifacts. Nothing to promote.\n'
+  else
+    for j in ${R_IDX[@]+"${R_IDX[@]}"}; do
+      arts_n="$(printf '%s\n' "${K_ARTS[j]}" | grep -c . || true)"
+      local promoted_fix=""
+      for ((i = 0; i < ${#P_KEY[@]}; i++)); do [[ "${P_KEY[i]}" == "${K_KEY[j]}" ]] && promoted_fix="${P_FIX[i]}"; done
+      printf 'finding %s — %s artifact(s), %s record(s): "%s"\n' "${K_KEY[j]}" "$arts_n" "${K_RECS[j]}" "${K_TEXT[j]}"
+      printf '%s\n' "${K_ARTS[j]}" | sed 's/^/  artifact: /'
+      if [[ -n "$promoted_fix" ]]; then
+        printf '  status: PROMOTED — illegal as a review finding (fix: %s)\n' "$promoted_fix"
+      else
+        printf '  presumptively a template/lint defect — one upstream fix, not another review round:\n'
+        printf '    seams mine --promote %s --fix "<template/lint change ref>"\n' "${K_KEY[j]}"
+      fi
+      printf '\n'
+    done
+  fi
+  local hn; hn="$(hint_count "$root")"
+  printf 'hints: %s/%s on the staging buffer (seams hint list); promotion deletes matching hints\n' "$hn" "$(hints_cap "$root")"
+  return 0
 }
 
 # seams summary <seam_id> — one-line factual summary of a seam (prose projection of
@@ -9741,7 +10322,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|pr-feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|pr-feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|reflect|mine|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -9773,6 +10354,8 @@ case "$cmd" in
   set) shift; cmd_set "$@" ;;
   get) shift; cmd_get "$@" ;;
   hint) shift; cmd_hint "$@" ;;
+  reflect) shift; cmd_reflect "$@" ;;
+  mine) shift; cmd_mine "$@" ;;
   ask) shift; cmd_ask "$@" ;;
   state) shift; run_state "$@" ;;
   handoff) shift; cmd_handoff "$@" ;;
