@@ -43,6 +43,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   auto-triggers work. Prompts: `coordinator.md` (capture at
   reconcile/post-merge, batched triage, t1/t2 escape routing) and
   `context-commands.md` (command reference).
+- **Reflect & refine: cross-vendor post-seam learning loop, budgeted hint
+  lifecycle, and promotion of recurring findings (#64).** SEAMS now closes
+  the loop on its own telemetry instead of re-litigating the same defect
+  across seams. (1) *Reflection packet* — `seams reflect [<seam-id>]` emits a
+  `seams.reflection.v1` JSON packet of deterministic ledger/usage data only
+  (per-record wall clock, review rounds with verbatim `--details`,
+  verify-run/escalation counts, digest currency, cost per role from
+  `usage.jsonl`, hints, promotions, and `external_feedback` records when
+  present — the #66 ground-truth input, consumed present-if-available). It is
+  batch-first: no argument reflects over every artifact, which is what
+  exposes cross-seam recurrence. (2) *Cross-vendor agent pair* — new
+  `seam-reflector` prompt (Anthropic pin) classifies each round substantive
+  vs ritual, traces cascade chains, and may only record observations that
+  cite a ledger record or metric and would have changed an outcome
+  ("everything was fine" is a legal output); new `seam-refiner` prompt
+  (OpenAI pin — a deliberately different vendor, the observe/write split is
+  also a family-blind-spot split) is the only writer, via `seams hint add`.
+  The coordinator launches both post-handoff in the background — the next
+  seam's scope record is never gated on reflection. (3) *Hint lifecycle* —
+  `seams hint add|list|rm|merge`: one-line `trigger condition -> what to do
+  differently` format (arrow enforced on `add`/`merge`), and a hard
+  per-project cap (default 12, `hints_cap` clamped to 15) at which `add`
+  FAILS until the caller merges (`merge <n> <n> --into`) or evicts (`rm`).
+  (4) *Mining pass + promotion* — `seams mine [--json]` scans review-verdict
+  details across the ledger; a normalized finding recurring across >=2
+  artifacts is presumptively a template/lint defect, and `seams mine
+  --promote <key> --fix "<ref>" [--hint <n>]` records it in
+  `.seams/promotions.jsonl`, marks the class **illegal as a review finding**
+  (`seams record` warns on a matching `changes_requested` from then on), and
+  deletes the source hint(s) in the same change — hints are a staging
+  buffer, not a destination; the upstream fix itself always lands via a
+  reviewed PR. (5) *Reviewer calibration harness* — new bake-off work order
+  (`tools/bakeoff/tasks/2026-08-24-reviewer-round-appetite-calibration.md`
+  plus backlog row) pointing the harness at reviewer round appetite: seeded
+  defects, two-round protocol with a deterministic scripted revision, pass =
+  all defects caught AND <=2 rounds AND zero out-of-charter findings — the
+  scorecard that gates mining-pass prompt changes before they ship.
 - **Decidable review gates: round caps, blocker/note severity floor,
   lint-not-review, and loop-spiral escalation (#62).** Every review gate now
   has a terminating decision procedure. (1) *Severity floor* — at the three
