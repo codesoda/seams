@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Verification packet.** `seams diff <seam-id> --packet [--json]` emits one
+  deterministic, ledger-resolved artifact — the single input for
+  post-implementation verification, adversarial review, and handoff — with six
+  sections of machine-recorded facts only: the reviewable diff (staged;
+  multi-slot: recorded slot commits plus the staged final slot), its binding
+  hash (`seams-diff-binding-v1`, a content hash of the reviewable code state
+  that excludes `.seams/` so prose edits to plans/reports never flip currency),
+  plan binding (path, digest, criteria check commands, checklist ids), slot
+  records with `merge-base --is-ancestor` ancestry, the evidence ledger (every
+  `seams verify` run with command, exit code, evidence-file integrity, and a
+  computed currency flag: `current` / `stale` / `tampered`), and
+  review-history refs. `--json` emits the schema-stable `seams.packet.v1`;
+  both renderings are byte-reproducible for a given ledger + tree (generation
+  time lives only in the `generated_at` envelope). `seams verify --seam` now
+  stamps the binding hash into each evidence file's provenance header so
+  packet consumers can apply the incremental-verification rule mechanically:
+  cite `current` runs by run-id, execute only stale/tampered/absent checks.
+  Verifier and report-reviewer prompts consume the packet instead of composing
+  raw `git diff --cached` plus separate `seams` calls. (#59)
 - **Interactive worktree cleanup.** Running `seams cleanup` without arguments
   from the main checkout now lists registered SEAMS worktrees with their
   purpose, progress, and done state, supports multi-selection, and reuses the
