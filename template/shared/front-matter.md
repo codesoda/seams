@@ -147,6 +147,26 @@ Never compose a record command from memory: `seams state` prints every record th
 
 Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
 
+**Two integrity guarantees, two bindings.**
+
+- **Approval integrity** ("the artifact I approved hasn't changed"): review and
+  human approvals bind the **artifact's content digest**. Editing an approved
+  plan or report stales its approval and routes it back to review — exactly as
+  above.
+- **Execution integrity** ("the code I verified is the code being committed"):
+  `verified` records bind the **tree hash of the staged/cumulative change** —
+  the code the run actually checked — never any document's bytes. Report and
+  plan **prose edits have no effect on verified currency**; any **staged code
+  change** flips affected `verified` records stale and demands a fresh verify.
+  `committing`/`committed` require a `verified` record whose tree hash equals
+  the exact tree being committed.
+
+Evidence citations resolve by **coverage, not run-id identity**: a report's
+citation of a verification is satisfied whenever a `verified` record covers the
+current tree, regardless of which run-id the prose names — `seams state` shows
+`citation satisfied by run <id>`. Never re-run verification just to refresh a
+run-id in prose.
+
 ## Rules
 
 - **Always open and close the YAML block with `---` delimiters.** Start with `---` on line 1, end with a matching `---` on its own line before the body. Without the closing `---`, front-matter extraction (`seams matter`, `seams progress`) reads the whole body as front matter.

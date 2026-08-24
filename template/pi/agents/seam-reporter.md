@@ -77,7 +77,10 @@ path and the verification results from `seam_verifier`/`seam_e2e_verifier`):
    and its exact result **by reference** — cite each `seams verify` run-id and its
    evidence path (and Bugatti run IDs + report paths), not pasted output. The
    `verified` record already binds the primary run's evidence; `seams info <seam>`
-   surfaces it. Pull specific lines with `seams evidence <run-id> --tail A-B` if
+   surfaces it. Never re-run verification just to refresh a cited run-id:
+   evidence binds the code tree, not the report's bytes, so your prose edits
+   cannot stale it and citations stay valid by tree coverage (`seams state`
+   shows `citation satisfied by run <id>`). Pull specific lines with `seams evidence <run-id> --tail A-B` if
    the report needs to quote a result. Write per
    **Writing Style** — terse, tier-proportional; the report is a **delta against
    the approved plan**, not a re-description (say "per plan" for unchanged design).

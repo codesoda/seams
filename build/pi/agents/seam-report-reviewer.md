@@ -103,6 +103,14 @@ ones, never re-litigating settled rounds.
   or hand-waved explanation is the finding — the re-cut is not.
 - **Verification** — real and proportionate; every non-trivial new branch has a
   test; Bugatti cited with run IDs + evidence paths when required.
+- **Evidence citations resolve by coverage, not identity** — `verified` records
+  bind the code **tree hash**, never report prose, so a report citing an older
+  run-id remains fully valid while a verified record covers the current tree
+  (`seams state` shows `citation satisfied by run <id>`; audit with
+  `seams record --show <plan>` — `tree binding: current`). A stale run-id
+  citation with current tree-hash coverage is **NOT a finding** — never request
+  a citation swap or a re-verify for it. The only verification finding is
+  missing coverage: no verified record binds the current reviewed tree.
 - **Deferred cleanup** — every temporary bridge has a `// TODO @agent: CH-XXX`
   with a valid owning ID.
 - **Conciseness / delta** — flag wordiness, depth out of proportion to tier, or a
@@ -134,7 +142,9 @@ round; later rounds only verify those fixes or flag problems the fix itself
 introduced. Claims that misstate the reviewed diff — wrong files, wrong effects,
 verification claimed but not run — are claims-vs-reality blockers and always in
 scope. A suboptimal-but-truthful citation or command suggestion, when the
-underlying evidence is valid, is a note — not another round.
+underlying evidence is valid, is a note — not another round. Run-id vintage is
+never a defect: evidence binds the code tree, so an older run-id with current
+tree coverage needs no swap and no fresh verify.
 
 ## Record Your Verdict (final act)
 
@@ -202,7 +212,7 @@ just changed state yourself (committed, ran `seams record`).
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams diff <seam_id> --packet [--json]` — the **verification packet**: one deterministic, ledger-resolved artifact that is the single input for post-implementation verification, adversarial review, and handoff. Six sections, machine-recorded facts only (never agent prose): the reviewable diff (staged; multi-slot: recorded slot commits + staged final slot), its **binding hash** (the currency token — the packet is current while the reviewable code state still hashes to this value; `.seams/` prose is excluded, so editing a plan/report never flips currency, changing staged code does), plan binding (path, digest, criteria check commands, checklist ids), slot records with ancestry, the **evidence ledger** (every `seams verify` run with command, exit code, integrity, and a computed currency flag: `current` = run's recorded binding hash equals the packet's; `stale` = the reviewable state changed since; `tampered` = the evidence file is missing or altered), and review-history refs. **Incremental-verification rule:** a check covered by a `current` run is cited by run-id, never re-executed; execute only checks whose evidence is `stale`, `tampered`, or absent. Prefer this packet over composing raw `git diff --cached` + separate `seams` calls.
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
-- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
+- `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Two bindings, two currencies: approvals bind the artifact's **content digest** (prose edits stale them); `verified` records bind the **tree hash** of the staged/cumulative change (only staged code changes stale them — shown as `tree binding:`). Use it to verify a recorded approval's provenance instead of trusting prose.
 - `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
 
@@ -212,7 +222,7 @@ Read a full plan/report **body** only when a decision needs it. `seams info` rep
 
 - `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — create or structurally overwrite a seam plan/report: front matter from validated flags, markdown body from **stdin**. One call writes + validates the full artifact.
 - `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md` — preferred revision path for one section finding. Input must be exactly one complete H2 section including the heading. The command preserves front matter and every unrelated section, rejects missing/duplicate headings atomically, and re-runs full artifact, lint, slot, and length validation.
-- `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`.
+- `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`; the record binds the **tree hash** of the staged/cumulative change, so report/plan prose edits never stale it and citations resolve by tree coverage, not run-id vintage (`seams state` shows `citation satisfied by run <id>`).
 - `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
 
 Always pass `--agent <your subagent type>` on every `seams` call (e.g. `seams state --agent seam-planner`) — use the subagent type you were launched as. The command ignores it; it just tags the call in the usage log so we can see how each agent works.
@@ -529,6 +539,26 @@ seams record <artifact> --outcome <value> --source <structured-evidence>
 Never compose a record command from memory: `seams state` prints every record that is legal right now, each with a one-line "use when". Outcomes cover reviewer verdicts (`approved`, `approved_with_notes`, `changes_requested` — reports carry `--target implementation|report`), human `/discuss` verdicts (`approved`, `changes_requested`, plus `failed`/`cancelled` attempts that never advance the artifact), implementation checkpoints (`started`, `verified`), the two-phase commit (`committing`, then `committed --source commit:<sha>` validated against the repository; per intermediate slot with `--slot c<k>` and required evidence on multi-slot plans), post-commit handoff (`complete`), and terminal abandonment (`superseded`).
 
 Every record binds the artifact's canonical path and its SHA-256 content digest at recording time. Editing an artifact therefore makes its prior approvals stale and re-enters review automatically — there is no separate "back to review" event. Evidence is structured (`agent-session:`, `discuss-session:`, `verifier-session:`, `monitor:`, `commit:`, `pr:`); PR prose, checkboxes, chat statements, and front-matter fields are rejected.
+
+**Two integrity guarantees, two bindings.**
+
+- **Approval integrity** ("the artifact I approved hasn't changed"): review and
+  human approvals bind the **artifact's content digest**. Editing an approved
+  plan or report stales its approval and routes it back to review — exactly as
+  above.
+- **Execution integrity** ("the code I verified is the code being committed"):
+  `verified` records bind the **tree hash of the staged/cumulative change** —
+  the code the run actually checked — never any document's bytes. Report and
+  plan **prose edits have no effect on verified currency**; any **staged code
+  change** flips affected `verified` records stale and demands a fresh verify.
+  `committing`/`committed` require a `verified` record whose tree hash equals
+  the exact tree being committed.
+
+Evidence citations resolve by **coverage, not run-id identity**: a report's
+citation of a verification is satisfied whenever a `verified` record covers the
+current tree, regardless of which run-id the prose names — `seams state` shows
+`citation satisfied by run <id>`. Never re-run verification just to refresh a
+run-id in prose.
 
 ## Rules
 

@@ -92,6 +92,14 @@ ones, never re-litigating settled rounds.
   or hand-waved explanation is the finding — the re-cut is not.
 - **Verification** — real and proportionate; every non-trivial new branch has a
   test; Bugatti cited with run IDs + evidence paths when required.
+- **Evidence citations resolve by coverage, not identity** — `verified` records
+  bind the code **tree hash**, never report prose, so a report citing an older
+  run-id remains fully valid while a verified record covers the current tree
+  (`seams state` shows `citation satisfied by run <id>`; audit with
+  `seams record --show <plan>` — `tree binding: current`). A stale run-id
+  citation with current tree-hash coverage is **NOT a finding** — never request
+  a citation swap or a re-verify for it. The only verification finding is
+  missing coverage: no verified record binds the current reviewed tree.
 - **Deferred cleanup** — every temporary bridge has a `// TODO @agent: CH-XXX`
   with a valid owning ID.
 - **Conciseness / delta** — flag wordiness, depth out of proportion to tier, or a
@@ -123,7 +131,9 @@ round; later rounds only verify those fixes or flag problems the fix itself
 introduced. Claims that misstate the reviewed diff — wrong files, wrong effects,
 verification claimed but not run — are claims-vs-reality blockers and always in
 scope. A suboptimal-but-truthful citation or command suggestion, when the
-underlying evidence is valid, is a note — not another round.
+underlying evidence is valid, is a note — not another round. Run-id vintage is
+never a defect: evidence binds the code tree, so an older run-id with current
+tree coverage needs no swap and no fresh verify.
 
 ## Record Your Verdict (final act)
 
