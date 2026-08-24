@@ -318,7 +318,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   tool add  idempotently add one optional tool
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
-  diff      full diff for a seam id or ref
+  diff      full diff for a seam id or ref (--packet)
   summary   one-line seam summary
   set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild|daemon)
   get       read a seams.toml key
@@ -402,7 +402,15 @@ Usage:
                         --mermaid emits a fenced flowchart of the slot chain
                         with ledger state (committed SHAs, review, handoff) —
                         derived, never stored; paste into /discuss or a PR body
-  seams diff <id|sha>   Full diff for a seam (via its commit) or a git ref
+  seams diff <id|sha> [--packet [--json]]
+                        Full diff for a seam (via its commit) or a git ref.
+                        --packet emits the verification packet (schema
+                        seams.packet.v1): the ledger-resolved reviewable diff,
+                        its binding hash (currency token), plan binding, slot
+                        records, every verify run with a computed currency
+                        flag (current/stale/tampered), and review-history refs
+                        — machine-recorded facts only, byte-reproducible for a
+                        given ledger + tree (generated_at is envelope-only)
   seams summary <id>    One-line factual summary of a seam (for handoffs)
   seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow|rebuild|daemon;
                         rebuild=true re-bakes project agent prompts on every
@@ -4849,6 +4857,15 @@ cmd_verify() {
   label="$(printf '%s' "$raw_label" | tr -c 'A-Za-z0-9' '-' | sed 's/--*/-/g; s/^-//; s/-$//')"
   [[ -n "$label" ]] || label=verify
   local evdir="$dir/evidence"; mkdir -p "$evdir"
+  # Verify-time currency stamp (#59): record the reviewable-diff binding hash
+  # in the evidence provenance header so the verification packet can compute
+  # each run's currency (current/stale) against the packet's binding hash.
+  # Best-effort telemetry in a subshell — absent when the seam has no
+  # artifacts yet or the diff base is unresolvable; never blocks the capture.
+  local run_binding=""
+  if [[ -n "$seam" ]]; then
+    run_binding="$( (seam_binding_hash "$root" "$dir" "$seam") 2>/dev/null || true )"
+  fi
   local ts run_id evfile rel
   ts="$(date -u +%Y%m%dT%H%M%SZ)"
   run_id="${seam:+$seam-}${label}-${ts}-$(printf '%04x' "$((RANDOM % 65536))")"
@@ -4869,6 +4886,7 @@ cmd_verify() {
 
   { printf '# seams verify\n# issue:    %s\n' "$issue"
     [[ -n "$seam" ]] && printf '# seam:     %s\n' "$seam"
+    [[ -n "$run_binding" ]] && printf '# binding:  %s %s\n' "$SEAMS_DIFF_BINDING_SCHEME" "$run_binding"
     if [[ -n "$slot" ]]; then
       printf '# slot:     %s\n# slot_row_hash: %s\n' "$slot" "$row_hash"
     fi
@@ -6603,45 +6621,467 @@ cmd_info() {
   print_seam_sessions "$root" "$dir" "$seam"
 }
 
-# seams diff <seam_id | commit> — full diff for a seam (resolved via its report
-# commit) or any git ref. Uncommitted seam -> the staged diff.
-cmd_diff() {
-  local ref="${1:-}"
-  [[ -n "$ref" ]] || die "usage: seams diff <seam_id | commit>"
-  local root; root="$(project_root)"; cd "$root"
-  if [[ "$ref" =~ ^[0-9]{1,4}$ ]]; then
-    local dir seam pf rf commit
-    dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
-    printf -v seam '%04d' "$((10#$ref))"
-    rf="$(seam_report_file "$dir" "$seam")"; pf="$(seam_plan_file "$dir" "$seam")"
-    [[ -n "$pf" || -n "$rf" ]] || die "no seam '$seam' in ${dir#$root/}/"
-    local diff_src; diff_src="${rf:-$pf}"
-    commit="$(artifact_commit_sha "$root" "${diff_src#"$root"/}")"
-    local srows="" first="" k=0 nslots=0
-    if [[ -n "$pf" ]]; then
-      srows="$(slot_committed_rows "$root" "${pf#"$root"/}")"
-      if [[ -n "$srows" ]]; then
-        first="$(head -n1 <<<"$srows" | cut -f2)"; k="$(grep -c . <<<"$srows")"
-        fm_load "$pf"; nslots="$(slots_declared_n "$FM_commit_slots")"
+# ── Reviewable diff resolution, binding hash, verification packet (#59) ─────
+
+# seam_diff_resolve <root> <dir> <seam-ref>: resolve one seam's ledger-resolved
+# reviewable-diff endpoints. Shared by `seams diff`, the verification packet,
+# and the verify-time binding stamp. Sets:
+#   SD_SEAM SD_PLAN_ABS SD_REPORT_ABS SD_COMMIT SD_FIRST SD_K SD_NSLOTS
+#   SD_SROWS SD_MODE SD_BASE SD_HEAD
+# SD_MODE: staged | staged_cumulative | committed | committed_cumulative.
+# SD_HEAD == "" means the staged index is the head side of the diff.
+seam_diff_resolve() {
+  local root="$1" dir="$2" ref="$3" diff_src
+  printf -v SD_SEAM '%04d' "$((10#$ref))"
+  SD_PLAN_ABS="$(seam_plan_file "$dir" "$SD_SEAM")"
+  SD_REPORT_ABS="$(seam_report_file "$dir" "$SD_SEAM")"
+  [[ -n "$SD_PLAN_ABS" || -n "$SD_REPORT_ABS" ]] || return 1
+  diff_src="${SD_REPORT_ABS:-$SD_PLAN_ABS}"
+  SD_COMMIT="$(artifact_commit_sha "$root" "${diff_src#"$root"/}")"
+  [[ "$SD_COMMIT" == "null" ]] && SD_COMMIT=""
+  SD_SROWS="" SD_FIRST="" SD_K=0 SD_NSLOTS=0
+  if [[ -n "$SD_PLAN_ABS" ]]; then
+    SD_SROWS="$(slot_committed_rows "$root" "${SD_PLAN_ABS#"$root"/}")"
+    if [[ -n "$SD_SROWS" ]]; then
+      SD_FIRST="$(head -n1 <<<"$SD_SROWS" | cut -f2)"; SD_K="$(grep -c . <<<"$SD_SROWS")"
+      fm_load "$SD_PLAN_ABS"; SD_NSLOTS="$(slots_declared_n "$FM_commit_slots")"
+    fi
+  fi
+  if [[ -n "$SD_COMMIT" ]]; then
+    if [[ -n "$SD_FIRST" ]]; then SD_MODE=committed_cumulative SD_BASE="$SD_FIRST^" SD_HEAD="$SD_COMMIT"
+    else SD_MODE=committed SD_BASE="$SD_COMMIT^" SD_HEAD="$SD_COMMIT"; fi
+  else
+    if [[ -n "$SD_FIRST" ]]; then SD_MODE=staged_cumulative SD_BASE="$SD_FIRST^" SD_HEAD=""
+    else SD_MODE=staged SD_BASE="" SD_HEAD=""; fi
+  fi
+  return 0
+}
+
+# The single, stable binding-hash routine for a seam's reviewable diff — the
+# packet's currency token, and the deliberate convergence point with the
+# digest-split work (#60): keep this ONE function; do not fork variants.
+# It hashes the git raw listing (full object ids, renames off) of the
+# ledger-resolved reviewable range — pure tree facts, never prose bytes —
+# with .seams/ excluded, so process artifacts (plans, reports, ledger,
+# evidence) never flip code currency. head == "" hashes the staged index
+# (optionally against <base>). A base of the form <sha>^ on a root commit
+# degrades to the empty tree; a base whose commit is missing locally fails.
+SEAMS_DIFF_BINDING_SCHEME="seams-diff-binding-v1"
+reviewable_binding_hash() {
+  local root="$1" base="$2" head="$3" listing bsha
+  if [[ -n "$base" ]] && ! git -C "$root" rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
+    bsha="${base%^}"
+    git -C "$root" cat-file -e "$bsha^{commit}" 2>/dev/null || return 1
+    base="$(git -C "$root" hash-object -t tree /dev/null)"
+  fi
+  if [[ -z "$head" ]]; then
+    listing="$(git -C "$root" diff --cached --raw --no-abbrev --no-renames ${base:+"$base"} -- . ':(exclude).seams' 2>/dev/null)" || return 1
+  else
+    listing="$(git -C "$root" diff --raw --no-abbrev --no-renames "$base" "$head" -- . ':(exclude).seams' 2>/dev/null)" || return 1
+  fi
+  printf '%s\n%s\n' "$SEAMS_DIFF_BINDING_SCHEME" "$listing" | sha256_stdin
+}
+
+# seam_binding_hash <root> <dir> <seam-ref>: resolve + hash in one call.
+# Empty output / non-zero when the seam or its base is unresolvable.
+seam_binding_hash() {
+  local root="$1" dir="$2" seam="$3"
+  seam_diff_resolve "$root" "$dir" "$seam" || return 1
+  reviewable_binding_hash "$root" "$SD_BASE" "$SD_HEAD"
+}
+
+# The verification packet (seams.packet.v1): ONE deterministic, ledger-resolved
+# artifact that is the single input for post-implementation verification, the
+# adversarial review pass, and session handoff. Machine-recorded facts only —
+# never agent prose: (1) the reviewable diff, (2) its binding hash (currency
+# token), (3) plan binding with criteria check commands, (4) slot records with
+# ancestry, (5) the evidence ledger with a computed currency flag per verify
+# run, (6) review-history refs. Byte-reproducible for a given ledger + tree;
+# generation time lives only in the envelope (generated_at).
+# Requires seam_diff_resolve to have populated SD_* for this seam.
+cmd_diff_packet() {
+  local root="$1" dir="$2" json="$3" seam="$SD_SEAM"
+  local issue plan_rel="" report_rel="" bhash gen
+  issue="$(seams_issue "$root")"
+  [[ -n "$SD_PLAN_ABS" ]] && plan_rel="${SD_PLAN_ABS#"$root"/}"
+  [[ -n "$SD_REPORT_ABS" ]] && report_rel="${SD_REPORT_ABS#"$root"/}"
+  bhash="$(reviewable_binding_hash "$root" "$SD_BASE" "$SD_HEAD" || true)"
+  gen="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+  # -- section 1: reviewable diff (same ledger resolution as `seams diff`) --
+  local nbase="$SD_BASE" bsha stat patch label
+  if [[ -n "$nbase" ]] && ! git -C "$root" rev-parse -q --verify "$nbase^{commit}" >/dev/null 2>&1; then
+    bsha="${nbase%^}"
+    git -C "$root" cat-file -e "$bsha^{commit}" 2>/dev/null \
+      || die "diff base ${bsha:0:9} is not resolvable locally — cannot compose the packet"
+    nbase="$(git -C "$root" hash-object -t tree /dev/null)"
+  fi
+  case "$SD_MODE" in
+    committed_cumulative)
+      label="cumulative diff ${SD_FIRST:0:9}^..${SD_COMMIT:0:9} ($SD_K recorded slots + final commit)"
+      stat="$(git -C "$root" diff --stat "$nbase" "$SD_COMMIT")"
+      patch="$(git -C "$root" diff "$nbase" "$SD_COMMIT")" ;;
+    committed)
+      label="commit ${SD_COMMIT:0:9}"
+      stat="$(git -C "$root" diff --stat "$nbase" "$SD_COMMIT")"
+      patch="$(git -C "$root" diff "$nbase" "$SD_COMMIT")" ;;
+    staged_cumulative)
+      label="mid-loop (c$SD_K/c$SD_NSLOTS committed); cumulative diff (recorded slots + staged)"
+      stat="$(git -C "$root" diff --cached --stat "$nbase")"
+      patch="$(git -C "$root" diff --cached "$nbase")" ;;
+    staged)
+      label="not committed; staged diff"
+      stat="$(git -C "$root" diff --cached --stat)"
+      patch="$(git -C "$root" diff --cached)" ;;
+  esac
+
+  # -- section 3: plan binding (path, digest, criteria check commands) --
+  local plan_digest="" plan_tier="" plan_checklist="" crit_tsv=""
+  if [[ -n "$plan_rel" ]]; then
+    plan_digest="$(sha256_file "$root/$plan_rel")"
+    fm_load "$root/$plan_rel"
+    plan_tier="$FM_tier"; plan_checklist="$FM_checklist_ids"
+    crit_tsv="$(plan_slot_table "$root/$plan_rel" 2>/dev/null || true)"
+  fi
+
+  # -- section 4: slot records (SHAs, ancestry, reviewed row snapshots) --
+  local slots_tsv="" slot sha anc row
+  if [[ -n "$SD_SROWS" ]]; then
+    while IFS=$'\t' read -r slot sha; do
+      [[ -n "$slot" ]] || continue
+      if [[ -z "$sha" ]]; then anc="no-sha"
+      elif ! git -C "$root" cat-file -e "$sha^{commit}" 2>/dev/null; then anc="missing-commit"
+      elif git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then anc="in-history"
+      else anc="not-ancestor"; fi
+      row="$(slot_row_snapshot "$root" "$plan_rel" "$slot")"
+      [[ "$row" == "null" ]] && row=""
+      # '-' marks an empty field — tab-IFS `read` collapses adjacent tabs.
+      slots_tsv+="$slot	${sha:--}	$anc	${row:--}"$'\n'
+    done <<<"$SD_SROWS"
+  fi
+
+  # -- section 5: evidence ledger (every verify run for this seam) --
+  # Runs are enumerated from the evidence directory (run-ids are seam-prefixed)
+  # plus any ledger-referenced evidence now missing on disk. Integrity follows
+  # `seams record --show`: a run bound by a ledger record is checked against
+  # its recorded evidence_digest (tampered on mismatch); an unbound run is
+  # merely 'unrecorded'. Currency: a run is current only while its verify-time
+  # binding hash equals this packet's binding hash.
+  local lf ev_tsv="" evdir evdir_rel entries="" f run_id ts
+  evdir="$dir/evidence"; evdir_rel="${evdir#"$root"/}"
+  lf="$(records_ledger "$root")"
+  if [[ -n "$lf" && -f "$lf" ]]; then
+    ev_tsv="$(yq -p json -o tsv '[.evidence // "-", .evidence_digest // "-", .outcome // "-", .artifact // "-"]' "$lf" 2>/dev/null || true)"
+  fi
+  for f in "$evdir/$seam-"*.log; do
+    [[ -e "$f" ]] || continue
+    run_id="$(basename "$f" .log)"
+    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
+    entries+="$ts	$run_id	present"$'\n'
+  done
+  local ev evd evo eva
+  while IFS=$'\t' read -r ev evd evo eva; do
+    [[ "$ev" == "$evdir_rel/$seam-"*.log ]] || continue
+    [[ -f "$root/$ev" ]] && continue
+    run_id="$(basename "$ev" .log)"
+    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
+    entries+="$ts	$run_id	missing"$'\n'
+  done <<<"$ev_tsv"
+  entries="$(printf '%s' "$entries" | LC_ALL=C sort -u)"
+
+  local ev_rows="" state cmdline exitc started rslot rbind integrity currency bound tampered cur_ev
+  while IFS=$'\t' read -r ts run_id state; do
+    [[ -n "$run_id" ]] || continue
+    cmdline="" exitc="" started="" rslot="" rbind="" bound=0 tampered=0
+    if [[ "$state" == missing ]]; then
+      integrity="missing"; currency="tampered"
+    else
+      f="$evdir/$run_id.log"
+      cmdline="$(sed -n 's/^# executed: //p' "$f" | head -1)"; cmdline="${cmdline% }"
+      exitc="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$f" | head -1)"
+      started="$(sed -n 's/^# started:[[:space:]]*//p' "$f" | head -1)"
+      rslot="$(sed -n 's/^# slot:[[:space:]]*//p' "$f" | head -1)"
+      rbind="$(sed -n "s/^# binding:[[:space:]]*$SEAMS_DIFF_BINDING_SCHEME //p" "$f" | head -1)"
+      cur_ev="$(sha256_file "$f")"
+      while IFS=$'\t' read -r ev evd evo eva; do
+        [[ "$ev" == "$evdir_rel/$run_id.log" ]] || continue
+        bound=1
+        [[ "$evd" != "-" && -n "$evd" && "$evd" != "$cur_ev" ]] && tampered=1
+      done <<<"$ev_tsv"
+      if [[ "$tampered" == 1 ]]; then integrity="tampered"; currency="tampered"
+      else
+        [[ "$bound" == 1 ]] && integrity="recorded-intact" || integrity="unrecorded"
+        if [[ -n "$rbind" && -n "$bhash" && "$rbind" == "$bhash" ]]; then currency="current"; else currency="stale"; fi
       fi
     fi
-    if [[ -n "$commit" && "$commit" != "null" ]]; then
-      if [[ -n "$first" ]]; then
-        printf '# seam %s — cumulative diff %s^..%s (%s recorded slots + final commit)\n\n' "$seam" "${first:0:9}" "${commit:0:9}" "$k"
-        git -C "$root" diff "$first^" "$commit"
-      else
-        git -C "$root" show "$commit"
-      fi
+    # '-' marks an empty field — tab-IFS `read` collapses adjacent tabs.
+    ev_rows+="$run_id	${exitc:--}	${started:--}	${rslot:--}	$integrity	${rbind:--}	$currency	${cmdline:--}"$'\n'
+  done <<<"$entries"
+
+  # -- section 6: review history refs (by reference, never inline prose) --
+  local rev_rows="" art rec outc rest rounds outcomes
+  load_ledger "$root"
+  for art in "$plan_rel" "$report_rel"; do
+    [[ -n "$art" ]] || continue
+    rounds=0; outcomes=""
+    if [[ -n "$LEDGER_TSV" ]]; then
+      while IFS=$'\t' read -r ev rec outc rest; do
+        [[ "$ev" == "$art" ]] || continue
+        case "$outc" in
+          approved|approved_with_notes|changes_requested|failed|cancelled)
+            rounds=$((rounds + 1)); outcomes="${outcomes:+$outcomes,}$outc" ;;
+        esac
+      done <<<"$LEDGER_TSV"
+    fi
+    rev_rows+="$art	$rounds	${outcomes:--}"$'\n'
+  done
+
+  if [[ "$json" == 1 ]]; then
+    packet_emit_json
+  else
+    packet_emit_text
+  fi
+}
+
+# Text rendering of the packet. Reads the locals of cmd_diff_packet (called
+# from its scope only). Deterministic: generated_at is the sole varying line.
+packet_emit_text() {
+  local slot scope files check sha anc row run_id exitc started rslot integrity rbind currency cmdline art rounds outcomes
+  printf '# seams packet — seam %s (%s)\n' "$seam" "$issue"
+  printf 'schema: seams.packet.v1\n'
+  printf 'generated_at: %s (envelope only — exclude this line when comparing packets)\n' "$gen"
+
+  printf '\n## binding\n'
+  printf 'scheme: %s\n' "$SEAMS_DIFF_BINDING_SCHEME"
+  printf 'hash: %s\n' "${bhash:-unavailable}"
+  printf 'mode: %s\n' "$SD_MODE"
+  printf 'base: %s\n' "${SD_BASE:-(none)}"
+  printf 'head: %s\n' "${SD_HEAD:-staged}"
+  printf 'excludes: .seams/ (process artifacts — plans, reports, ledger, evidence — never affect code currency)\n'
+  printf 'rule: the packet is current while the reviewable state still hashes to this value\n'
+
+  printf '\n## plan binding\n'
+  if [[ -n "$plan_rel" ]]; then
+    printf 'plan: %s\n' "$plan_rel"
+    printf 'digest: %s\n' "$plan_digest"
+    printf 'tier: %s\n' "${plan_tier:-?}"
+    printf 'checklist_ids: %s\n' "${plan_checklist//$'\n'/, }"
+    if [[ -n "$crit_tsv" ]]; then
+      printf 'criteria (slot check commands):\n'
+      while IFS=$'\t' read -r slot scope files check; do
+        [[ -n "$slot" ]] || continue
+        printf '  %s  check: %s  (scope: %s; files: %s)\n' "$slot" "$check" "$scope" "$files"
+      done <<<"$crit_tsv"
     else
-      if [[ -n "$first" ]]; then
-        printf '# seam %s — mid-loop (c%s/c%s committed); cumulative diff (recorded slots + staged):\n\n' "$seam" "$k" "$nslots"
-        git -C "$root" diff --cached "$first^"
-      else
-        printf '# seam %s — not committed; staged diff:\n\n' "$seam"
-        git -C "$root" diff --cached
-      fi
+      printf 'criteria: (none declared — legacy plan without a Planned Commits table)\n'
     fi
   else
+    printf 'plan: (none — no seam plan artifact)\n'
+  fi
+
+  printf '\n## slot records\n'
+  if [[ -n "$slots_tsv" ]]; then
+    while IFS=$'\t' read -r slot sha anc row; do
+      [[ -n "$slot" ]] || continue
+      [[ "$sha" == "-" ]] && sha=""; [[ "$row" == "-" ]] && row=""
+      printf '%s  sha: %s  ancestry: %s\n' "$slot" "${sha:-(none)}" "$anc"
+      [[ -n "$row" ]] && slot_row_print '    ' "$row"
+    done <<<"$slots_tsv"
+  else
+    printf '(none recorded)\n'
+  fi
+
+  printf '\n## evidence ledger\n'
+  if [[ -n "$ev_rows" ]]; then
+    while IFS=$'\t' read -r run_id exitc started rslot integrity rbind currency cmdline; do
+      [[ -n "$run_id" ]] || continue
+      [[ "$exitc" == "-" ]] && exitc=""; [[ "$started" == "-" ]] && started=""
+      [[ "$rslot" == "-" ]] && rslot=""; [[ "$rbind" == "-" ]] && rbind=""
+      [[ "$cmdline" == "-" ]] && cmdline=""
+      printf 'run: %s\n' "$run_id"
+      printf '  command: %s\n' "${cmdline:-(unavailable)}"
+      printf '  exit: %s\n' "${exitc:-?}"
+      printf '  started: %s\n' "${started:-?}"
+      [[ -n "$rslot" ]] && printf '  slot: %s\n' "$rslot"
+      printf '  integrity: %s\n' "$integrity"
+      printf '  binding: %s\n' "${rbind:-(none recorded)}"
+      printf '  currency: %s\n' "$currency"
+    done <<<"$ev_rows"
+  else
+    printf '(no verify runs recorded for this seam)\n'
+  fi
+  printf 'rule: cite `current` runs as evidence without re-executing; execute only checks whose evidence is stale, tampered, or absent.\n'
+
+  printf '\n## review history (refs)\n'
+  if [[ -n "$rev_rows" ]]; then
+    while IFS=$'\t' read -r art rounds outcomes; do
+      [[ -n "$art" ]] || continue
+      [[ "$outcomes" == "-" ]] && outcomes=""
+      if [[ "$rounds" -gt 0 ]]; then
+        printf '%s: rounds=%s (%s) — seams feedback %s\n' "$art" "$rounds" "${outcomes//,/, }" "$art"
+      else
+        printf '%s: no review rounds recorded\n' "$art"
+      fi
+    done <<<"$rev_rows"
+  else
+    printf '(no artifacts)\n'
+  fi
+
+  printf '\n## reviewable diff\n'
+  printf 'mode: %s — %s\n' "$SD_MODE" "$label"
+  printf '\n--- stat ---\n%s\n' "$stat"
+  printf '\n--- patch ---\n%s\n' "$patch"
+}
+
+# JSON rendering of the packet (schema seams.packet.v1). Reads the locals of
+# cmd_diff_packet. Arrays are assembled as JSONL then collected, the patch is
+# passed by temp file (load_str) so size never hits env limits; above
+# SEAMS_PACKET_MAX_PATCH bytes (default 400000) the patch is by reference.
+packet_emit_json() {
+  local tmpd; tmpd="$(mktemp -d "${TMPDIR:-/tmp}/seams-packet.XXXXXX")" || die "failed to create packet workspace"
+  local crit_json slots_json ev_json rev_json plan_json patch_ref="" has_patch=1
+  local slot scope files check sha anc row run_id exitc started rslot integrity rbind currency cmdline art rounds outcomes
+
+  : >"$tmpd/crit.jsonl"
+  if [[ -n "$crit_tsv" ]]; then
+    while IFS=$'\t' read -r slot scope files check; do
+      [[ -n "$slot" ]] || continue
+      SLOT="$slot" SCOPE="$scope" FILES="$files" CHECK="$check" \
+        yq -n -o json -I0 '{"slot":strenv(SLOT),"scope":strenv(SCOPE),"files":strenv(FILES),"check":strenv(CHECK)}' >>"$tmpd/crit.jsonl"
+    done <<<"$crit_tsv"
+  fi
+
+  : >"$tmpd/slots.jsonl"
+  if [[ -n "$slots_tsv" ]]; then
+    while IFS=$'\t' read -r slot sha anc row; do
+      [[ -n "$slot" ]] || continue
+      [[ "$sha" == "-" ]] && sha=""; [[ "$row" == "-" ]] && row=""
+      SLOT="$slot" SHA="$sha" ANC="$anc" ROW="$row" \
+        yq -n -o json -I0 '{"slot":strenv(SLOT),"sha":(strenv(SHA) | select(. != "") // null),"ancestry":strenv(ANC),"row":((strenv(ROW) | select(. != "" and . != "null") | split("\t") | {"slot":.[0],"scope":.[1],"files":.[2],"check":.[3]}) // null)}' >>"$tmpd/slots.jsonl"
+    done <<<"$slots_tsv"
+  fi
+
+  : >"$tmpd/ev.jsonl"
+  if [[ -n "$ev_rows" ]]; then
+    while IFS=$'\t' read -r run_id exitc started rslot integrity rbind currency cmdline; do
+      [[ -n "$run_id" ]] || continue
+      [[ "$exitc" == "-" ]] && exitc=""; [[ "$started" == "-" ]] && started=""
+      [[ "$rslot" == "-" ]] && rslot=""; [[ "$rbind" == "-" ]] && rbind=""
+      [[ "$cmdline" == "-" ]] && cmdline=""
+      RUN="$run_id" CMD="$cmdline" EXITC="$exitc" STARTED="$started" RSLOT="$rslot" INTEG="$integrity" RBIND="$rbind" CURR="$currency" \
+        yq -n -o json -I0 '{"run_id":strenv(RUN),"command":(strenv(CMD) | select(. != "") // null),"exit":((strenv(EXITC) | select(. != "") | tonumber) // null),"started":(strenv(STARTED) | select(. != "") // null),"slot":(strenv(RSLOT) | select(. != "") // null),"integrity":strenv(INTEG),"binding":(strenv(RBIND) | select(. != "") // null),"currency":strenv(CURR)}' >>"$tmpd/ev.jsonl"
+    done <<<"$ev_rows"
+  fi
+
+  : >"$tmpd/rev.jsonl"
+  if [[ -n "$rev_rows" ]]; then
+    while IFS=$'\t' read -r art rounds outcomes; do
+      [[ -n "$art" ]] || continue
+      [[ "$outcomes" == "-" ]] && outcomes=""
+      ART="$art" ROUNDS="$rounds" OUTCOMES="$outcomes" \
+        yq -n -o json -I0 '{"artifact":strenv(ART),"rounds":(strenv(ROUNDS) | tonumber),"outcomes":((strenv(OUTCOMES) | select(. != "") | split(",")) // []),"ref":("seams feedback " + strenv(ART))}' >>"$tmpd/rev.jsonl"
+    done <<<"$rev_rows"
+  fi
+
+  # An empty JSONL file must collect to [] (yq ea sees one null document).
+  collect_jsonl() { if [[ -s "$1" ]]; then yq ea -p json -o json -I0 '[.]' "$1" 2>/dev/null || printf '[]'; else printf '[]'; fi; }
+  crit_json="$(collect_jsonl "$tmpd/crit.jsonl")"; [[ -n "$crit_json" ]] || crit_json='[]'
+  slots_json="$(collect_jsonl "$tmpd/slots.jsonl")"; [[ -n "$slots_json" ]] || slots_json='[]'
+  ev_json="$(collect_jsonl "$tmpd/ev.jsonl")"; [[ -n "$ev_json" ]] || ev_json='[]'
+  rev_json="$(collect_jsonl "$tmpd/rev.jsonl")"; [[ -n "$rev_json" ]] || rev_json='[]'
+
+  if [[ -n "$plan_rel" ]]; then
+    plan_json="$(P="$plan_rel" D="$plan_digest" T="$plan_tier" CH="$plan_checklist" CRIT="$crit_json" \
+      yq -n -o json -I0 '{"path":strenv(P),"digest":strenv(D),"tier":((strenv(T) | select(. != "") | tonumber) // null),"checklist_ids":((strenv(CH) | select(. != "") | split("\n")) // []),"criteria":(strenv(CRIT) | from_json)}')"
+  else
+    plan_json='null'
+  fi
+
+  printf '%s' "$patch" >"$tmpd/patch.txt"
+  printf '%s' "$stat" >"$tmpd/stat.txt"
+  local patch_bytes; patch_bytes="$(wc -c <"$tmpd/patch.txt" | tr -d ' ')"
+  if [[ "$patch_bytes" -gt "${SEAMS_PACKET_MAX_PATCH:-400000}" ]]; then
+    has_patch=0; patch_ref="seams diff $seam"
+    : >"$tmpd/patch.txt"
+  fi
+
+  GEN="$gen" ISSUE="$issue" SEAM="$seam" SCHEME="$SEAMS_DIFF_BINDING_SCHEME" BHASH="$bhash" \
+  MODE="$SD_MODE" BASEV="$SD_BASE" HEADV="$SD_HEAD" LABEL="$label" REPORT_REL="$report_rel" \
+  PLAN_JSON="$plan_json" SLOTS_JSON="$slots_json" EV_JSON="$ev_json" REV_JSON="$rev_json" \
+  STAT_FILE="$tmpd/stat.txt" PATCH_FILE="$tmpd/patch.txt" HAS_PATCH="$has_patch" PATCH_REF="$patch_ref" \
+    yq -n -o json -I0 '{
+      "schema":"seams.packet.v1",
+      "generated_at":strenv(GEN),
+      "issue":strenv(ISSUE),
+      "seam":strenv(SEAM),
+      "binding":{
+        "scheme":strenv(SCHEME),
+        "hash":(strenv(BHASH) | select(. != "") // null),
+        "mode":strenv(MODE),
+        "base":(strenv(BASEV) | select(. != "") // null),
+        "head":(strenv(HEADV) | select(. != "") // null),
+        "excludes":[".seams"]
+      },
+      "plan":(strenv(PLAN_JSON) | from_json),
+      "report":(strenv(REPORT_REL) | select(. != "") // null),
+      "slots":(strenv(SLOTS_JSON) | from_json),
+      "evidence":(strenv(EV_JSON) | from_json),
+      "reviews":(strenv(REV_JSON) | from_json),
+      "diff":{
+        "mode":strenv(MODE),
+        "label":strenv(LABEL),
+        "stat":load_str(strenv(STAT_FILE)),
+        "patch":((load_str(strenv(PATCH_FILE)) | select(strenv(HAS_PATCH) == "1")) // null),
+        "patch_ref":(strenv(PATCH_REF) | select(. != "") // null)
+      }
+    }'
+  local rc=$?
+  rm -rf "$tmpd"
+  return "$rc"
+}
+
+# seams diff <seam_id | commit> [--packet [--json]] — full diff for a seam
+# (resolved via its report commit) or any git ref. Uncommitted seam -> the
+# staged diff. --packet emits the verification packet instead (see
+# cmd_diff_packet); it requires a seam id, not a raw git ref.
+cmd_diff() {
+  local ref="" packet=0 json=0
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam)   ref="${2:-}"; shift 2 ;;
+      --packet) packet=1; shift ;;
+      --json)   json=1; shift ;;
+      --agent)  shift 2 ;;
+      -*) die "unknown diff option: $1" ;;
+      *) [[ -z "$ref" ]] || die "diff takes exactly one seam id or ref"; ref="$1"; shift ;;
+    esac
+  done
+  [[ -n "$ref" ]] || die "usage: seams diff <seam_id | commit> [--packet [--json]]"
+  [[ "$json" == 0 || "$packet" == 1 ]] || die "--json requires --packet"
+  local root; root="$(project_root)"; cd "$root"
+  if [[ "$ref" =~ ^[0-9]{1,4}$ ]]; then
+    local dir
+    dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+    seam_diff_resolve "$root" "$dir" "$ref" || die "no seam '$SD_SEAM' in ${dir#$root/}/"
+    if [[ "$packet" == 1 ]]; then
+      cmd_diff_packet "$root" "$dir" "$json"
+      return 0
+    fi
+    case "$SD_MODE" in
+      committed_cumulative)
+        printf '# seam %s — cumulative diff %s^..%s (%s recorded slots + final commit)\n\n' "$SD_SEAM" "${SD_FIRST:0:9}" "${SD_COMMIT:0:9}" "$SD_K"
+        git -C "$root" diff "$SD_FIRST^" "$SD_COMMIT" ;;
+      committed)
+        git -C "$root" show "$SD_COMMIT" ;;
+      staged_cumulative)
+        printf '# seam %s — mid-loop (c%s/c%s committed); cumulative diff (recorded slots + staged):\n\n' "$SD_SEAM" "$SD_K" "$SD_NSLOTS"
+        git -C "$root" diff --cached "$SD_FIRST^" ;;
+      staged)
+        printf '# seam %s — not committed; staged diff:\n\n' "$SD_SEAM"
+        git -C "$root" diff --cached ;;
+    esac
+  else
+    [[ "$packet" == 0 ]] || die "--packet takes a seam id (1-4 digits), not a raw git ref"
     git -C "$root" show "$ref"
   fi
 }
