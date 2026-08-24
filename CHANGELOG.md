@@ -27,6 +27,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cite `current` runs by run-id, execute only stale/tampered/absent checks.
   Verifier and report-reviewer prompts consume the packet instead of composing
   raw `git diff --cached` plus separate `seams` calls. (#59)
+- **Split digest binding: verified evidence binds the code tree, approvals
+  keep the artifact digest (#60).** `verified` records now carry a `tree_hash`
+  bound to the staged/cumulative change (the recorded final commit's tree once
+  one exists, else the tree `git commit` would create), computed by the single
+  `seam_tree_hash` resolver shared with the verification packet's binding hash
+  (#59). A verified record is current iff its tree hash equals the current
+  seam tree, so report/plan prose edits never stale executed evidence — the
+  GH-1334 citation race (report edit → forced re-verify → stale citation →
+  another round) completes with zero re-verifies — while any staged code change
+  flips it stale and resumes the implementation loop. The commit gate
+  strengthens: `committing`/`committed` on verified-gated artifacts require a
+  verified record whose tree hash equals the exact tree being committed
+  (direct tree equality replaces the digest chain through prose). Evidence
+  citations resolve by coverage, not run-id identity, across the seam's plan
+  and report records: `seams state` (text + `--json` `verified_citation`)
+  surfaces `citation satisfied by run <id>`, and `seams record --show` reports
+  each verified record's `tree binding:` currency. Review/human approvals keep
+  byte/projection digest binding exactly as before. Migration: legacy verified
+  records without a tree hash are stale in flight (one fresh verify per
+  in-flight seam) but keep already-shipped seams intact via the pre-split
+  byte-digest rule. Reviewer/reporter/verifier prompts state that stale run-id
+  citations with current tree coverage are not findings.
 - **Interactive worktree cleanup.** Running `seams cleanup` without arguments
   from the main checkout now lists registered SEAMS worktrees with their
   purpose, progress, and done state, supports multi-selection, and reuses the
