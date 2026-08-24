@@ -251,7 +251,10 @@ with `--overwrite` (authored sections are preserved); never edit them by hand.
 
 ### Human Summary
 
-The only surface the Tier 3 human gate reads. Up to ~20 plain-language lines
+**Authored at Tier 3 only** (tiers select which stages exist, #63): below t3
+the generator stamps the section "(not authored below Tier 3 …)" and no one
+writes it — the generated sections are the record. At t3 it is the only
+surface the human gate reads. Up to ~20 plain-language lines
 that **stand alone** for a reader who will not open the rest of the document
 or the diff:
 

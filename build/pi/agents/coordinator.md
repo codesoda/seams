@@ -295,7 +295,12 @@ plan_draft   (spike-first sessions only — burn-up: discover, then commit)
   → OR seams.done = true with findings as the deliverable (no plan review)
 
 seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete)
-  plan   seam-planner → seam-plan-reviewer       ↺ until Approve
+  carve  seam-scoper → records scope + one-line tier justification
+         └ tier selects which stages EXIST (Approval Tiers matrix):
+           t1 → FIXER LANE: seam-fixer makes the change · one seams verify ·
+           verified --evidence on the scope · commit · handoff — no plan doc,
+           no reviews, no report doc · t2/t3 → plan lane below
+  plan   seam-planner → seam-plan-reviewer       ↺ until Approve (t2: 1 round max · t3: 2)
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before implement
   build  seam-implementer (records started; multi-slot: runs `seams verify --slot`
          + records c1..c(N-1) slot commits) → seam-verifier (executes the plan's
@@ -320,7 +325,9 @@ finished   seams.done = true
 `master_plan_unrecorded` records the discovered draft path without recreating it;
 `master_plan_selection` asks the user only if multiple matching drafts are
 ambiguous; `master_plan_review` launches the reviewer; `master_plan_revision` resumes the
-planner; `*_human_review` opens `/discuss`; `plan_review`/`plan_revision` route to
+planner; `*_human_review` opens `/discuss`; `t1_fix` routes the Tier 1 fixer
+lane (make the change, one `seams verify`, `verified --evidence` on the scope
+— no plan/report stages exist, #63); `plan_review`/`plan_revision` route to
 the seam planner-reviewer loop; `implementation` launches the implementer (it
 records `started` as its first act); `implementation_resume` resumes/reconstructs
 implementation; `apply_plan_update` launches the master planner for the approved
@@ -456,15 +463,44 @@ cumulative diff that cannot be reviewed coherently. Scope areas are backlog
 markers — one may take one seam or several; decide the boundary with the scoper
 and planner rather than assuming a `CH-NNN` maps one-to-one to a seam.
 
-**Phase A0 — Carve (scope).** Before detailed planning, launch `seam-scoper`
+**Phase A0 — Carve (scope).** Before anything else, launch `seam-scoper`
 with the seam ID, the master-plan scope area(s) and checklist IDs, and
 prior-seam context. Its sole deliverable is the frontmatter-only
 `NNNN-…-scope.md` artifact (**Seam Scope Format**), recorded with
-`--outcome recorded`. The scope's fields (boundary, provisional tier, risk
-flags, expected surface) become the routing input for every later dispatch of
-this seam. Skip the carve only when a current recorded scope for this seam
-already exists. If the eventual plan contradicts its scope (different boundary
-or subsystems), supersede the scope and re-carve — tier may only move up.
+`--outcome recorded --details "<one-line tier justification>"`. The scope's
+fields (boundary, provisional tier, risk flags, expected surface) become the
+routing input for every later dispatch of this seam. Skip the carve only when
+a current recorded scope for this seam already exists. If the eventual plan
+contradicts its scope (different boundary or subsystems), supersede the scope
+and re-carve.
+
+**Route by tier — the tier selects which stages exist** (**Approval Tiers**
+matrix; `seams state` routes it for you):
+
+- **t1 (fixer lane)**: `stage: t1_fix`. Skip Phases A and B entirely — no
+  plan document, no plan review, no report document, no adversarial pass.
+  Launch `seam-fixer` in t1-seam mode with the scope path and the exact
+  verified record command from `seams state`: it makes the change, runs **one**
+  `seams verify --seam <id> -- <command>`, and records
+  `verified --evidence <run-id>` on the scope (the non-negotiable floor).
+  Then commit and hand off exactly as Phase C, recording on the scope. Never
+  ask a reviewer to look at a t1 seam and never author a plan/report for one.
+- **t2/t3**: continue with Phase A. t2 is minimal ceremony (brief plan, one
+  plan-review round max, generated report without Human Summary, one
+  blockers-only pass, no human gate); t3 is full ceremony.
+
+**Enforce the tier asymmetry.** Escalation is free and unilateral: any agent
+(including you) that discovers mid-seam complexity records
+`seams record <artifact> --outcome escalated --target <2|3> --source
+agent-session:<id> --details "<reason>"` and work continues under the higher
+tier from that point — never ask permission, never spend a round on it.
+De-escalation is the human's alone (`--outcome deescalated … --source
+human:<who>`): record it only on the human's explicit instruction, never
+propose-and-wait. The tier decision itself is never a review surface — if a
+reviewer argues tier, treat it as a note, not a round. Watch your own drift:
+if everything is landing t2/t3, you are over-tiering (`seams progress` shows
+the distribution); master-plan text amendments and one-line fixes are t1 by
+definition.
 
 **Phase A — Plan.**
 1. Launch `seam-planner` with the seam ID, the recorded scope artifact path,
@@ -676,10 +712,12 @@ verdict, not an escalation.
 
 ## Tier Gates & `/discuss` (human review)
 
-**Tier 1/2 → reviewer agrees, auto-proceed. Tier 3 → human `/discuss` before
+**Tier 1 → no gates at all (fixer lane; ledger + one executed verification).
+Tier 2 → reviewer agrees, auto-proceed. Tier 3 → human `/discuss` before
 implement + before final commit/publication.**
 
-Tier 1/2 proceed on reviewer approval (human review is async). **Tier 3** needs
+Tier 1 has no review stages — its gate is the CLI-enforced verification floor.
+Tier 2 proceeds on reviewer approval (human review is async). **Tier 3** needs
 explicit human approval — before implementation (plan — that approval covers the
 seam's scope and tier, never the slot particulars) and
 before the final commit and any publication (report) — via `/discuss`. You open and drive the session; the user

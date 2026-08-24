@@ -1,39 +1,40 @@
 # Approval Tiers
 
-Tiers classify seam risk and set the approval gate. Apply to both seam plans (before implementation) and seam reports (after implementation).
+Tiers select **which stages exist**, not how carefully stages run. A tier drops *documents and judgment*, never *execution and records*: every tier keeps ledger records and executed verification, so resumability and auditability hold at every tier.
 
-Each tier requires the verifier's extended verification before staging and the final commit (intermediate slot commits on a multi-slot seam each carry their own recorded slot check); for the exact commands per tier see **Verification Policy**.
+## Stage-Existence Matrix (normative)
 
-Every tier still requires:
-- A seam plan, reviewed by the reviewer agent.
-- A seam report (if code changed), reviewed by the reviewer agent.
-- Review of the seam's whole diff before the final commit — the staged diff, or on a multi-slot seam the cumulative diff (recorded slot commits plus the staged final slot).
+| Stage | t1 (fixer) | t2 (minimal) | t3 (full) |
+|---|---|---|---|
+| Scope record | one line + tier justification | yes | yes |
+| Seam plan doc | **none** | brief; decidable acceptance criteria required | full; decidable criteria required |
+| Plan review | **none** | 1 round max | 2 rounds max |
+| Implementation | fixer-style, on the scope | normal | normal |
+| Verification | **1 executed run, evidence recorded** | evidence-bound (packet semantics) | evidence-bound |
+| Report | auto-generated ledger record only | generated, no Human Summary | generated + hand-authored Human Summary |
+| Adversarial pass | **none** | 1 round, blockers-only | ≤2 rounds, blockers-only |
+| Human gate | none | none | `/discuss` approval |
+| Commit + handoff | ledger-recorded | ledger-recorded | ledger-recorded |
 
-The tier sets **when the human is involved**, not whether review happens.
+**The t1 floor is non-negotiable**: even t1 keeps (a) a ledger record and (b) one executed verification with captured evidence (`seams verify` → `verified --evidence <run-id>` on the scope). The CLI enforces both.
 
-## Tier 1 -- Docs / Config / Test-Only
+## Tier 1 — Fixer
 
-**Examples**: Import path fixes, doc wording fixes, test file renames, .gitignore and harness config, bugatti test-only changes.
+**Examples**: doc/comment/config one-liners, mechanical renames, import path fixes, .gitignore and harness config, master-plan text amendments (t1 **by definition** — plan-digest staling routes through a t1 fix, never a full-ceremony seam).
 
-**Plan gate**: Implementer and reviewer agree, implementation starts automatically.
+Just make the change. The whole lifecycle rides the scope artifact: scope line → fix → one `seams verify` → `verified --evidence` → commit → handoff, all ledger-recorded. No plan document, no review rounds, no report document, no human gate. `seams state` routes the t1 lane (`t1_fix`) and never prints plan/report record commands for a t1 seam.
 
-**Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously.
+## Tier 2 — Minimal Ceremony
 
-**Verification**: required (see **Verification Policy**).
+**Examples**: single-area code changes with tests, mechanical no-behavior-change moves, new integration tests that do not alter runtime code, PR review cleanup.
 
-## Tier 2 -- Mechanical No-Behavior-Change
+Brief plan with decidable acceptance criteria; **one** plan-review round max. Evidence-bound verification. Generated report (`seams report --from-verification`) with **no Human Summary** — the generated sections are the record. **One** blockers-only adversarial pass. No human gate: commit proceeds on reviewer approval; the human reviews asynchronously.
 
-**Examples**: Mechanical code moves with no behavior change, PR review cleanup, new integration tests that do not alter runtime code.
+## Tier 3 — Full Ceremony
 
-**Plan gate**: Implementer and reviewer agree, implementation starts automatically.
+**Examples**: behavior changes, contracts, schema migrations, auth/authz, billing or payment logic, permission changes, anything that changes what the database looks like after a user action, security surface.
 
-**Report gate**: Reviewer approves, commit proceeds. Human reviews asynchronously. Issues spotted later are flagged and addressed in a follow-up seam.
-
-**Verification**: required (see **Verification Policy**).
-
-## Tier 3 -- Behavior / Schema Change
-
-**Examples**: Auth flow behavior changes, schema migrations, resolution logic changes, anything that changes what the database looks like after a user action, billing or payment logic, permission changes.
+Full plan with decidable criteria; at most **two** plan-review rounds. Generated report plus the hand-authored **Human Summary**. At most **two** blockers-only adversarial rounds.
 
 **Plan gate**: Reviewer approves the plan, then the coordinator asks the human for explicit approval before implementation begins. That approval covers the seam's scope, boundary and tier -- not the particulars of the Planned Commits table, which is the planner's expected shape. What goes into each unrecorded slot may be re-cut in flight without re-review, and the slot count may change too: approvals are projection-bound, so `commit_slots` and the Planned Commits table sit outside both approval digests and slot re-cuts never re-summon the human. A re-cut that changes any slot's verification command re-gates the reviewer only. Any plan edit outside those slot surfaces stales both approvals. (Approvals recorded before projection binding are whole-file-bound; any byte edit stales them.)
 
@@ -43,8 +44,16 @@ The tier sets **when the human is involved**, not whether review happens.
 
 **Verification**: required, including full FTUE at flow boundaries (see **Verification Policy**).
 
-## Default
+## Tier Assignment
 
-If unsure, default Tier 3.
+- The tier is **proposed at scope time** with a one-line justification, recorded in the ledger (`seams record <scope> --outcome recorded --details "<justification>"`). Cheap to audit, **never itself a review surface** — the tier decision must never cost a round. The reviewer may flag a misclassification as a note, not a round.
+- **Escalation is free and unilateral**: any agent that discovers complexity mid-seam promotes the seam (t1→t2→t3) by recording it — `seams record <artifact> --outcome escalated --target <2|3> --source agent-session:<id> --details "<reason>"` — and work continues under the higher tier from that point. No approval needed.
+- **De-escalation requires the human**: the CLI rejects `deescalated` without a human source (`--source human:<who>`).
+- Asymmetric friction is the design: misclassification is cheap to recover from upward, so nobody argues about it downward.
 
-The reviewer also critiques tier classification. If the implementer says Tier 2 but the reviewer thinks Tier 3, that disagreement surfaces before anything is committed.
+**Default guidance**: doc/comment/config one-liners and mechanical renames → t1; single-area code changes with tests → t2; behavior changes, contracts, migrations, security surface → t3. If genuinely unsure between two tiers, take the higher one — but chronic over-tiering (everything t2/t3) is a smell the coordinator should flag; `seams progress` reports the tier distribution per run.
+
+## Interlocks
+
+- Tier sets the review round caps and severity-floor strictness (see **Review Feedback Rules**).
+- Tier sets whether the adversarial pass exists (t1: no) and whether the Human Summary is authored (t3 only).

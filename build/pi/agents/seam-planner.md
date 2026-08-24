@@ -342,7 +342,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 ## The Execution Loop
 
-For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps (fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
+For each checklist item, repeat. **Tier-proportional — the tier selects which stages exist** (**Approval Tiers** stage-existence matrix): a **Tier 1 (fixer)** seam skips Phases A and B entirely — scope line (with recorded tier justification) → fix → one executed `seams verify` → `verified --evidence` on the scope → commit → handoff, with no plan/report documents and no review rounds (the ledger records and the verification floor are non-negotiable). **Tier 2** runs the phases minimally (brief plan, one plan-review round max, generated report without Human Summary, one blockers-only pass, no human gate). **Tier 3** runs them in full. Escalation t1→t2→t3 is free and unilateral (a `tier` record); de-escalation requires the human.
 
 ### Phase A: Plan and Review
 
@@ -350,7 +350,7 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 2. **Discover** -- investigate relevant code first. Read files, trace call sites.
 3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. Acceptance criteria must be **decidable**: each names the exact check command (or concrete observable) that proves it.
 4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope. A criterion with no executable check is a plan-review blocker.
-5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
+5. **Tier gate** (per **Approval Tiers**): Tier 2 starts on reviewer approval; Tier 3 needs explicit human approval first. (Tier 1 never reaches this phase — it has no plan.)
 
 ### Phase B: Implement and Review
 
@@ -651,7 +651,7 @@ Omit the section when there are none beyond plan ordering.
 
 Written by the **seam scoper** (the carve step) — a short, dedicated launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
 
-The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without re-approval; a plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging.
+The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without approval (escalation is free and unilateral — `seams record <artifact> --outcome escalated --target <2|3>`); de-escalation requires the human. A plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging. A **Tier 1 scope is the seam's only document**: the whole fixer lifecycle (fix → one `seams verify` → `verified --evidence` → commit → handoff) records on the scope and no plan or report is ever written.
 
 ## File Naming
 
@@ -692,7 +692,7 @@ Field rules:
   reads), so write it in product language a non-implementer understands.
 - **`boundary`** — what the seam owns; phrased so a reviewer can detect a plan that exceeds it.
 - **`non_scope`** — the adjacent things this seam explicitly does *not* touch.
-- **`provisional_tier`** — best-effort tier per **Approval Tiers**; the plan may raise it, never lower it without re-approval.
+- **`provisional_tier`** — proposed tier per the **Approval Tiers** stage-existence matrix; the scope record's `--details` carries its one-line justification. Any agent may raise it later (free escalation); only the human may lower it.
 - **`risk_flags`** — free-form slugs; flags touching risk-floor domains (auth, authz, schema, billing, permissions, secrets, migrations) force Tier 3 routing floors regardless of the declared tier.
 - **`expected_surface`** — files/subsystems/languages the seam is expected to touch. Estimates, not commitments; used for routing breadth signals.
 - **`known_unknowns`** — what the carver could not determine; these seed the planner's discovery.
@@ -701,7 +701,7 @@ Field rules:
 Lifecycle facts never live in front matter. The scope is digest-bound in the ledger like every other artifact:
 
 ```
-seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --agent seam-scoper
+seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --details "<one-line tier justification>" --agent seam-scoper
 ```
 
 Editing a recorded scope makes the record stale (digest binding) — re-record it, or supersede and re-carve when the seam's shape actually changed.

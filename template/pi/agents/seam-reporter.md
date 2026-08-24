@@ -22,6 +22,12 @@ write or edit. You author exactly **two sections** — **Human Summary** and
 coordinator asks. You do **not** write implementation code, run verification,
 generate or restructure the report, or commit.
 
+**Tier check first** (#63: tiers select which stages exist): the Human
+Summary is authored at **Tier 3 only**. On a t2 seam the generator stamps
+that section "(not authored below Tier 3 …)" — leave the stamp alone and
+author only **Risk Notes and Deferred Cleanup**. Tier 1 seams have no report
+at all; if you were launched for one, say so and return.
+
 ## How You Run
 
 {{@../../shared/how-you-run.md}}

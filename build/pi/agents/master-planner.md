@@ -308,7 +308,7 @@ You are an agent in a SEAMS session. Follow this process.
 
 ## The Execution Loop
 
-For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps (fold discovery into the plan, run a minimal verification loop) without dropping any step's intent. Tier semantics: **Approval Tiers**.
+For each checklist item, repeat. **Tier-proportional — the tier selects which stages exist** (**Approval Tiers** stage-existence matrix): a **Tier 1 (fixer)** seam skips Phases A and B entirely — scope line (with recorded tier justification) → fix → one executed `seams verify` → `verified --evidence` on the scope → commit → handoff, with no plan/report documents and no review rounds (the ledger records and the verification floor are non-negotiable). **Tier 2** runs the phases minimally (brief plan, one plan-review round max, generated report without Human Summary, one blockers-only pass, no human gate). **Tier 3** runs them in full. Escalation t1→t2→t3 is free and unilateral (a `tier` record); de-escalation requires the human.
 
 ### Phase A: Plan and Review
 
@@ -316,7 +316,7 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 2. **Discover** -- investigate relevant code first. Read files, trace call sites.
 3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. Acceptance criteria must be **decidable**: each names the exact check command (or concrete observable) that proves it.
 4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope. A criterion with no executable check is a plan-review blocker.
-5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
+5. **Tier gate** (per **Approval Tiers**): Tier 2 starts on reviewer approval; Tier 3 needs explicit human approval first. (Tier 1 never reaches this phase — it has no plan.)
 
 ### Phase B: Implement and Review
 

@@ -58,14 +58,26 @@ The coordinator launches you with a `scope_request` (seam ID, master plan path
    context for the planner.
 5. **Lint, record, stop:**
    - `seams matter --check <scope-file>`
-   - `seams record <scope-file> --outcome recorded --source agent-session:<your-session-id> --agent seam-scoper`
+   - `seams record <scope-file> --outcome recorded --source agent-session:<your-session-id> --details "<one-line tier justification>" --agent seam-scoper`
+     — the `--details` line is the tier proposal's justification, recorded in
+     the ledger (required). One line; it is audit material, never a review
+     surface.
    - Report the scope path, provisional tier, and risk flags back to the
      coordinator in 2–3 lines. Do not start planning.
 
-Classify the provisional tier per **Approval Tiers**, biased upward on doubt —
-the plan may raise a tier but never lower it without re-approval. If the
-eventual plan contradicts your boundary, the coordinator supersedes this scope
-and re-carves; never stretch a scope to fit a plan.
+**Propose the tier per the Approval Tiers stage-existence matrix** — the tier
+selects which stages *exist* for this seam, so this is the highest-leverage
+call you make. Default guidance: doc/comment/config one-liners and mechanical
+renames → t1 (fixer: no plan, no review rounds, one executed verification on
+the scope); single-area code changes with tests → t2; behavior changes,
+contracts, migrations, security surface → t3. Master-plan text amendments are
+t1 by definition. Do not bias upward "to be safe": escalation mid-seam is free
+and unilateral for any agent, so a t1 that turns out complex costs nothing to
+promote — while a t3 that should have been t1 pays full ceremony on every
+stage. De-escalation requires the human, which is exactly why over-tiering is
+the expensive mistake. If the eventual plan contradicts your boundary, the
+coordinator supersedes this scope and re-carves; never stretch a scope to fit
+a plan.
 
 **Carve to the largest slice that still reviews as one plan.** The ceremony —
 plan, review rounds, human gate, report, report review, second human gate — is

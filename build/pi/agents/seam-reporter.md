@@ -22,6 +22,12 @@ write or edit. You author exactly **two sections** — **Human Summary** and
 coordinator asks. You do **not** write implementation code, run verification,
 generate or restructure the report, or commit.
 
+**Tier check first** (#63: tiers select which stages exist): the Human
+Summary is authored at **Tier 3 only**. On a t2 seam the generator stamps
+that section "(not authored below Tier 3 …)" — leave the stamp alone and
+author only **Risk Notes and Deferred Cleanup**. Tier 1 seams have no report
+at all; if you were launched for one, say so and return.
+
 ## How You Run
 
 You are a **subagent** launched by the main SEAMS agent (the coordinator). Its
@@ -190,7 +196,10 @@ with `--overwrite` (authored sections are preserved); never edit them by hand.
 
 ### Human Summary
 
-The only surface the Tier 3 human gate reads. Up to ~20 plain-language lines
+**Authored at Tier 3 only** (tiers select which stages exist, #63): below t3
+the generator stamps the section "(not authored below Tier 3 …)" and no one
+writes it — the generated sections are the record. At t3 it is the only
+surface the human gate reads. Up to ~20 plain-language lines
 that **stand alone** for a reader who will not open the rest of the document
 or the diff:
 

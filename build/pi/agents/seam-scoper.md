@@ -101,14 +101,26 @@ The coordinator launches you with a `scope_request` (seam ID, master plan path
    context for the planner.
 5. **Lint, record, stop:**
    - `seams matter --check <scope-file>`
-   - `seams record <scope-file> --outcome recorded --source agent-session:<your-session-id> --agent seam-scoper`
+   - `seams record <scope-file> --outcome recorded --source agent-session:<your-session-id> --details "<one-line tier justification>" --agent seam-scoper`
+     — the `--details` line is the tier proposal's justification, recorded in
+     the ledger (required). One line; it is audit material, never a review
+     surface.
    - Report the scope path, provisional tier, and risk flags back to the
      coordinator in 2–3 lines. Do not start planning.
 
-Classify the provisional tier per **Approval Tiers**, biased upward on doubt —
-the plan may raise a tier but never lower it without re-approval. If the
-eventual plan contradicts your boundary, the coordinator supersedes this scope
-and re-carves; never stretch a scope to fit a plan.
+**Propose the tier per the Approval Tiers stage-existence matrix** — the tier
+selects which stages *exist* for this seam, so this is the highest-leverage
+call you make. Default guidance: doc/comment/config one-liners and mechanical
+renames → t1 (fixer: no plan, no review rounds, one executed verification on
+the scope); single-area code changes with tests → t2; behavior changes,
+contracts, migrations, security surface → t3. Master-plan text amendments are
+t1 by definition. Do not bias upward "to be safe": escalation mid-seam is free
+and unilateral for any agent, so a t1 that turns out complex costs nothing to
+promote — while a t3 that should have been t1 pays full ceremony on every
+stage. De-escalation requires the human, which is exactly why over-tiering is
+the expensive mistake. If the eventual plan contradicts your boundary, the
+coordinator supersedes this scope and re-carves; never stretch a scope to fit
+a plan.
 
 **Carve to the largest slice that still reviews as one plan.** The ceremony —
 plan, review rounds, human gate, report, report review, second human gate — is
@@ -172,7 +184,7 @@ Need more than these give? Run `seams ask --agent <your subagent type> "<what yo
 
 Written by the **seam scoper** (the carve step) — a short, dedicated launch that runs **before** detailed seam planning. The scope answers one question: *what is the next seam, and what shape is it?* Its front-matter fields become the routing input for every downstream dispatch of the seam (planner, support agents, implementer, verifiers, reporter). Keep it small: carving is a scoping act, not a planning act.
 
-The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without re-approval; a plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging.
+The detailed seam plan must **restate and may refine** the scope. Tier may only move **up** without approval (escalation is free and unilateral — `seams record <artifact> --outcome escalated --target <2|3>`); de-escalation requires the human. A plan that contradicts its scope (different boundary, new subsystems) means the scope was wrong — supersede it and re-carve rather than silently diverging. A **Tier 1 scope is the seam's only document**: the whole fixer lifecycle (fix → one `seams verify` → `verified --evidence` → commit → handoff) records on the scope and no plan or report is ever written.
 
 ## File Naming
 
@@ -213,7 +225,7 @@ Field rules:
   reads), so write it in product language a non-implementer understands.
 - **`boundary`** — what the seam owns; phrased so a reviewer can detect a plan that exceeds it.
 - **`non_scope`** — the adjacent things this seam explicitly does *not* touch.
-- **`provisional_tier`** — best-effort tier per **Approval Tiers**; the plan may raise it, never lower it without re-approval.
+- **`provisional_tier`** — proposed tier per the **Approval Tiers** stage-existence matrix; the scope record's `--details` carries its one-line justification. Any agent may raise it later (free escalation); only the human may lower it.
 - **`risk_flags`** — free-form slugs; flags touching risk-floor domains (auth, authz, schema, billing, permissions, secrets, migrations) force Tier 3 routing floors regardless of the declared tier.
 - **`expected_surface`** — files/subsystems/languages the seam is expected to touch. Estimates, not commitments; used for routing breadth signals.
 - **`known_unknowns`** — what the carver could not determine; these seed the planner's discovery.
@@ -222,7 +234,7 @@ Field rules:
 Lifecycle facts never live in front matter. The scope is digest-bound in the ledger like every other artifact:
 
 ```
-seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --agent seam-scoper
+seams record .seams/{issue}/NNNN-…-scope.md --outcome recorded --source agent-session:<scoper-session-id> --details "<one-line tier justification>" --agent seam-scoper
 ```
 
 Editing a recorded scope makes the record stale (digest binding) — re-record it, or supersede and re-carve when the seam's shape actually changed.
