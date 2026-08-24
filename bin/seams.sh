@@ -380,6 +380,18 @@ Usage:
                         must include that H2 heading and no second unfenced H2.
                         Patch mode re-runs full artifact, lint, slot, and length
                         validation and is exclusive with all authoring flags.
+  seams report --seam <id> --from-verification [--na c<k>="<reason>"]
+               --checklist <ID> --slug <s> --tier <1|2|3> --title <t>
+                        Generate the evidence-first seam report
+                        deterministically from the ledger + verification
+                        packet (no stdin body): binding stamp, per-criterion
+                        table (criterion | check command | PASS/FAIL/N-A |
+                        evidence run-id), diff manifest, slot records,
+                        evidence runs — byte-reproducible, stamped with the
+                        packet's binding hash. Only Human Summary and Risk
+                        Notes are authored; patch them via --patch. --na marks
+                        a criterion N-A with its mandatory reason. Regenerate
+                        with --overwrite (authored sections are preserved).
   seams verify [--seam <id>] [--slot c<k>] [--label <name>] [--tail N] -- <command...>
                         Capture command evidence; --slot executes the reviewed row command
   seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
@@ -4388,6 +4400,26 @@ cmd_record() {
   if [[ -n "$details" ]]; then
     printf 'feedback: %d chars recorded (surfaced by seams state / seams info %s)\n' "${#details}" "${rel##*/}"
   fi
+  # Four-point charter flag (#61): the single adversarial pass on a generated
+  # report is blockers-only inside an enumerated charter — findings should be
+  # tagged [evidence] (authenticity), [coverage] (criteria), [scope] (blast
+  # radius), or [summary] (Human Summary accuracy). Untagged findings are
+  # flagged here (advisory; hard enforcement rides the decidable-gates issue,
+  # #62). Format/length/front-matter findings are lint territory
+  # (`seams matter --check`), never review findings.
+  if [[ "$ART_KIND" == "seam_report" && "$outcome" == "changes_requested" && -n "$details" ]] \
+     && [[ "$(fm_get "$file" '.generated')" == "from_verification" ]]; then
+    local charter_untagged
+    charter_untagged="$(printf '%s\n' "$details" | awk '
+      /^[[:space:]]*[0-9]+[.)]/ { findings++; if ($0 !~ /\[(evidence|coverage|scope|summary)\]/) untagged++ }
+      END { if (findings == 0) print "none"; else print untagged + 0 }')"
+    if [[ "$charter_untagged" == "none" ]]; then
+      if grep -Eq '\[(evidence|coverage|scope|summary)\]' <<<"$details"; then charter_untagged=0; else charter_untagged=1; fi
+    fi
+    if [[ "$charter_untagged" != 0 ]]; then
+      printf 'warning: %s finding(s) carry no charter tag — the single pass on a generated report is blockers-only within [evidence] authenticity, [coverage] of criteria, [scope]/blast radius, [summary] accuracy. Findings outside the charter are illegal; format/length/front-matter issues are lint territory (seams matter --check), not review findings.\n' "$charter_untagged"
+    fi
+  fi
   # Lifecycle hooks, anchored to the durable ledger transitions so they fire
   # deterministically (idempotent no-op re-records above return early and do
   # NOT re-fire). seam_start: a seam plan approval means implementation is
@@ -4567,8 +4599,8 @@ cmd_author_patch() {
 cmd_author() {
   local artifact_kind="$1"; shift
   local suffix seam="" slug="" tier="" title="" seam_kind="" commit_slots="" commit_slots_set=0 overwrite=0 req_human=0 allow_long=""
-  local patch=0 section="" create_flags=0
-  local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=()
+  local patch=0 section="" create_flags=0 from_verification=0
+  local -a checklists=() set_keys=() set_vals=() list_keys=() list_vals=() na_specs=()
   case "$artifact_kind" in
     seam_plan)   suffix=plan ;;
     seam_report) suffix=report ;;
@@ -4591,6 +4623,10 @@ cmd_author() {
         commit_slots="${2:-}"; commit_slots_set=1; create_flags=1
         if [[ "$#" -ge 2 ]]; then shift 2; else shift; fi ;;
       --requires-human) req_human=1; create_flags=1; shift ;;
+      --from-verification) from_verification=1; create_flags=1; shift ;;
+      --na)
+        [[ "$#" -ge 2 && "$2" != --* ]] || die "--na requires c<k>=\"<reason>\""
+        na_specs+=("$2"); create_flags=1; shift 2 ;;
       --allow-long)
         allow_long="${2:-}"; create_flags=1; shift 2
         [[ "$allow_long" == *[![:space:]]* ]] || die "--allow-long requires a non-empty reason explaining why this artifact must exceed 2x the tier length guideline" ;;
@@ -4608,6 +4644,7 @@ cmd_author() {
       --agent) shift 2 ;;
       -h|--help)
         printf 'Usage: seams %s --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t>\n       [--seam-kind <kind>] [--commit-slots <N> (plan only)] [--requires-human]\n       [--set k=v] [--list k=v] [--allow-long <reason>] [--overwrite] < body.md\n       seams %s --seam <id> --patch --section "## Exact heading" < section.md\n' "$suffix" "$suffix"
+        [[ "$suffix" == report ]] && printf '       seams report --seam <id> --from-verification [--na c<k>="<reason>"] --checklist <ID> --slug <s> --tier <1|2|3> --title <t>\n         generate the evidence-first report deterministically from the ledger + verification packet (no stdin body); authored sections are patched afterwards\n'
         return 0 ;;
       -*) die "unknown $suffix option: $1" ;;
       *) die "$suffix takes no positional args (body comes from stdin); unexpected: $1" ;;
@@ -4615,6 +4652,15 @@ cmd_author() {
   done
 
   [[ "$patch" == 1 ]] && LOG_AUTHOR_MODE=patch
+  # Generated report mode (#61): the body is assembled deterministically from
+  # the ledger + verification packet, never streamed from stdin.
+  if [[ "$from_verification" == 1 ]]; then
+    [[ "$artifact_kind" == "seam_report" ]] || die "--from-verification applies to seam reports only"
+    [[ "$patch" == 0 ]] || die "--from-verification is mutually exclusive with --patch (patch the authored sections instead)"
+    [[ -z "$seam_kind" ]] || die "--from-verification generates an implementation-seam report; research reports stay hand-authored"
+  else
+    [[ "${#na_specs[@]}" -eq 0 ]] || die "--na requires --from-verification"
+  fi
   [[ -n "$seam" ]] || die "--seam <id> is required"
   [[ "$seam" =~ ^[0-9]+$ ]] && printf -v seam '%04d' "$((10#$seam))"
   [[ "$seam" =~ ^[0-9]{4}$ ]] || die "--seam must be a numeric id (e.g. 9 or 0009)"
@@ -4681,9 +4727,17 @@ cmd_author() {
     die "$rel already exists — pass --overwrite to replace it (a revision round reopens review automatically via the digest change), or edit the file directly for a surgical change"
   fi
 
-  # Read the markdown body from stdin (validate args first, then stream).
-  [[ -t 0 ]] && die "the markdown body comes from stdin — author it section-by-section into a draft file, then redirect it (e.g. seams $suffix ... < .seams/{issue}/.draft-NNNN-$suffix.md && rm <draft>)"
+  # Read the markdown body from stdin (validate args first, then stream) —
+  # or, for --from-verification, assemble it deterministically (#61).
   local body_input body
+  if [[ "$from_verification" == 1 ]]; then
+    report_from_verification "$root" "$dir" "$seam" "$title" "$existing" ${na_specs[@]+"${na_specs[@]}"}
+    body="$RFV_BODY"
+    LOG_AUTHOR_INPUT_BYTES="${#body}"
+    set_keys+=("generated" "binding_scheme" "binding_hash" "plan_path")
+    set_vals+=("from_verification" "$SEAMS_DIFF_BINDING_SCHEME" "$RFV_BHASH" "$RFV_PLAN_REL")
+  else
+  [[ -t 0 ]] && die "the markdown body comes from stdin — author it section-by-section into a draft file, then redirect it (e.g. seams $suffix ... < .seams/{issue}/.draft-NNNN-$suffix.md && rm <draft>)"
   body_input="$(mktemp "$dir/.author-input.XXXXXX")" || die "failed to create author input"
   LOG_AUTHOR_TEMP_1="$body_input"
   [[ "$LOG_ARMED" == 1 ]] || trap 'rm -f -- "${LOG_AUTHOR_TEMP_1:-}" "${LOG_AUTHOR_TEMP_2:-}" 2>/dev/null || true' EXIT
@@ -4694,6 +4748,7 @@ cmd_author() {
   rm -f "$body_input"
   LOG_AUTHOR_TEMP_1=""
   [[ "$body" == *[![:space:]]* ]] || die "the streamed body is empty; provide the $suffix markdown on stdin"
+  fi
   if [[ "$commit_slots_set" == 1 ]] && [[ "$(plan_slot_heading_count <(printf -- '---\n---\n\n%s\n' "$body"))" == 0 ]]; then
     body+=$'\n\n## Planned Commits\n\n| Slot | Scope | Files | Verification |\n| --- | --- | --- | --- |'
     local slot
@@ -4713,7 +4768,10 @@ cmd_author() {
   case "$tier" in 1) guideline=60 ;; 2) guideline=150 ;; *) guideline=250 ;; esac
   hard_cap=$(( guideline * 2 ))
   body_lines="$(printf '%s\n' "$body" | grep -cv '^[[:space:]]*$' || true)"
-  if (( body_lines > hard_cap )); then
+  # A generated report is exempt: its mechanical sections are derived facts
+  # sized by the diff/ledger, not authored prose; the two authored sections
+  # are bounded by the report format instead (#61).
+  if (( body_lines > hard_cap )) && [[ "$from_verification" == 0 ]]; then
     if [[ -z "$allow_long" ]]; then
       die "body is $body_lines nonblank lines — more than 2x the Tier $tier guideline (~$guideline, hard cap $hard_cap). Cut non-load-bearing detail (pin decisions, not instructions) or, if the risk-carrying sections genuinely demand the length, re-run with --allow-long \"<reason>\". Your draft file is untouched."
     fi
@@ -4791,7 +4849,15 @@ cmd_author() {
   # write succeeds with a warning that lands in the author's context at the
   # moment it can still act. (Over the hard cap was refused above unless
   # --allow-long was given, in which case front matter carries length_waiver.)
-  if (( body_lines > hard_cap )); then
+  if [[ "$from_verification" == 1 ]]; then
+    printf 'binding: %s %s\n' "$SEAMS_DIFF_BINDING_SCHEME" "$RFV_BHASH"
+    [[ -n "$RFV_PRESERVED" ]] && printf 'note: authored section(s) preserved from the existing report (%s) — re-check them against the regenerated facts\n' "$RFV_PRESERVED"
+    if [[ -n "$RFV_UNRESOLVED" ]]; then
+      printf 'warning: unresolved criteria: %s — a FAIL row routes directly to the implementer; a MISSING row needs `seams verify --seam %s --slot c<k>` (or the exact check command via `seams verify --seam %s -- <command>`), then regenerate with --overwrite\n' "$RFV_UNRESOLVED" "$seam" "$seam"
+    else
+      printf 'authored sections: fill "%s" and "%s" via seams report --seam %s --patch --section "## <heading>"\n' "${RFV_SUMMARY_HEADING#\#\# }" "${RFV_RISK_HEADING#\#\# }" "$seam"
+    fi
+  elif (( body_lines > hard_cap )); then
     printf 'warning: body is %d nonblank lines — over the %d-line hard cap for Tier %s; accepted only because of --allow-long (length_waiver recorded for reviewers)\n' "$body_lines" "$hard_cap" "$tier"
   elif (( body_lines > guideline )); then
     printf 'warning: body is %d nonblank lines; Tier %s guideline is ~%d (Writing Style) — cut non-load-bearing detail before review\n' "$body_lines" "$tier" "$guideline"
@@ -6923,6 +6989,328 @@ seam_binding_hash() {
   reviewable_binding_hash "$root" "$SD_BASE" "$SD_HEAD"
 }
 
+# report_h2_body <file> <heading>: print the body of one H2 section (excluding
+# the heading line), skipping YAML front matter. Empty when the section is
+# absent. Used to preserve the authored report sections across regeneration.
+report_h2_body() {
+  awk -v h="$2" '
+    NR == 1 && /^---[[:space:]]*$/ { fm = 1; next }
+    fm && /^---[[:space:]]*$/ { fm = 0; next }
+    fm { next }
+    $0 == h { insec = 1; next }
+    insec && /^## / { insec = 0 }
+    insec { print }
+  ' "$1"
+}
+
+# ── Generated report (#61): seams report --from-verification ───────────────
+# Deterministically assembles the report body from the ledger + the
+# verification packet's facts (#59): binding stamp, per-criterion table
+# (criterion | check command | PASS/FAIL/N-A | evidence run-id), diff
+# manifest, slot records, evidence runs. Zero model tokens; byte-reproducible
+# for a given ledger + tree. The model authors exactly two prose sections
+# (Human Summary; Risk Notes and Deferred Cleanup), preserved across
+# regeneration and revised via `seams report --patch`. Prose never
+# participates in the binding hash (#60), so editing the authored sections
+# triggers zero re-verification.
+# Sets: RFV_BODY RFV_BHASH RFV_PLAN_REL RFV_UNRESOLVED RFV_PRESERVED
+RFV_SUMMARY_HEADING="## Human Summary"
+RFV_RISK_HEADING="## Risk Notes and Deferred Cleanup"
+report_from_verification() {
+  local root="$1" dir="$2" seam="$3" title="$4" existing="$5"; shift 5
+  local -a na_specs=()
+  [[ "$#" -gt 0 ]] && na_specs=("$@")
+  seam_diff_resolve "$root" "$dir" "$seam" \
+    || die "seam $seam has no artifacts — --from-verification needs the approved seam plan"
+  [[ -n "$SD_PLAN_ABS" ]] || die "seam $seam has no seam plan — --from-verification derives the criterion table from the plan's Planned Commits checks"
+  RFV_PLAN_REL="${SD_PLAN_ABS#"$root"/}"
+  local plan_digest; plan_digest="$(sha256_file "$SD_PLAN_ABS")"
+  RFV_BHASH="$(reviewable_binding_hash "$root" "$SD_BASE" "$SD_HEAD")" \
+    || die "cannot compute the binding hash for seam $seam — resolve the repository/index state and retry"
+  local crit_tsv ev_rows
+  crit_tsv="$(plan_slot_table "$SD_PLAN_ABS" 2>/dev/null || true)"
+  ev_rows="$(seam_evidence_rows "$root" "$dir" "$SD_SEAM" "$RFV_BHASH")"
+
+  # N-A markers: --na c<k>="reason". A stated reason is mandatory — an
+  # unexplained N-A is illegal output (#61).
+  local -a na_slots=() na_reasons=()
+  local spec
+  for spec in ${na_specs[@]+"${na_specs[@]}"}; do
+    [[ "$spec" =~ ^(c[1-9][0-9]*)=(.*)$ && "${spec#*=}" == *[![:space:]]* ]] \
+      || die "--na expects c<k>=\"<reason>\" with a non-empty reason (got '$spec') — an unexplained N-A is illegal output"
+    na_slots+=("${BASH_REMATCH[1]}"); na_reasons+=("${BASH_REMATCH[2]}")
+  done
+  for spec in ${na_slots[@]+"${na_slots[@]}"}; do
+    [[ -n "$crit_tsv" ]] && grep -q "^${spec}	" <<<"$crit_tsv" \
+      || die "--na $spec does not match a criterion row in the plan's Planned Commits table"
+  done
+
+  # Per-criterion resolution: the latest intact evidence run matching the row
+  # (recorded slot id, else the exact check command), preferring current runs.
+  # A criterion whose slot is already committed (a recorded slot) is satisfied
+  # by its slot record's bound evidence — audited from the ledger, never
+  # re-run — regardless of currency (later staged work does not stale a
+  # recorded slot's check). Every other criterion decides PASS/FAIL only from
+  # a current run — stale evidence never decides it (the packet's
+  # incremental-verification rule); without one the row is MISSING and the
+  # verifier-reporter executes the check now.
+  local crit_lines="" unresolved="" slot scope files check
+  local run_id exitc started rslot integrity rbind currency cmdline
+  local best_run best_exit best_current slot_run slot_exit recorded result reason i
+  if [[ -n "$crit_tsv" ]]; then
+    while IFS=$'\t' read -r slot scope files check; do
+      [[ -n "$slot" ]] || continue
+      best_run="" best_exit="" best_current=0 slot_run="" slot_exit="" result="" reason=""
+      recorded=0
+      [[ -n "$SD_SROWS" ]] && grep -q "^$slot	" <<<"$SD_SROWS" && recorded=1
+      for ((i=0; i<${#na_slots[@]}; i++)); do
+        [[ "${na_slots[$i]}" == "$slot" ]] && reason="${na_reasons[$i]}"
+      done
+      while IFS=$'\t' read -r run_id exitc started rslot integrity rbind currency cmdline; do
+        [[ -n "$run_id" ]] || continue
+        [[ "$exitc" == "-" ]] && exitc=""; [[ "$rslot" == "-" ]] && rslot=""
+        [[ "$cmdline" == "-" ]] && cmdline=""
+        [[ "$integrity" == "tampered" || "$integrity" == "missing" ]] && continue
+        [[ "$rslot" == "$slot" || "$cmdline" == "$check" ]] || continue
+        if [[ "$rslot" == "$slot" ]]; then slot_run="$run_id"; slot_exit="$exitc"; fi
+        if [[ "$currency" == "current" ]]; then
+          best_run="$run_id"; best_exit="$exitc"; best_current=1
+        elif [[ "$best_current" == 0 ]]; then
+          best_run="$run_id"; best_exit="$exitc"
+        fi
+      done <<<"$ev_rows"
+      if [[ -n "$reason" ]]; then
+        result="N-A — $reason"; best_run=""
+      elif [[ "$recorded" == 1 && -n "$slot_run" ]]; then
+        best_run="$slot_run"
+        if [[ "$slot_exit" == 0 ]]; then result="PASS (slot committed)"
+        else result="FAIL (exit ${slot_exit:-?})"; unresolved+="$slot=FAIL "; fi
+      elif [[ "$best_current" == 1 && "$best_exit" == 0 ]]; then
+        result="PASS"
+      elif [[ "$best_current" == 1 ]]; then
+        result="FAIL (exit ${best_exit:-?})"; unresolved+="$slot=FAIL "
+      else
+        result="MISSING"; best_run=""; unresolved+="$slot=MISSING "
+      fi
+      crit_lines+="$slot	$scope	$check	$result	${best_run:--}"$'\n'
+    done <<<"$crit_tsv"
+  fi
+  RFV_UNRESOLVED="${unresolved% }"
+
+  # Diff manifest: the same ledger resolution as the packet's section 1, stat
+  # only (the reviewer reads the patch from `seams diff` / the packet).
+  local nbase="$SD_BASE" stat label
+  if [[ -n "$nbase" ]] && ! git -C "$root" rev-parse -q --verify "$nbase^{commit}" >/dev/null 2>&1; then
+    git -C "$root" cat-file -e "${nbase%^}^{commit}" 2>/dev/null \
+      || die "diff base ${nbase:0:9} is not resolvable locally — cannot compose the report"
+    nbase="$(git -C "$root" hash-object -t tree /dev/null)"
+  fi
+  case "$SD_MODE" in
+    committed_cumulative)
+      label="cumulative diff ${SD_FIRST:0:9}^..${SD_COMMIT:0:9} ($SD_K recorded slots + final commit)"
+      stat="$(git -C "$root" diff --stat "$nbase" "$SD_COMMIT")" ;;
+    committed)
+      label="commit ${SD_COMMIT:0:9}"
+      stat="$(git -C "$root" diff --stat "$nbase" "$SD_COMMIT")" ;;
+    staged_cumulative)
+      label="mid-loop (c$SD_K/c$SD_NSLOTS committed); cumulative diff (recorded slots + staged)"
+      stat="$(git -C "$root" diff --cached --stat "$nbase")" ;;
+    staged)
+      label="not committed; staged diff"
+      stat="$(git -C "$root" diff --cached --stat)" ;;
+  esac
+
+  # Slot records (sha + ancestry), same facts as the packet's section 4.
+  local slot_lines="" sha anc
+  if [[ -n "$SD_SROWS" ]]; then
+    while IFS=$'\t' read -r slot sha; do
+      [[ -n "$slot" ]] || continue
+      if [[ -z "$sha" ]]; then anc="no-sha"
+      elif ! git -C "$root" cat-file -e "$sha^{commit}" 2>/dev/null; then anc="missing-commit"
+      elif git -C "$root" merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then anc="in-history"
+      else anc="not-ancestor"; fi
+      slot_lines+="- $slot — sha ${sha:-(none)}, ancestry $anc"$'\n'
+    done <<<"$SD_SROWS"
+  fi
+
+  # Authored sections: preserved from the existing report when present and
+  # already filled in; otherwise a TODO placeholder the model replaces via
+  # `seams report --patch`.
+  local summary_body risk_body preserved=""
+  local summary_todo risk_todo
+  summary_todo="TODO (authored — the only surface the Tier 3 human gate reads): replace via \`seams report --seam $SD_SEAM --patch --section \"$RFV_SUMMARY_HEADING\"\` with <= ~20 plain-language lines that stand alone: what shipped (product language), divergence from plan, verification outcome, and (Tier 3) the risky change + blast radius."
+  risk_todo="TODO (authored): replace via \`seams report --seam $SD_SEAM --patch --section \"$RFV_RISK_HEADING\"\` with divergence from plan, unresolved risks, and every deferred cleanup with its \`TODO @agent: CH-XXX\` owner — or state \"None.\""
+  summary_body="" risk_body=""
+  if [[ -n "$existing" && -f "$existing" ]]; then
+    summary_body="$(report_h2_body "$existing" "$RFV_SUMMARY_HEADING")"
+    risk_body="$(report_h2_body "$existing" "$RFV_RISK_HEADING")"
+  fi
+  if [[ "$summary_body" == *[![:space:]]* && "$summary_body" != *"TODO (authored"* ]]; then
+    summary_body="$(printf '%s' "$summary_body" | sed -e '/./,$!d' | sed -e ':a' -e '/^[[:space:]]*$/{$d;N;ba' -e '}')"
+    preserved+="Human Summary, "
+  else
+    summary_body="$summary_todo"
+  fi
+  if [[ "$risk_body" == *[![:space:]]* && "$risk_body" != *"TODO (authored"* ]]; then
+    risk_body="$(printf '%s' "$risk_body" | sed -e '/./,$!d' | sed -e ':a' -e '/^[[:space:]]*$/{$d;N;ba' -e '}')"
+    preserved+="Risk Notes, "
+  else
+    risk_body="$risk_todo"
+  fi
+  RFV_PRESERVED="${preserved%, }"
+
+  # Assemble. Everything below "Verification Binding" is mechanical —
+  # unreviewable by construction; there is no opinion to have about a
+  # generated file list.
+  local body crow cslot cscope ccheck cresult crun crit_md=""
+  if [[ -n "$crit_lines" ]]; then
+    crit_md="| Criterion | Check command | Result | Evidence run-id |"$'\n'"| --- | --- | --- | --- |"$'\n'
+    while IFS=$'\t' read -r cslot cscope ccheck cresult crun; do
+      [[ -n "$cslot" ]] || continue
+      cscope="${cscope//|/\\|}"; ccheck="${ccheck//|/\\|}"
+      if [[ "$crun" == "-" ]]; then crun="—"; else crun="\`$crun\`"; fi
+      crit_md+="| $cslot — $cscope | \`$ccheck\` | $cresult | $crun |"$'\n'
+    done <<<"$crit_lines"
+    crit_md="${crit_md%$'\n'}"
+  else
+    crit_md="(the plan declares no Planned Commits table — no decidable criteria; legacy plan. New plans must carry a check command per criterion.)"
+  fi
+
+  local ev_md=""
+  if [[ -n "$ev_rows" ]]; then
+    while IFS=$'\t' read -r run_id exitc started rslot integrity rbind currency cmdline; do
+      [[ -n "$run_id" ]] || continue
+      [[ "$exitc" == "-" ]] && exitc="?"; [[ "$cmdline" == "-" ]] && cmdline="(unavailable)"
+      ev_md+="- \`$run_id\` — exit $exitc, $integrity, $currency — \`$cmdline\`"$'\n'
+    done <<<"$ev_rows"
+    ev_md="${ev_md%$'\n'}"
+  else
+    ev_md="(no verify runs recorded for this seam)"
+  fi
+
+  [[ -n "$stat" ]] || stat="(empty diff)"
+  [[ -n "$slot_lines" ]] && slot_lines="${slot_lines%$'\n'}" || slot_lines="(none recorded)"
+
+  body="# Seam Report: $SD_SEAM — $title
+
+Generated by \`seams report --from-verification\` from the ledger and the
+verification packet. The mechanical sections (Verification Binding through
+Evidence Runs) are derived facts — regenerate with \`--overwrite\` after any
+staged code change; never hand-edit them. Authored sections: Human Summary;
+Risk Notes and Deferred Cleanup.
+
+$RFV_SUMMARY_HEADING
+
+$summary_body
+
+## Verification Binding
+
+- scheme: $SEAMS_DIFF_BINDING_SCHEME
+- hash: $RFV_BHASH
+- mode: $SD_MODE
+- plan: $RFV_PLAN_REL
+- plan digest: $plan_digest
+
+The report is current while the reviewable code state still hashes to this
+value; \`.seams/\` prose is excluded, so editing the authored sections never
+flips currency.
+
+## Criterion Table
+
+$crit_md
+
+PASS/FAIL cite a \`current\` evidence run — except a recorded slot's
+criterion, which is satisfied by its committed slot record's bound evidence
+(audited from the ledger, never re-run). A FAIL row routes directly to the
+implementer. N-A always carries its stated reason.
+
+## Diff Manifest
+
+mode: $SD_MODE — $label
+
+\`\`\`
+$stat
+\`\`\`
+
+## Slot Records
+
+$slot_lines
+
+## Evidence Runs
+
+$ev_md
+
+$RFV_RISK_HEADING
+
+$risk_body"
+  RFV_BODY="$body"
+}
+
+# seam_evidence_rows <root> <dir> <seam> <bhash>: enumerate every verify run
+# for one seam as TSV rows ('-' marks an empty field):
+#   run_id  exit  started  slot  integrity  binding  currency  command
+# Runs are enumerated from the evidence directory (run-ids are seam-prefixed)
+# plus any ledger-referenced evidence now missing on disk. Integrity follows
+# `seams record --show`: a run bound by a ledger record is checked against
+# its recorded evidence_digest (tampered on mismatch); an unbound run is
+# merely 'unrecorded'. Currency: a run is current only while its verify-time
+# binding hash equals <bhash>. Shared by the verification packet (#59) and
+# the generated report (#61).
+seam_evidence_rows() {
+  local root="$1" dir="$2" seam="$3" bhash="$4"
+  local lf ev_tsv="" evdir evdir_rel entries="" f run_id ts
+  evdir="$dir/evidence"; evdir_rel="${evdir#"$root"/}"
+  lf="$(records_ledger "$root")"
+  if [[ -n "$lf" && -f "$lf" ]]; then
+    ev_tsv="$(yq -p json -o tsv '[.evidence // "-", .evidence_digest // "-", .outcome // "-", .artifact // "-"]' "$lf" 2>/dev/null || true)"
+  fi
+  for f in "$evdir/$seam-"*.log; do
+    [[ -e "$f" ]] || continue
+    run_id="$(basename "$f" .log)"
+    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
+    entries+="$ts	$run_id	present"$'\n'
+  done
+  local ev evd evo eva
+  while IFS=$'\t' read -r ev evd evo eva; do
+    [[ "$ev" == "$evdir_rel/$seam-"*.log ]] || continue
+    [[ -f "$root/$ev" ]] && continue
+    run_id="$(basename "$ev" .log)"
+    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
+    entries+="$ts	$run_id	missing"$'\n'
+  done <<<"$ev_tsv"
+  entries="$(printf '%s' "$entries" | LC_ALL=C sort -u)"
+
+  local ev_rows="" state cmdline exitc started rslot rbind integrity currency bound tampered cur_ev
+  while IFS=$'\t' read -r ts run_id state; do
+    [[ -n "$run_id" ]] || continue
+    cmdline="" exitc="" started="" rslot="" rbind="" bound=0 tampered=0
+    if [[ "$state" == missing ]]; then
+      integrity="missing"; currency="tampered"
+    else
+      f="$evdir/$run_id.log"
+      cmdline="$(sed -n 's/^# executed: //p' "$f" | head -1)"; cmdline="${cmdline% }"
+      exitc="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$f" | head -1)"
+      started="$(sed -n 's/^# started:[[:space:]]*//p' "$f" | head -1)"
+      rslot="$(sed -n 's/^# slot:[[:space:]]*//p' "$f" | head -1)"
+      rbind="$(sed -n "s/^# binding:[[:space:]]*$SEAMS_DIFF_BINDING_SCHEME //p" "$f" | head -1)"
+      cur_ev="$(sha256_file "$f")"
+      while IFS=$'\t' read -r ev evd evo eva; do
+        [[ "$ev" == "$evdir_rel/$run_id.log" ]] || continue
+        bound=1
+        [[ "$evd" != "-" && -n "$evd" && "$evd" != "$cur_ev" ]] && tampered=1
+      done <<<"$ev_tsv"
+      if [[ "$tampered" == 1 ]]; then integrity="tampered"; currency="tampered"
+      else
+        [[ "$bound" == 1 ]] && integrity="recorded-intact" || integrity="unrecorded"
+        if [[ -n "$rbind" && -n "$bhash" && "$rbind" == "$bhash" ]]; then currency="current"; else currency="stale"; fi
+      fi
+    fi
+    # '-' marks an empty field — tab-IFS `read` collapses adjacent tabs.
+    ev_rows+="$run_id	${exitc:--}	${started:--}	${rslot:--}	$integrity	${rbind:--}	$currency	${cmdline:--}"$'\n'
+  done <<<"$entries"
+  printf '%s' "$ev_rows"
+}
+
 # The verification packet (seams.packet.v1): ONE deterministic, ledger-resolved
 # artifact that is the single input for post-implementation verification, the
 # adversarial review pass, and session handoff. Machine-recorded facts only —
@@ -6994,65 +7382,12 @@ cmd_diff_packet() {
   fi
 
   # -- section 5: evidence ledger (every verify run for this seam) --
-  # Runs are enumerated from the evidence directory (run-ids are seam-prefixed)
-  # plus any ledger-referenced evidence now missing on disk. Integrity follows
-  # `seams record --show`: a run bound by a ledger record is checked against
-  # its recorded evidence_digest (tampered on mismatch); an unbound run is
-  # merely 'unrecorded'. Currency: a run is current only while its verify-time
-  # binding hash equals this packet's binding hash.
-  local lf ev_tsv="" evdir evdir_rel entries="" f run_id ts
-  evdir="$dir/evidence"; evdir_rel="${evdir#"$root"/}"
-  lf="$(records_ledger "$root")"
-  if [[ -n "$lf" && -f "$lf" ]]; then
-    ev_tsv="$(yq -p json -o tsv '[.evidence // "-", .evidence_digest // "-", .outcome // "-", .artifact // "-"]' "$lf" 2>/dev/null || true)"
-  fi
-  for f in "$evdir/$seam-"*.log; do
-    [[ -e "$f" ]] || continue
-    run_id="$(basename "$f" .log)"
-    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
-    entries+="$ts	$run_id	present"$'\n'
-  done
-  local ev evd evo eva
-  while IFS=$'\t' read -r ev evd evo eva; do
-    [[ "$ev" == "$evdir_rel/$seam-"*.log ]] || continue
-    [[ -f "$root/$ev" ]] && continue
-    run_id="$(basename "$ev" .log)"
-    if [[ "$run_id" =~ -([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{4}$ ]]; then ts="${BASH_REMATCH[1]}"; else ts="00000000T000000Z"; fi
-    entries+="$ts	$run_id	missing"$'\n'
-  done <<<"$ev_tsv"
-  entries="$(printf '%s' "$entries" | LC_ALL=C sort -u)"
-
-  local ev_rows="" state cmdline exitc started rslot rbind integrity currency bound tampered cur_ev
-  while IFS=$'\t' read -r ts run_id state; do
-    [[ -n "$run_id" ]] || continue
-    cmdline="" exitc="" started="" rslot="" rbind="" bound=0 tampered=0
-    if [[ "$state" == missing ]]; then
-      integrity="missing"; currency="tampered"
-    else
-      f="$evdir/$run_id.log"
-      cmdline="$(sed -n 's/^# executed: //p' "$f" | head -1)"; cmdline="${cmdline% }"
-      exitc="$(sed -n 's/^# exit:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$f" | head -1)"
-      started="$(sed -n 's/^# started:[[:space:]]*//p' "$f" | head -1)"
-      rslot="$(sed -n 's/^# slot:[[:space:]]*//p' "$f" | head -1)"
-      rbind="$(sed -n "s/^# binding:[[:space:]]*$SEAMS_DIFF_BINDING_SCHEME //p" "$f" | head -1)"
-      cur_ev="$(sha256_file "$f")"
-      while IFS=$'\t' read -r ev evd evo eva; do
-        [[ "$ev" == "$evdir_rel/$run_id.log" ]] || continue
-        bound=1
-        [[ "$evd" != "-" && -n "$evd" && "$evd" != "$cur_ev" ]] && tampered=1
-      done <<<"$ev_tsv"
-      if [[ "$tampered" == 1 ]]; then integrity="tampered"; currency="tampered"
-      else
-        [[ "$bound" == 1 ]] && integrity="recorded-intact" || integrity="unrecorded"
-        if [[ -n "$rbind" && -n "$bhash" && "$rbind" == "$bhash" ]]; then currency="current"; else currency="stale"; fi
-      fi
-    fi
-    # '-' marks an empty field — tab-IFS `read` collapses adjacent tabs.
-    ev_rows+="$run_id	${exitc:--}	${started:--}	${rslot:--}	$integrity	${rbind:--}	$currency	${cmdline:--}"$'\n'
-  done <<<"$entries"
+  local ev_rows
+  ev_rows="$(seam_evidence_rows "$root" "$dir" "$seam" "$bhash")"
+  [[ -n "$ev_rows" ]] && ev_rows+=$'\n'
 
   # -- section 6: review history refs (by reference, never inline prose) --
-  local rev_rows="" art rec outc rest rounds outcomes
+  local rev_rows="" ev art rec outc rest rounds outcomes
   load_ledger "$root"
   for art in "$plan_rel" "$report_rel"; do
     [[ -n "$art" ]] || continue
