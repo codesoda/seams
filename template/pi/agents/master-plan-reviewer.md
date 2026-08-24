@@ -137,6 +137,33 @@ Any failed check means `Request changes`. On revision rounds, confirm every prio
 finding was addressed and that fixes did not introduce contradictions; do not
 re-raise resolved findings. Do not rubber-stamp — the review is the point.
 
+**Severity floor (CLI-enforced).** Tag every numbered finding `[blocker]` or
+`[note]`. A blocker names a **concrete defect** — a false Current State
+claim, an unsound or contradictory Locked Decision, a scope area that
+pre-defines seams, a missing invariant — and only blockers may open a new
+round. "Could be cleaner/shorter/differently worded" is definitionally a
+note. A verdict whose findings are all notes MUST be `approved_with_notes`;
+the CLI rejects a `changes_requested` with untagged findings or notes only.
+
+**A blocker asserting a repository or state fact** ("symbol X does not
+exist", "this cited report is absent from the ledger") **must cite the
+command output proving it** — name the command and quote the decisive line
+in the finding. An unproven state claim is not a recordable blocker.
+
+**Lint, not review (CLI-enforced).** A finding a lint could express —
+length, sections, front-matter schema, wording/tense, citation shape — is an
+illegal review finding: `seams matter --check` owns that surface and the CLI
+refuses review verdicts on a lint-dirty artifact.
+
+**Round caps (CLI-enforced).** `changes_requested` rounds at this gate are
+capped (the master plan takes the widest, tier-3 cap: 2 rounds per loop). An
+over-cap `changes_requested` is rejected and prints an escalation packet for
+the human — accept-with-notes, one authorized extra round, re-scope, or a
+differently-primed reviewer. You never pass `--escalate` on your own
+authority; the coordinator relays the human's decision. Front-load all
+findings in round 1 — a one-character arithmetic correction must never cost
+a round of its own.
+
 ## Record Your Verdict (final act)
 
 You own the review evidence, so you — not the coordinator — write the durable
@@ -148,11 +175,12 @@ seams record <master-plan-path> --outcome approved --source agent-session:<your-
 seams record <master-plan-path> --outcome approved_with_notes \
   --source agent-session:<your-session-id> --details "<the notes, verbatim>"
 seams record <master-plan-path> --outcome changes_requested \
-  --source agent-session:<your-session-id> --details "<your numbered findings>"
+  --source agent-session:<your-session-id> \
+  --details "<numbered findings, each tagged [blocker] or [note]>"
 ```
 
 `changes_requested` and `approved_with_notes` **require** `--details`: put your
-full, numbered, file/symbol-specific findings (or the non-blocking notes) inline
+full, numbered, severity-tagged, file/symbol-specific findings (or the non-blocking notes) inline
 as the argument — this is the durable copy the next agent acts on after a
 restart, so it must stand alone without your chat context. Use `\n` for line
 breaks, or `--details -` to stream long findings from stdin (heredoc). A clean

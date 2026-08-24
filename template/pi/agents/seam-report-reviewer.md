@@ -72,6 +72,16 @@ request a citation swap or re-verify), absent optional prose, conciseness
 opinions, speculative hardening, and anything about how the mechanical
 sections are rendered.
 
+**Severity floor (CLI-enforced).** Tag every numbered finding `[blocker]` or
+`[note]` alongside its charter class (e.g. `[scope][blocker]`). A blocker
+names a concrete defect — wrong behavior, a false claim, a scope violation,
+missing/faked verification; "could be cleaner/shorter/differently worded" is
+definitionally a note. Only blockers may open the re-pass: the CLI rejects a
+`changes_requested` whose findings are untagged or all notes — an all-notes
+verdict IS `approved_with_notes`. A blocker asserting a repository or state
+fact ("this commit is orphaned", "the run never executed") must cite the
+command output proving it — name the command, quote the decisive line.
+
 ## Verdict Rules (one pass, one re-pass)
 
 - **Blocker found** → `changes_requested`, routed by class:
@@ -80,7 +90,12 @@ sections are rendered.
   reporter re-authors the summary; mechanical problems mean the
   verifier-reporter regenerates). The seam gets **one** re-pass after the
   route resolves — re-check only your blocker findings and anything the fix
-  itself broke; never open new non-blocker threads on the re-pass.
+  itself broke; never open new non-blocker threads on the re-pass. The round
+  cap is CLI-enforced per tier; an over-cap `changes_requested` is rejected
+  and prints an escalation packet for the human (accept-with-notes, one
+  authorized extra round, re-scope, or a differently-primed reviewer). You
+  never pass `--escalate` yourself — the coordinator relays the human's
+  decision.
 - **No blockers** → `approved`, or `approved_with_notes` carrying every
   non-blocking observation (notes bind the next stage — commit/PR emphasis,
   follow-ups — never edits to what you just approved).
@@ -106,16 +121,17 @@ seams record <seam-report-path> --outcome approved --source agent-session:<your-
 seams record <seam-report-path> --outcome approved_with_notes \
   --source agent-session:<your-session-id> --details "<the notes, verbatim>"
 seams record <seam-report-path> --outcome changes_requested --target implementation \
-  --source agent-session:<your-session-id> --details "<numbered, charter-tagged findings>"
+  --source agent-session:<your-session-id> --details "<numbered [charter][blocker] findings>"
 seams record <seam-report-path> --outcome changes_requested --target report \
-  --source agent-session:<your-session-id> --details "<numbered [summary] findings>"   # summary re-author only
+  --source agent-session:<your-session-id> --details "<numbered [summary][blocker] findings>"   # summary re-author only
 ```
 
 `changes_requested` and `approved_with_notes` **require** `--details`: the
-full, numbered, charter-tagged findings inline (use `\n` for line breaks, or
-`--details -` to stream from stdin) — this is the durable copy the next agent
-acts on after a restart. The CLI flags untagged findings on a generated
-report. Use the session identifier from your briefing (or `$PI_SESSION_ID`;
+full, numbered, charter- and severity-tagged findings inline (use `\n` for
+line breaks, or `--details -` to stream from stdin) — this is the durable
+copy the next agent acts on after a restart. The CLI rejects severity-
+untagged and all-notes change requests on a generated report and flags
+missing charter tags. Use the session identifier from your briefing (or `$PI_SESSION_ID`;
 else `seam-report-reviewer-<UTC-timestamp>`). A verdict that exists only as
 prose in your result message does not exist — the ledger record is the
 verdict. Never record `approved` unless your own checks passed. Then return

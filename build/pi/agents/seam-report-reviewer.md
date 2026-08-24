@@ -83,6 +83,16 @@ request a citation swap or re-verify), absent optional prose, conciseness
 opinions, speculative hardening, and anything about how the mechanical
 sections are rendered.
 
+**Severity floor (CLI-enforced).** Tag every numbered finding `[blocker]` or
+`[note]` alongside its charter class (e.g. `[scope][blocker]`). A blocker
+names a concrete defect — wrong behavior, a false claim, a scope violation,
+missing/faked verification; "could be cleaner/shorter/differently worded" is
+definitionally a note. Only blockers may open the re-pass: the CLI rejects a
+`changes_requested` whose findings are untagged or all notes — an all-notes
+verdict IS `approved_with_notes`. A blocker asserting a repository or state
+fact ("this commit is orphaned", "the run never executed") must cite the
+command output proving it — name the command, quote the decisive line.
+
 ## Verdict Rules (one pass, one re-pass)
 
 - **Blocker found** → `changes_requested`, routed by class:
@@ -91,7 +101,12 @@ sections are rendered.
   reporter re-authors the summary; mechanical problems mean the
   verifier-reporter regenerates). The seam gets **one** re-pass after the
   route resolves — re-check only your blocker findings and anything the fix
-  itself broke; never open new non-blocker threads on the re-pass.
+  itself broke; never open new non-blocker threads on the re-pass. The round
+  cap is CLI-enforced per tier; an over-cap `changes_requested` is rejected
+  and prints an escalation packet for the human (accept-with-notes, one
+  authorized extra round, re-scope, or a differently-primed reviewer). You
+  never pass `--escalate` yourself — the coordinator relays the human's
+  decision.
 - **No blockers** → `approved`, or `approved_with_notes` carrying every
   non-blocking observation (notes bind the next stage — commit/PR emphasis,
   follow-ups — never edits to what you just approved).
@@ -117,16 +132,17 @@ seams record <seam-report-path> --outcome approved --source agent-session:<your-
 seams record <seam-report-path> --outcome approved_with_notes \
   --source agent-session:<your-session-id> --details "<the notes, verbatim>"
 seams record <seam-report-path> --outcome changes_requested --target implementation \
-  --source agent-session:<your-session-id> --details "<numbered, charter-tagged findings>"
+  --source agent-session:<your-session-id> --details "<numbered [charter][blocker] findings>"
 seams record <seam-report-path> --outcome changes_requested --target report \
-  --source agent-session:<your-session-id> --details "<numbered [summary] findings>"   # summary re-author only
+  --source agent-session:<your-session-id> --details "<numbered [summary][blocker] findings>"   # summary re-author only
 ```
 
 `changes_requested` and `approved_with_notes` **require** `--details`: the
-full, numbered, charter-tagged findings inline (use `\n` for line breaks, or
-`--details -` to stream from stdin) — this is the durable copy the next agent
-acts on after a restart. The CLI flags untagged findings on a generated
-report. Use the session identifier from your briefing (or `$PI_SESSION_ID`;
+full, numbered, charter- and severity-tagged findings inline (use `\n` for
+line breaks, or `--details -` to stream from stdin) — this is the durable
+copy the next agent acts on after a restart. The CLI rejects severity-
+untagged and all-notes change requests on a generated report and flags
+missing charter tags. Use the session identifier from your briefing (or `$PI_SESSION_ID`;
 else `seam-report-reviewer-<UTC-timestamp>`). A verdict that exists only as
 prose in your result message does not exist — the ledger record is the
 verdict. Never record `approved` unless your own checks passed. Then return
@@ -161,7 +177,7 @@ just changed state yourself (committed, ran `seams record`).
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
 - `seams diff <seam_id> --packet [--json]` — the **verification packet**: one deterministic, ledger-resolved artifact that is the single input for post-implementation verification, adversarial review, and handoff. Six sections, machine-recorded facts only (never agent prose): the reviewable diff (staged; multi-slot: recorded slot commits + staged final slot), its **binding hash** (the currency token — the packet is current while the reviewable code state still hashes to this value; `.seams/` prose is excluded, so editing a plan/report never flips currency, changing staged code does), plan binding (path, digest, criteria check commands, checklist ids), slot records with ancestry, the **evidence ledger** (every `seams verify` run with command, exit code, integrity, and a computed currency flag: `current` = run's recorded binding hash equals the packet's; `stale` = the reviewable state changed since; `tampered` = the evidence file is missing or altered), and review-history refs. **Incremental-verification rule:** a check covered by a `current` run is cited by run-id, never re-executed; execute only checks whose evidence is `stale`, `tampered`, or absent. Prefer this packet over composing raw `git diff --cached` + separate `seams` calls.
-- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
+- `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing) covering the whole ritual surface: front-matter schema, body length vs tier guideline (hard cap unless a `length_waiver` is recorded), Human Summary constraints (product language, no file paths), `TODO @agent: CH-XXX` citation shape, present-tense comment rule. Run it on any artifact you authored or edited **before** submitting for review — a lint-clean artifact is the CLI-enforced precondition for review verdicts, and a reviewer finding a lint could have expressed is an illegal finding.
 - `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Two bindings, two currencies: approvals bind the artifact's **content digest** (prose edits stale them); `verified` records bind the **tree hash** of the staged/cumulative change (only staged code changes stale them — shown as `tree binding:`). Use it to verify a recorded approval's provenance instead of trusting prose.
 - `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.
 - `seams evidence <run-id> [--tail N|A-B] [--head N|A-B]` — peek captured verification output **by reference** without loading the whole log: `--tail 30` (last 30 output lines), `--tail 31-60` (the 30 before that — page backward), `--head N` from the top. Prefer this over reading a full evidence file.
@@ -174,7 +190,7 @@ Read a full plan/report **body** only when a decision needs it. `seams info` rep
 - `seams report --seam <id> --from-verification [--na c<k>="<reason>"] --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--overwrite]` — **generate the evidence-first seam report deterministically** from the ledger + verification packet (no stdin body): binding stamp, per-criterion table (`criterion | check command | PASS/FAIL/N-A | evidence run-id`), diff manifest, slot records, evidence runs — byte-reproducible, stamped with the packet's binding hash, mechanical sections unreviewable by construction. Only two sections are authored (Human Summary; Risk Notes and Deferred Cleanup) — fill them via `--patch`. `--na` marks a criterion N-A with its **mandatory** reason. Regenerate with `--overwrite` after any staged code change; authored sections are preserved.
 - `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md` — preferred revision path for one section finding. Input must be exactly one complete H2 section including the heading. The command preserves front matter and every unrelated section, rejects missing/duplicate headings atomically, and re-runs full artifact, lint, slot, and length validation.
 - `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`; the record binds the **tree hash** of the staged/cumulative change, so report/plan prose edits never stale it and citations resolve by tree coverage, not run-id vintage (`seams state` shows `citation satisfied by run <id>`).
-- `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
+- `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`. At the review gates (master plan review, seam plan review, the generated-report pass) `changes_requested` findings each carry a `[blocker]` or `[note]` severity tag — only blockers open a round, an all-notes verdict must be `approved_with_notes`, and rounds are tier-capped: an over-cap verdict is rejected with an escalation packet for the human, and records only with `--escalate "<human authorization>"` relayed by the coordinator.
 
 Always pass `--agent <your subagent type>` on every `seams` call (e.g. `seams state --agent seam-planner`) — use the subagent type you were launched as. The command ignores it; it just tags the call in the usage log so we can see how each agent works.
 
