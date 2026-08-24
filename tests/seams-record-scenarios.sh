@@ -151,6 +151,10 @@ make_repo() {
   git init -q "$repo"
   git -C "$repo" config user.name "SEAMS test"
   git -C "$repo" config user.email "seams-record@example.test"
+  # Mirror `seams setup`: .seams/ is git-excluded in real checkouts, so ledger
+  # appends and artifact prose never enter the tree the verified evidence
+  # binds (issue #60).
+  mkdir -p "$repo/.git/info"; printf '/.seams/\n' >>"$repo/.git/info/exclude"
   cat >"$repo/docs/plans/master.md" <<'MASTER'
 ---
 artifact: master_plan
@@ -823,10 +827,10 @@ scenario_report_flow() {
   assert_contains "$out" '"role":"seam-verifier"' "repair verification role"
   record "$repo" "$rel" --outcome changes_requested --target report --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" report_revision "report target routes reporter"
+  # Split digest binding (issue #60): a report-only prose edit re-enters review
+  # but never stales the repair verification — verified binds the code tree.
   printf '\nReport-only fix.\n' >>"$report"
-  assert_eq "$(state_field "$repo" stage)" implementation_revision "in-round report edit re-stales the repair verification (FR-15)"
-  rid="$(capture_repair "$repo")"
-  record "$repo" "$rel" --outcome verified --source verifier-session:ver-3 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "in-round report edit re-enters review without re-staling the repair verification (#60)"
   record "$repo" "$rel" --outcome approved --source agent-session:rr-1
   assert_eq "$(state_field "$repo" stage)" commit "approved report routes commit"
 
