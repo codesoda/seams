@@ -265,13 +265,22 @@ scenario_charter_flag() {
   generate "$repo" >/dev/null || fail "generation"
   report=".seams/charter/0001-CH-001-report-report.md"
 
+  # Severity is enforced at this gate (#62): a finding without [blocker]|[note]
+  # is rejected outright.
   out="$(run "$repo" record "$report" --outcome changes_requested --target report --source agent-session:reviewer \
-    --details '1. the summary wording is too terse\n2. [summary] the summary claims a criterion that is N-A')" \
-    || fail "untagged findings still record" "$out"
+    --details '1. the summary wording is too terse\n2. [summary] the summary claims a criterion that is N-A' 2>&1)" \
+    && fail "severity-untagged findings must be rejected" "$out"
+  assert_contains "$out" 'requires a severity on every finding' "severity rejection names the rule"
+
+  out="$(run "$repo" record "$report" --outcome changes_requested --target report --source agent-session:reviewer \
+    --details '1. [blocker] the summary wording is too terse\n2. [summary][blocker] the summary claims a criterion that is N-A')" \
+    || fail "charter-untagged findings still record" "$out"
   assert_contains "$out" 'warning: 1 finding(s) carry no charter tag' "untagged finding flagged"
   assert_contains "$out" 'lint territory (seams matter --check)' "lint pointer in the flag"
+  assert_contains "$out" 'lint-shaped' "wording finding flagged as lint-shaped (#62)"
 
-  # digest change reopens review; a fully tagged verdict passes silently
+  # digest change reopens review; round 2 exceeds the tier-1 cap and needs the
+  # human escalation (#62); a fully charter-tagged verdict is not charter-flagged
   out="$(run "$repo" report --seam 1 --patch --section '## Human Summary' <<'MD'
 ## Human Summary
 
@@ -279,10 +288,16 @@ Accurate now.
 MD
 )" || fail "reopen via patch" "$out"
   out="$(run "$repo" record "$report" --outcome changes_requested --target implementation --source agent-session:reviewer \
-    --details '1. [scope] diff adds file2 outside the approved slice')" || fail "tagged findings record" "$out"
+    --details '1. [scope][blocker] diff adds file2 outside the approved slice' 2>&1)" \
+    && fail "over-cap round without --escalate must be rejected" "$out"
+  assert_contains "$out" 'Escalation packet' "cap rejection prints the escalation packet"
+  out="$(run "$repo" record "$report" --outcome changes_requested --target implementation --source agent-session:reviewer \
+    --escalate 'human authorized one more round' \
+    --details '1. [scope][blocker] diff adds file2 outside the approved slice')" || fail "escalated round records" "$out"
+  assert_contains "$out" 'escalation: round 2 exceeds the tier-1 cap' "escalated record names the over-cap round"
   assert_not_contains "$out" 'carry no charter tag' "tagged findings are not flagged"
 
-  echo "ok: untagged review findings on a generated report are flagged against the four-point charter"
+  echo "ok: severity + charter tags are enforced/flagged on a generated report and over-cap rounds need --escalate"
 }
 
 scenario_generated_report_assembly

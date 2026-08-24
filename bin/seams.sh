@@ -364,7 +364,11 @@ Usage:
                         command; digest-bound, append-only records ledger).
                         --details is required for changes_requested and
                         approved_with_notes: inline feedback (\n for line
-                        breaks) the next agent acts on, stored in the record
+                        breaks) the next agent acts on, stored in the record.
+                        Review-gate changes_requested findings carry a
+                        [blocker]|[note] severity; rounds are tier-capped and
+                        an over-cap round records only with --escalate
+                        "<human authorization>"
   seams record --show <artifact>
                         Read-only evidence audit: every record for the
                         artifact with its source, digest currency, bound SHA,
@@ -3743,6 +3747,125 @@ handoff_derive_route() {
 # surface (`seams record` legality) consume this one function, so the agent
 # never composes a record command from memory and the surfaces cannot diverge.
 # Output lines: record_type|outcome|target|source-hint|use when
+# ── Decidable review gates (#62) ─────────────────────────────────────────────
+# Tier-scaled changes_requested round caps for the three pre-commit review
+# gates (master plan review, seam plan review, and the evidence-first pass on
+# a generated report, #61). Table-driven in this one function so the
+# tiered-ceremony issue (#63) can re-source the values per tier/config without
+# touching enforcement.
+review_round_cap() {
+  case "$1" in
+    1) printf '1' ;;   # t1 review gates dissolve entirely under #63
+    2) printf '1' ;;
+    3) printf '2' ;;
+    *) printf '2' ;;   # unknown/absent tier (the master plan): widest cap
+  esac
+}
+
+# changes_requested rounds in the CURRENT review loop: consecutive CR records
+# of this review type since its last approval. An approval closes the loop; a
+# later reopen starts counting from zero.
+review_cr_rounds() {
+  local root="$1" rel="$2" rtype="$3" count=0 r_record r_outcome _rest
+  while IFS=$'\t' read -r r_record r_outcome _rest; do
+    [[ "$r_record" == "$rtype" ]] || continue
+    case "$r_outcome" in
+      changes_requested) count=$((count + 1)) ;;
+      approved|approved_with_notes) count=0 ;;
+    esac
+  done < <(artifact_record_rows "$root" "$rel")
+  printf '%s' "$count"
+}
+
+# Severity scan: count numbered findings in review details and their
+# [blocker]/[note] tags (a 'severity: blocker|note' line inside the finding
+# also counts). With no numbered findings the whole details text is one
+# finding. Output: "<findings> <blockers> <notes> <untagged>".
+details_severity_scan() {
+  printf '%s\n' "$1" | awk '
+    function flush() {
+      if (initem) { if (b) blockers++; else if (nt) notes++; else untagged++ }
+      initem = 0; b = 0; nt = 0
+    }
+    {
+      l = tolower($0)
+      if ($0 ~ /^[[:space:]]*[0-9]+[.)]/) { flush(); initem = 1; findings++ }
+      hasb = (l ~ /\[blocker\]/ || l ~ /(^|[[:space:]])severity:[[:space:]]*blocker/)
+      hasn = (l ~ /\[note\]/ || l ~ /(^|[[:space:]])severity:[[:space:]]*note/)
+      if (hasb) { gb = 1; if (initem) b = 1 }
+      if (hasn) { gn = 1; if (initem) nt = 1 }
+    }
+    END {
+      flush()
+      if (findings == 0) { findings = 1; if (gb) blockers = 1; else if (gn) notes = 1; else untagged = 1 }
+      printf "%d %d %d %d", findings + 0, blockers + 0, notes + 0, untagged + 0
+    }
+  '
+}
+
+# Lint-not-review: findings a lint could express are illegal review findings.
+# The pattern surface mirrors what `seams matter --check` covers — body length
+# vs tier guideline, required/forbidden sections, Human Summary constraints,
+# comment tense, citation shape, front-matter schema. Advisory count only; the
+# hard guarantee is the lint-clean precondition on review verdicts.
+details_lint_shaped_count() {
+  printf '%s\n' "$1" | awk '
+    function lintish(l) {
+      if (l ~ /[0-9]+ (nonblank )?lines/ && l ~ /(guideline|cap|limit|length|long)/) return 1
+      if (l ~ /(too long|body length|line count|word count|length guideline)/) return 1
+      if (l ~ /front[- ]matter/) return 1
+      if (l ~ /(missing|absent|renamed).*(section|heading)/) return 1
+      if (l ~ /(section|heading).*(missing|absent|renamed)/) return 1
+      if (l ~ /(wording|phrasing|typo|reword|rephrase)/) return 1
+      if (l ~ /(past|present)[- ]tense/) return 1
+      if (l ~ /citation (format|shape|style)/) return 1
+      return 0
+    }
+    {
+      l = tolower($0)
+      if ($0 ~ /^[[:space:]]*[0-9]+[.)]/) { if (initem && hit) count++; initem = 1; hit = 0; findings++ }
+      if (lintish(l)) { ghit = 1; if (initem) hit = 1 }
+    }
+    END {
+      if (initem && hit) count++
+      if (findings == 0 && ghit) count = 1
+      printf "%d", count + 0
+    }
+  '
+}
+
+# Loop-spiral escalation packet: the compact human-facing summary printed when
+# a changes_requested would exceed the gate's round cap. A round this deep is
+# an anomaly, not routine — the human decides, never the loop.
+escalation_packet() {
+  local root="$1" rel="$2" rtype="$3" tier="$4" cap="$5" prior="$6"
+  local lf rounds n i start ts det counts _f b nt _u first
+  lf="$(records_ledger "$root")"
+  printf 'Escalation packet — %s\n' "$rel"
+  printf '  gate: %s   tier: %s   round cap: %s   changes_requested rounds this loop: %s\n' "$rtype" "$tier" "$cap" "$prior"
+  if [[ -n "$lf" && -f "$lf" ]]; then
+    rounds="$(ART="$rel" RT="$rtype" yq ea -p json -o json -I0 \
+      '[.] | map(select(.artifact == strenv(ART) and .record == strenv(RT) and .outcome == "changes_requested"))' \
+      "$lf" 2>/dev/null || printf '[]')"
+    n="$(printf '%s' "$rounds" | yq -p json 'length' 2>/dev/null || printf 0)"
+    start=$(( n - prior )); (( start < 0 )) && start=0
+    for ((i = start; i < n; i++)); do
+      ts="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
+      det="$(printf '%s' "$rounds" | yq -p json -oy -r ".[$i].details // \"\"")"
+      counts="$(details_severity_scan "$det")"; read -r _f b nt _u <<<"$counts"
+      first="$(printf '%s\n' "$det" | sed -n '1s/^[[:space:]]*//p' | cut -c1-100)"
+      printf '  round %d (%s): %s blocker(s), %s note(s) — %s\n' "$((i - start + 1))" "${ts:-?}" "$b" "$nt" "${first:-no details}"
+    done
+  fi
+  printf '  what changed between rounds: seams feedback %s (verbatim findings, digest currency per round)\n' "$rel"
+  printf '  remediation cost so far: %s recorded round(s) plus their re-verification cascades; seams summary for session cost\n' "$prior"
+  printf 'Human options (choose one):\n'
+  printf '  accept-with-notes  the remaining findings ride as notes: record approved_with_notes --details "<notes>"\n'
+  printf '  one more round     the human authorizes it: re-run this exact record with --escalate "<who authorized / why>"\n'
+  printf '  re-scope           the slice is too large or the spec is ambiguous: record superseded and re-carve smaller\n'
+  printf '  swap perspective   brief a differently-primed reviewer (different vendor/lens) for ONE round instead of another round of the same reviewer, then record its verdict with --escalate\n'
+}
+
 legal_records() {
   local stage="$1" kind="$2" rev_rec="" hum_rec=""
   case "$kind" in
@@ -3908,13 +4031,13 @@ record_role_for() {
 }
 
 record_append() {
-  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}" bscheme="${15:-}" bdigest="${16:-}" tree_hash="${17:-}"
+  local root="$1" rel="$2" rtype="$3" role="$4" outcome="$5" target="$6" source="$7" sha="$8" digest="$9" details="${10:-}" evidence="${11:-}" evidence_digest="${12:-}" slot="${13:-}" slot_row="${14:-}" bscheme="${15:-}" bdigest="${16:-}" tree_hash="${17:-}" escalation="${18:-}"
   local lf ts issue
   lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
   mkdir -p "$(dirname "$lf")"
   ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
-  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" BSCHEME="$bscheme" BDIGEST="$bdigest" TREEHASH="$tree_hash" TS="$ts" \
-  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW)) | with(select(strenv(BSCHEME) != ""); .binding_scheme = strenv(BSCHEME) | .binding_digest = strenv(BDIGEST)) | with(select(strenv(TREEHASH) != ""); .tree_hash = strenv(TREEHASH))' >> "$lf" \
+  ISSUE="$issue" ARTIFACT="$rel" DIGEST="$digest" RECORD="$rtype" ROLE="$role" OUTCOME="$outcome" TARGET="$target" SOURCE="$source" SHA="$sha" DETAILS="$details" EVIDENCE="$evidence" EVIDIGEST="$evidence_digest" SLOT="$slot" SLOTROW="$slot_row" BSCHEME="$bscheme" BDIGEST="$bdigest" TREEHASH="$tree_hash" ESCALATION="$escalation" TS="$ts" \
+  yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"artifact":strenv(ARTIFACT),"digest":strenv(DIGEST),"record":strenv(RECORD),"role":strenv(ROLE),"outcome":strenv(OUTCOME),"target":(strenv(TARGET) | select(. != "") // null),"source":strenv(SOURCE),"sha":(strenv(SHA) | select(. != "") // null),"details":(strenv(DETAILS) | select(. != "") // null),"evidence":(strenv(EVIDENCE) | select(. != "") // null),"evidence_digest":(strenv(EVIDIGEST) | select(. != "") // null),"recorded_at":strenv(TS)} | with(select(strenv(SLOT) != ""); .slot = strenv(SLOT) | .slot_row = strenv(SLOTROW)) | with(select(strenv(BSCHEME) != ""); .binding_scheme = strenv(BSCHEME) | .binding_digest = strenv(BDIGEST)) | with(select(strenv(TREEHASH) != ""); .tree_hash = strenv(TREEHASH)) | with(select(strenv(ESCALATION) != ""); .escalation = strenv(ESCALATION))' >> "$lf" \
     || die "failed to append record to ledger"
   ledger_invalidate   # the cached LEDGER_TSV is stale the moment we append
 }
@@ -4001,7 +4124,7 @@ cmd_record_show() {
 # the artifact and its current ledger stage; it rejects any outcome/source
 # combination that is not legal right now and prints the commands that are.
 cmd_record() {
-  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest="" slot_opt="" slot_row="" slot_ev_done="" show=0
+  local requested="" outcome="" target="" source="" details="" evidence="" evidence_digest="" slot_opt="" slot_row="" slot_ev_done="" escalate="" show=0
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
       --show) show=1; shift ;;
@@ -4010,6 +4133,8 @@ cmd_record() {
       --source)  source="${2:-}"; shift 2 ;;
       --details) details="${2:-}"; shift 2 ;;   # inline feedback for the next agent
       --evidence) evidence="${2:-}"; shift 2 ;;  # verify run-id or path; bulk proof by reference
+      --escalate) escalate="${2:-}"; shift 2
+        [[ "$escalate" == *[![:space:]]* ]] || die "--escalate requires the human authorization as its value (who authorized the over-cap round / why)" ;;
       --slot)    slot_opt="${2:-}"; shift 2 ;;
       --agent)   shift 2 ;;   # usage-log tag; accepted everywhere
       -*) die "unknown record option: $1" ;;
@@ -4017,10 +4142,10 @@ cmd_record() {
     esac
   done
   if [[ "$show" == 1 ]]; then
-    [[ -z "$outcome$target$source$details$evidence$slot_opt" ]] || die "--show is read-only and takes no other record options"
+    [[ -z "$outcome$target$source$details$evidence$slot_opt$escalate" ]] || die "--show is read-only and takes no other record options"
     cmd_record_show "$requested"; return 0
   fi
-  [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] [--slot c<k>] --source <structured-evidence>"
+  [[ -n "$requested" && -n "$outcome" && -n "$source" ]] || die "usage: seams record <artifact> --outcome <value> [--target implementation|report] [--slot c<k>] --source <structured-evidence> [--escalate <human-authorization>]"
   case "$target" in ""|implementation|report) ;; *) die "--target must be implementation|report" ;; esac
 
   local root dir plan configured_abs file file_dir rel
@@ -4335,6 +4460,75 @@ cmd_record() {
     exit 1
   fi
 
+  # ── Decidable review gates (#62) ───────────────────────────────────────
+  # The three pre-commit review gates terminate by construction: review
+  # verdicts require a lint-clean artifact (format problems cost a lint run,
+  # never a review round), every finding carries a blocker|note severity,
+  # only blockers open a round, rounds are capped per tier
+  # (review_round_cap; #63 parameterizes), and a cap-exceeding round exists
+  # only as an explicit human escalation (--escalate). Gate detection is
+  # stage-scoped so post-handoff reopens and relayed CI findings are never
+  # round-capped, and hand-authored (research/legacy) report reviews stay on
+  # the pre-#61 contract.
+  local gate_capped=0 gate_tier=""
+  case "$rtype" in
+    master_plan_review)
+      # The master plan has no tier field; it gates whole-project scope, so
+      # it takes the widest cap (tier-3 semantics).
+      case "$STAGE" in master_plan_review|master_plan_revision) gate_capped=1; gate_tier=3 ;; esac ;;
+    plan_review)
+      case "$STAGE" in plan_review|plan_revision) gate_capped=1; gate_tier="$(fm_get "$file" '.tier')" ;; esac ;;
+    report_review)
+      # The evidence-first pass (#61): only generated reports carry it.
+      case "$STAGE" in
+        report_review|report_revision)
+          if [[ "$(fm_get "$file" '.generated')" == "from_verification" ]]; then
+            gate_capped=1; gate_tier="$(fm_get "$file" '.tier')"
+          fi ;;
+      esac ;;
+  esac
+  if [[ -n "$escalate" ]] && [[ "$gate_capped" != 1 || "$outcome" != "changes_requested" ]]; then
+    die "--escalate applies only to changes_requested at a round-capped review gate (master plan review, seam plan review, the generated-report pass)"
+  fi
+  if [[ "$gate_capped" == 1 ]]; then
+    local gate_lint_findings
+    if ! gate_lint_findings="$(matter_check_file "$file")"; then
+      {
+        printf '[seams] ERROR: %s fails lint — a lint-clean artifact is the precondition for review verdicts at this gate.\n' "$rel"
+        printf '%s\n' "$gate_lint_findings"
+        printf 'The author fixes these before any review round (seams matter --check %s); a finding a lint could have expressed is an illegal review finding.\n' "$rel"
+      } >&2
+      exit 1
+    fi
+  fi
+  if [[ "$gate_capped" == 1 && "$outcome" == "changes_requested" ]]; then
+    # Severity floor: every finding is [blocker] or [note]. A blocker names a
+    # concrete defect; only blockers may open a new round.
+    local sev_counts sev_findings sev_blockers sev_notes sev_untagged
+    sev_counts="$(details_severity_scan "$details")"
+    read -r sev_findings sev_blockers sev_notes sev_untagged <<<"$sev_counts"
+    if [[ "$sev_untagged" -gt 0 ]]; then
+      die "changes_requested requires a severity on every finding — tag each numbered finding [blocker] or [note] (or give it a 'severity: blocker|note' line): $sev_untagged of $sev_findings finding(s) carry none. A blocker names a concrete defect (wrong behavior, false claim, scope violation, missing/faked verification); 'could be cleaner/shorter/differently worded' is definitionally a note."
+    fi
+    if [[ "$sev_blockers" -eq 0 ]]; then
+      die "all $sev_findings finding(s) are notes — only blockers open a review round. Record approved_with_notes with these findings as the notes instead (notes bind the next stage owner, and the loop terminates)."
+    fi
+    # Round cap: this record would open round prior+1 of the current loop.
+    local gate_cap gate_prior
+    gate_cap="$(review_round_cap "$gate_tier")"
+    gate_prior="$(review_cr_rounds "$root" "$rel" "$rtype")"
+    if (( gate_prior + 1 > gate_cap )); then
+      if [[ -z "$escalate" ]]; then
+        {
+          printf '[seams] ERROR: changes_requested would open review round %d for %s — past the tier-%s cap of %s round(s) at this gate. A round this deep is an anomaly, not routine: stop the loop and surface it to the human.\n\n' "$((gate_prior + 1))" "$rel" "${gate_tier:-3}" "$gate_cap"
+          escalation_packet "$root" "$rel" "$rtype" "${gate_tier:-3}" "$gate_cap" "$gate_prior"
+        } >&2
+        exit 1
+      fi
+      printf 'escalation: round %d exceeds the tier-%s cap of %s — recorded only because --escalate carries the human authorization\n' "$((gate_prior + 1))" "${gate_tier:-3}" "$gate_cap"
+    fi
+  fi
+
   # Evidence by reference: --evidence is a `seams verify` run-id (or a path) to a
   # captured transcript. The CLI — deterministically, with zero agent context
   # cost — takes ownership of the file (copying it under .seams/{issue}/evidence/
@@ -4374,7 +4568,7 @@ cmd_record() {
     binding_digest="$(plan_binding_digest "$file" "$binding_scheme")" \
       || die "cannot compute $binding_scheme binding for $rel — fix the slot declaration (seams matter --check $rel)"
   fi
-  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row" "$binding_scheme" "$binding_digest" "$tree_hash"
+  record_append "$root" "$rel" "$rtype" "$role" "$outcome" "$target" "$source" "$sha" "$LC_CUR_DIGEST" "$details" "$evidence" "$evidence_digest" "$slot_opt" "$slot_row" "$binding_scheme" "$binding_digest" "$tree_hash" "$escalate"
   usage_autocollect "$root"   # every lifecycle transition sweeps session usage
   artifact_stage "$root" "$rel"
   # Record transitions carry a rich state snapshot, still strictly
@@ -4403,9 +4597,9 @@ cmd_record() {
   # Four-point charter flag (#61): the single adversarial pass on a generated
   # report is blockers-only inside an enumerated charter — findings should be
   # tagged [evidence] (authenticity), [coverage] (criteria), [scope] (blast
-  # radius), or [summary] (Human Summary accuracy). Untagged findings are
-  # flagged here (advisory; hard enforcement rides the decidable-gates issue,
-  # #62). Format/length/front-matter findings are lint territory
+  # radius), or [summary] (Human Summary accuracy). Charter-class tags stay
+  # advisory; the blocker|note severity itself is enforced above (#62).
+  # Format/length/front-matter findings are lint territory
   # (`seams matter --check`), never review findings.
   if [[ "$ART_KIND" == "seam_report" && "$outcome" == "changes_requested" && -n "$details" ]] \
      && [[ "$(fm_get "$file" '.generated')" == "from_verification" ]]; then
@@ -4419,6 +4613,22 @@ cmd_record() {
     if [[ "$charter_untagged" != 0 ]]; then
       printf 'warning: %s finding(s) carry no charter tag — the single pass on a generated report is blockers-only within [evidence] authenticity, [coverage] of criteria, [scope]/blast radius, [summary] accuracy. Findings outside the charter are illegal; format/length/front-matter issues are lint territory (seams matter --check), not review findings.\n' "$charter_untagged"
     fi
+  fi
+  # Lint-not-review flag (#62): the artifact passed lint before this verdict
+  # could record, so a lint-shaped finding is definitionally ritual. Advisory
+  # — the pattern match cannot prove the finding is not substantive.
+  if [[ "$gate_capped" == 1 && "$outcome" == "changes_requested" && -n "$details" ]]; then
+    local lint_shaped
+    lint_shaped="$(details_lint_shaped_count "$details")"
+    if [[ "${lint_shaped:-0}" != 0 ]]; then
+      printf 'warning: %s finding(s) look lint-shaped (length/format/sections/front-matter/wording/tense/citation shape) — a finding a lint could express is an illegal review finding; it costs a lint run (seams matter --check), never a review round\n' "$lint_shaped"
+    fi
+  fi
+  # Severity-contradiction flag (#62): a [blocker]-tagged note inside an
+  # approval is a category error — blockers are defects that must be fixed.
+  if [[ "$gate_capped" == 1 && "$outcome" == "approved_with_notes" && -n "$details" ]] \
+     && grep -Eqi '\[blocker\]|(^|[[:space:]])severity:[[:space:]]*blocker' <<<"$details"; then
+    printf 'warning: approved_with_notes carries a [blocker]-tagged finding — a blocker is a defect that must be fixed, which is changes_requested territory; notes never reopen this artifact\n'
   fi
   # Lifecycle hooks, anchored to the durable ledger transitions so they fire
   # deterministically (idempotent no-op re-records above return early and do
@@ -5482,6 +5692,67 @@ matter_check_file() {
     case "$kind" in ""|implementation|plan_only) ;; *) _mc "invalid seam_kind '$kind' for a seam_plan (implementation | plan_only)" ;; esac
   elif [[ "$artifact" == "seam_report" ]]; then
     case "$kind" in ""|research) ;; *) _mc "invalid seam_kind '$kind' for a seam_report (only 'research')" ;; esac
+  fi
+  # ── Ritual-finding surface (#62): every measured lint-shaped review-round
+  # category is checked HERE so it costs a lint run, never a review round —
+  # a reviewer finding a lint could have expressed is an illegal finding,
+  # and `seams record` refuses review verdicts on a lint-dirty artifact.
+  if [[ "$artifact" == "seam_plan" || "$artifact" == "seam_report" ]]; then
+    # Body length vs tier guideline: mirrors the author-time gate in
+    # `seams plan|report` (Writing Style: t1 ~60 / t2 ~150 / t3 ~250, hard cap
+    # 2x unless a length_waiver is recorded). Generated reports are exempt —
+    # their mechanical sections are sized by the diff/ledger, not authored.
+    local mc_guideline mc_body_lines
+    if [[ "$tier" =~ ^[123]$ && "$(fm_get "$f" '.generated')" != "from_verification" ]]; then
+      case "$tier" in 1) mc_guideline=60 ;; 2) mc_guideline=150 ;; *) mc_guideline=250 ;; esac
+      mc_body_lines="$(awk 'markers < 2 && /^---[[:space:]]*$/ { markers++; next } markers >= 2 && /[^[:space:]]/ { n++ } END { print n + 0 }' "$f")"
+      if (( mc_body_lines > mc_guideline * 2 )); then
+        if [[ -z "$(fm_get "$f" '.length_waiver')" ]]; then
+          _mc "body is $mc_body_lines nonblank lines — over the Tier $tier hard cap of $((mc_guideline * 2)) (~$mc_guideline guideline, 2x cap); cut non-load-bearing detail, or re-author with --allow-long \"<reason>\" to record a length_waiver"
+        else
+          _mcn "body is $mc_body_lines nonblank lines — over the 2x cap; length_waiver present (reviewers verify the waiver claim, never the raw length)"
+        fi
+      elif (( mc_body_lines > mc_guideline )); then
+        _mcn "body is $mc_body_lines nonblank lines; Tier $tier guideline is ~$mc_guideline (Writing Style) — cut non-load-bearing detail before review"
+      fi
+    fi
+    # Human Summary constraints: product language, no file paths — the Tier 3
+    # human gate reads it standalone. Decidable half only (path-shaped
+    # tokens); reports carry the explicit no-file-paths rule (Seam Report
+    # Format) so they fail; plans get a note.
+    local mc_hs_paths mc_hs_lines
+    if plan_has_section "$f" 'Human Summary'; then
+      mc_hs_paths="$(plan_prose_body "$f" | awk '
+        $0 == "## Human Summary" { insec = 1; next }
+        insec && /^## / { insec = 0 }
+        insec { print }
+      ' | grep -cE '([A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.[A-Za-z0-9]{1,8}' || true)"
+      if [[ "${mc_hs_paths:-0}" -gt 0 ]]; then
+        if [[ "$artifact" == "seam_report" ]]; then
+          _mc "'## Human Summary' carries $mc_hs_paths file-path-shaped line(s) — the summary is product language with no file paths (Seam Report Format); paths belong in the mechanical sections"
+        else
+          _mcn "'## Human Summary' carries $mc_hs_paths file-path-shaped line(s) — the human gate reads product language, not paths"
+        fi
+      fi
+      if [[ "$artifact" == "seam_report" ]]; then
+        mc_hs_lines="$(plan_prose_body "$f" | awk '$0 == "## Human Summary" { insec = 1; next } insec && /^## / { insec = 0 } insec && /[^[:space:]]/ { n++ } END { print n + 0 }')"
+        (( mc_hs_lines > 25 )) && _mcn "'## Human Summary' is $mc_hs_lines nonblank lines — the format bounds it to ~20 plain-language lines that stand alone for the human gate"
+      fi
+    fi
+    # Citation shape: a deferred-cleanup TODO must name its checklist owner
+    # (`TODO @agent: CH-XXX`) or the follow-up is unfindable.
+    local mc_todo_bad
+    mc_todo_bad="$(awk '/TODO @agent/ && $0 !~ /TODO @agent: [A-Za-z0-9]+-[A-Za-z0-9]+/ { n++ } END { print n + 0 }' "$f")"
+    [[ "${mc_todo_bad:-0}" -gt 0 ]] && _mcn "$mc_todo_bad 'TODO @agent' line(s) without a 'TODO @agent: CH-XXX' checklist owner — the citation shape reviewers otherwise charge a round for"
+    # Present-tense comment rule: proposed code comments narrate current
+    # behavior, not the change history.
+    local mc_tense_bad
+    mc_tense_bad="$(awk '
+      /^[[:space:]]*```/ { fence = !fence; next }
+      fence && /^[[:space:]]*(\/\/|#)[[:space:]]*(Changed|Updated|Fixed|Renamed|Moved|Removed|Was|Previously|Added) / { n++ }
+      END { print n + 0 }
+    ' "$f")"
+    [[ "${mc_tense_bad:-0}" -gt 0 ]] && _mcn "$mc_tense_bad proposed code comment(s) narrate the change ('Changed/Was/Previously …') — comments describe current behavior in present tense"
   fi
   local slot_findings finding
   if ! slot_findings="$(slot_lint_findings "$f")"; then

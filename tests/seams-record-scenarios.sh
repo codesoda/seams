@@ -124,7 +124,12 @@ record() {
     esac
   done
   if [[ "$has_details" == 0 ]]; then
-    case "$outcome" in changes_requested|approved_with_notes) args+=(--details "default test findings\nline two") ;; esac
+    case "$outcome" in
+      # Review-gate findings carry a [blocker]|[note] severity (#62); the
+      # default keeps happy-path scenarios legal at severity-enforced gates.
+      changes_requested) args+=(--details "[blocker] default test findings\nline two") ;;
+      approved_with_notes) args+=(--details "default test findings\nline two") ;;
+    esac
   fi
   (cd "$repo" && "$SEAMS" record "$file" "${args[@]}" >/dev/null)
 }
@@ -418,7 +423,7 @@ scenario_digest_and_staleness() {
   assert_not_contains "$out" 'unchanged_since_review:' "no staleness flag before any review"
 
   # After a review, unchanged bytes read as unchanged_since_review: yes.
-  record "$repo" "$rel" --outcome changes_requested --source agent-session:pr-1 --details 'fix it'
+  record "$repo" "$rel" --outcome changes_requested --source agent-session:pr-1 --details '[blocker] fix it'
   out="$(cd "$repo" && "$SEAMS" info 0001 2>/dev/null)"
   assert_contains "$out" 'unchanged_since_review: yes' "unedited artifact matches its review digest"
 
@@ -546,14 +551,14 @@ scenario_details_required_and_surfaced() {
   # verbatim (real newlines) under Recorded Feedback.
   (cd "$repo" && "$SEAMS" record docs/plans/master.md --outcome changes_requested \
      --source agent-session:mp-rev-1 \
-     --details 'Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale' >/dev/null)
+     --details '[blocker] Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale' >/dev/null)
   out="$(state_out "$repo")"
   assert_contains "$out" '## Recorded Feedback' "state shows Recorded Feedback heading"
   assert_contains "$out" 'Issue 1: scope too broad' "feedback line 1 surfaced"
   assert_contains "$out" '  - fix: narrow it' "feedback indented line surfaced verbatim"
   assert_contains "$out" 'Issue 2: add rationale' "feedback line 3 surfaced"
   # Stored as a real multiline JSON string (escaped newline in the JSONL).
-  assert_contains "$(cat "$repo/.seams/details-req/records/ledger.jsonl")" '"details":"Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale"' "ledger stores details as JSON string"
+  assert_contains "$(cat "$repo/.seams/details-req/records/ledger.jsonl")" '"details":"[blocker] Issue 1: scope too broad\n  - fix: narrow it\nIssue 2: add rationale"' "ledger stores details as JSON string"
 
   # A clean approved takes no details and is accepted as-is.
   printf '\nRevised.\n' >>"$master"
@@ -569,9 +574,9 @@ scenario_details_required_and_surfaced() {
   printf '\nRevised again.\n' >>"$master"
   (cd "$repo" && "$SEAMS" record docs/plans/master.md --outcome changes_requested \
      --source agent-session:mp-rev-3 --details - >/dev/null <<'DETAILS'
-Streamed finding A
+[blocker] Streamed finding A
   nested detail: keep verbatim
-Streamed finding B
+[blocker] Streamed finding B
 DETAILS
 )
   out="$(state_out "$repo")"
@@ -675,6 +680,12 @@ scenario_false_approval_rejected() {
   # Hand-editing front matter cannot approve: state only reads the ledger.
   yq --front-matter=process -i '.review_verdict = "approve" | .human_approval = "approved" | .status = "approved"' "$repo/docs/plans/master.md"
   assert_eq "$(state_field "$repo" stage)" master_plan_review "front-matter fields do not approve"
+
+  # Smuggled lifecycle fields also make the artifact lint-dirty, and review
+  # verdicts at the gate require a lint-clean artifact (#62).
+  expect_record_fail "review verdict on lint-dirty artifact" "$repo" docs/plans/master.md \
+    --outcome approved --source agent-session:mp-rev-9
+  yq --front-matter=process -i 'del(.review_verdict) | del(.human_approval) | del(.status)' "$repo/docs/plans/master.md"
 
   # Human approval requires reviewer approval first (stage ordering).
   expect_record_fail "human approval before reviewer" "$repo" docs/plans/master.md \
