@@ -314,6 +314,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   verify    run a command, capture output to evidence, keep exit code
   evidence  peek captured evidence by run-id [--tail|--head N|A-B]
   ci-watch  wait for PR CI; one CI_RESULT line
+  pr-feedback  capture PR review/bot/CI feedback facts [--triage|--list]
   tools     PATH-only SEAMS + configured tool snapshot [--json]
   tool add  idempotently add one optional tool
   progress  rollup: shipped / in flight / next
@@ -406,6 +407,24 @@ Usage:
   seams ci-watch <pr> [--interval N] [--timeout N] [--repo o/r] [--required]
                         Block until PR CI is terminal; print one CI_RESULT line
                         (exit 0 green, 1 failing, 2 timeout, 3 error)
+  seams pr-feedback [--seam <id>] [--since <ts>] [--json]
+                        Read-only capture of GitHub PR feedback (review
+                        comments/threads, bot findings, failed checks) into
+                        append-only external_feedback ledger records —
+                        anchored by the seam's recorded commit SHA (same
+                        proof as handoff; also works post-merge), dedup'd by
+                        comment id. Never opens rounds, never invalidates
+                        approvals, never triggers work.
+  seams pr-feedback --list [--json] [--seam <id>]
+                        Captured feedback with latest triage disposition
+  seams pr-feedback --triage <id> --disposition <d> [--gate <g>] [--details <t>]
+                        Append a feedback_triage classification (separate
+                        record; captured facts are never rewritten).
+                        Dispositions: escaped-defect|style-nit|question|
+                        false-positive|praise-noop; escaped-defect requires
+                        --gate plan|verification|adversarial-pass|lint|none;
+                        a bot/CI escaped-defect requires --details confirming
+                        the defect is real
   seams tools [--json]  Read-only PATH snapshot for SEAMS + configured tools.
                         Never invokes tools or checks auth/version/network state.
   seams tool add <name> Idempotently append a validated name to [tools].optional
@@ -3529,8 +3548,11 @@ resolve_handoff_pr() {
   fi
 
   # Derive lifecycle here rather than trusting a caller-provided stage or SHA.
+  # HANDOFF_ALLOW_COMPLETE=1 (set by `seams pr-feedback` for post-merge feedback
+  # capture, #66) additionally accepts stage `complete`: a shipped seam still
+  # has its immutable recorded commit as PR identity.
   artifact_stage "$root" "$rel"
-  if [[ "$STAGE" != "handoff" ]]; then
+  if [[ "$STAGE" != "handoff" && ! ( "${HANDOFF_ALLOW_COMPLETE:-0}" == 1 && "$STAGE" == "complete" ) ]]; then
     handoff_fail not_handoff "Focused artifact '$rel' is at stage '${STAGE:-unknown}', not handoff."
     return 1
   fi
@@ -5263,7 +5285,7 @@ cmd_handoff() {
       next_action="Record the base handoff with '$record_command'."
       record_guard="This range-proven OPEN base-plan PR satisfies publication; run only the exact record command shown." ;;
     reconcile_required)
-      next_action="PR #$HANDOFF_PR_NUMBER is already MERGED; reconcile the stage-specific CI and automated-review requirements before recording handoff completion."
+      next_action="PR #$HANDOFF_PR_NUMBER is already MERGED; reconcile the stage-specific CI and automated-review requirements before recording handoff completion, and capture merge-time review/bot/CI feedback with 'seams pr-feedback' (data only; it never blocks the record)."
       record_guard="Do not run '$record_command' until the stage-specific CI and automated-review requirements have been reconciled." ;;
     publication_required)
       case "$HANDOFF_REASON_CODE" in
@@ -5680,6 +5702,536 @@ EOF
     fi
     sleep "$interval"
   done
+}
+
+# ── External PR feedback (#66) ───────────────────────────────────────────────
+# GitHub PR feedback — human review comments, bot findings (Copilot, Sentry,
+# …), and CI failures on a seam's PR — is captured into the ledger as
+# append-only `external_feedback` facts and classified afterwards by separate
+# `feedback_triage` records. Guard rails (normative, #66 §4): captured
+# feedback NEVER auto-opens review rounds, NEVER auto-invalidates approvals,
+# NEVER auto-triggers work. It is data with provenance; the coordinator
+# triages it, and follow-up work is created explicitly via #63 t1/t2 routing.
+# Capture is read-only against GitHub (GET/query endpoints only) and anchors
+# PR identity exactly like `seams handoff`: by the ledger's recorded full
+# commit SHA, never by branch name.
+#
+# external_feedback record schema (v1) — the #64 reflector consumes these
+# records as escape-analysis ground truth; keep this block and the CHANGELOG
+# entry in sync when it changes:
+#   {"schema_version":1, "issue", "artifact":<handoff artifact rel>,
+#    "record":"external_feedback", "role":"github", "outcome":"captured",
+#    "seam":<seam id|null>, "pr":<number>,
+#    "sha":<40-hex recorded-commit anchor>,
+#    "source":"human:<login>" | "bot:<app>" | "ci:<check>",
+#    "author_type":"human"|"bot"|"ci",
+#    "feedback_id":"ef-<pr>-<key>"      (stable, citable — scope lines and
+#                                        triage records reference this),
+#    "external_id":"review_comment:<id>" | "issue_comment:<id>" |
+#                  "review:<id>" | "check:<name>@<head-sha>",
+#    "path":<file|null>, "line":<n|null>, "body":<verbatim text>,
+#    "thread_status":"resolved"|"unresolved"|"outdated"|"none"|"unknown",
+#    "verdict":"approve"|"request-changes"|"comment"|<review state>|null,
+#    "submitted_at":<ts|null>, "recorded_at":<ts>}
+#   Dedup: at most one record per external_id, ever — re-running capture
+#   appends nothing for already-captured items.
+#
+# feedback_triage record schema (v1) — separate record so re-triage appends
+# (latest per feedback_ref wins) and captured facts are never rewritten:
+#   {"schema_version":1, "issue", "artifact", "record":"feedback_triage",
+#    "role":<triager>, "outcome":"triaged", "feedback_ref":<feedback_id>,
+#    "disposition":"escaped-defect"|"style-nit"|"question"|"false-positive"|
+#                  "praise-noop",
+#    "gate":"plan"|"verification"|"adversarial-pass"|"lint"|"none"|null
+#          (required iff disposition is escaped-defect: which gate should
+#           have caught it),
+#    "details":<confirmation/reasoning|null>, "recorded_at":<ts>}
+# Neither record type carries a lifecycle outcome, so artifact_lifecycle and
+# stage derivation ignore them by construction (outcomes `captured` and
+# `triaged` are not lifecycle verbs).
+
+PR_FEEDBACK_DISPOSITIONS="escaped-defect style-nit question false-positive praise-noop"
+PR_FEEDBACK_GATES="plan verification adversarial-pass lint none"
+
+# All external_ids already captured (any artifact) — the dedup set.
+pr_feedback_existing_ids() {
+  local root="$1" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  yq -p json -oy -r 'select(.record == "external_feedback") | .external_id' "$lf" 2>/dev/null || true
+  return 0
+}
+
+# Known bot app logins from seams.toml (`bot_apps` under [seams]) so app
+# comments whose API author type degrades to User are still tagged bot:<app>.
+pr_feedback_bot_apps() {
+  local cf="$1/.seams/seams.toml"
+  [[ -f "$cf" ]] || return 0
+  yq -p toml -oy -r '.seams.bot_apps // [] | .[]' "$cf" 2>/dev/null || true
+  return 0
+}
+
+# pr_feedback_source <login> <api-user-type> <allowlist> → PF_SOURCE PF_ATYPE
+pr_feedback_source() {
+  local login="$1" utype="$2" allow="$3" app lower
+  app="${login%\[bot\]}"
+  lower="$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')"
+  if [[ "$utype" == "Bot" ]] || grep -qxF "$lower" <<<"$allow" 2>/dev/null; then
+    PF_SOURCE="bot:$lower"; PF_ATYPE=bot
+  else
+    PF_SOURCE="human:$login"; PF_ATYPE=human
+  fi
+}
+
+# Append one external_feedback fact. Args:
+#   root rel seam pr sha feedback_id external_id source author_type
+#   path line body_b64 thread_status verdict submitted_at
+pr_feedback_append() {
+  local root="$1" rel="$2" seam="$3" pr="$4" sha="$5" fid="$6" extid="$7" source="$8" atype="$9"
+  local fpath="${10}" fline="${11}" body_b64="${12}" tstatus="${13}" verdict="${14}" submitted="${15}"
+  local lf ts issue
+  lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+  mkdir -p "$(dirname "$lf")"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
+  ISSUE="$issue" ARTIFACT="$rel" SEAM="$seam" PR="$pr" SHA="$sha" FID="$fid" EXTID="$extid" SRC="$source" ATYPE="$atype" \
+  FPATH="$fpath" FLINE="$fline" BODY64="$body_b64" TSTATUS="$tstatus" VERDICT="$verdict" SUBMITTED="$submitted" TS="$ts" \
+  yq -n -o json -I0 '{
+    "schema_version":1,
+    "issue":strenv(ISSUE),
+    "artifact":strenv(ARTIFACT),
+    "record":"external_feedback",
+    "role":"github",
+    "outcome":"captured",
+    "seam":(strenv(SEAM) | select(. != "") // null),
+    "pr":(strenv(PR) | tonumber),
+    "sha":strenv(SHA),
+    "source":strenv(SRC),
+    "author_type":strenv(ATYPE),
+    "feedback_id":strenv(FID),
+    "external_id":strenv(EXTID),
+    "path":(strenv(FPATH) | select(. != "") // null),
+    "line":(strenv(FLINE) | (select(. != "") | tonumber) // null),
+    "body":(strenv(BODY64) | @base64d),
+    "thread_status":strenv(TSTATUS),
+    "verdict":(strenv(VERDICT) | select(. != "") // null),
+    "submitted_at":(strenv(SUBMITTED) | select(. != "") // null),
+    "recorded_at":strenv(TS)
+  }' >> "$lf" || die "failed to append external_feedback record to ledger"
+  ledger_invalidate
+}
+
+# Append one feedback_triage classification (append-only; never rewrites the
+# captured fact — latest triage per feedback_ref wins on read).
+pr_feedback_triage_append() {
+  local root="$1" rel="$2" role="$3" fref="$4" disposition="$5" gate="$6" details="$7"
+  local lf ts issue
+  lf="$(records_ledger "$root")"; [[ -n "$lf" ]] || die "no issue configured; run 'seams setup' first"
+  ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; issue="$(seams_issue "$root")"
+  ISSUE="$issue" ARTIFACT="$rel" ROLE="$role" FREF="$fref" DISPOSITION="$disposition" GATE="$gate" DETAILS="$details" TS="$ts" \
+  yq -n -o json -I0 '{
+    "schema_version":1,
+    "issue":strenv(ISSUE),
+    "artifact":strenv(ARTIFACT),
+    "record":"feedback_triage",
+    "role":strenv(ROLE),
+    "outcome":"triaged",
+    "feedback_ref":strenv(FREF),
+    "disposition":strenv(DISPOSITION),
+    "gate":(strenv(GATE) | select(. != "") // null),
+    "details":(strenv(DETAILS) | select(. != "") // null),
+    "recorded_at":strenv(TS)
+  }' >> "$lf" || die "failed to append feedback_triage record to ledger"
+  ledger_invalidate
+}
+
+# GraphQL review-thread resolution map: one "databaseId<TAB>status" line per
+# inline review comment (status: resolved | unresolved | outdated). Best
+# effort — a failed query degrades every thread to "unknown", never blocks
+# capture.
+pr_feedback_thread_map() {
+  local repo="$1" number="$2" owner name resp
+  owner="${repo%%/*}"; name="${repo##*/}"
+  resp="$(handoff_gh api graphql \
+    -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved isOutdated comments(first:100){nodes{databaseId}}}}}}}' \
+    -f owner="$owner" -f name="$name" -F number="$number" 2>/dev/null)" || return 1
+  printf '%s' "$resp" | yq -p json -o tsv \
+    '.data.repository.pullRequest.reviewThreads.nodes[] | ((.isResolved // false) | tostring) as $r | ((.isOutdated // false) | tostring) as $o | .comments.nodes[] | [(.databaseId // "-"), $r + ":" + $o]' 2>/dev/null \
+    | awk -F'\t' '{
+        status = "unresolved"
+        if ($2 ~ /^true:/) status = "resolved"
+        else if ($2 == "false:true") status = "outdated"
+        print $1 "\t" status
+      }'
+  return 0
+}
+
+# One paginated read-only collection, flattened to per-item TSV rows.
+#   pr_feedback_api_rows <endpoint> <yq flatten+row expression>
+pr_feedback_api_rows() {
+  local endpoint="$1" expr="$2" out
+  out="$(handoff_gh api --paginate --slurp -H 'Accept: application/vnd.github+json' "$endpoint" 2>/dev/null)" || return 1
+  printf '%s' "$out" | yq -p json -o tsv "$expr" 2>/dev/null
+  return 0
+}
+
+# Latest triage per feedback_ref: "feedback_ref<TAB>disposition<TAB>gate".
+pr_feedback_latest_triage() {
+  local root="$1" lf
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  yq -p json -o tsv 'select(.record == "feedback_triage") | [.feedback_ref // "-", .disposition // "-", .gate // "-"]' "$lf" 2>/dev/null \
+    | awk -F'\t' '{ latest[$1] = $0 } END { for (k in latest) print latest[k] }'
+  return 0
+}
+
+# Session-wide external-feedback rollup for `seams state` (#66 consumption
+# path 1: unresolved escapes surface to the next seam through the state
+# packet, never through auto-opened work). Sets EF_CAPTURED, EF_PENDING,
+# EF_ESCAPED, EF_LINES (one display line per escaped defect), EF_JSON.
+pr_feedback_state_summary() {
+  local root="$1" lf fb tr fid src fpath fline tstatus pr disposition gate row trow line_disp
+  EF_CAPTURED=0 EF_PENDING=0 EF_ESCAPED=0 EF_LINES="" EF_JSON=null
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || return 0
+  grep -q '"record":"external_feedback"' "$lf" 2>/dev/null || return 0
+  fb="$(yq -p json -o tsv 'select(.record == "external_feedback") | [.feedback_id // "-", .source // "-", .path // "-", .line // "-", .thread_status // "-", .pr // "-"]' "$lf" 2>/dev/null || true)"
+  [[ -n "$fb" ]] || return 0
+  tr="$(pr_feedback_latest_triage "$root")"
+  local escaped_json="[]"
+  while IFS=$'\t' read -r fid src fpath fline tstatus pr; do
+    [[ -n "$fid" && "$fid" != "-" ]] || continue
+    EF_CAPTURED=$((EF_CAPTURED + 1))
+    trow="$(awk -F'\t' -v id="$fid" '$1 == id { print; exit }' <<<"$tr")"
+    if [[ -z "$trow" ]]; then
+      EF_PENDING=$((EF_PENDING + 1))
+      continue
+    fi
+    IFS=$'\t' read -r _ disposition gate <<<"$trow"
+    if [[ "$disposition" == "escaped-defect" ]]; then
+      EF_ESCAPED=$((EF_ESCAPED + 1))
+      line_disp="$fid $src"
+      [[ -n "$gate" && "$gate" != "-" ]] && line_disp+=" gate=$gate"
+      [[ -n "$fpath" && "$fpath" != "-" ]] && { line_disp+=" $fpath"; [[ -n "$fline" && "$fline" != "-" ]] && line_disp+=":$fline"; }
+      line_disp+=" $tstatus (PR #$pr)"
+      EF_LINES+="${EF_LINES:+$'\n'}$line_disp"
+      escaped_json="$(ACC="$escaped_json" FID="$fid" SRC="$src" GATE="$gate" FPATH="$fpath" FLINE="$fline" TSTATUS="$tstatus" PR="$pr" \
+        yq -n -o json -I0 '(strenv(ACC) | from_json) + [{
+          "id":strenv(FID),
+          "source":strenv(SRC),
+          "gate":(strenv(GATE) | select(. != "-" and . != "") // null),
+          "path":(strenv(FPATH) | select(. != "-" and . != "") // null),
+          "line":(strenv(FLINE) | (select(. != "-" and . != "") | tonumber) // null),
+          "thread_status":strenv(TSTATUS),
+          "pr":(strenv(PR) | tonumber)
+        }]')"
+    fi
+  done <<<"$fb"
+  EF_JSON="$(CAPTURED="$EF_CAPTURED" PENDING="$EF_PENDING" ESCAPED_JSON="$escaped_json" \
+    yq -n -o json -I0 '{"captured":(strenv(CAPTURED) | tonumber),"pending_triage":(strenv(PENDING) | tonumber),"escaped_defects":(strenv(ESCAPED_JSON) | from_json)}')"
+  return 0
+}
+
+cmd_pr_feedback() {
+  local seam="" since="" json=0 list=0 triage="" disposition="" gate="" details="" tsource="coordinator"
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam)        seam="${2:-}"; shift 2 ;;
+      --since)       since="${2:-}"; shift 2 ;;
+      --json)        json=1; shift ;;
+      --list)        list=1; shift ;;
+      --triage)      triage="${2:-}"; shift 2 ;;
+      --disposition) disposition="${2:-}"; shift 2 ;;
+      --gate)        gate="${2:-}"; shift 2 ;;
+      --details)     details="${2:-}"; shift 2 ;;
+      --source)      tsource="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;
+      -h|--help)
+        cat <<'USAGE'
+Usage:
+  seams pr-feedback [--seam <id>] [--since <ts>] [--json]
+      Read-only capture of GitHub PR feedback (review comments/threads, bot
+      findings, failed checks, review verdicts) into append-only
+      external_feedback ledger records. PR identity is anchored by the seam's
+      recorded full commit SHA (same proof as `seams handoff`; works at stage
+      handoff and post-merge at stage complete). Items are deduplicated by
+      comment id — re-running adds nothing. Guard rails: captured feedback
+      never opens review rounds, never invalidates approvals, never triggers
+      work; posting replies/resolutions stays with the handoff flow.
+  seams pr-feedback --list [--json] [--seam <id>]
+      Captured feedback with the latest triage disposition per item.
+  seams pr-feedback --triage <feedback-id> --disposition <d> [--gate <g>]
+                    [--details <text>] [--source <triager>]
+      Append a feedback_triage classification (separate record — captured
+      facts are never rewritten; re-triage appends and the latest wins).
+      Dispositions: escaped-defect | style-nit | question | false-positive |
+      praise-noop. --gate (required iff escaped-defect) attributes which gate
+      should have caught it: plan | verification | adversarial-pass | lint |
+      none. A bot/CI finding triaged escaped-defect requires --details
+      confirming the defect is real (else record it false-positive).
+USAGE
+        return 0 ;;
+      -*) die "unknown pr-feedback option: $1" ;;
+      *) die "pr-feedback takes no positional args" ;;
+    esac
+  done
+  local root; root="$(project_root)"; cd "$root"
+
+  if [[ -n "$triage" ]]; then
+    pr_feedback_do_triage "$root" "$triage" "$disposition" "$gate" "$details" "$tsource"
+    return 0
+  fi
+  if [[ "$list" == 1 ]]; then
+    pr_feedback_do_list "$root" "$seam" "$json"
+    return 0
+  fi
+  pr_feedback_do_capture "$root" "$seam" "$since" "$json"
+}
+
+pr_feedback_do_triage() {
+  local root="$1" fid="$2" disposition="$3" gate="$4" details="$5" tsource="$6"
+  local lf row rel src pr
+  case " $PR_FEEDBACK_DISPOSITIONS " in
+    *" $disposition "*) ;;
+    *) die "--disposition must be one of: ${PR_FEEDBACK_DISPOSITIONS// /|} (got '${disposition:-none}')" ;;
+  esac
+  if [[ "$disposition" == "escaped-defect" ]]; then
+    case " $PR_FEEDBACK_GATES " in
+      *" $gate "*) ;;
+      *) die "escaped-defect requires --gate <${PR_FEEDBACK_GATES// /|}>: which gate should have caught it" ;;
+    esac
+  else
+    [[ -z "$gate" ]] || die "--gate is only legal with --disposition escaped-defect"
+  fi
+  lf="$(records_ledger "$root")"; [[ -n "$lf" && -f "$lf" ]] || die "no records ledger; nothing captured yet"
+  row="$(FID="$fid" yq -p json -o tsv 'select(.record == "external_feedback" and .feedback_id == strenv(FID)) | [.artifact // "-", .source // "-", .pr // "-"]' "$lf" 2>/dev/null | head -n1)"
+  [[ -n "$row" ]] || die "no external_feedback record with feedback_id '$fid' (see 'seams pr-feedback --list')"
+  IFS=$'\t' read -r rel src pr <<<"$row"
+  # Bot findings get the same skeptical treatment as internal reviewers (#62's
+  # evidence rule): an escaped-defect disposition for a bot/CI finding needs
+  # the triager's confirmation that the defect is real.
+  if [[ "$disposition" == "escaped-defect" ]]; then
+    case "$src" in
+      bot:*|ci:*)
+        [[ -n "$details" ]] || die "bot/CI finding: confirm the defect is real with --details \"<how it was confirmed>\" — an unconfirmed bot finding records --disposition false-positive (itself valuable precision data)" ;;
+    esac
+  fi
+  pr_feedback_triage_append "$root" "$rel" "$tsource" "$fid" "$disposition" "$gate" "$details"
+  printf 'triaged: %s → %s%s\n' "$fid" "$disposition" "${gate:+ (gate: $gate)}"
+  if [[ "$disposition" == "escaped-defect" ]]; then
+    printf 'route: an actionable escaped defect spawns a t1/t2 follow-up seam (never t3 by default) whose scope line cites %s; the PR thread gets the fix commit SHA. Nothing is auto-opened — create the seam explicitly.\n' "$fid"
+  fi
+}
+
+pr_feedback_do_list() {
+  local root="$1" seam="$2" json="$3" lf fb tr seam_padded="" items_json="[]"
+  local fid src fpath fline tstatus pr fseam trow disposition gate line_disp
+  lf="$(records_ledger "$root")"
+  if [[ -z "$lf" || ! -f "$lf" ]] || ! grep -q '"record":"external_feedback"' "$lf" 2>/dev/null; then
+    if [[ "$json" == 1 ]]; then printf '{"schema":"seams.pr-feedback-list.v1","items":[]}\n'; else printf 'no external feedback captured yet\n'; fi
+    return 0
+  fi
+  [[ -n "$seam" ]] && printf -v seam_padded '%04d' "$((10#$seam))"
+  fb="$(yq -p json -o tsv 'select(.record == "external_feedback") | [.feedback_id // "-", .seam // "-", .source // "-", .path // "-", .line // "-", .thread_status // "-", .pr // "-", .verdict // "-"]' "$lf" 2>/dev/null || true)"
+  tr="$(pr_feedback_latest_triage "$root")"
+  local shown=0
+  [[ "$json" == 1 ]] || printf '# SEAMS PR Feedback — captured items (facts; triage classifies, never rewrites)\n'
+  while IFS=$'\t' read -r fid fseam src fpath fline tstatus pr verdict; do
+    [[ -n "$fid" && "$fid" != "-" ]] || continue
+    [[ -n "$seam_padded" && "$fseam" != "$seam_padded" ]] && continue
+    shown=$((shown + 1))
+    disposition=untriaged; gate="-"
+    trow="$(awk -F'\t' -v id="$fid" '$1 == id { print; exit }' <<<"$tr")"
+    [[ -n "$trow" ]] && IFS=$'\t' read -r _ disposition gate <<<"$trow"
+    if [[ "$json" == 1 ]]; then
+      items_json="$(ACC="$items_json" FID="$fid" FSEAM="$fseam" SRC="$src" FPATH="$fpath" FLINE="$fline" TSTATUS="$tstatus" PR="$pr" VERDICT="$verdict" DISPOSITION="$disposition" GATE="$gate" \
+        yq -n -o json -I0 '(strenv(ACC) | from_json) + [{
+          "id":strenv(FID),
+          "seam":(strenv(FSEAM) | select(. != "-") // null),
+          "source":strenv(SRC),
+          "path":(strenv(FPATH) | select(. != "-") // null),
+          "line":(strenv(FLINE) | (select(. != "-") | tonumber) // null),
+          "thread_status":strenv(TSTATUS),
+          "pr":(strenv(PR) | tonumber),
+          "verdict":(strenv(VERDICT) | select(. != "-") // null),
+          "disposition":strenv(DISPOSITION),
+          "gate":(strenv(GATE) | select(. != "-" and . != "") // null)
+        }]')"
+    else
+      line_disp="  $fid $src"
+      [[ "$fpath" != "-" ]] && { line_disp+=" $fpath"; [[ "$fline" != "-" ]] && line_disp+=":$fline"; }
+      line_disp+=" $tstatus"
+      [[ "$verdict" != "-" ]] && line_disp+=" verdict=$verdict"
+      line_disp+=" — $disposition"
+      [[ "$gate" != "-" && -n "$gate" ]] && line_disp+=" gate=$gate"
+      printf '%s\n' "$line_disp"
+    fi
+  done <<<"$fb"
+  if [[ "$json" == 1 ]]; then
+    ITEMS="$items_json" yq -n -o json -I0 '{"schema":"seams.pr-feedback-list.v1","items":(strenv(ITEMS) | from_json)}'
+  else
+    [[ "$shown" -gt 0 ]] || printf '  (none%s)\n' "${seam_padded:+ for seam $seam_padded}"
+    printf 'triage: seams pr-feedback --triage <id> --disposition <d> [--gate <g>] [--details <text>]\n'
+  fi
+}
+
+pr_feedback_do_capture() {
+  local root="$1" seam="$2" since="$3" json="$4"
+  local dir rel="" src_abs st seam_id="" existing new_items=0 dup_items=0 skipped=0 notes=""
+  local allow thread_map reviews review_comments issue_comments check_runs
+  local items_json="[]" captured_lines=""
+
+  if [[ -n "$seam" ]]; then
+    dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+    seam_diff_resolve "$root" "$dir" "$seam" || die "no seam '$SD_SEAM' in ${dir#$root/}/"
+    src_abs="${SD_REPORT_ABS:-${SD_PLAN_ABS:-$SD_SCOPE_ABS}}"
+    rel="${src_abs#"$root"/}"
+  else
+    st="$(run_state --json 2>/dev/null || printf '{}')"
+    rel="$(printf '%s' "$st" | yq -p json -oy -r '.focus.artifact // ""' 2>/dev/null || true)"
+    [[ -n "$rel" ]] || die "no focused artifact; pass --seam <id> to capture feedback for a specific (possibly shipped) seam"
+  fi
+
+  # Same anchoring as `seams handoff`: PR identity is proven from the ledger's
+  # recorded full commit SHA. HANDOFF_ALLOW_COMPLETE also admits shipped seams
+  # (post-merge sweep). Read-only: resolution + collection are GET/query only.
+  HANDOFF_ALLOW_COMPLETE=1
+  if ! resolve_handoff_pr "$root" "$rel"; then
+    HANDOFF_ALLOW_COMPLETE=0
+    die "cannot resolve the seam's PR ($HANDOFF_REASON_CODE): $HANDOFF_REASON"
+  fi
+  HANDOFF_ALLOW_COMPLETE=0
+  seam_id="$(fm_get "$root/$rel" '.seam_id')"; [[ "$seam_id" == "null" ]] && seam_id=""
+
+  existing="$(pr_feedback_existing_ids "$root")"
+  allow="$(pr_feedback_bot_apps "$root")"
+  thread_map="$(pr_feedback_thread_map "$HANDOFF_REPO" "$HANDOFF_PR_NUMBER")" || { thread_map=""; notes+="${notes:+; }thread resolution unavailable (threads recorded as unknown)"; }
+
+  reviews="$(pr_feedback_api_rows "repos/$HANDOFF_REPO/pulls/$HANDOFF_PR_NUMBER/reviews" \
+    '.[] | .[] | [.id // "-", .user.login // "-", .user.type // "-", ((.state // "") | downcase | select(. != "") // "-"), ((.body // "") | @base64 | select(. != "") // "-"), .submitted_at // "-"]')" \
+    || die "could not fetch PR reviews for #$HANDOFF_PR_NUMBER; no records were written"
+  review_comments="$(pr_feedback_api_rows "repos/$HANDOFF_REPO/pulls/$HANDOFF_PR_NUMBER/comments" \
+    '.[] | .[] | [.id // "-", .user.login // "-", .user.type // "-", .path // "-", (.line // .original_line // "-"), ((.body // "") | @base64 | select(. != "") // "-"), .created_at // "-", .pull_request_review_id // "-"]')" \
+    || die "could not fetch PR review comments for #$HANDOFF_PR_NUMBER; no records were written"
+  issue_comments="$(pr_feedback_api_rows "repos/$HANDOFF_REPO/issues/$HANDOFF_PR_NUMBER/comments" \
+    '.[] | .[] | [.id // "-", .user.login // "-", .user.type // "-", ((.body // "") | @base64 | select(. != "") // "-"), .created_at // "-"]')" \
+    || die "could not fetch PR conversation comments for #$HANDOFF_PR_NUMBER; no records were written"
+  if ! check_runs="$(pr_feedback_api_rows "repos/$HANDOFF_REPO/commits/$HANDOFF_PR_HEAD_OID/check-runs" \
+    '.[] | .check_runs[] | [.name // "-", .status // "-", .conclusion // "-", .completed_at // "-"]')"; then
+    check_runs=""; notes+="${notes:+; }check-run query unavailable (CI outcomes skipped)"
+  fi
+
+  # capture_item <feedback_id> <external_id> <source> <atype> <path> <line> <body_b64> <thread_status> <verdict> <submitted>
+  capture_item() {
+    local fid="$1" extid="$2" src="$3" atype="$4" fpath="$5" fline="$6" body64="$7" tstatus="$8" verdict="$9" submitted="${10}"
+    if [[ -n "$since" && -n "$submitted" && "$submitted" < "$since" ]]; then skipped=$((skipped + 1)); return 0; fi
+    if grep -qxF "$extid" <<<"$existing" 2>/dev/null; then dup_items=$((dup_items + 1)); return 0; fi
+    [[ "$body64" == "-" ]] && body64=""
+    pr_feedback_append "$root" "$rel" "$seam_id" "$HANDOFF_PR_NUMBER" "$HANDOFF_RECORDED_COMMIT" \
+      "$fid" "$extid" "$src" "$atype" "$fpath" "$fline" "$body64" "$tstatus" "$verdict" "$submitted"
+    existing+="${existing:+$'\n'}$extid"
+    new_items=$((new_items + 1))
+    local disp="  $fid $src"
+    [[ -n "$fpath" ]] && { disp+=" $fpath"; [[ -n "$fline" ]] && disp+=":$fline"; }
+    disp+=" $tstatus"
+    [[ -n "$verdict" ]] && disp+=" verdict=$verdict"
+    captured_lines+="${captured_lines:+$'\n'}$disp"
+    items_json="$(ACC="$items_json" FID="$fid" EXTID="$extid" SRC="$src" FPATH="$fpath" FLINE="$fline" TSTATUS="$tstatus" VERDICT="$verdict" \
+      yq -n -o json -I0 '(strenv(ACC) | from_json) + [{
+        "id":strenv(FID),
+        "external_id":strenv(EXTID),
+        "source":strenv(SRC),
+        "path":(strenv(FPATH) | select(. != "") // null),
+        "line":(strenv(FLINE) | (select(. != "") | tonumber) // null),
+        "thread_status":strenv(TSTATUS),
+        "verdict":(strenv(VERDICT) | select(. != "") // null)
+      }]')"
+  }
+
+  local rid login utype rstate body64 submitted cpath cline created prid tstatus verdict cname cstatus conclusion completed slug
+
+  # Review verdicts with prose bodies (approve / request-changes context).
+  while IFS=$'\t' read -r rid login utype rstate body64 submitted; do
+    [[ -n "$rid" && "$rid" != "-" ]] || continue
+    [[ "$body64" != "-" ]] || continue   # verdict-only reviews carry no feedback text
+    pr_feedback_source "$login" "$utype" "$allow"
+    case "$rstate" in
+      approved) verdict=approve ;;
+      changes_requested) verdict=request-changes ;;
+      commented) verdict=comment ;;
+      *) verdict="$rstate"; [[ "$verdict" == "-" ]] && verdict="" ;;
+    esac
+    [[ "$submitted" == "-" ]] && submitted=""
+    capture_item "ef-$HANDOFF_PR_NUMBER-rv$rid" "review:$rid" "$PF_SOURCE" "$PF_ATYPE" "" "" "$body64" "none" "$verdict" "$submitted"
+  done <<<"$reviews"
+
+  # Inline review comments (threads), with GraphQL resolution status and the
+  # parent review's verdict as context.
+  while IFS=$'\t' read -r rid login utype cpath cline body64 created prid; do
+    [[ -n "$rid" && "$rid" != "-" ]] || continue
+    pr_feedback_source "$login" "$utype" "$allow"
+    tstatus="$(awk -F'\t' -v id="$rid" '$1 == id { print $2; exit }' <<<"$thread_map")"
+    [[ -n "$tstatus" ]] || tstatus=unknown
+    verdict=""
+    if [[ "$prid" != "-" && -n "$prid" ]]; then
+      verdict="$(awk -F'\t' -v id="$prid" '$1 == id { print $4; exit }' <<<"$reviews")"
+      case "$verdict" in
+        approved) verdict=approve ;;
+        changes_requested) verdict=request-changes ;;
+        commented) verdict=comment ;;
+        -) verdict="" ;;
+      esac
+    fi
+    [[ "$cpath" == "-" ]] && cpath=""
+    [[ "$cline" == "-" ]] && cline=""
+    [[ "$created" == "-" ]] && created=""
+    capture_item "ef-$HANDOFF_PR_NUMBER-rc$rid" "review_comment:$rid" "$PF_SOURCE" "$PF_ATYPE" "$cpath" "$cline" "$body64" "$tstatus" "$verdict" "$created"
+  done <<<"$review_comments"
+
+  # PR conversation comments (where app annotations like Sentry usually land).
+  while IFS=$'\t' read -r rid login utype body64 created; do
+    [[ -n "$rid" && "$rid" != "-" ]] || continue
+    [[ "$body64" != "-" ]] || continue
+    pr_feedback_source "$login" "$utype" "$allow"
+    [[ "$created" == "-" ]] && created=""
+    capture_item "ef-$HANDOFF_PR_NUMBER-ic$rid" "issue_comment:$rid" "$PF_SOURCE" "$PF_ATYPE" "" "" "$body64" "none" "" "$created"
+  done <<<"$issue_comments"
+
+  # CI outcomes: failed checks only, names + conclusions — never full logs
+  # (log retrieval stays on-demand via `seams ci-watch` / `gh run view`).
+  while IFS=$'\t' read -r cname cstatus conclusion completed; do
+    [[ -n "$cname" && "$cname" != "-" ]] || continue
+    case "$conclusion" in failure|timed_out|action_required) ;; *) continue ;; esac
+    slug="$(printf '%s' "$cname" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
+    [[ "$completed" == "-" ]] && completed=""
+    body64="$(CI_BODY="check $cname concluded $conclusion on $HANDOFF_PR_HEAD_OID" yq -n -oy -r 'strenv(CI_BODY) | @base64' 2>/dev/null || true)"
+    capture_item "ef-$HANDOFF_PR_NUMBER-ci-$slug" "check:$cname@$HANDOFF_PR_HEAD_OID" "ci:$cname" "ci" "" "" "$body64" "none" "" "$completed"
+  done <<<"$check_runs"
+
+  unset -f capture_item
+
+  if [[ "$json" == 1 ]]; then
+    PR_NUMBER="$HANDOFF_PR_NUMBER" PR_URL="$HANDOFF_PR_URL" PR_STATE="$HANDOFF_PR_STATE" ANCHOR="$HANDOFF_RECORDED_COMMIT" \
+    SEAM_VALUE="$seam_id" ARTIFACT_VALUE="$rel" NEW="$new_items" DUP="$dup_items" SKIPPED="$skipped" SINCE="$since" NOTES="$notes" ITEMS="$items_json" \
+      yq -n -o json -I0 '{
+        "schema":"seams.pr-feedback.v1",
+        "seam":(strenv(SEAM_VALUE) | select(. != "") // null),
+        "artifact":strenv(ARTIFACT_VALUE),
+        "pr":{"number":(strenv(PR_NUMBER) | tonumber),"url":strenv(PR_URL),"state":strenv(PR_STATE)},
+        "anchor":strenv(ANCHOR),
+        "new":(strenv(NEW) | tonumber),
+        "already_recorded":(strenv(DUP) | tonumber),
+        "skipped_since":(strenv(SKIPPED) | tonumber),
+        "since":(strenv(SINCE) | select(. != "") // null),
+        "notes":(strenv(NOTES) | select(. != "") // null),
+        "captured":(strenv(ITEMS) | from_json)
+      }'
+  else
+    printf '# SEAMS PR Feedback\n'
+    printf 'pr: #%s %s (%s)\n' "$HANDOFF_PR_NUMBER" "$HANDOFF_PR_URL" "$HANDOFF_PR_STATE"
+    printf 'anchor: %s\n' "$HANDOFF_RECORDED_COMMIT"
+    printf 'captured: %s new, %s already recorded%s\n' "$new_items" "$dup_items" "$([[ "$skipped" -gt 0 ]] && printf ', %s before --since' "$skipped")"
+    [[ -n "$captured_lines" ]] && printf '%s\n' "$captured_lines"
+    [[ -n "$notes" ]] && printf 'note: %s\n' "$notes"
+    printf 'guard: captured feedback is data only — it never opens review rounds, never invalidates approvals, never triggers work. Triage with '\''seams pr-feedback --triage <id> --disposition <d> [--gate <g>]'\''.\n'
+  fi
+  return 0
 }
 
 # seams evidence <run-id|path> [--tail N|A-B] [--head N|A-B] — locate/peek
@@ -6801,6 +7353,11 @@ run_state() {
     vcite="$(seam_verified_citation "$root" "${active_plan:+${active_plan#"$root"/}}" "${active_report:+${active_report#"$root"/}}")"
   fi
 
+  # External PR feedback rollup (#66): captured escapes surface here — the
+  # packet the coordinator reads before every step — so the next seam sees
+  # them. Data only: nothing here opens rounds or invalidates approvals.
+  pr_feedback_state_summary "$root"
+
   if [[ "$json" == 1 ]]; then
     local current_json="null" focus_json="null" branch_value
     if [[ "$inprog" == 1 ]]; then
@@ -6821,6 +7378,7 @@ run_state() {
     ROOT="$root" ISSUE="$issue" PHASE="$phase" STAGE_VALUE="$stage" NEXT_ACTION="$next_action" \
     DONE_VALUE="$done_truthy" CURRENT_JSON="$current_json" FOCUS_JSON="$focus_json" \
     PLAN_VALUE="$plan" PLAN_TITLE="$plan_title" BRANCH_VALUE="$branch_value" BRANCH_PREFIX_VALUE="$branch_prefix" \
+    EF_JSON="${EF_JSON:-null}" \
       yq -n -o json -I0 '{
         "schema":"seams.state.v1",
         "project_root":strenv(ROOT),
@@ -6835,7 +7393,7 @@ run_state() {
         "plan_title":(strenv(PLAN_TITLE) | select(. != "") // null),
         "branch":strenv(BRANCH_VALUE),
         "branch_prefix":strenv(BRANCH_PREFIX_VALUE)
-      }'
+      } | with(select(strenv(EF_JSON) != "null"); .external_feedback = (strenv(EF_JSON) | from_json))'
     return 0
   fi
 
@@ -6877,6 +7435,12 @@ EOF
       printf '\n## Recorded Feedback (most recent review; act on this before advancing)\n'
       printf '%s\n' "$feedback" | sed 's/^/  /'
     fi
+  fi
+  if [[ "${EF_CAPTURED:-0}" -gt 0 ]]; then
+    printf '\n## External PR Feedback (captured facts — never auto-acted)\n'
+    printf '  captured: %s   pending_triage: %s   escaped_defects: %s\n' "$EF_CAPTURED" "$EF_PENDING" "$EF_ESCAPED"
+    [[ -n "$EF_LINES" ]] && printf '%s\n' "$EF_LINES" | sed 's/^/  /'
+    printf '  triage: seams pr-feedback --triage <id> --disposition <d> [--gate <g>]; route an actionable escaped defect to a t1/t2 follow-up seam citing its feedback id — never auto-open rounds or invalidate approvals.\n'
   fi
   if [[ -n "$focus_rel" && "$stage" == "slot_blocked" && -n "$SLOT_BLOCK_FINDINGS" ]]; then
     printf '\n## Slot Contract Blocked\n'
@@ -9177,7 +9741,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|pr-feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -9199,6 +9763,7 @@ case "$cmd" in
   verify) shift; cmd_verify "$@" ;;
   evidence) shift; cmd_evidence "$@" ;;
   ci-watch) shift; cmd_ci_watch "$@" ;;
+  pr-feedback) shift; cmd_pr_feedback "$@" ;;
   tools) shift; cmd_tools "$@" ;;
   tool) shift; cmd_tool "$@" ;;
   progress) shift; cmd_progress "$@" ;;
