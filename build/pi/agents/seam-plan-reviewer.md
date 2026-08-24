@@ -134,6 +134,13 @@ verified** section may contain only checks you performed first-hand.
   may legitimately differ from their `slot_row` snapshots (`seams record --show
   <plan>`) — the snapshot is the record of what was committed against, the
   divergence is a note for the report to explain, and it is not a finding.
+- **Decidable acceptance criteria** — every acceptance criterion names its
+  exact check command or concrete observable (per **Seam Plan Format**): the
+  verifier-reporter executes those commands and the generated report scores
+  each PASS/FAIL, so **a criterion with no executable check is a blocker** —
+  it forces unfalsifiable judgment back into the post-implementation pass.
+  This is where judgment pays: you are the highest-value substantive gate, so
+  challenge the design here, not the report later.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Human Summary accuracy** — it is the only surface the Tier 3 human gate
@@ -281,7 +288,8 @@ Read a full plan/report **body** only when a decision needs it. `seams info` rep
 
 ### Producing / recording artifacts (one pass, deterministic)
 
-- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — create or structurally overwrite a seam plan/report: front matter from validated flags, markdown body from **stdin**. One call writes + validates the full artifact.
+- `seams plan|report --seam <id> --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--seam-kind ..] [--set k=v] [--list k=v] [--overwrite]` — create or structurally overwrite a seam plan/report: front matter from validated flags, markdown body from **stdin**. One call writes + validates the full artifact. (Implementation-seam reports are not hand-authored — use `--from-verification` below; the stdin body path remains for plans and `seam_kind: research` reports.)
+- `seams report --seam <id> --from-verification [--na c<k>="<reason>"] --checklist <ID> --slug <s> --tier <1|2|3> --title <t> [--overwrite]` — **generate the evidence-first seam report deterministically** from the ledger + verification packet (no stdin body): binding stamp, per-criterion table (`criterion | check command | PASS/FAIL/N-A | evidence run-id`), diff manifest, slot records, evidence runs — byte-reproducible, stamped with the packet's binding hash, mechanical sections unreviewable by construction. Only two sections are authored (Human Summary; Risk Notes and Deferred Cleanup) — fill them via `--patch`. `--na` marks a criterion N-A with its **mandatory** reason. Regenerate with `--overwrite` after any staged code change; authored sections are preserved.
 - `seams plan|report --seam <id> --patch --section "## Exact Heading" < section.md` — preferred revision path for one section finding. Input must be exactly one complete H2 section including the heading. The command preserves front matter and every unrelated section, rejects missing/duplicate headings atomically, and re-runs full artifact, lint, slot, and length validation.
 - `seams verify [--seam <id>] [--label <name>] [--tail N] -- <command>` — run a verification command, capture its full stdout+stderr to a run-id-named evidence file, and exit with the command's real code. Only a compact summary (run-id, path, digest, bounded failure tail) reaches your context — the bulk output stays on disk. Feed the run-id to `seams record --outcome verified --evidence <run-id>`; the record binds the **tree hash** of the staged/cumulative change, so report/plan prose edits never stale it and citations resolve by tree coverage, not run-id vintage (`seams state` shows `citation satisfied by run <id>`).
 - `seams record <artifact> --outcome <v> --source <evidence> [--details <text|->] [--evidence <run-id|path>]` — the one mutating command. `--details` (required for `changes_requested`/`approved_with_notes`) is inline feedback the next agent acts on (`-` streams it from stdin); `--evidence` binds a `seams verify` run to the record. Copy the exact legal form from `seams state`.
@@ -318,18 +326,18 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 1. **Choose next checklist item** per plan ordering.
 2. **Discover** -- investigate relevant code first. Read files, trace call sites.
-3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
-4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope.
+3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. Acceptance criteria must be **decidable**: each names the exact check command (or concrete observable) that proves it.
+4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope. A criterion with no executable check is a plan-review blocker.
 5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
 
 ### Phase B: Implement and Review
 
 6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved plan; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
-7. **Run verification** -- smallest loop giving meaningful confidence. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
-8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
+7. **Verify against the plan's acceptance criteria (evidence-first)** -- the verifier-reporter takes the approved plan + the verification packet (`seams diff <seam-id> --packet`) as its only inputs -- never the implementer's narrative. For each criterion: a `current` passing evidence run is **audited and cited**; anything stale or absent is **executed now** via `seams verify`. Any FAIL routes that row directly to the implementer -- no report exists yet to rewrite. When every required check passes, the verifier-reporter records `verified --evidence <run-id>`; on a multi-slot seam that record becomes legal only once all `N-1` intermediate slots are recorded.
+8. **Generate the seam report** -- `seams report --seam <id> --from-verification` assembles it deterministically from the ledger + packet (binding stamp, per-criterion PASS/FAIL/N-A table with evidence run-ids, diff manifest, slot records, evidence runs) at `.seams/{issue}/NNNN-{ids}-{slug}-report.md`. The verifier-reporter then authors exactly two sections via `--patch`: **Human Summary** and **Risk Notes and Deferred Cleanup** (per **Seam Report Format**).
 9. **Stage** only files in this seam (multi-slot: the final slot's files).
-10. **Reviewer reviews the report** -- validates claims against the diff -- for a multi-slot seam, the cumulative diff: recorded slot commits plus the staged final slot -- checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
+10. **One adversarial pass, blockers-only** -- a single review with an enumerated four-point charter: evidence authenticity, criteria coverage, scope/blast radius, Human Summary accuracy. Blockers route to the implementer (code) or regenerate + re-author the summary (prose) and re-pass **once**; everything else rides as `approved_with_notes`. Findings outside the charter are illegal; format/length findings are lint territory (`seams matter --check`), never review findings.
+11. **Approve and commit** -- after the pass (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
 12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
@@ -424,7 +432,7 @@ A checklist item is complete only when:
 
 - Seam plan written and reviewed.
 - Code implemented (if applicable).
-- Seam report written and reviewed (if code changed).
+- Every plan acceptance criterion executed or cited (PASS, or N-A with a stated reason), the report generated from that evidence, and the single blockers-only pass recorded (if code changed).
 - Verification run.
 - Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
@@ -573,6 +581,15 @@ Omit the section when there are none.
   code is implementation.
 - Verification to run (per **Verification Policy**).
 - Whether slow-path verification is recommended and why.
+
+**Acceptance criteria are decidable.** Every acceptance criterion names its
+exact check command or concrete observable — something `seams verify` can
+execute and the generated report's criterion table can score PASS/FAIL. On a
+slot-declaring plan the Planned Commits Verification cells are those
+commands; behavior claims ("behavior unchanged for X") must either be an
+executed criterion or stay out of the plan. **A criterion with no executable
+check is a plan-review blocker** — it cannot be verified evidence-first and
+would force judgment back into the post-implementation pass.
 
 ### Identified Risks
 

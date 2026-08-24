@@ -91,6 +91,13 @@ verified** section may contain only checks you performed first-hand.
   may legitimately differ from their `slot_row` snapshots (`seams record --show
   <plan>`) — the snapshot is the record of what was committed against, the
   divergence is a note for the report to explain, and it is not a finding.
+- **Decidable acceptance criteria** — every acceptance criterion names its
+  exact check command or concrete observable (per **Seam Plan Format**): the
+  verifier-reporter executes those commands and the generated report scores
+  each PASS/FAIL, so **a criterion with no executable check is a blocker** —
+  it forces unfalsifiable judgment back into the post-implementation pass.
+  This is where judgment pays: you are the highest-value substantive gate, so
+  challenge the design here, not the report later.
 - **Tier classification** — correct per **Approval Tiers**? Behavior/auth/
   schema/billing/webhook/Temporal/data-state ⇒ Tier 3, kept tiny.
 - **Human Summary accuracy** — it is the only surface the Tier 3 human gate

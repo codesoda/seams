@@ -26,18 +26,18 @@ For each checklist item, repeat. Tier-proportional: Tier 1/2 may collapse steps 
 
 1. **Choose next checklist item** per plan ordering.
 2. **Discover** -- investigate relevant code first. Read files, trace call sites.
-3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`.
-4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope.
+3. **Write a seam plan** -- what changes, why, which files, what tests, risks, proposed plan modifications. Save to `.seams/{issue}/NNNN-{ids}-{slug}-plan.md`. Acceptance criteria must be **decidable**: each names the exact check command (or concrete observable) that proves it.
+4. **Reviewer reviews the plan** -- separate agent validates approach, risk, tier, scope. A criterion with no executable check is a plan-review blocker.
 5. **Tier gate** (per **Approval Tiers**): Tier 1/2 starts on implementer+reviewer agreement; Tier 3 needs explicit human approval first.
 
 ### Phase B: Implement and Review
 
 6. **Implement the seam** -- code and tests per approved plan. A multi-slot plan (`commit_slots: N > 1`) is implemented slot by slot: for each intermediate slot `c1..c(N-1)`, in order -- run the slot's reviewed check with `seams verify --seam <id> --slot c<k>` (the CLI executes that row's Planned Commits command itself and stamps slot provenance; `--slot` rejects a caller-supplied command), record the `committing --slot c<k>` intent, create the commit, then record `committed --slot c<k> --source commit:<sha> --evidence <run-id>` (evidence validated at record time). `seams state` prints exactly one legal slot command at a time -- copy it; never compute slot numbers. Slot commits are local-only pre-publication work products sanctioned by the approved plan; nothing is pushed or published before report review. The final slot `cN` is implemented and **staged, not committed**.
-7. **Run verification** -- smallest loop giving meaningful confidence. The gate-feeding extended verification stays verifier-owned and unchanged; on a multi-slot seam its `verified` record becomes legal only once all `N-1` intermediate slots are recorded.
-8. **Write a seam report** -- what changed, verification results, how to review. Save to `.seams/{issue}/NNNN-{ids}-{slug}-report.md`.
+7. **Verify against the plan's acceptance criteria (evidence-first)** -- the verifier-reporter takes the approved plan + the verification packet (`seams diff <seam-id> --packet`) as its only inputs -- never the implementer's narrative. For each criterion: a `current` passing evidence run is **audited and cited**; anything stale or absent is **executed now** via `seams verify`. Any FAIL routes that row directly to the implementer -- no report exists yet to rewrite. When every required check passes, the verifier-reporter records `verified --evidence <run-id>`; on a multi-slot seam that record becomes legal only once all `N-1` intermediate slots are recorded.
+8. **Generate the seam report** -- `seams report --seam <id> --from-verification` assembles it deterministically from the ledger + packet (binding stamp, per-criterion PASS/FAIL/N-A table with evidence run-ids, diff manifest, slot records, evidence runs) at `.seams/{issue}/NNNN-{ids}-{slug}-report.md`. The verifier-reporter then authors exactly two sections via `--patch`: **Human Summary** and **Risk Notes and Deferred Cleanup** (per **Seam Report Format**).
 9. **Stage** only files in this seam (multi-slot: the final slot's files).
-10. **Reviewer reviews the report** -- validates claims against the diff -- for a multi-slot seam, the cumulative diff: recorded slot commits plus the staged final slot -- checks scope, deferred cleanup, risk matrix.
-11. **Approve and commit** -- after reviewer approval (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
+10. **One adversarial pass, blockers-only** -- a single review with an enumerated four-point charter: evidence authenticity, criteria coverage, scope/blast radius, Human Summary accuracy. Blockers route to the implementer (code) or regenerate + re-author the summary (prose) and re-pass **once**; everything else rides as `approved_with_notes`. Findings outside the charter are illegal; format/length findings are lint territory (`seams matter --check`), never review findings.
+11. **Approve and commit** -- after the pass (human for Tier 3), commit with a message explaining the why. On a multi-slot seam this commit **is** the final slot `cN`; the CLI requires every recorded slot SHA to be an ancestor of it.
 12. **Propose the next seam** -- name the next checklist item and what its plan covers.
 
 ### Plan-Only Seams
@@ -132,7 +132,7 @@ A checklist item is complete only when:
 
 - Seam plan written and reviewed.
 - Code implemented (if applicable).
-- Seam report written and reviewed (if code changed).
+- Every plan acceptance criterion executed or cited (PASS, or N-A with a stated reason), the report generated from that evidence, and the single blockers-only pass recorded (if code changed).
 - Verification run.
 - Every planned slot's commit recorded (multi-slot seams; the final slot is the post-approval commit).
 - Seam staged and committed.
