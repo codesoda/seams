@@ -37,11 +37,17 @@ is uncertain, or the touched scope changed. Reuse unchanged sources across revie
 rounds; do not read every context file merely to reconstruct background.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
-review), plus the seam's reviewed diff — single-slot/legacy seams: `git diff
---cached --stat` and `git diff --cached`; multi-slot seams with a recorded
-intermediate slot: the cumulative diff via `seams diff <seam-id>`, plus
-`git diff --cached` for the staged final slot. For prior seams,
-read front matter only. You are **bounded** to this seam's report-review
+review), plus the seam's **verification packet** — `seams diff <seam-id>
+--packet` — your single input for the reviewed diff and the machine-recorded
+facts about it. It carries the ledger-resolved reviewable diff (staged;
+multi-slot: recorded slot commits plus the staged final slot), the slot
+records, every `seams verify` run with its exit code and computed currency
+flag, and review-history refs — so do not compose raw `git diff --cached` plus
+separate `seams` calls to reconstruct the same facts. Trust the packet's
+evidence ledger over the report's narrative: a criterion covered by a
+`current` run is verified regardless of which run-id the report's prose cites;
+evidence that is `stale`, `tampered`, or absent is unverified no matter what
+the report claims. For prior seams, read front matter only. You are **bounded** to this seam's report-review
 lifecycle; the coordinator may re-invoke you to re-review until the report is
 approved. On a re-review (or a fresh session mid-loop), run `seams feedback
 <report-path>` first: every prior round's verdict and verbatim findings, so you

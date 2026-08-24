@@ -48,11 +48,17 @@ is uncertain, or the touched scope changed. Reuse unchanged sources across revie
 rounds; do not read every context file merely to reconstruct background.
 
 Read the **assigned report body and its seam plan in full** (the artifacts under
-review), plus the seam's reviewed diff — single-slot/legacy seams: `git diff
---cached --stat` and `git diff --cached`; multi-slot seams with a recorded
-intermediate slot: the cumulative diff via `seams diff <seam-id>`, plus
-`git diff --cached` for the staged final slot. For prior seams,
-read front matter only. You are **bounded** to this seam's report-review
+review), plus the seam's **verification packet** — `seams diff <seam-id>
+--packet` — your single input for the reviewed diff and the machine-recorded
+facts about it. It carries the ledger-resolved reviewable diff (staged;
+multi-slot: recorded slot commits plus the staged final slot), the slot
+records, every `seams verify` run with its exit code and computed currency
+flag, and review-history refs — so do not compose raw `git diff --cached` plus
+separate `seams` calls to reconstruct the same facts. Trust the packet's
+evidence ledger over the report's narrative: a criterion covered by a
+`current` run is verified regardless of which run-id the report's prose cites;
+evidence that is `stale`, `tampered`, or absent is unverified no matter what
+the report claims. For prior seams, read front matter only. You are **bounded** to this seam's report-review
 lifecycle; the coordinator may re-invoke you to re-review until the report is
 approved. On a re-review (or a fresh session mid-loop), run `seams feedback
 <report-path>` first: every prior round's verdict and verbatim findings, so you
@@ -194,6 +200,7 @@ just changed state yourself (committed, ran `seams record`).
 - `seams handoff` — only at focused `stage: handoff`: read-only live GitHub resolution anchored to the ledger's full commit SHA, with publication/watch/record/reconcile/fail-closed routing. It resolves only the focused artifact, not older hidden handoffs. This packet is volatile and is never part of `seams state`, `seams progress`, or `seams tools`; reuse a preloaded packet until GitHub or durable state changes. Checkout branch is diagnostic, never PR identity.
 - `seams info <seam_id>` — one seam: plan+report meta, file links, and a diffstat. `--mermaid` instead emits a fenced flowchart (slot chain + ledger state, derived — never stale) for gate messages and PR bodies.
 - `seams diff <seam_id>` — one seam's full diff (resolved via its commit; or any git ref).
+- `seams diff <seam_id> --packet [--json]` — the **verification packet**: one deterministic, ledger-resolved artifact that is the single input for post-implementation verification, adversarial review, and handoff. Six sections, machine-recorded facts only (never agent prose): the reviewable diff (staged; multi-slot: recorded slot commits + staged final slot), its **binding hash** (the currency token — the packet is current while the reviewable code state still hashes to this value; `.seams/` prose is excluded, so editing a plan/report never flips currency, changing staged code does), plan binding (path, digest, criteria check commands, checklist ids), slot records with ancestry, the **evidence ledger** (every `seams verify` run with command, exit code, integrity, and a computed currency flag: `current` = run's recorded binding hash equals the packet's; `stale` = the reviewable state changed since; `tampered` = the evidence file is missing or altered), and review-history refs. **Incremental-verification rule:** a check covered by a `current` run is cited by run-id, never re-executed; execute only checks whose evidence is `stale`, `tampered`, or absent. Prefer this packet over composing raw `git diff --cached` + separate `seams` calls.
 - `seams matter <file>` — one artifact's front matter (`--fields a,b,c`, `--all`, `--json`); no `awk`/`grep` needed. `--check` is a validate-only lint (exit 1 + findings, writes nothing): run it on any artifact you authored or edited **before** submitting for review, so format problems cost a lint run instead of a review round.
 - `seams record --show <file>` — read-only **evidence audit**: every ledger record for the artifact with its source, digest currency (current vs stale), bound SHA, and evidence-file integrity (resolvable / missing / tampered). Use it to verify a recorded approval's provenance instead of trusting prose.
 - `seams feedback <file>` — the **full review-round history** for one artifact: every recorded verdict, oldest first, with each round's verbatim details. Use it for delta re-reviews (what earlier rounds found and whether the artifact changed since); `seams state` shows only the most recent round.

@@ -34,7 +34,15 @@ verification run, you return the results, and you are done.
 The coordinator's prompt gives you the commands to run (a `run_verification` task):
 
 1. Read the requested commands from the message.
-2. Run each command **exactly as specified** through `seams verify`, from the repo
+2. **Fetch the verification packet first**: `seams diff <seam-id> --packet`. It is
+   your single input for what already ran — every prior `seams verify` run with
+   its exit code and a computed currency flag. Apply the incremental rule
+   mechanically: a requested command already covered by a **`current`** passing
+   run is cited by its run-id in your result, **not re-executed**; execute only
+   commands whose evidence is `stale`, `tampered`, or absent. (Currency is
+   machine-computed from the packet's binding hash — never re-run a check just
+   because a report was edited.)
+3. Run each remaining command **exactly as specified** through `seams verify`, from the repo
    root (or the cwd the message specifies). Update status before each:
    `"running cmd k/N — <command>"`. Wrap the command verbatim:
    ```bash
@@ -45,13 +53,14 @@ The coordinator's prompt gives you the commands to run (a `run_verification` tas
    summary — run-id, evidence path, digest, and (on failure) a bounded tail. Do
    **not** paste raw command output into your context or result; the transcript
    lives on disk and you reference it by run-id.
-3. Note each command's **exit code + run-id** (from the `seams verify` summary).
+4. Note each command's **exit code + run-id** (from the `seams verify` summary,
+   or the packet's evidence ledger for cited `current` runs).
    On failure, read only what you need to characterise it with
    `seams evidence <run-id> --tail N` (page with `--tail A-B`) — never re-run the
    command just to see more output.
-4. If a command is a Bugatti/e2e command, do **not** run it — return a note that it
+5. If a command is a Bugatti/e2e command, do **not** run it — return a note that it
    must be routed to `seam_e2e_verifier`.
-5. If a command cannot run (missing binary, sandbox/permission error), report the
+6. If a command cannot run (missing binary, sandbox/permission error), report the
    exact reason rather than guessing.
 
 Your run is the extended close pass. For a multi-slot seam, its `verified`
@@ -60,7 +69,7 @@ runs never substitute for this pass. After a report-round implementation repair,
 you own the fresh `verified` record on the seam report, bound with `--evidence`,
 per **Verification Policy** (Repair Re-Verification, FR-15).
 
-6. **If every required check passed**, record the durable verification boundary
+7. **If every required check passed** (executed now or cited `current`), record the durable verification boundary
    yourself as your final act — you own this evidence, the coordinator never
    transcribes it — binding the passing run's evidence. The target artifact
    depends on which pass this is:
@@ -75,8 +84,9 @@ per **Verification Policy** (Repair Re-Verification, FR-15).
    `seam-verifier-<UTC-timestamp>`; if you ran several checks, cite the primary
    test run's run-id). If **any** check failed, record nothing — just report the
    failures with their run-ids.
-7. Return a `verification_result` as your final result. Cite **run-ids and evidence
-   paths by reference** — never embed full command output:
+8. Return a `verification_result` as your final result. Cite **run-ids and evidence
+   paths by reference** — never embed full command output (mark cited-not-rerun
+   checks with the packet's run-id):
 
 ```json
 {
