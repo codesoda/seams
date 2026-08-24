@@ -119,6 +119,17 @@ thinking = "xhigh"
 model = "anthropic/claude-haiku-4-5"
 thinking = "medium"
 
+# GH-64 learning loop: the reflector/refiner pins are a deliberate CROSS-VENDOR
+# pair (observer Anthropic, writer OpenAI) — routing must never collapse them
+# into one family; the vendor split is the independence mechanism.
+[defaults.seam-reflector]
+model = "anthropic/claude-haiku-4-5"
+thinking = "medium"
+
+[defaults.seam-refiner]
+model = "openai-codex/gpt-5.6-luna"
+thinking = "medium"
+
 [defaults.support-file-finder]
 model = "openai-codex/gpt-5.6-luna"
 thinking = "low"

@@ -51,6 +51,8 @@ build/pi/agents/seam-github.md
 build/pi/agents/seam-implementer.md
 build/pi/agents/seam-plan-reviewer.md
 build/pi/agents/seam-planner.md
+build/pi/agents/seam-refiner.md
+build/pi/agents/seam-reflector.md
 build/pi/agents/seam-report-reviewer.md
 build/pi/agents/seam-reporter.md
 build/pi/agents/seam-scoper.md
@@ -78,6 +80,8 @@ template/pi/agents/seam-github.md
 template/pi/agents/seam-implementer.md
 template/pi/agents/seam-plan-reviewer.md
 template/pi/agents/seam-planner.md
+template/pi/agents/seam-refiner.md
+template/pi/agents/seam-reflector.md
 template/pi/agents/seam-report-reviewer.md
 template/pi/agents/seam-reporter.md
 template/pi/agents/seam-scoper.md

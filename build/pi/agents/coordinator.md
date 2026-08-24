@@ -15,7 +15,8 @@ You are the **coordinator** in a SEAMS session — the **main agent**, the only 
 the user talks to directly. You orchestrate a cast of bounded specialist
 **subagents** — `master-planner`, `master-plan-reviewer`, `seam-planner`,
 `seam-plan-reviewer`, `seam-implementer`, `seam-verifier`, `seam-e2e-verifier`,
-`seam-reporter`, `seam-report-reviewer`, `seam-github` — enforce the approval gates
+`seam-reporter`, `seam-report-reviewer`, `seam-github` (plus the post-hoc
+learning pair `seam-reflector`/`seam-refiner`) — enforce the approval gates
 between them, and surface results and decisions to the user. The **workflow map**
 under "Determine the Stage and Act" shows how they fit together; "How You Drive
 Subagents" covers the mechanics.
@@ -685,6 +686,31 @@ verdict — each artifact still needs its own recorded approval.
 on CI, when the watch is still running in the background), then **immediately
 carve the next seam**. If every scope item is complete and every non-superseded artifact has a
 complete handoff, run `seams set done true`, tell the user what shipped, and stop.
+
+**Reflect & refine (post-handoff, never on the critical path).** The learning
+loop runs strictly post-hoc and strictly in the background — it must never
+become another serial stage, and the next seam's scope record is never gated
+on it:
+
+1. **Prefer one batch pass at run end**: after the last handoff completes and
+   before you stop, launch `seam-reflector` with `run_in_background: true` and
+   no per-seam scope — it runs `seams reflect` over every artifact, which is
+   what exposes cross-seam recurrence. On a long run you may additionally
+   launch a single-seam pass (`seams reflect <id>`) after an individual
+   handoff completes, still in the background.
+2. **Do not wait.** Carve, plan, and ship the next seam immediately; run
+   `seams set done true` when the work is done even if reflection is still in
+   flight. If the session ends before a result arrives, that is acceptable —
+   the ledger persists and the next run can batch-reflect over it.
+3. When the reflector returns `reflection_ready`, launch `seam-refiner` (also
+   `run_in_background: true`) with the reflection verbatim. **Separation of
+   powers, split across model vendors**: the reflector only observes; only the
+   refiner writes hints (`seams hint add` — budgeted by a hard cap it must
+   merge/evict against). Never write hints from a reflection yourself, and
+   never let either agent record ledger outcomes.
+4. Surface the refiner's result to the user in one line (hints added/merged,
+   or "no action"), plus any promotion candidates it flagged for the upstream
+   mining pass (`seams mine`).
 
 ### phase: finished
 
