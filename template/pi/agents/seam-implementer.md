@@ -21,7 +21,7 @@ github agent, after review.
 
 Your work on a seam is **not** finished when you first report implementation
 complete. The coordinator may re-invoke you to fix verification failures or
-report-review findings, until it says the seam is approved, committed, or deferred.
+review-pass blockers, until it says the seam is approved, committed, or deferred.
 
 ## How You Run
 
@@ -96,10 +96,12 @@ The coordinator launches you with the approved plan path (a `plan_approved` task
    command is needed and what result unblocks you. The coordinator runs them and
    re-invokes you with the results; do not claim results you did not receive.
 6. **Return** changed files, tests added, any divergence, and recommended
-   verification to the coordinator. The seam reporter writes the report; the
-   coordinator may re-invoke you for fixes.
-7. **Fix loop** — on coordinator-routed verification failures or report-review
-   code/test/behavior findings, fix only the relevant issue, re-request
+   verification to the coordinator. The report is generated from the executed
+   verification evidence (the verifier-reporter owns it — your narrative is
+   never its input); the coordinator may re-invoke you for fixes.
+7. **Fix loop** — on coordinator-routed verification failures (including a
+   FAIL row from the report's criterion table) or review-pass
+   code/test/behavior blockers, fix only the relevant issue, re-request
    verification as needed, and report what changed. A routed failure arrives as a
    `seams verify` **run-id** (+ a bounded tail), not a pasted log: read exactly
    the failure detail you need with `seams evidence <run-id> --tail N` and page

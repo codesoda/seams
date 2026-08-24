@@ -298,8 +298,12 @@ seams_in_progress   (carve + ship ONE seam at a time, repeat until plan complete
   plan   seam-planner → seam-plan-reviewer       ↺ until Approve
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before implement
   build  seam-implementer (records started; multi-slot: runs `seams verify --slot`
-         + records c1..c(N-1) slot commits) → seam-verifier (+ seam-e2e-verifier)
-         (verifier records verified) → seam-reporter → seam-report-reviewer ↺ findings
+         + records c1..c(N-1) slot commits) → seam-verifier (executes the plan's
+         acceptance criteria per the packet, records verified, generates the
+         report via `seams report --from-verification`; + seam-e2e-verifier)
+         → seam-reporter (authors Human Summary + Risk Notes only)
+         → seam-report-reviewer (ONE blockers-only pass, four-point charter;
+         at most one re-pass after a blocker routes)
          └ reviewer records verdict; Tier 3 → ⛔ /discuss + record verdict before final commit + publication
   ship   seam-github (background): records committing → commit → records committed
          SHA → PR → one blocking `seams ci-watch` → records complete when all-clear
@@ -320,8 +324,9 @@ planner; `*_human_review` opens `/discuss`; `plan_review`/`plan_revision` route 
 the seam planner-reviewer loop; `implementation` launches the implementer (it
 records `started` as its first act); `implementation_resume` resumes/reconstructs
 implementation; `apply_plan_update` launches the master planner for the approved
-plan-only edit; `report_write` recovers the verifier result or reruns the declared
-verification before launching the reporter; `report_review`/`report_revision`/
+plan-only edit; `report_write` routes the verifier-reporter to (re)generate the report from
+the recorded evidence (the `verified` record is durable) and the reporter to
+author its two sections; `report_review`/`report_revision`/
 `implementation_revision` route the recorded target; `commit`/`commit_reconcile`
 route seam-github (which records `committing`, then `committed` with the SHA);
 `handoff` routes only from `seams handoff`: `watch_ready` resumes the supplied
@@ -429,7 +434,7 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
    (`seams record <plan> --outcome approved --source discuss-session:<session-id>`)
    and proceed automatically.
 
-**Phase B — Implement → Verify → Report → Review.**
+**Phase B — Implement → Verify-and-Generate → One Pass.**
 1. Launch `seam-implementer`; it records `started` in the ledger as its first act
    (include the exact command from `seams state` in its briefing). Keep its agent
    ID and **resume** it across fix rounds. On restart at `implementation_resume`,
@@ -442,21 +447,28 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
    verification command has failed across two implementer rounds, do not
    relaunch it a third time — route a diagnosis step instead (what precondition
    or scope assumption is wrong, per the evidence), and only rerun the check
-   after a concrete corrective change lands. When all required checks pass, the
-   **verifier** records `verified --evidence <run-id>` in the ledger as its final
-   act; a failing verifier records nothing.
-3. Launch `seam-reporter` to write the report and stage only seam-owned files. On
-   a cold start at `report_write`, recover the persisted verifier result — the
-   `verified` record's evidence is durable, so `seams info <seam>` gives you the
-   run-id/path and `seams evidence <run-id>` the output; rerun the required
-   single-shot verification only if no evidence is recorded, rather than inventing
-   or omitting it.
-4. Launch `seam-report-reviewer`; it records its own verdict as its final act,
-   always with a routing target: `--target implementation` for any
-   code/test/behavior finding, otherwise `--target report`. Resume the appropriate
-   specialist per the recorded target; updating the report reopens review
-   automatically, then resume the reviewer. Loop until the ledger shows approval.
-   **Do not skip this gate.**
+   after a concrete corrective change lands. The verifier-reporter's inputs
+   are the approved plan + the verification packet — never the implementer's
+   narrative. When every plan criterion resolves (PASS executed-or-cited, or
+   reasoned N-A), the **verifier** records `verified --evidence <run-id>` and
+   **generates the report** (`seams report --from-verification`) as its final
+   acts; a failing criterion routes its row straight back to the implementer
+   and nothing is recorded or generated.
+3. Launch `seam-reporter` to author the report's two prose sections (Human
+   Summary; Risk Notes and Deferred Cleanup) via `seams report --patch`, and
+   to stage only seam-owned files. On a cold start at `report_write`, the
+   `verified` record's evidence is durable — have the verifier-reporter
+   regenerate with `--overwrite` rather than re-running checks the packet
+   shows `current`.
+4. Launch `seam-report-reviewer` for **one blockers-only pass** (four-point
+   charter: evidence authenticity, criteria coverage, scope/blast radius,
+   Human Summary accuracy); it records its own verdict as its final act,
+   always with a routing target: `--target implementation` for
+   [evidence]/[coverage]/[scope] blockers, `--target report` only for a
+   [summary] blocker (the reporter re-authors the summary; after code fixes
+   the verifier-reporter re-verifies and regenerates). Resolve the route,
+   then **one** re-pass at most; everything non-blocking rides as
+   `approved_with_notes`. **Do not skip this gate, and do not loop it.**
 5. Tier 3 stops at `stage: report_human_review`; run `/discuss`, leading with
    the report's **Human Summary** (older reports: the `Tier 3 Callout`; what
    shipped, divergence, verification) —

@@ -96,7 +96,13 @@ tier/gate expectation):
    default.
 
    Each row's Verification cell must be a self-contained shell command that
-   `seams verify --slot` can run verbatim. Let the outcome set the row count —
+   `seams verify --slot` can run verbatim. More broadly, **every acceptance
+   criterion you write must be decidable**: name the exact check command or
+   concrete observable that proves it (per **Seam Plan Format**) — the
+   verifier-reporter executes those commands and the generated report scores
+   each one PASS/FAIL, so a criterion with no executable check is a
+   plan-review blocker, and "behavior unchanged for X" must either be an
+   executed criterion or stay out of the plan. Let the outcome set the row count —
    there is no target to hit. When the sequence grows past what one plan can
    pin and one review can hold, that is the signal to carve a smaller seam, not
    to keep adding rows. The table is your expected shape, not a contract: the

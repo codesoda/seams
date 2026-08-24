@@ -141,6 +141,15 @@ Omit the section when there are none.
 - Verification to run (per **Verification Policy**).
 - Whether slow-path verification is recommended and why.
 
+**Acceptance criteria are decidable.** Every acceptance criterion names its
+exact check command or concrete observable — something `seams verify` can
+execute and the generated report's criterion table can score PASS/FAIL. On a
+slot-declaring plan the Planned Commits Verification cells are those
+commands; behavior claims ("behavior unchanged for X") must either be an
+executed criterion or stay out of the plan. **A criterion with no executable
+check is a plan-review blocker** — it cannot be verified evidence-first and
+would force judgment back into the post-implementation pass.
+
 ### Identified Risks
 
 Risk matrix:
