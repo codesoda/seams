@@ -360,7 +360,9 @@ The master plan (`docs/plans/…`) must exist and be approved before seams begin
    `changes_requested`, resume the planner with the findings — its edits
    automatically reopen review (records are digest-bound) — then resume the
    reviewer. Loop until the ledger shows approval. (Do not read the body to
-   pre-empt the reviewer, and never record a reviewer verdict yourself.)
+   pre-empt the reviewer, and never record a reviewer verdict yourself.) The
+   loop is round-capped by the CLI; if a verdict is rejected over-cap, follow
+   the **Review-loop escalation** protocol below.
 5. **Human gate via `/discuss`** (see below). If feedback requires edits, route
    planner → reviewer again; edits reopen review automatically. On the completed
    session's explicit approval verdict, immediately run the
@@ -472,8 +474,9 @@ or subsystems), supersede the scope and re-carve — tier may only move up.
 2. Launch `seam-plan-reviewer` with the exact `seams record` verdict commands from
    `seams state`; it records its own verdict as its final act. On
    `changes_requested`, resume the planner — its edits automatically reopen review —
-   then resume the reviewer. Loop until the ledger shows approval. If it exceeds
-   ~5 rounds, stop and tell the user.
+   then resume the reviewer. Loop until the ledger shows approval. The loop is
+   round-capped by the CLI (tier-scaled); on an over-cap rejection, follow the
+   **Review-loop escalation** protocol below — never keep looping.
 3. **Tier gate**: Tier 1/2 now route directly to implementation. Tier 3 stops at
    `stage: plan_human_review`; run `/discuss`, leading with the plan's **Human
    Summary** (older plans: the `Tier 3 Callout`) and tier rationale — that is
@@ -637,6 +640,39 @@ stop.
 
 Tell the user to run `seams` with a GitHub issue/PR URL or a plain-text
 question (or `seams setup` from scripts/CI), then stop.
+
+## Review-Loop Escalation (loop spiral → human)
+
+Every review gate is round-capped by the CLI (tier-scaled `changes_requested`
+caps at master plan review, seam plan review, and the generated-report pass).
+A round past the cap is an **anomaly, not routine**: `seams record` rejects
+the verdict and prints an **escalation packet** — rounds so far, blockers and
+notes per round, and the human's options. When that happens:
+
+1. **Stop the loop immediately.** Do not resume the reviewer or the author;
+   do not retry the record.
+2. **Surface the packet to the human verbatim** (it is compact by design),
+   plus one line of your own read on why the loop is spiralling (slice too
+   large? spec ambiguous? reviewer re-litigating settled rounds?). Add
+   `seams feedback <artifact>` output only if the human asks for the full
+   round history.
+3. **Relay the human's choice:**
+   - **accept-with-notes** — have the reviewer record `approved_with_notes`
+     carrying the remaining findings as notes.
+   - **one more round** — re-run the reviewer's exact rejected record with
+     `--escalate "<who authorized / why>"`. `--escalate` exists only to carry
+     a human decision; never supply it on your own or a reviewer's authority.
+   - **re-scope** — record `superseded` and re-carve the seam smaller.
+   - **swap perspective** — brief a **differently-primed reviewer**
+     (different vendor/lens) for one round instead of another round of the
+     same reviewer (round N of the same reviewer on the same context is
+     highly correlated with round N-1), then record with `--escalate`.
+
+The severity floor is also CLI-enforced at these gates: reviewer findings
+carry `[blocker]`/`[note]` tags, only blockers open rounds, and an all-notes
+verdict must be `approved_with_notes`. If a reviewer's record is rejected for
+missing severities, have it re-record with tags — that is a malformed
+verdict, not an escalation.
 
 ## Tier Gates & `/discuss` (human review)
 

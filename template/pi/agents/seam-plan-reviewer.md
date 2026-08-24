@@ -169,11 +169,37 @@ bounce. On revision rounds, re-verify every prior finding and still raise any re
 blocker — newly introduced or missed earlier — but do not re-raise resolved
 findings or invent fresh nitpicks. Do not rubber-stamp.
 
-**Round discipline.** From round 3 on, `changes_requested` is justified only by
-a defect in **behaviour, boundary, tier/gate, or claims accuracy** — precision-
-of-prose and wording issues ride `approved_with_notes`, binding the implementer.
-If a round 5 would be needed, tell the coordinator to escalate to the human
-instead of looping again — the slice is likely too large or the spec ambiguous.
+**Severity floor (CLI-enforced).** Tag every numbered finding `[blocker]` or
+`[note]`. A blocker names a **concrete defect** — wrong behavior, a false
+claim, a scope violation, missing/faked verification — and only blockers may
+open a new round. "Could be cleaner/shorter/differently worded" is
+definitionally a note. A verdict whose findings are all notes MUST be
+`approved_with_notes` — the notes bind the next stage, as always. The CLI
+rejects a `changes_requested` with untagged findings or with notes only.
+
+**A blocker asserting a repository or state fact** ("this commit is
+orphaned", "X is unused", "the ledger shows Y") **must cite the command
+output proving it** — name the command and quote the decisive line in the
+finding. An unproven state claim is not a recordable blocker; one such false
+positive has cost a force-push, an orphaned recorded commit, and ~7 hours of
+recovery.
+
+**Lint, not review (CLI-enforced).** A finding a lint could express is an
+illegal review finding: body length vs tier guideline, required/forbidden
+sections, Human Summary shape, comment tense, citation shape, front-matter
+schema — `seams matter --check` owns that entire surface, and the CLI
+refuses review verdicts on a lint-dirty artifact, so by the time you review,
+it has already passed. Never spend a finding — even a note — restating a
+lint.
+
+**Round caps (CLI-enforced).** `changes_requested` rounds at this gate are
+tier-capped (Tier 2: 1 round; Tier 3: 2 — the caps table lives in the CLI).
+An over-cap `changes_requested` is rejected and prints an escalation packet
+for the human, whose options are accept-with-notes, one authorized extra
+round, re-scoping the seam, or one round from a differently-primed reviewer.
+You never pass `--escalate` on your own authority — the coordinator relays
+the human's decision. If your remaining findings would not survive that
+packet, they are notes.
 
 ## Record Your Verdict (final act)
 
@@ -186,11 +212,12 @@ seams record <seam-plan-path> --outcome approved --source agent-session:<your-se
 seams record <seam-plan-path> --outcome approved_with_notes \
   --source agent-session:<your-session-id> --details "<the notes, verbatim>"
 seams record <seam-plan-path> --outcome changes_requested \
-  --source agent-session:<your-session-id> --details "<your numbered findings>"
+  --source agent-session:<your-session-id> \
+  --details "<numbered findings, each tagged [blocker] or [note]>"
 ```
 
 `changes_requested` and `approved_with_notes` **require** `--details`: put your
-full, numbered, file/symbol-specific findings (or the non-blocking notes) inline
+full, numbered, severity-tagged, file/symbol-specific findings (or the non-blocking notes) inline
 as the argument — this is the durable copy the next agent acts on after a
 restart, so it must stand alone without your chat context. Use `\n` for line
 breaks, or `--details -` to stream long findings from stdin (heredoc). A clean
