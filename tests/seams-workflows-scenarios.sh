@@ -48,6 +48,22 @@ done
 grep -q "'budget-blown'" <<<"$(json_field "$ROOT/template/workflows/seam-t1.json" '.script')" \
   || fail "seam-t1.json: script must return budget-blown as a structured status"
 
+# ── 1b. Breadcrumb + fast-forward wiring (issue #75 R7/R14 v1) ────────────
+# Every shipped seam workflow records its launch breadcrumb in Phase 0, asks
+# the ledger the R14 question at phase entry through `seams workflow ff`, and
+# closes out by copying the run payload into truth + recording completion.
+for name in seam-t1 seam-t2; do
+  script="$(json_field "$ROOT/template/workflows/$name.json" '.script')"
+  grep -q "seams workflow launched" <<<"$script" \
+    || fail "$name.json: Phase 0 must record the launch breadcrumb (seams workflow launched)"
+  grep -q "seams workflow ff --seam" <<<"$script" \
+    || fail "$name.json: phase entry must use the seams workflow ff fast-forward check"
+  grep -q "seams workflow result --run-id" <<<"$script" \
+    || fail "$name.json: close-out must copy the run payload (seams workflow result)"
+  grep -q "seams workflow completed --run-id" <<<"$script" \
+    || fail "$name.json: close-out must record the completion breadcrumb (seams workflow completed)"
+done
+
 # Both ship in the install manifest (remote installs download from it).
 manifest_out="$(cd "$ROOT" && bash bin/gen-manifest.sh)"
 for name in seam-t1 seam-t2; do

@@ -356,6 +356,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   progress  rollup: shipped / in flight / next
   info      one seam: meta, files, diffstat
   diff      full diff for a seam id or ref (--packet)
+  workflow  workflow-run breadcrumbs, run artifacts, R14 fast-forward checks
   summary   one-line seam summary
   set       write a seams.toml key (plan|done|issue|branch_prefix|workflow|rebuild|daemon)
   get       read a seams.toml key
@@ -503,6 +504,28 @@ Usage:
                         flag (current/stale/tampered), and review-history refs
                         — machine-recorded facts only, byte-reproducible for a
                         given ledger + tree (generated_at is envelope-only)
+  seams workflow launched [--run-id <id>] --name <wf> --phases <p1,p2,...>
+                        Append a workflow-run launch breadcrumb (flight plan:
+                        run id, workflow name, declared phases) to the
+                        append-only sibling log
+                        .seams/<issue>/records/workflows.jsonl; prints run_id
+                        (generated when omitted). Identical re-record = no-op;
+                        conflicting breadcrumb for the same run id = exit 1.
+  seams workflow result --run-id <id> <payload.json | ->
+                        Copy the run's returned JSON payload into truth at
+                        .seams/<issue>/records/workflows/<run-id>.json
+                        (rejects traversal-shaped run ids and non-JSON input)
+  seams workflow completed --run-id <id> --status <gate-ready|escalation|budget-blown|aborted>
+                        [--phases-completed <csv>] [--phases-skipped <csv>]
+                        [--result <payload.json | ->]
+                        Append the completion/divergence breadcrumb: status,
+                        phases completed vs skipped (fast-forwarded), phases
+                        never entered, and the run-artifact reference
+  seams workflow ff --seam <id> --phase <implement|verify|report|review|handoff>
+                        Read-only R14 phase-entry fast-forward check: one
+                        stable JSON answer (seams.workflow-ff.v1) — recorded?
+                        current against the binding hash? fast_forward=true
+                        means cite the ledger, don't re-execute
   seams summary <id>    One-line factual summary of a seam (for handoffs)
   seams set <key> <val> Set a seams.toml field (plan|done|issue|branch_prefix|workflow|rebuild|daemon;
                         rebuild=true re-bakes project agent prompts on every
@@ -2178,6 +2201,17 @@ load_toml() {
 # path and its SHA-256 digest at recording time, so hand-editing an approved
 # artifact makes the approval stale and routes the artifact back to review.
 records_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/ledger.jsonl' "$d"; return 0; }
+
+# Workflow-run breadcrumbs (#75 R7 v1). D1 decided at implementation time:
+# breadcrumbs are a SIBLING append-only log next to the ledger, NOT a
+# first-class ledger record type. The stage machine derives artifact legality
+# from records/ledger.jsonl (legal_records is a stage×kind matrix and
+# artifact_lifecycle folds every ledger row for an artifact), so a run-scoped
+# record with no artifact would have to be threaded through every stage's
+# legal set and every ledger consumer. A sibling file cannot corrupt
+# stage-machine legality by construction; seamsd observes it the same way it
+# observes the ledger — through truth, never through the workflow runtime.
+workflows_ledger() { local d; d="$(artifact_dir "$1")"; [[ -n "$d" ]] && printf '%s/records/workflows.jsonl' "$d"; return 0; }
 
 # Single-slot digest cache: artifact_lifecycle hashes the same file several
 # times per seam (stage + completeness checks). Artifact files never change
@@ -8732,6 +8766,349 @@ cmd_diff() {
   fi
 }
 
+# ── Workflow-run breadcrumbs, run artifacts, fast-forward checks (#75 v1) ───
+# R7 (records only): every workflow launch and completion leaves a breadcrumb
+# in truth (.seams/<issue>/records/workflows.jsonl — see workflows_ledger for
+# the D1 sibling-file rationale), and the run's returned JSON payload is
+# copied INTO .seams (copy into truth, never reference out — per-machine
+# harness dirs die with the laptop). R14: phase entry asks the ledger one
+# cheap read-only question (`seams workflow ff`) instead of re-executing.
+
+# Run ids name the run-artifact file, so they must be exactly one safe path
+# component: leading alnum kills '.', '..' and option-like ids; the class has
+# no '/' so traversal is unconstructible.
+workflow_run_id_ok() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; }
+
+# Parse a comma-separated phase list to a newline list on stdout; fail on
+# empty lists, empty items, or items outside the phase-title character class.
+workflow_phases_parse() {
+  local csv="$1" item out=""
+  local -a items=()
+  IFS=',' read -r -a items <<<"$csv"
+  [[ "${#items[@]}" -gt 0 ]] || return 1
+  for item in "${items[@]}"; do
+    item="${item#"${item%%[![:space:]]*}"}"; item="${item%"${item##*[![:space:]]}"}"
+    [[ "$item" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._/-]*$ ]] || return 1
+    out+="$item"$'\n'
+  done
+  printf '%s' "$out"
+}
+
+# Latest breadcrumb row (one-line JSON) for one run id + event; empty when absent.
+workflow_row() {
+  local lf="$1" run_id="$2" event="$3"
+  [[ -n "$lf" && -f "$lf" ]] || return 0
+  RID="$run_id" EV="$event" yq ea -p json -o json -I0 \
+    '[.] | map(select(.run_id == strenv(RID) and .event == strenv(EV))) | reverse | .[0] | select(. != null)' \
+    "$lf" 2>/dev/null || true
+}
+
+# seams workflow launched [--run-id <id>] --name <workflow> --phases <p1,p2,...>
+# The flight plan at launch: {run id, workflow name, declared phases}. The
+# run id is generated when omitted (same shape as seams verify run-ids) and
+# echoed as `run_id:` so the launching agent can capture it. Idempotency
+# mirrors `seams record`: an identical re-record is a restart-safe no-op; a
+# conflicting breadcrumb for the same run id is rejected with exit 1.
+workflow_launched() {
+  local run_id="" name="" phases_csv=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --run-id) run_id="${2:-}"; shift 2 ;;
+      --name)   name="${2:-}"; shift 2 ;;
+      --phases) phases_csv="${2:-}"; shift 2 ;;
+      --agent)  shift 2 ;;
+      *) die "unknown workflow launched option: $1" ;;
+    esac
+  done
+  [[ -n "$name" && -n "$phases_csv" ]] || die "usage: seams workflow launched [--run-id <id>] --name <workflow> --phases <p1,p2,...>"
+  [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "workflow name must be one safe token like seam-t2 (got '$name')"
+  local phases
+  phases="$(workflow_phases_parse "$phases_csv")" || die "--phases takes a non-empty comma-separated list of declared phase titles (got '$phases_csv')"
+  local root dir lf issue
+  root="$(project_root)"; dir="$(artifact_dir "$root")"
+  [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
+  issue="$(seams_issue "$root")"; lf="$(workflows_ledger "$root")"
+  [[ -n "$run_id" ]] || run_id="wf-${name}-$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' "$((RANDOM % 65536))")"
+  workflow_run_id_ok "$run_id" || die "run id must be one safe path component matching [A-Za-z0-9][A-Za-z0-9._-]* (got '$run_id')"
+  local prev prev_key new_key
+  prev="$(workflow_row "$lf" "$run_id" launched)"
+  if [[ -n "$prev" ]]; then
+    prev_key="$(printf '%s' "$prev" | yq -p json -o json -I0 '[.workflow, .phases]' 2>/dev/null || true)"
+    new_key="$(NAME="$name" PH="$phases" yq -n -o json -I0 '[strenv(NAME), (strenv(PH) | split("\n") | map(select(. != "")))]')"
+    if [[ "$prev_key" == "$new_key" ]]; then
+      printf 'already recorded: workflow launched %s\n' "$run_id"
+      printf 'run_id: %s\n' "$run_id"
+      return 0
+    fi
+    {
+      printf '[seams] ERROR: a conflicting launch breadcrumb is already recorded for run '\''%s'\''.\n' "$run_id"
+      printf 'recorded:  %s\n' "$prev_key"
+      printf 'attempted: %s\n' "$new_key"
+      printf 'a relaunch is a NEW run: launch under a fresh run id (omit --run-id to generate one)\n'
+    } >&2
+    exit 1
+  fi
+  mkdir -p "$(dirname "$lf")"
+  ISSUE="$issue" RID="$run_id" NAME="$name" PH="$phases" TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"event":"launched","run_id":strenv(RID),"workflow":strenv(NAME),"phases":(strenv(PH) | split("\n") | map(select(. != ""))),"recorded_at":strenv(TS)}' >> "$lf" \
+    || die "failed to append workflow breadcrumb"
+  printf 'recorded: workflow launched %s (%s)\n' "$run_id" "$name"
+  printf 'run_id: %s\n' "$run_id"
+  printf 'breadcrumb: %s\n' "${lf#"$root"/}"
+}
+
+# Copy a run's returned JSON payload into truth. Refuses path traversal (the
+# run id is a validated single path component), non-files, and non-JSON-object
+# payloads. Atomic write; overwrite of the same run's artifact is idempotent
+# by design (the artifact is a copy, not a ledger). Sets WF_RESULT_REL.
+WF_RESULT_REL=""
+workflow_result_copy() {
+  local root="$1" dir="$2" run_id="$3" src="$4" content=""
+  if [[ "$src" == "-" ]]; then
+    content="$(cat)"
+  else
+    [[ -f "$src" && ! -L "$src" ]] || die "result must be a regular non-symlink file (or '-' for stdin): $src"
+    content="$(cat "$src")"
+  fi
+  [[ -n "$content" ]] || die "result payload is empty"
+  [[ "$(printf '%s' "$content" | yq -p json -oy 'tag' 2>/dev/null)" == '!!map' ]] \
+    || die "result payload must be a single JSON object (the workflow's returned structured payload)"
+  local out="$dir/records/workflows/$run_id.json"
+  mkdir -p "$dir/records/workflows"
+  { printf '%s\n' "$content" > "$out.tmp" && mv "$out.tmp" "$out"; } || die "failed to write $out"
+  WF_RESULT_REL="${out#"$root"/}"
+}
+
+# seams workflow result --run-id <id> <payload.json | ->
+workflow_result() {
+  local run_id="" src=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --run-id) run_id="${2:-}"; shift 2 ;;
+      --agent)  shift 2 ;;
+      -) [[ -z "$src" ]] || die "result takes exactly one payload file (or '-')"; src="-"; shift ;;
+      -*) die "unknown workflow result option: $1" ;;
+      *) [[ -z "$src" ]] || die "result takes exactly one payload file (or '-')"; src="$1"; shift ;;
+    esac
+  done
+  [[ -n "$run_id" && -n "$src" ]] || die "usage: seams workflow result --run-id <id> <payload.json | ->"
+  workflow_run_id_ok "$run_id" || die "run id must be one safe path component matching [A-Za-z0-9][A-Za-z0-9._-]* (got '$run_id')"
+  local root dir lf
+  root="$(project_root)"; dir="$(artifact_dir "$root")"
+  [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
+  lf="$(workflows_ledger "$root")"
+  [[ -n "$(workflow_row "$lf" "$run_id" launched)" ]] \
+    || die "no launch breadcrumb for run '$run_id' — record 'seams workflow launched' first"
+  workflow_result_copy "$root" "$dir" "$run_id" "$src"
+  printf 'artifact: %s\n' "$WF_RESULT_REL"
+}
+
+# seams workflow completed --run-id <id> --status <s> [--phases-completed <csv>]
+#   [--phases-skipped <csv>] [--result <payload.json | ->]
+# The completion/divergence breadcrumb: exit status, phases completed vs
+# skipped (fast-forwarded), phases the run never entered (declared − seen),
+# and the run-artifact reference. Divergence = any missing phase or any
+# non-gate-ready exit — plan-vs-actual is reflection data (R7). Skips are
+# NOT divergence: a fast-forward skip is the R14 relaunch working as designed
+# (and e.g. a Fix phase with zero blockers legitimately skips); flagging them
+# would bury the R7 "chronic divergence = workflow definition smell" signal
+# in by-design noise. phases_skipped stays in the breadcrumb for visibility.
+workflow_completed() {
+  local run_id="" status="" done_csv="" skip_csv="" result_src=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --run-id) run_id="${2:-}"; shift 2 ;;
+      --status) status="${2:-}"; shift 2 ;;
+      --phases-completed) done_csv="${2:-}"; shift 2 ;;
+      --phases-skipped)   skip_csv="${2:-}"; shift 2 ;;
+      --result) result_src="${2:-}"; shift 2 ;;
+      --agent)  shift 2 ;;
+      *) die "unknown workflow completed option: $1" ;;
+    esac
+  done
+  [[ -n "$run_id" && -n "$status" ]] || die "usage: seams workflow completed --run-id <id> --status <gate-ready|escalation|budget-blown|aborted> [--phases-completed <csv>] [--phases-skipped <csv>] [--result <payload.json | ->]"
+  case "$status" in gate-ready|escalation|budget-blown|aborted) ;; *) die "--status must be gate-ready|escalation|budget-blown|aborted (got '$status')" ;; esac
+  workflow_run_id_ok "$run_id" || die "run id must be one safe path component matching [A-Za-z0-9][A-Za-z0-9._-]* (got '$run_id')"
+  local root dir lf issue launched
+  root="$(project_root)"; dir="$(artifact_dir "$root")"
+  [[ -n "$dir" ]] || die "no issue configured; run 'seams setup' first"
+  issue="$(seams_issue "$root")"; lf="$(workflows_ledger "$root")"
+  launched="$(workflow_row "$lf" "$run_id" launched)"
+  [[ -n "$launched" ]] || die "no launch breadcrumb for run '$run_id' — a completion breadcrumb needs its launch (seams workflow launched)"
+  local done_list="" skip_list=""
+  if [[ -n "$done_csv" ]]; then
+    done_list="$(workflow_phases_parse "$done_csv")" || die "--phases-completed takes a comma-separated list of phase titles (got '$done_csv')"
+  fi
+  if [[ -n "$skip_csv" ]]; then
+    skip_list="$(workflow_phases_parse "$skip_csv")" || die "--phases-skipped takes a comma-separated list of phase titles (got '$skip_csv')"
+  fi
+  WF_RESULT_REL=""
+  if [[ -n "$result_src" ]]; then
+    workflow_result_copy "$root" "$dir" "$run_id" "$result_src"
+  elif [[ -f "$dir/records/workflows/$run_id.json" ]]; then
+    WF_RESULT_REL="${dir#"$root"/}/records/workflows/$run_id.json"
+  fi
+  # Declared − (completed ∪ skipped): phases the run never entered.
+  local missing divergence=false
+  missing="$(printf '%s' "$launched" | DONE="$done_list" SKIP="$skip_list" yq -p json -oy -r \
+    '.phases - ((strenv(DONE) | split("\n")) + (strenv(SKIP) | split("\n"))) | .[]' 2>/dev/null || true)"
+  [[ -n "$missing" || "$status" != "gate-ready" ]] && divergence=true
+  local prev prev_key new_key
+  prev="$(workflow_row "$lf" "$run_id" completed)"
+  new_key="$(ST="$status" DONE="$done_list" SKIP="$skip_list" yq -n -o json -I0 \
+    '[strenv(ST), (strenv(DONE) | split("\n") | map(select(. != ""))), (strenv(SKIP) | split("\n") | map(select(. != "")))]')"
+  if [[ -n "$prev" ]]; then
+    prev_key="$(printf '%s' "$prev" | yq -p json -o json -I0 '[.status, .phases_completed, .phases_skipped]' 2>/dev/null || true)"
+    if [[ "$prev_key" == "$new_key" ]]; then
+      printf 'already recorded: workflow completed %s\n' "$run_id"
+      return 0
+    fi
+    {
+      printf '[seams] ERROR: a conflicting completion breadcrumb is already recorded for run '\''%s'\''.\n' "$run_id"
+      printf 'recorded:  %s\n' "$prev_key"
+      printf 'attempted: %s\n' "$new_key"
+      printf 'runs end once; a relaunch is a NEW run with its own launch breadcrumb\n'
+    } >&2
+    exit 1
+  fi
+  ISSUE="$issue" RID="$run_id" WF="$(printf '%s' "$launched" | yq -p json -oy -r '.workflow // ""')" \
+  ST="$status" DONE="$done_list" SKIP="$skip_list" MISS="$missing" DIV="$divergence" ART="$WF_RESULT_REL" \
+  TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    yq -n -o json -I0 '{"schema_version":1,"issue":strenv(ISSUE),"event":"completed","run_id":strenv(RID),"workflow":strenv(WF),"status":strenv(ST),"phases_completed":(strenv(DONE) | split("\n") | map(select(. != ""))),"phases_skipped":(strenv(SKIP) | split("\n") | map(select(. != ""))),"phases_missing":(strenv(MISS) | split("\n") | map(select(. != ""))),"divergence":(strenv(DIV) == "true"),"artifact":(strenv(ART) | select(. != "") // null),"recorded_at":strenv(TS)}' >> "$lf" \
+    || die "failed to append workflow breadcrumb"
+  printf 'recorded: workflow completed %s (%s)\n' "$run_id" "$status"
+  printf 'divergence: %s\n' "$divergence"
+  [[ -n "$WF_RESULT_REL" ]] && printf 'artifact: %s\n' "$WF_RESULT_REL"
+  printf 'breadcrumb: %s\n' "${lf#"$root"/}"
+  return 0
+}
+
+# The R14 currency map: which durable stages prove a phase kind already done
+# AND current. The stage machine is the single authority — e.g. report_review
+# is only reachable while the implementation's verified record covers the
+# current tree, so reaching it proves implement/verify currency without
+# recomputing any hash here.
+ff_phase_current() {
+  local phase="$1" stage="$2"
+  case "$phase" in
+    implement|verify)
+      case "$stage" in
+        report_write|report_review|report_revision|report_human_review|report_human_blocked|commit|commit_reconcile|handoff|complete) return 0 ;;
+      esac ;;
+    report)
+      case "$stage" in
+        report_review|report_human_review|report_human_blocked|commit|commit_reconcile|handoff|complete) return 0 ;;
+      esac ;;
+    review)
+      case "$stage" in commit|commit_reconcile|handoff|complete) return 0 ;; esac ;;
+    handoff)
+      [[ "$stage" == complete ]] && return 0 ;;
+  esac
+  return 1
+}
+
+# seams workflow ff --seam <id> --phase <implement|verify|report|review|handoff>
+# The phase-entry fast-forward check (R14): one cheap read-only call answering
+# "is this phase already recorded AND current against the binding hash?" with
+# stable one-line JSON (schema seams.workflow-ff.v1). fast_forward=true ⇔ the
+# workflow phase must cite, not re-execute. Always exit 0 on an answer.
+workflow_ff() {
+  local seam="" phase=""
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --seam)  seam="${2:-}"; shift 2 ;;
+      --phase) phase="${2:-}"; shift 2 ;;
+      --agent) shift 2 ;;
+      *) die "unknown workflow ff option: $1" ;;
+    esac
+  done
+  [[ -n "$seam" && -n "$phase" ]] || die "usage: seams workflow ff --seam <id> --phase <implement|verify|report|review|handoff>"
+  case "$phase" in implement|verify|report|review|handoff) ;; *) die "--phase must be implement|verify|report|review|handoff (got '$phase')" ;; esac
+  local root dir issue
+  root="$(project_root)"; cd "$root"
+  dir="$(artifact_dir "$root")"; [[ -n "$dir" && -d "$dir" ]] || die "no artifact folder (run from a set-up checkout)"
+  issue="$(seams_issue "$root")"
+  [[ "$seam" =~ ^[0-9]+$ ]] || die "--seam takes a numeric seam id (got '$seam')"
+  printf -v seam '%04d' "$((10#$seam))"
+  local sfile pfile rfile srel="" prel="" rrel="" focus=""
+  sfile="$(seam_scope_file "$dir" "$seam")"; pfile="$(seam_plan_file "$dir" "$seam")"; rfile="$(seam_report_file "$dir" "$seam")"
+  [[ -n "$sfile" ]] && ! artifact_superseded_rel "$root" "${sfile#"$root"/}" && srel="${sfile#"$root"/}"
+  [[ -n "$pfile" ]] && ! artifact_superseded_rel "$root" "${pfile#"$root"/}" && prel="${pfile#"$root"/}"
+  [[ -n "$rfile" ]] && ! artifact_superseded_rel "$root" "${rfile#"$root"/}" && rrel="${rfile#"$root"/}"
+  focus="${rrel:-${prel:-$srel}}"
+  [[ -n "$focus" ]] || die "no seam '$seam' in ${dir#"$root"/}/"
+  artifact_stage "$root" "$focus"
+  # Recorded facts: one pass over the ledger rows for this seam's artifacts.
+  # 'recorded' is existence (even stale); 'current' is stage-derived currency.
+  local recorded=0 art record outcome rest
+  load_ledger "$root"
+  if [[ -n "$LEDGER_TSV" ]]; then
+    while IFS=$'\t' read -r art record outcome rest; do
+      [[ -n "$art" ]] || continue
+      [[ "$art" == "$srel" || "$art" == "$prel" || "$art" == "$rrel" ]] || continue
+      case "$phase" in
+        implement) [[ "$record" == implementation ]] && recorded=1 ;;
+        verify)    [[ "$record" == implementation && "$outcome" == verified ]] && recorded=1 ;;
+        review)    [[ "$record" == report_review ]] && recorded=1 ;;
+        handoff)   [[ "$record" == handoff && "$outcome" == complete ]] && recorded=1 ;;
+      esac
+    done <<<"$LEDGER_TSV"
+  fi
+  [[ "$phase" == report && -n "$rrel" ]] && recorded=1
+  local current=0 ff=0 citation="" vcite=""
+  ff_phase_current "$phase" "$STAGE" && current=1
+  [[ "$recorded" == 1 && "$current" == 1 ]] && ff=1
+  if [[ "$ff" == 1 ]]; then
+    case "$phase" in
+      implement|verify)
+        vcite="$(seam_verified_citation "$root" "${prel:-$srel}" "$rrel")"
+        if [[ -n "$vcite" ]]; then citation="verify run $vcite (tree-current)"
+        else citation="implementation verified, current at stage $STAGE"; fi ;;
+      report) citation="$rrel" ;;
+      review) citation="report_review ${LC_REVIEW:-approved} on $focus (binding-current)" ;;
+      handoff) citation="handoff complete${LC_COMMIT_SHA:+ (commit ${LC_COMMIT_SHA:0:9})}" ;;
+    esac
+  fi
+  ISSUE="$issue" SEAM="$seam" PHASE="$phase" ART="$focus" STG="$STAGE" \
+  REC="$recorded" CUR="$current" FF="$ff" CIT="$citation" \
+    yq -n -o json -I0 '{"schema":"seams.workflow-ff.v1","issue":strenv(ISSUE),"seam":strenv(SEAM),"phase":strenv(PHASE),"artifact":strenv(ART),"stage":strenv(STG),"recorded":(strenv(REC) == "1"),"current":(strenv(CUR) == "1"),"fast_forward":(strenv(FF) == "1"),"citation":(strenv(CIT) | select(. != "") // null)}'
+  return 0
+}
+
+cmd_workflow() {
+  local sub="${1:-}"
+  case "$sub" in
+    launched)  shift; workflow_launched "$@" ;;
+    completed) shift; workflow_completed "$@" ;;
+    result)    shift; workflow_result "$@" ;;
+    ff)        shift; workflow_ff "$@" ;;
+    ''|-h|--help)
+      cat <<'WFUSAGE'
+seams workflow — workflow-run breadcrumbs, run artifacts, fast-forward checks (#75 v1)
+  seams workflow launched [--run-id <id>] --name <workflow> --phases <p1,p2,...>
+      Append the launch breadcrumb (flight plan: run id, workflow name,
+      declared phases) to .seams/<issue>/records/workflows.jsonl. Prints the
+      run_id (generated when omitted). Identical re-record = no-op; a
+      conflicting breadcrumb for the same run id = exit 1.
+  seams workflow result --run-id <id> <payload.json | ->
+      Copy the run's returned JSON payload into truth at
+      .seams/<issue>/records/workflows/<run-id>.json (rejects traversal-shaped
+      run ids and non-JSON payloads; requires the launch breadcrumb).
+  seams workflow completed --run-id <id> --status <gate-ready|escalation|budget-blown|aborted>
+      [--phases-completed <csv>] [--phases-skipped <csv>] [--result <payload.json | ->]
+      Append the completion/divergence breadcrumb: status, phases completed vs
+      skipped (fast-forwarded), phases never entered (declared − seen), and
+      the run-artifact reference.
+  seams workflow ff --seam <id> --phase <implement|verify|report|review|handoff>
+      Read-only R14 phase-entry check: is this phase already recorded AND
+      current against the binding hash? One stable JSON line
+      (seams.workflow-ff.v1); fast_forward=true means cite, don't re-execute.
+WFUSAGE
+      ;;
+    *) die "unknown workflow subcommand '$sub' (launched|completed|result|ff)" ;;
+  esac
+}
+
 all_non_superseded_seams_complete() {
   local root="$1" dir f base id seen=" "
   dir="$(artifact_dir "$root")"; [[ -z "$dir" || ! -d "$dir" ]] && return 0
@@ -10383,7 +10760,7 @@ fi
 # Human-facing commands get the SEAMS banner (stderr); machine/agent-facing ones
 # stay quiet so their stdout is clean to parse.
 case "$cmd" in
-  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|pr-feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|reflect|mine|-h|--help|help|-V|--version|version) ;;
+  state|handoff|roll-check|progress|info|diff|matter|record|route|usage|sessions|feedback|pr-feedback|plan|report|verify|evidence|ci-watch|tools|tool|summary|set|get|ask|render|reflect|mine|workflow|-h|--help|help|-V|--version|version) ;;
   *) banner ;;
 esac
 case "$cmd" in
@@ -10411,6 +10788,7 @@ case "$cmd" in
   progress) shift; cmd_progress "$@" ;;
   info) shift; cmd_info "$@" ;;
   diff) shift; cmd_diff "$@" ;;
+  workflow) shift; cmd_workflow "$@" ;;
   summary) shift; cmd_summary "$@" ;;
   set) shift; cmd_set "$@" ;;
   get) shift; cmd_get "$@" ;;
