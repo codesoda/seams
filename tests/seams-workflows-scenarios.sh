@@ -116,6 +116,36 @@ out="$(run_build)" || fail "third seams build failed" "$out"
 assert_file "$REPO/.pi/workflows/saved/my-local.json"
 for name in seam-t1 seam-t2; do assert_file "$REPO/.pi/workflows/saved/$name.json"; done
 
+# ── 3b. Workflow settings defaults (GH-84): shipped, set-when-absent ─────────
+# template/workflows/settings.json installs to .pi/workflows/settings.json
+# (the project-local settings file pi-dynamic-workflows reads), never into
+# saved/, and a rebuild never overwrites the project's existing settings — an
+# explicit persistAgentSessions: false is respected.
+src_settings="$ROOT/template/workflows/settings.json"
+assert_file "$src_settings"
+yq -p json -o json '.' "$src_settings" >/dev/null 2>&1 || fail "settings.json is not valid JSON"
+[[ "$(json_field "$src_settings" '.persistAgentSessions')" == "true" ]] \
+  || fail "shipped settings must default persistAgentSessions to true (GH-84 / #75 R8)"
+assert_file "$REPO/.pi/workflows/settings.json"
+diff -q "$REPO/.pi/workflows/settings.json" "$HOME_DIR/template/workflows/settings.json" >/dev/null \
+  || fail "installed settings.json must match the shipped source on first install"
+[[ -e "$REPO/.pi/workflows/saved/settings.json" ]] \
+  && fail "settings.json must never be installed as a saved workflow"
+grep -qxF "settings.json" "$REPO/.pi/workflows/saved/.seams-owned" \
+  && fail "settings.json must not be tracked in the saved-workflow sidecar manifest"
+printf '{\n  "persistAgentSessions": false\n}\n' >"$REPO/.pi/workflows/settings.json"
+out="$(run_build)" || fail "rebuild over user settings failed" "$out"
+[[ "$(json_field "$REPO/.pi/workflows/settings.json" '.persistAgentSessions')" == "false" ]] \
+  || fail "rebuild must never overwrite an existing settings file (set-when-absent)"
+out="$(cd "$REPO" && SEAMS_HOME="$HOME_DIR" bash "$SEAMS" --no-log build --force 2>&1)" \
+  || fail "forced rebuild over user settings failed" "$out"
+[[ "$(json_field "$REPO/.pi/workflows/settings.json" '.persistAgentSessions')" == "false" ]] \
+  || fail "even --force must not overwrite an existing settings file"
+rm "$REPO/.pi/workflows/settings.json"
+out="$(run_build)" || fail "rebuild after settings removal failed" "$out"
+[[ "$(json_field "$REPO/.pi/workflows/settings.json" '.persistAgentSessions')" == "true" ]] \
+  || fail "a deleted settings file must be reinstalled with the shipped defaults"
+
 # ── 4. A SEAMS_HOME without template/workflows (older install) still builds ──
 HOME_BARE="$TMP_ROOT/seams-home-bare"
 mkdir -p "$HOME_BARE/build/pi/agents"

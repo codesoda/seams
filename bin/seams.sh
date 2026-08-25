@@ -213,6 +213,9 @@ bake_workflows() {
   for src in "$src_dir"/*.json; do
     [[ -e "$src" ]] || continue
     base="$(basename "$src")"; out="$dst_dir/$base"
+    # settings.json is workflow *settings*, not a saved workflow — installed
+    # separately by bake_workflow_settings (GH-84), never into saved/.
+    [[ "$base" == "settings.json" ]] && continue
     if [[ "$force" != 1 && -f "$out" && ! "$src" -nt "$out" ]]; then continue; fi
     cp "$src" "$out.tmp" && mv "$out.tmp" "$out"
     log "installed workflow $(basename "$dst_dir")/$base"; n=$((n+1))
@@ -227,7 +230,23 @@ bake_workflows() {
       fi
     done < "$manifest"
   fi
-  { for src in "$src_dir"/*.json; do [[ -e "$src" ]] && basename "$src"; done; } > "$manifest" 2>/dev/null || true
+  { for src in "$src_dir"/*.json; do [[ -e "$src" && "$(basename "$src")" != "settings.json" ]] && basename "$src"; done; } > "$manifest" 2>/dev/null || true
+  return 0
+}
+
+# Install shipped workflow settings defaults -> .pi/workflows/settings.json
+# (read project-locally by pi-dynamic-workflows; ships persistAgentSessions
+# so workflow specialist transcripts stay joinable from the ledger — GH-84,
+# #75 R8). Set-when-absent: written only when the project has no settings
+# file, so a user's explicit values (e.g. persistAgentSessions: false) are
+# never overwritten by a rebuild.
+bake_workflow_settings() {
+  local src="$1" dst="$2"
+  [[ -f "$src" ]] || return 0
+  [[ -f "$dst" ]] && return 0
+  mkdir -p "$(dirname "$dst")"
+  cp "$src" "$dst.tmp" && mv "$dst.tmp" "$dst"
+  log "installed workflow settings $(basename "$(dirname "$dst")")/$(basename "$dst")"
   return 0
 }
 
@@ -245,6 +264,7 @@ cmd_build() {
   git_local_ignore_global "/.pi/agents"
   if [[ -d "$SEAMS_HOME/template/workflows" ]]; then
     bake_workflows "$SEAMS_HOME/template/workflows" "$root/.pi/workflows/saved" "$force"
+    bake_workflow_settings "$SEAMS_HOME/template/workflows/settings.json" "$root/.pi/workflows/settings.json"
     git_local_ignore_global "/.pi/workflows"
   fi
 }
