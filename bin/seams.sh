@@ -1184,6 +1184,27 @@ ensure_baseline_tool() {
   return "$rc"
 }
 
+# Default optional tools every session declares at setup. These are the
+# external executables the shipped agent prompts lean on: `discuss` conducts
+# every human gate (plan/report approvals record discuss-session sources),
+# `gh` powers the handoff resolver, PR creation, ci-watch, and pr-feedback.
+# Seeding is idempotent via the same add path as `seams tool add` (a name
+# already in required or optional is left alone); a config profile's own
+# [tools] merge runs first and wins. Note: re-running setup re-seeds these —
+# a project that genuinely lacks one should leave it unconfigured on PATH
+# (tools snapshots report availability, they do not gate).
+SEAMS_DEFAULT_OPTIONAL_TOOLS=(discuss gh)
+
+seed_default_optional_tools() {
+  local cf="$1" name rc=0
+  tool_lock_acquire "$cf" || return 1
+  for name in "${SEAMS_DEFAULT_OPTIONAL_TOOLS[@]}"; do
+    _tool_add_locked "$cf" "$name" || { rc=$?; break; }
+  done
+  tool_lock_release
+  return "$rc"
+}
+
 _tools_error_packet() {
   local json="$1" code="$2" message="$3"
   if [[ "$json" == 1 ]]; then
@@ -2046,6 +2067,7 @@ if [[ -n "$CONFIG_DIR" && -f "$CONFIG_DIR/seams.toml" ]]; then
   merge_tools_config "$CONFIG_FILE" "$CONFIG_DIR/seams.toml" \
     || die "could not merge tools from $CONFIG_DIR/seams.toml: $TOOLS_ERROR"
 fi
+seed_default_optional_tools "$CONFIG_FILE" || die "could not seed default optional tools: $TOOLS_ERROR"
 log "issue=$ISSUE  branch_prefix=$PREFIX${PLAN:+  plan=$PLAN}"
 
 mkdir -p "$SEAMS_DIR/$ISSUE"

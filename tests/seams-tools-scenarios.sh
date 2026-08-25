@@ -42,29 +42,46 @@ TOML
 run_tools() { local repo="$1"; shift; (cd "$repo" && "$SEAMS" tools "$@" 2>&1); }
 run_tool() { local repo="$1"; shift; (cd "$repo" && "$SEAMS" tool "$@" 2>&1); }
 
-# The shipped baseline contains only the SEAMS CLI. Every project/helper tool
-# remains explicit through hooks or custom config.
+# The shipped baseline: required seams, plus the optional helpers the default
+# agent prompts lean on — `discuss` (every human gate) and `gh` (handoff, PR
+# creation, ci-watch, pr-feedback). Anything beyond that remains explicit
+# through hooks or custom config.
 test_seams_only_default() {
   local repo out json stub
   repo="$(make_repo seams-only-default)"; seed "$repo" seams-only-default
   (cd "$repo" && "$SEAMS" setup --no-worktree >/dev/null 2>&1) || fail "seams-only setup failed"
   assert_eq "$(yq -p toml -oy -r '.tools.required | join(",")' "$repo/.seams/seams.toml")" seams "baseline required tool"
-  assert_eq "$(yq -p toml -oy -r '(.tools.optional // []) | length' "$repo/.seams/seams.toml")" 0 "baseline has no optional helpers"
+  assert_eq "$(yq -p toml -oy -r '(.tools.optional // []) | join(",")' "$repo/.seams/seams.toml")" "discuss,gh" \
+    "baseline optional helpers are the prompt-referenced discuss + gh"
+  # Re-running setup must not duplicate the seeded defaults, and a
+  # project-added optional tool survives the re-seed untouched.
+  (cd "$repo" && "$SEAMS" tool add customtool >/dev/null 2>&1) || fail "custom tool add failed"
+  (cd "$repo" && "$SEAMS" setup --no-worktree >/dev/null 2>&1) || fail "seams-only re-setup failed"
+  assert_eq "$(yq -p toml -oy -r '(.tools.optional // []) | join(",")' "$repo/.seams/seams.toml")" "discuss,gh,customtool" \
+    "re-setup is idempotent and preserves project-added optional tools"
+  (cd "$repo" && "$SEAMS" tool add gh >/dev/null 2>&1) || fail "tool add gh over seeded default failed"
+  assert_eq "$(yq -p toml -oy -r '(.tools.optional // []) | join(",")' "$repo/.seams/seams.toml")" "discuss,gh,customtool" \
+    "tool add over a seeded default stays a no-op"
   stub="$TMP_ROOT/seams-only-bin"; mkdir -p "$stub"; ln -s "$SEAMS" "$stub/seams"
   out="$(cd "$repo" && PATH="$stub:$BASE_PATH" "$SEAMS" tools 2>&1)" || fail "seams-only tools packet failed" "$out"
   assert_contains "$out" "seams: available $stub/seams" "baseline packet nudges SEAMS availability"
-  for name in git gh pi discuss inspect op wrangler cloudflared; do
+  assert_contains "$out" "discuss:" "seeded discuss appears in the packet"
+  assert_contains "$out" "gh:" "seeded gh appears in the packet"
+  for name in git pi inspect op wrangler cloudflared; do
     assert_not_contains "$out" "$name:" "non-baseline helper $name must remain absent"
   done
   json="$(cd "$repo" && PATH="$stub:$BASE_PATH" "$SEAMS" tools --json 2>&1)" || fail "seams-only JSON packet failed" "$json"
   printf '%s' "$json" | yq -p json -e '
     .schema == "seams.tools.v1" and .ok == true and
     .required_available == true and (.tools | tag) == "!!seq" and
-    (.tools | length) == 1 and .tools[0].name == "seams" and
-    .tools[0].requirement == "required" and .tools[0].available == true and
+    (.tools | length) == 4 and
+    .tools[0].name == "seams" and .tools[0].requirement == "required" and .tools[0].available == true and
+    .tools[1].name == "discuss" and .tools[1].requirement == "optional" and
+    .tools[2].name == "gh" and .tools[2].requirement == "optional" and
+    .tools[3].name == "customtool" and .tools[3].requirement == "optional" and
     (.missing_required | tag) == "!!seq" and (.missing_required | length) == 0
   ' >/dev/null || fail "seams-only JSON contract changed" "$json"
-  echo "ok: tool inventory defaults to required seams only"
+  echo "ok: tool inventory defaults to seams + prompt-referenced discuss/gh"
 }
 
 # Config discovery is bounded by the nearest Git checkout. A nested repository
@@ -375,12 +392,12 @@ TOML
   assert_eq "$(yq -p toml -oy -r '.seams.issue' "$repo/.seams/seams.toml")" explicit-merge "source [seams] ignored"
   assert_eq "$(yq -p toml -oy -r '.seams.done // false' "$repo/.seams/seams.toml")" false "source done ignored"
   assert_eq "$(yq -p toml -oy -r '.tools.required | join(",")' "$repo/.seams/seams.toml")" 'seams,required-custom' "baseline plus required merge"
-  assert_eq "$(yq -p toml -oy -r '.tools.optional | join(",")' "$repo/.seams/seams.toml")" 'session-first,shared,config-last' "stable optional union"
+  assert_eq "$(yq -p toml -oy -r '.tools.optional | join(",")' "$repo/.seams/seams.toml")" 'session-first,shared,config-last,discuss,gh' "stable optional union (config merge first, seeded defaults appended)"
   [[ ! -e "$repo/.seams/config/seams.toml" ]] || fail "custom seams.toml was linked as a config partial"
   (cd "$repo" && "$SEAMS" tool add hook-added >/dev/null 2>&1)
   (cd "$repo" && "$SEAMS" setup --config custom-config --no-worktree >/dev/null 2>&1) \
     || fail "explicit setup rerun failed"
-  assert_eq "$(yq -p toml -oy -r '.tools.optional | join(",")' "$repo/.seams/seams.toml")" 'session-first,shared,config-last,hook-added' "rerun preserves additions"
+  assert_eq "$(yq -p toml -oy -r '.tools.optional | join(",")' "$repo/.seams/seams.toml")" 'session-first,shared,config-last,discuss,gh,hook-added' "rerun preserves additions and seeded defaults"
 
   repo="$(make_repo default-merge)"; seed "$repo" default-merge
   cfg="$repo/docs/seams_config"; mkdir -p "$cfg"
@@ -483,7 +500,7 @@ HOOK
   assert_eq "$(cat "$wt/.seams/project-hook-pwd")" "$expected" "project hook final cwd"
   assert_eq "$(yq -p toml -oy -r '.tools.required | join(",")' "$wt/.seams/seams.toml")" seams "worktree baseline required tool"
   assert_eq "$(yq -p toml -oy -r '.tools.optional | join(",")' "$wt/.seams/seams.toml")" \
-    'from-setup-start,from-project-hook,from-setup-complete' "all hook additions"
+    'discuss,gh,from-setup-start,from-project-hook,from-setup-complete' "all hook additions plus seeded defaults"
   echo "ok: setup hooks mutate the final checkout through literal seams"
 }
 
