@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# gh stub for fixture-drive runs (harvested from the GH-75 exit-criteria
+# drive; see issue #80). Fakes PR creation/view/api with plausible JSON
+# anchored to the LOCAL fixture git repo, and logs every call.
+#
+# Requires FIXTURE_DRIVE_ROOT to point at the drive scratch root
+# (make-fixture.sh exports it into the environment it prints).
+set -uo pipefail
+ROOT="${FIXTURE_DRIVE_ROOT:?gh stub: FIXTURE_DRIVE_ROOT must point at the fixture-drive scratch root}"
+STATE="$ROOT/gh-state"
+LOG="$ROOT/gh-calls.log"
+REPO_NWO="fixture-org/fix-75"
+mkdir -p "$STATE/prs"
+printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$PWD" "$*" >>"$LOG"
+
+full_sha() { git rev-parse --verify "$1^{commit}" 2>/dev/null; }
+
+compare_status() { # a...b
+  local a b A B
+  a="$1"; b="$2"
+  A="$(full_sha "$a")" || { echo unknown; return; }
+  B="$(full_sha "$b")" || { echo unknown; return; }
+  if [[ "$A" == "$B" ]]; then echo identical
+  elif git merge-base --is-ancestor "$A" "$B" 2>/dev/null; then echo ahead
+  elif git merge-base --is-ancestor "$B" "$A" 2>/dev/null; then echo behind
+  else echo diverged; fi
+}
+
+pr_json() { # <number> -> single PR object on stdout
+  local n="$1" head_ref base_ref head_sha base_sha state title
+  head_ref="$(cut -f1 "$STATE/prs/$n" 2>/dev/null)"
+  base_ref="$(cut -f2 "$STATE/prs/$n" 2>/dev/null)"
+  state="$(cut -f3 "$STATE/prs/$n" 2>/dev/null)"
+  title="$(cut -f4 "$STATE/prs/$n" 2>/dev/null)"
+  head_sha="$(full_sha "$head_ref" || full_sha "origin/$head_ref")"
+  base_sha="$(full_sha "$base_ref" || full_sha "origin/$base_ref")"
+  cat <<JSON
+{"number":$n,"html_url":"https://github.com/$REPO_NWO/pull/$n","url":"https://github.com/$REPO_NWO/pull/$n","state":"${state:-open}","isDraft":true,"merged_at":null,"title":"${title:-stub PR}","head":{"ref":"$head_ref","sha":"$head_sha","repo":{"full_name":"$REPO_NWO"}},"base":{"ref":"$base_ref","sha":"$base_sha","repo":{"full_name":"$REPO_NWO"}}}
+JSON
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  auth) echo "Logged in to github.com as fixture-bot (stub)"; exit 0 ;;
+  repo)
+    # gh repo view --json nameWithOwner
+    printf '{"nameWithOwner":"%s"}\n' "$REPO_NWO"; exit 0 ;;
+  api)
+    slurp=0; endpoint=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --slurp) slurp=1; shift ;;
+        --paginate|-H|--jq|-X|-f|-F) [[ "$1" == "-H" || "$1" == "--jq" || "$1" == "-X" || "$1" == "-f" || "$1" == "-F" ]] && shift; shift ;;
+        graphql) endpoint=graphql; shift ;;
+        *) [[ -z "$endpoint" ]] && endpoint="$1"; shift ;;
+      esac
+    done
+    case "$endpoint" in
+      repos/*/compare/*)
+        range="${endpoint##*/compare/}"; a="${range%%...*}"; b="${range##*...}"
+        st="$(compare_status "$a" "$b")"
+        if [[ "$st" == unknown ]]; then echo '{"message":"Not Found"}' >&2; exit 1; fi
+        printf '{"status":"%s","ahead_by":0,"behind_by":0}\n' "$st"; exit 0 ;;
+      repos/*/commits/*/pulls)
+        sha="${endpoint#*commits/}"; sha="${sha%/pulls}"
+        S="$(full_sha "$sha")" || { echo "no commit found for sha $sha" >&2; exit 1; }
+        out=""
+        for f in "$STATE"/prs/*; do
+          [[ -e "$f" ]] || continue
+          n="$(basename "$f")"
+          head_ref="$(cut -f1 "$f")"
+          H="$(full_sha "$head_ref")" || continue
+          if [[ "$H" == "$S" ]] || git merge-base --is-ancestor "$S" "$H" 2>/dev/null; then
+            out="${out:+$out,}$(pr_json "$n")"
+          fi
+        done
+        if [[ $slurp -eq 1 ]]; then printf '[[%s]]\n' "$out"; else printf '[%s]\n' "$out"; fi
+        exit 0 ;;
+      repos/*/pulls/*)
+        n="${endpoint##*/}"
+        [[ -f "$STATE/prs/$n" ]] || { echo '{"message":"Not Found"}' >&2; exit 1; }
+        pr_json "$n"; exit 0 ;;
+      graphql) echo '{"data":{}}'; exit 0 ;;
+      *) echo '{}'; exit 0 ;;
+    esac ;;
+  pr)
+    sub="${1:-}"; shift || true
+    case "$sub" in
+      create)
+        base="main"; head=""; title="stub PR"
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --base) base="$2"; shift 2 ;;
+            --head) head="$2"; shift 2 ;;
+            --title) title="$2"; shift 2 ;;
+            --body|--body-file) shift 2 ;;
+            *) shift ;;
+          esac
+        done
+        [[ -n "$head" ]] || head="$(git symbolic-ref --short HEAD 2>/dev/null || echo work)"
+        n=1; [[ -f "$STATE/counter" ]] && n=$(( $(cat "$STATE/counter") + 1 ))
+        echo "$n" >"$STATE/counter"
+        printf '%s\t%s\t%s\t%s\n' "$head" "$base" open "$title" >"$STATE/prs/$n"
+        echo "https://github.com/$REPO_NWO/pull/$n"; exit 0 ;;
+      view)
+        n="${1:-}"; shift || true
+        json_fields=""
+        while [[ $# -gt 0 ]]; do case "$1" in --json) json_fields="$2"; shift 2 ;; --jq) shift 2 ;; *) shift ;; esac; done
+        [[ -f "$STATE/prs/$n" ]] || { echo "no pull requests found" >&2; exit 1; }
+        if [[ "$json_fields" == *reviews* || "$json_fields" == *comments* ]]; then
+          echo '{"reviews":[],"comments":[]}'; exit 0
+        fi
+        pr_json "$n"; exit 0 ;;
+      list)
+        for f in "$STATE"/prs/*; do [[ -e "$f" ]] || continue; n="$(basename "$f")"; printf '%s\t%s\t%s\tOPEN\n' "$n" "$(cut -f4 "$f")" "$(cut -f1 "$f")"; done
+        exit 0 ;;
+      checks)
+        printf 'stub-ci\tpass\t1s\thttps://github.com/%s/actions/runs/1\n' "$REPO_NWO"; exit 0 ;;
+      ready|edit|comment|review) exit 0 ;;
+      *) echo '{}'; exit 0 ;;
+    esac ;;
+  run)
+    echo ""; exit 0 ;;
+  issue)
+    echo '{}'; exit 0 ;;
+  *)
+    echo '{}'; exit 0 ;;
+esac
