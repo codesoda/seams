@@ -8,7 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Workflow-run breadcrumbs, run artifacts under truth, and ledger
+- **Coordinator routes t1/t2 seams to the saved seam workflows (#75 v1,
+  R1/R10/§2).** The coordinator prompt now launches `workflow('seam-t1')` for
+  t1 seams (replacing the coordinator-driven fixer lane) and, after plan
+  approval, `workflow('seam-t2')` for t2 execution — same specialists on
+  deterministic rails via `agentType`; t3 keeps the full agent ceremony.
+  Scoping is unchanged: seam-scoper proposes, the coordinator confirms tier;
+  the tier selects the lane. The coordinator records the launch breadcrumb
+  (`seams workflow launched`, passing the run id into the workflow args) and
+  backstops the run's close-out (`seams workflow result` / `completed
+  --status aborted` for a crashed run). Workflows never wait for humans —
+  they end at human gates with a structured `gate-ready` / `escalation` /
+  `budget-blown` payload the coordinator handles: gate-ready → ship tail +
+  user brief + next seam; escalation → present evidence, relay the human's
+  decision, relaunch (a NEW run id; R14 fast-forwards recorded phases);
+  budget-blown → a checkpoint never a failure — present `{spent,
+  where-it-went}`, human grants or re-scopes, relaunch fast-forwards. t1
+  micro-audit findings stay advisory (R16): presented to the human, never
+  auto-opening review rounds.
   fast-forward checks (#75 v1, R7/R14).** New `seams workflow` command group:
   `seams workflow launched` records the flight-plan breadcrumb ({run id,
   workflow name, declared phases}; run id generated and echoed when omitted)
