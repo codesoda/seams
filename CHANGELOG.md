@@ -7,7 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-08-25
+
 ### Added
+- **Workflow-run breadcrumbs, run artifacts under truth, and ledger
+  fast-forward checks (#75 v1, R7/R14).** New `seams workflow` family:
+  `launched` records a flight-plan breadcrumb `{run id, workflow, declared
+  phases}` in a stage-machine-isolated sibling log
+  (`.seams/<issue>/records/workflows.jsonl` — breadcrumbs can never move a
+  stage or corrupt ledger legality); `completed` records the outcome with
+  computed divergence (divergence = missing phases or a non-gate-ready exit
+  — by-design R14 fast-forward skips are recorded but never counted);
+  `result` copies the workflow's returned JSON payload into
+  `.seams/<issue>/records/workflows/<run-id>.json` (truth stays
+  self-contained — traversal and non-JSON rejected); and `workflow ff
+  --seam <id> --phase <kind>` answers the resume question — "is this phase
+  already recorded and current against the binding hash?" — in one cheap
+  read-only call (~150ms), deriving currency from the durable stage machine.
+  Relaunching a completed seam workflow with identical args fast-forwards
+  every work phase with citations, zero re-execution, zero new records
+  (proven live: relaunch at ~1/5 wall time, ~1/3 spend, all of it cheap
+  checks).
+- **Workflow settings defaults ship with the project (GH-84, #75 R8).**
+  `template/workflows/settings.json` ships `{"persistAgentSessions": true}`
+  and `seams build` installs it to the project-local
+  `.pi/workflows/settings.json` (read by the pi-dynamic-workflows fork with
+  precedence global → project-local → per-project override), keeping
+  workflow specialist transcripts joinable from the ledger's recorded
+  `session_file` paths. Set-when-absent: an explicit
+  `persistAgentSessions: false` survives rebuilds — even `--force`;
+  deleting the file restores the shipped defaults on the next build.
+- **Author instruments: babysitter and fixture-drive.**
+  `tools/babysitter/` — a launchable pi system prompt (front matter drives
+  model/thinking, parsed by `babysit.sh` the way `run_coordinator` boots the
+  coordinator) for an advisory-only observer that watches a live SEAMS
+  session through truth artifacts alone, hints as its single write channel.
+  `tools/fixture-drive/` — a hermetic benchmark harness that drives a frozen
+  toy project end-to-end through the shipped seam workflows at any seams
+  commit and appends quality/speed/cost rows keyed by `{seams_sha,
+  fixture_version}` to a committed corpus (first four rows: the GH-75 exit
+  drives — t2 end-to-end $3.68, R14 relaunch $1.08, t1 micro-audit $1.69,
+  all gate-ready).
+- **seamsd: master-plan card fills the pre-seam lane gap.** Projects in
+  master-plan territory (no active seam yet) now render an accessible card —
+  pulse, plan title, stage and agent badges, latest event — instead of an
+  empty lane.
 - **Coordinator routes t1/t2 seams to the saved seam workflows (#75 v1,
   R1/R10/§2).** The coordinator prompt now launches `workflow('seam-t1')` for
   t1 seams (replacing the coordinator-driven fixer lane) and, after plan
@@ -382,6 +426,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it optionally. CI tests and builds Apple Silicon (`aarch64-apple-darwin`)
   binaries.
 
+### Fixed
+- **`report_blocked` is recoverable — the plan unlocks exactly while it
+  fails to support its report (GH-82).** Previously any tree change during
+  report review (or a legacy pre-binding `verified` after a CLI upgrade)
+  stranded the seam: the report offered only `superseded`, the plan sat
+  `plan_locked` with zero legal records, and `record --show`'s own
+  remediation was unreachable — the only escape burned the report artifact
+  path. `plan_locked` and `report_blocked` are now one hinge driven by the
+  same coverage predicate: losing verification support drops the plan into
+  the existing resume loop where a fresh tree-bound `verified` is legal;
+  recording it re-locks the plan and returns the report to review with its
+  history intact. Also un-bricks the premature-report case. (Recovered a
+  live production seam within the hour of merging.)
+- **Live-drive fix round on the shipped seam workflows (#75 v1).** A clean
+  first t2 run deadlocked on staging (implementer guardrail vs. a prompt
+  that never granted authorization — the workflow launch now explicitly
+  carries the coordinator's staging authorization, scoped to the seam
+  boundary); the t2 handoff could overshoot the human gate (now hard-stopped
+  at committed + draft-PR-open: no `gh pr ready`, no `ci-watch`, no
+  handoff-complete record from inside a workflow); fast-forwarded relaunches
+  dropped `gate.pr` from the payload (now populated even on skip).
+
 ## [0.4.0] - 2026-07-31
 
 Everything accumulated since the 0.3 cut — plus the 0.1.x backlog below that
@@ -579,6 +645,7 @@ subagents (Claude + Codex), driven by one coordinator.
 - Legacy shims `setup.sh` and `bin/promptly.sh` (render now lives in
   `seams render`).
 
-[Unreleased]: https://github.com/codesoda/seams/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/codesoda/seams/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/codesoda/seams/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/codesoda/seams/compare/0.3...v0.4.0
 [0.1.0]: https://github.com/codesoda/seams/releases/tag/v0.1.0
