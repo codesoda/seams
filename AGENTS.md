@@ -74,6 +74,36 @@ If the doc you edited is a human-facing standard duplicated under `docs/` (e.g.
 `template/shared/stacked-pr-format.md`), update both so the prose reviewers read
 matches the partial agents follow.
 
+### Testing a build without replacing the live install
+
+`./install.sh` regenerates `build/`/`manifest.txt`/`checksums.txt` **and, as a
+side effect, installs to `~/.seams`** (command shim in `~/.local/bin`). Running
+it from a branch, worktree, or agent therefore replaces the user's live install
+— and `~/.seams/.previous` keeps only **one** prior generation, so repeated
+runs (e.g. parallel agents each running step 2 above) silently destroy the
+rollback copy. Both destinations are env-overridable:
+
+```bash
+# Regenerate build/ + manifest.txt + checksums.txt WITHOUT touching ~/.seams:
+SEAMS_HOME=/tmp/seams-throwaway SEAMS_BIN_DIR=/tmp/seams-throwaway/bin ./install.sh
+
+# Install a branch build side by side and run it against a project explicitly:
+SEAMS_HOME=~/.seams-branchtest SEAMS_BIN_DIR=~/.seams-branchtest/bin ./install.sh
+SEAMS_HOME=~/.seams-branchtest ~/.seams-branchtest/bin/seams <args>
+```
+
+Rules of thumb:
+
+- Agents and CI must **always** override `SEAMS_HOME`/`SEAMS_BIN_DIR` when they
+  run `./install.sh`; only a human deliberately updating their machine installs
+  to the real `~/.seams`.
+- The scenario suites under `tests/` don't need an install at all — they run
+  the repo's `bin/seams.sh` directly and are hermetic (`SEAMS_NO_DAEMON=1`).
+- To restore the live install after an accidental clobber, run `./install.sh`
+  from a clean checkout of the desired ref (use a temp worktree if your
+  checkout is dirty): `git worktree add /tmp/restore --detach origin/main &&
+  (cd /tmp/restore && ./install.sh) && git worktree remove /tmp/restore`.
+
 ## Versioning and releases
 
 The `VERSION` file is the single source of truth (`seams --version` reads it;
