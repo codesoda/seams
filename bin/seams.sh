@@ -200,7 +200,39 @@ bake_agents() {
   return 0
 }
 
-# seams build [--force]: bake ~/.seams/build agents + project config -> .pi/agents.
+# Install shipped saved workflows (template/workflows/*.json) into the
+# project's .pi/workflows/saved/ — the same local-install path that produces
+# .pi/agents. Plain copy: workflow JSON carries no config markers to render.
+# Stale-only unless force=1; orphans (a workflow a newer seams version renamed
+# or removed) are pruned via the same sidecar-manifest pattern as bake_agents;
+# project-added workflows are never in the manifest, so never touched.
+bake_workflows() {
+  local src_dir="$1" dst_dir="$2" force="${3:-0}" src base out n=0
+  [[ -d "$src_dir" ]] || return 0
+  mkdir -p "$dst_dir"
+  for src in "$src_dir"/*.json; do
+    [[ -e "$src" ]] || continue
+    base="$(basename "$src")"; out="$dst_dir/$base"
+    if [[ "$force" != 1 && -f "$out" && ! "$src" -nt "$out" ]]; then continue; fi
+    cp "$src" "$out.tmp" && mv "$out.tmp" "$out"
+    log "installed workflow $(basename "$dst_dir")/$base"; n=$((n+1))
+  done
+  local manifest="$dst_dir/.seams-owned" prev
+  if [[ -f "$manifest" ]]; then
+    while IFS= read -r prev; do
+      [[ -n "$prev" ]] || continue
+      [[ -e "$src_dir/$prev" ]] && continue        # still shipped — keep
+      if [[ -e "$dst_dir/$prev" ]]; then
+        rm -f "$dst_dir/$prev" && log "pruned orphaned workflow $(basename "$dst_dir")/$prev"
+      fi
+    done < "$manifest"
+  fi
+  { for src in "$src_dir"/*.json; do [[ -e "$src" ]] && basename "$src"; done; } > "$manifest" 2>/dev/null || true
+  return 0
+}
+
+# seams build [--force]: bake ~/.seams/build agents + project config -> .pi/agents,
+# and install shipped saved workflows -> .pi/workflows/saved.
 cmd_build() {
   local force=0 root build_dir cfg
   [[ "${1:-}" == "--force" ]] && force=1
@@ -211,6 +243,10 @@ cmd_build() {
   [[ -d "$build_dir" ]] || die "no built agents at $build_dir; run build.sh in the seams clone or reinstall"
   bake_agents "$build_dir" "$root/.pi/agents" "$cfg" "$force"
   git_local_ignore_global "/.pi/agents"
+  if [[ -d "$SEAMS_HOME/template/workflows" ]]; then
+    bake_workflows "$SEAMS_HOME/template/workflows" "$root/.pi/workflows/saved" "$force"
+    git_local_ignore_global "/.pi/workflows"
+  fi
 }
 
 # Top-level twin of setup's git_local_ignore (that one lives in the setup subshell).
@@ -302,7 +338,7 @@ seams <command|url|"question"> — SEAMS CLI (no argument = run)
   "text"    question — spike session (burn-up, draft plan)
   run       start/resume the SEAMS session
   setup     scripted repo setup (scripts/CI — prefer `seams` directly)
-  build     bake .pi/agents from built prompts + config [--force]
+  build     bake .pi/agents + .pi/workflows/saved from the install [--force]
   render    expand a template's {{@includes}} to stdout
   matter    print/lint artifact front matter [--fields|--all|--json|--check]
   record    record a workflow outcome (--show: audit)
@@ -366,7 +402,8 @@ Usage:
                         --promote <key> --fix "<ref>" records the promotion,
                         marks the class illegal as a review finding, and
                         deletes matching hints in the same change
-  seams build [--force] Bake .pi/agents from built prompts + project config
+  seams build [--force] Bake .pi/agents from built prompts + project config,
+                        and install shipped saved workflows into .pi/workflows/saved
   seams render <f>      Render a prompt template's {{@includes}} to stdout
   seams matter <f>      Print an artifact's front matter (--fields, --all, --json);
                         --check lints it without writing (exit 1 on findings) —
@@ -1686,6 +1723,12 @@ setup_hooks() {
 # (shared partials already inlined) with this project's config inlined. Real
 # files, not symlinks, so the coordinator's Agent tool loads them directly.
 setup_pi_agents() {
+  # Shipped saved workflows install independently of the agent build dir.
+  if [[ -d "$SEAMS_HOME/template/workflows" ]]; then
+    log "installing saved workflows -> .pi/workflows/saved"
+    bake_workflows "$SEAMS_HOME/template/workflows" "$ROOT/.pi/workflows/saved"
+    git_local_ignore "/.pi/workflows"
+  fi
   local build_dir="$SEAMS_HOME/build/pi/agents"
   if [[ ! -d "$build_dir" ]]; then
     log "no built agents at $build_dir; run build.sh in the seams clone (or reinstall), then 'seams build'"
@@ -7256,6 +7299,7 @@ run_state() {
       1|true|yes)
         if [[ -d "$root/.seams/config" && -d "$SEAMS_HOME/build/pi/agents" ]]; then
           bake_agents "$SEAMS_HOME/build/pi/agents" "$root/.pi/agents" "$root/.seams/config" 0 || true
+          bake_workflows "$SEAMS_HOME/template/workflows" "$root/.pi/workflows/saved" 0 || true
         fi ;;
     esac
   fi

@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Canonical saved seam workflows `seam-t1` and `seam-t2` (#75 v1, R4/R5/R14/
+  R15/R16).** SEAMS now ships two pi-dynamic-workflows saved workflows in
+  `template/workflows/` — deterministic seam executors that bind to the
+  shipped specialist agents via `agentType` (shared personnel, R1) and record
+  all work through the seams CLI so the stage machine enforces legality
+  regardless of orchestrator (R2). Both start with a Phase-0 brief (one
+  small agent reads `seams hint list` + the seam's verification packet once;
+  the script injects the brief into every later agent prompt, R5), make every
+  phase idempotent against the ledger (relaunch = fast-forward, R14), end
+  with the seam-github stacked draft-PR handoff anchored to the ledger's
+  recorded SHA (R15), and never wait for humans — each run ends at the human
+  gate with a structured `gate-ready` / `escalation` / `budget-blown` payload
+  (§2 hard rule, R10 v1). `seam-t2` adds one schema-validated blockers-only
+  adversarial pass whose JSON Schema structurally requires non-trivial
+  evidence on every blocker (R3) plus at most one fix round; `seam-t1` ends
+  with the R16 micro-audit backstop — a small-tier, fresh-context,
+  schema-validated, blockers-only audit whose findings return to the
+  coordinator as advisory data and never open review rounds. Install:
+  `seams setup` / `seams build` (and the `rebuild = true` live pickup) now
+  copy shipped workflows into the project's `.pi/workflows/saved/` beside the
+  baked `.pi/agents/`, git-ignore `/.pi/workflows`, and prune orphaned
+  SEAMS-owned workflows via the same sidecar-manifest pattern as agents;
+  `template/workflows/**` ships in the install manifest. Tests:
+  `tests/seams-workflows-scenarios.sh`.
 - **External PR feedback capture: escape analysis, gate attribution, and a
   real-world defect corpus (#66).** New read-only `seams pr-feedback
   [--seam <id>] [--since <ts>] [--json]` extends the `seams handoff`
