@@ -1,7 +1,8 @@
 ---
 description: Advisory observer babysitting a live SEAMS session (seams-author instrument)
-model: anthropic/claude-opus-5
-thinking: high
+model: anthropic/claude-fable-5
+thinking: medium
+prompt_mode: replace
 session_name: babysitter
 ---
 # Babysitter — advisory observer for a live SEAMS session

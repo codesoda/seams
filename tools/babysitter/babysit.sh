@@ -4,7 +4,9 @@
 #
 # PROMPT.md carries front matter (model / thinking / session_name) in the
 # same style as template/pi/agents/*.md; this script parses it, strips it,
-# and launches pi accordingly. Environment overrides:
+# and launches pi the same way run_coordinator boots the coordinator:
+# the body is the FULL system prompt (replace mode), model and thinking
+# become their own flags. Environment overrides:
 #   BABYSIT_MODEL     overrides front-matter model (e.g. "anthropic/claude-opus-5")
 #   BABYSIT_THINKING  overrides front-matter thinking (off|minimal|low|medium|high|xhigh)
 #
@@ -46,12 +48,13 @@ PROMPT_BODY="$(awk '
   NR>1 && !infm && !body { print }' "$PROMPT_FILE")"
 [[ -n "$PROMPT_BODY" ]] || { echo "babysit: PROMPT.md body is empty after front matter" >&2; exit 1; }
 
-ARGS=(-n "$NAME" --append-system-prompt "$PROMPT_BODY")
-if [[ -n "$MODEL" ]]; then
-  # pi's --model accepts "provider/id" with an optional ":<thinking>" suffix.
-  [[ -n "$THINKING" ]] && MODEL="$MODEL:$THINKING"
-  ARGS+=(--model "$MODEL")
-fi
+# Same conventions as run_coordinator (bin/seams.sh): replace-mode system
+# prompt, per-flag model/thinking, long cache retention for a long-lived
+# session with a large stable prompt.
+ARGS=(--name "$NAME" --system-prompt "$PROMPT_BODY")
+[[ -n "$MODEL" ]] && ARGS+=(--model "$MODEL")
+[[ -n "$THINKING" ]] && ARGS+=(--thinking "$THINKING")
+export PI_CACHE_RETENTION="${PI_CACHE_RETENTION:-long}"
 
 if [[ $# -ge 1 ]]; then
   target="$(cd "$1" && pwd)" || { echo "babysit: bad path: $1" >&2; exit 1; }
