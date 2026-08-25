@@ -8890,8 +8890,12 @@ workflow_result() {
 #   [--phases-skipped <csv>] [--result <payload.json | ->]
 # The completion/divergence breadcrumb: exit status, phases completed vs
 # skipped (fast-forwarded), phases the run never entered (declared − seen),
-# and the run-artifact reference. Divergence = any skip, any missing phase,
-# or any non-gate-ready exit — plan-vs-actual is reflection data (R7).
+# and the run-artifact reference. Divergence = any missing phase or any
+# non-gate-ready exit — plan-vs-actual is reflection data (R7). Skips are
+# NOT divergence: a fast-forward skip is the R14 relaunch working as designed
+# (and e.g. a Fix phase with zero blockers legitimately skips); flagging them
+# would bury the R7 "chronic divergence = workflow definition smell" signal
+# in by-design noise. phases_skipped stays in the breadcrumb for visibility.
 workflow_completed() {
   local run_id="" status="" done_csv="" skip_csv="" result_src=""
   while [[ "$#" -gt 0 ]]; do
@@ -8931,7 +8935,7 @@ workflow_completed() {
   local missing divergence=false
   missing="$(printf '%s' "$launched" | DONE="$done_list" SKIP="$skip_list" yq -p json -oy -r \
     '.phases - ((strenv(DONE) | split("\n")) + (strenv(SKIP) | split("\n"))) | .[]' 2>/dev/null || true)"
-  [[ -n "$skip_list" || -n "$missing" || "$status" != "gate-ready" ]] && divergence=true
+  [[ -n "$missing" || "$status" != "gate-ready" ]] && divergence=true
   local prev prev_key new_key
   prev="$(workflow_row "$lf" "$run_id" completed)"
   new_key="$(ST="$status" DONE="$done_list" SKIP="$skip_list" yq -n -o json -I0 \

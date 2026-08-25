@@ -240,7 +240,18 @@ scenario_completion_breadcrumbs() {
   expect_wf_fail "conflicting completion" "$repo" completed --run-id run-c1 --status aborted
   assert_eq "$(grep -c '"event":"completed"' "$lf")" 1 "one completion row per run"
 
-  # Skipped phases + never-entered phases + non-gate exit = divergence data.
+  # By-design skips (R14 fast-forward, Fix with zero blockers) are NOT
+  # divergence: a gate-ready run where every declared phase was completed or
+  # skipped stays clean. phases_skipped still lands in the breadcrumb.
+  wf "$repo" launched --run-id run-c1b --name seam-t2 --phases 'A,B,C' >/dev/null
+  out="$(wf "$repo" completed --run-id run-c1b --status gate-ready --phases-completed 'A,C' --phases-skipped 'B')"
+  assert_contains "$out" 'divergence: false' "skips-only gate-ready run has no divergence"
+  out="$(tail -1 "$lf")"
+  assert_contains "$out" '"phases_skipped":["B"]' "by-design skips stay visible in the breadcrumb"
+  assert_contains "$out" '"divergence":false' "by-design skips do not flag divergence"
+
+  # Never-entered phases + non-gate exit = divergence data (skips still not
+  # part of the flag).
   wf "$repo" launched --run-id run-c2 --name seam-t2 --phases 'A,B,C,D' >/dev/null
   out="$(wf "$repo" completed --run-id run-c2 --status escalation --phases-completed 'A' --phases-skipped 'B')"
   assert_contains "$out" 'divergence: true' "divergent run flagged"
@@ -249,6 +260,16 @@ scenario_completion_breadcrumbs() {
   assert_contains "$out" '"phases_missing":["C","D"]' "never-entered phases computed"
   assert_contains "$out" '"status":"escalation"' "structured exit status recorded"
   assert_contains "$out" '"artifact":null' "no run artifact -> null reference"
+
+  # A missing phase alone diverges even on a gate-ready exit; a non-gate-ready
+  # exit alone diverges even with every phase accounted for.
+  wf "$repo" launched --run-id run-c3 --name seam-t1 --phases 'A,B' >/dev/null
+  out="$(wf "$repo" completed --run-id run-c3 --status gate-ready --phases-completed 'A')"
+  assert_contains "$out" 'divergence: true' "missing phase alone flags divergence"
+  assert_contains "$(tail -1 "$lf")" '"phases_missing":["B"]' "missing phase recorded"
+  wf "$repo" launched --run-id run-c4 --name seam-t1 --phases 'A,B' >/dev/null
+  out="$(wf "$repo" completed --run-id run-c4 --status budget-blown --phases-completed 'A,B')"
+  assert_contains "$out" 'divergence: true' "non-gate-ready status alone flags divergence"
 
   # Legality: completion without a launch, bad status, malformed lists.
   expect_wf_fail "completion without launch" "$repo" completed --run-id ghost --status gate-ready
