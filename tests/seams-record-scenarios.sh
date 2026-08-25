@@ -930,6 +930,37 @@ scenario_report_flow() {
   assert_eq "$(state_field "$repo" stage)" commit "T3 human approval unlocks commit"
 }
 
+scenario_report_blocked_recovery() {
+  local repo report rel prel rid
+  repo="$(make_repo report-unblock)"; approve_master "$repo"
+  write_plan "$repo" 0001 1 >/dev/null; prel=".seams/report-unblock/0001-CH-001-scenario-plan.md"
+  ready_implementation_plan "$repo" "$prel" 1
+  report="$(write_report "$repo" 0001 1)"; rel=".seams/report-unblock/0001-CH-001-scenario-report.md"
+  assert_eq "$(state_field "$repo" stage)" report_review "healthy seam sits at report review"
+
+  # Issue #82 occurrence 2: any staged code change during report review stales
+  # every verified record. Before the fix this stranded the seam — the report
+  # offered only supersede while the plan sat plan_locked with zero legal
+  # records, so record --show's own remediation (record a fresh verified) was
+  # unreachable and the report artifact path had to be burned.
+  printf 'fn added_after_review() {}\n' >"$repo/extra.rs"
+  git -C "$repo" add extra.rs
+  assert_eq "$(state_field "$repo" stage)" report_blocked "tree change during report review blocks the report"
+  expect_record_fail "blocked report refuses review verdicts" "$repo" "$rel" --outcome approved --source agent-session:rr-9
+
+  # The escape hatch is fresh evidence on the plan: unsupported report ⇒ plan
+  # unlocked (one hinge), so the fresh tree-bound verified is legal exactly
+  # where record --show points.
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver-82 --evidence "$rid"
+  assert_eq "$(state_field "$repo" stage)" report_review "fresh verified returns the report to review, history intact"
+
+  # Supported report ⇒ plan locked again; the seam proceeds normally.
+  expect_record_fail "recovered report re-locks plan" "$repo" "$prel" --outcome changes_requested --source agent-session:pr-9
+  record "$repo" "$rel" --outcome approved --source agent-session:rr-9
+  assert_eq "$(state_field "$repo" stage)" commit "recovered seam proceeds to commit"
+}
+
 scenario_fr15_repair_reverification() {
   local repo plan report rel prel out rid rid2 ledger n before after commit_sha
 
@@ -1787,6 +1818,7 @@ scenario_invalid_inputs
 scenario_set_plan_ordering
 scenario_plan_gates_and_implementation
 scenario_report_flow
+scenario_report_blocked_recovery
 scenario_fr15_repair_reverification
 scenario_plan_only
 scenario_matter_check

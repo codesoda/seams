@@ -3341,7 +3341,7 @@ validate_record_artifact() {
 # ledger. Leaves lifecycle facts in LC_* and sets ART_KIND, ART_TIER,
 # ART_REQ_HUMAN, PLAN_KIND, RELATED_PLAN_REL, RELATED_REPORT_REL, STAGE.
 artifact_stage() {
-  local root="$1" rel="$2" file dir seam_id plan_slots slots_n report_ok=0 rfile pfile fm_req_human
+  local root="$1" rel="$2" file dir seam_id plan_slots slots_n report_ok=0 rfile pfile fm_req_human plan_supported
   file="$root/$rel"; dir="$(artifact_dir "$root")"
   fm_load "$file"   # one parse; capture before any nested fm_load clobbers FM_*
   ART_KIND="$FM_artifact"
@@ -3401,7 +3401,24 @@ artifact_stage() {
       elif [[ -n "$(slot_committed_rows "$root" "$rel")" ]] && \
            SLOT_BLOCK_FINDINGS="$(slot_block_findings "$root" "$rel" "$file" "$slots_n")" && \
            [[ -n "$SLOT_BLOCK_FINDINGS" ]]; then STAGE=slot_blocked
-      elif [[ -n "$RELATED_REPORT_REL" ]]; then STAGE=plan_locked
+      # An active report owns the seam lifecycle, so the plan locks — but
+      # only while its verification still supports that report (issue #82).
+      # plan_locked and report_blocked are one hinge: when the tree moves (or
+      # a legacy pre-binding verified stales) after the report exists, the
+      # report computes report_blocked and its designed escape hatch is FRESH
+      # EVIDENCE — which rides this plan. Falling through to the #60 resume
+      # loop makes a fresh tree-bound `verified` legal again; recording it
+      # re-locks the plan and returns the report to review, history intact.
+      # seam_verified_current is the same coverage predicate the report's
+      # report_ok uses (plan-or-report verified, open repair rounds keep
+      # support); it clobbers LC_*, so reload this plan's lifecycle before
+      # the verdict either way.
+      elif [[ -n "$RELATED_REPORT_REL" ]] && {
+             plan_supported=0
+             seam_verified_current "$root" "$rel" && plan_supported=1
+             artifact_lifecycle "$root" "$rel"
+             [[ "$plan_supported" == 1 ]]
+           }; then STAGE=plan_locked
       elif ! lc_review_approved_current; then
         if lc_review_changes_current; then STAGE=plan_revision; else STAGE=plan_review; fi
       elif [[ "$ART_REQ_HUMAN" == 1 ]] && ! lc_human_approved_current; then
