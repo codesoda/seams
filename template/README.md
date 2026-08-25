@@ -115,6 +115,12 @@ live under `.pi/agents/`.
   `support-file-finder`, `support-callsite-tracer`, `support-pattern-scout`,
   `support-test-scout`, and `support-claim-challenger`). Each carries its own front
   matter (model, thinking, tools, `persist_session`) and role contract.
+- **`.pi/workflows/saved/*.json`** — the canonical saved seam workflows
+  (`seam-t1`, `seam-t2`) SEAMS ships for pi-dynamic-workflows: deterministic
+  seam executors that bind to the same specialist agents via `agentType`,
+  record through the seams CLI, fast-forward against the ledger on relaunch,
+  and end at human gates with a structured payload. Installed (and orphan-
+  pruned) alongside `.pi/agents/` by `seams setup` / `seams build`.
 - **`.seams/seams.toml`** — `[seams]` issue, `branch_prefix`, optional `plan`,
   optional `workflow = "spike-first"` marker, user-authored `hints` (managed by
   `seams hint`; injected as `<user-message>` tags at every coordinator start),

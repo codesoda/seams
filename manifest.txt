@@ -111,3 +111,5 @@ template/shared/support-agent-contract.md
 template/shared/support-delegation.md
 template/shared/writing-style.md
 template/skills/seams-adopt/SKILL.md
+template/workflows/seam-t1.json
+template/workflows/seam-t2.json
