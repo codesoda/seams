@@ -452,6 +452,13 @@ function renderLane(project, index) {
   }
 
   const fallbackColumn = realColumns[0] || columns[0];
+  if (masterPlanInProgress(project)) {
+    const mapped = stageColumns[project.stage];
+    const target = realColumns.includes(mapped) ? mapped : fallbackColumn;
+    if (cellByColumn[target]) {
+      cellByColumn[target].append(renderMasterPlanCard(project));
+    }
+  }
   for (const seam of asArray(project.seams).filter(
     (item) => !seamFinished(item),
   )) {
@@ -669,6 +676,50 @@ function renderCompact(project) {
     else openDrawer(project, null, event.currentTarget);
   });
   return compact;
+}
+
+function masterPlanInProgress(project) {
+  return (
+    project.status !== "done" &&
+    !project.current_seam &&
+    !asArray(project.seams).some((seam) => !seamFinished(seam))
+  );
+}
+
+function renderMasterPlanCard(project) {
+  const card = setFocusKey(
+    el("button", "card master-plan-card"),
+    `lane:${project.id}:master-plan`,
+  );
+  card.type = "button";
+  card.setAttribute(
+    "aria-label",
+    `Open master plan activity for ${project.name}`,
+  );
+  const title = el("span", "card-title");
+  title.append(
+    el("span", `pulse ${project.pulse ? "active" : ""}`),
+    el("span", "", project.plan_title || "Master plan"),
+  );
+  const badges = el("span", "badges");
+  badges.append(
+    el("span", "badge", "master plan"),
+    el("span", "badge stage", project.stage),
+  );
+  const agent = latestAgent(project);
+  if (agent) badges.append(el("span", "badge", agent));
+  if (project.review_rounds) {
+    badges.append(
+      el("span", "badge review", `review ${project.review_rounds}`),
+    );
+  }
+  card.append(title, badges);
+  const latest = latestEvent(project);
+  if (latest) card.append(el("span", "event", latest.summary));
+  card.addEventListener("click", (event) =>
+    openDrawer(project, null, event.currentTarget),
+  );
+  return card;
 }
 
 function renderCard(project, seam, entry = currentEntry(project, seam)) {

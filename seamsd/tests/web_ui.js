@@ -631,14 +631,33 @@ function projectFixture(overrides = {}) {
   const zero = projectFixture({
     id: '/zero',
     name: 'zero',
+    stage: 'plan-review',
+    column: 'Review',
     current_seam: null,
     seams: [],
+    recent_events: [
+      {
+        ts: '2026-08-13T00:00:00Z',
+        kind: 'command',
+        summary: 'seams route',
+        stage: 'plan-review',
+        agent: 'master-plan-reviewer',
+        detail: {},
+      },
+    ],
     completed_sessions: [],
   });
   context.zero = zero;
   const zeroLane = evaluate('renderLane(zero, 1)');
   assert.equal(byClass(zeroLane, 'coordinator-card').length, 1);
   assert.equal(byClass(zeroLane, 'workflow-card').length, 0);
+  assert.equal(byClass(zeroLane, 'master-plan-card').length, 1);
+  assert.match(
+    text(byClass(zeroLane, 'master-plan-card')[0]),
+    /Release the board.*master plan.*plan-review.*master-plan-reviewer.*seams route/,
+  );
+  const zeroCarousel = byClass(zeroLane, 'workflow-carousel')[0];
+  assert.equal(byClass(zeroCarousel.children[1], 'master-plan-card').length, 1);
   assert.equal(byClass(zeroLane, 'completed-card').length, 0);
   assert.equal(text(byClass(zeroLane, 'done-empty')[0]), 'No completed seams yet');
   assert.equal(byClass(zeroLane, 'completed-more').length, 0);
@@ -706,8 +725,9 @@ function projectFixture(overrides = {}) {
   assert.match(text(sessionOnlyDetails), /Completed without seam snapshots/);
   evaluate('closeDrawer(false); delete projects[sessionOnly.id]');
 
-  // Unknown stages fall back to the first real workflow column, never the
-  // Coordinator cell, and seamless projects get no synthetic seam card.
+  // Unknown seam stages fall back to the first real workflow column, never
+  // the Coordinator cell. A seamless session instead gets a distinct master-
+  // plan activity card, not a synthetic seam card.
   const unknown = projectFixture({
     id: '/unknown',
     name: 'unknown',
