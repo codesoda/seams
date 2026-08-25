@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Workflow-run breadcrumbs, run artifacts under truth, and ledger
+  fast-forward checks (#75 v1, R7/R14).** New `seams workflow` command group:
+  `seams workflow launched` records the flight-plan breadcrumb ({run id,
+  workflow name, declared phases}; run id generated and echoed when omitted)
+  and `seams workflow completed` records the completion/divergence breadcrumb
+  (status, phases completed vs skipped, phases never entered, run-artifact
+  reference) — both append-only in `.seams/<issue>/records/workflows.jsonl`,
+  a sibling log beside the records ledger (D1 decided at implementation: the
+  stage machine's legality derivation never reads breadcrumb rows, so they
+  cannot corrupt it). Identical re-records are restart-safe no-ops;
+  conflicting or malformed breadcrumbs are rejected with exit 1 like any
+  illegal record. `seams workflow result` copies a run's returned JSON
+  payload into truth at `.seams/<issue>/records/workflows/<run-id>.json`
+  (traversal-shaped run ids and non-JSON payloads rejected). `seams workflow
+  ff --seam <id> --phase <implement|verify|report|review|handoff>` is the
+  R14 phase-entry check: one cheap read-only call, one stable JSON answer
+  (`seams.workflow-ff.v1`) — recorded? current against the binding hash?
+  fast_forward=true means cite, don't re-execute — with the stage machine as
+  the sole currency authority. The shipped `seam-t1`/`seam-t2` workflows now
+  record the launch breadcrumb in Phase 0, run the ff check at every
+  checkable phase entry, and close out by copying the run payload + recording
+  completion. Tests: `tests/seams-workflow-run-scenarios.sh`.
 - **Canonical saved seam workflows `seam-t1` and `seam-t2` (#75 v1, R4/R5/R14/
   R15/R16).** SEAMS now ships two pi-dynamic-workflows saved workflows in
   `template/workflows/` — deterministic seam executors that bind to the

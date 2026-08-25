@@ -328,8 +328,9 @@ test_lean_help() {
   grep -q 'tools.*PATH-only' <<<"$out" || fail "lean help should list the read-only tools packet" "$out"
   # Budget raised 1800 -> 1950 for the paired `tools` / `tool add` registry entries;
   # 1950 -> 2030 for the `pr-feedback` capture command (#66);
-  # 2030 -> 2210 for the GH-64 learning-loop rows (hint lifecycle, reflect, mine).
-  [[ "${#out}" -lt 2210 ]] || fail "lean help should stay compact (<2210 bytes, got ${#out})"
+  # 2030 -> 2210 for the GH-64 learning-loop rows (hint lifecycle, reflect, mine);
+  # 2210 -> 2270 for the `workflow` breadcrumb/fast-forward row (#75 v1).
+  [[ "${#out}" -lt 2270 ]] || fail "lean help should stay compact (<2270 bytes, got ${#out})"
   full="$("$SEAMS" help --full 2>/tmp/seams-scenario-helpfull.err)" || fail "seams help --full exited non-zero"
   [[ -z "$(cat /tmp/seams-scenario-helpfull.err)" ]] || fail "seams help --full must not write to stderr"
   grep -q 'Install model' <<<"$full" || fail "help --full should contain the full prose" "$full"
