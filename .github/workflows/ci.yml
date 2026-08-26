@@ -1,7 +1,14 @@
 name: CI
 
+# Cost shape (GH-102): the bash scenario suite is ~25 minutes and is the single
+# most expensive thing this repo runs. It is pure bash + yq and has no macOS
+# dependency, so it runs on ubuntu-latest at ~1/10 the per-minute price of
+# macos-14. Only the Apple Silicon release artifacts genuinely need macOS, and
+# those are built on tags rather than on every push.
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -15,18 +22,21 @@ env:
   SEAMS_SKIP_SEAMSD_BUILD: "1"
 
 jobs:
-  macos-arm64:
-    name: macOS ARM64 build and test
-    runs-on: macos-14
+  test:
+    name: Build and test (Linux)
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - name: Install test dependencies
-        run: brew install yq
-
-      - name: Install Rust ARM64 target
-        run: rustup target add aarch64-apple-darwin
+        run: |
+          # mikefarah/yq (Go). The scripts use `yq ea -p json -o json`, which is
+          # v4 syntax and is NOT compatible with the python yq of the same name.
+          sudo wget -qO /usr/local/bin/yq \
+            https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+          yq --version
 
       - name: Check shell syntax
         run: |
@@ -52,10 +62,6 @@ jobs:
           npx --yes prettier@3.6.2 --check seamsd/src/assets/app.js
           node seamsd/tests/web_ui.js
 
-      - name: Build seamsd for Apple Silicon
-        working-directory: seamsd
-        run: cargo build --locked --release --target aarch64-apple-darwin
-
       - name: Smoke-test seamsd lifecycle and web API
         env:
           SEAMSD_HOME: ${{ runner.temp }}/seamsd-smoke
@@ -77,6 +83,26 @@ jobs:
       - name: Test router fast tier
         working-directory: router
         run: cargo test --locked
+
+  release-macos-arm64:
+    name: Release artifacts (macOS ARM64)
+    # Tags only. This is the one job that genuinely needs macOS: the Apple
+    # Silicon target links against Darwin, and router's `metal` feature is
+    # Apple-only. Adding linux/windows release targets is a follow-up — they
+    # need their own feature sets and have never been built here, so they are
+    # deliberately absent rather than guessed at.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust ARM64 target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Build seamsd for Apple Silicon
+        working-directory: seamsd
+        run: cargo build --locked --release --target aarch64-apple-darwin
 
       - name: Build router for Apple Silicon with Metal
         working-directory: router
