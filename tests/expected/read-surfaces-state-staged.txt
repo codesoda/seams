@@ -3,7 +3,7 @@
 ## State
 phase:        seams_in_progress
 stage:        implementation_resume
-next_action:  Resume implementation, then run the seam verifier; the verifier records verified when checks pass.
+next_action:  Resume implementation, then run the seam verifier; it records success with `seams record .seams/<issue>/0001-CH-002-slot-plan.md --outcome verified --source verifier-session:<verifier-session-id>`.
 current_seam: 0001
   title:   Slot plan 0001
   tier:    1

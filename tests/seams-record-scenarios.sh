@@ -338,6 +338,191 @@ capture_repair() {
     awk '/^run_id:/{print $2}'
 }
 
+assert_derived_arm_mapping() {
+  local actual expected
+  actual="$(awk '
+    /^run_state\(\) \{/ { in_run=1 }
+    in_run && /^}/ { in_run=0 }
+    !in_run { next }
+    /^[[:space:]]*[[:alnum:]_*|]+\)([[:space:]]|$)/ {
+      pattern=$1; sub(/\).*/, "", pattern)
+    }
+    /derived_record_hint/ {
+      line=$0
+      sub(/^.*derived_record_hint[[:space:]]+/, "", line)
+      sub(/\).*/, "", line)
+      n=split(line, arg, /[[:space:]]+/)
+      first=arg[1]; outcome=arg[4]
+      gsub(/"/, "", first); gsub(/"/, "", outcome)
+      print pattern "|" first "|" outcome
+    }
+  ' "$ROOT/bin/seams.sh" | sort)"
+  expected="$(cat <<'MAP' | sort
+apply_plan_update|$focus_rel|verified
+commit|$focus_rel|committing
+commit|$plan|committing
+commit_reconcile|$focus_rel|committed
+commit_reconcile|$plan|committed
+implementation|$focus_rel|started
+implementation_resume|$focus_rel|verified
+implementation_resume|$focus_rel|verified
+implementation_revision|$focus_rel|verified
+research_active|$focus_rel|complete
+research_open|$focus_rel|started
+scope_open|$focus_rel|recorded
+slot_blocked|$focus_rel|superseded
+slot_commit|$focus_rel|committing
+slot_commit_reconcile|$focus_rel|committed
+t1_fix|$focus_rel|verified
+MAP
+)"
+  [[ "$actual" == "$expected" ]] || {
+    diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") >&2 || true
+    fail "derived run_state arm mapping differs from the pinned 16 rows"
+  }
+}
+
+printed_record_commands() {
+  local text="$1"
+  {
+    grep -oE '`seams record [^`]+`' <<<"$text" | sed 's/^`//; s/`$//' || true
+    grep '^  seams record ' <<<"$text" | sed 's/^  //' || true
+  }
+}
+
+materialize_record_command() {
+  local command="$1" evidence="$2" sha="$3"
+  printf '%s' "$command" | sed -E \
+    -e 's/<[^>]*session-id>/probe/g' \
+    -e 's/<who-or-channel>/probe/g' \
+    -e 's/<one-line [^>]*>/probe/g' \
+    -e 's/<findings>/probe/g' \
+    -e "s/<seams-verify-run-id>/$evidence/g" \
+    -e 's/<base-pr-url-or-number>/1/g' \
+    -e 's/<pr-url-or-number>/1/g' \
+    -e "s/<sha>/$sha/g"
+}
+
+assert_printed_records_accepted() {
+  local repo="$1" artifact="$2" state audit candidates count evidence i=0 copy command concrete sha next_commands legal_commands
+  evidence="$(capture_repair "$repo")"
+  state="$(state_out "$repo")"
+  audit="$(record_out "$repo" "$artifact" --show)"
+  candidates="$(printed_record_commands "$state"; printed_record_commands "$audit")"
+  count="$(grep -c '^seams record ' <<<"$candidates" || true)"
+  (( count >= 3 )) || fail "positive checkpoint printed fewer than three record candidates"
+
+  next_commands="$(grep '^next_action:' <<<"$state" | grep -oE '`seams record [^`]+`' | sed 's/^`//; s/`$//' || true)"
+  legal_commands="$(grep '^  seams record ' <<<"$state" | sed 's/^  //')"
+  while IFS= read -r command; do
+    [[ -n "$command" ]] || continue
+    grep -Fxq "$command" <<<"$legal_commands" || fail "next_action command is absent from Legal Records: $command"
+  done <<<"$next_commands"
+
+  while IFS= read -r command; do
+    [[ -n "$command" ]] || continue
+    i=$((i + 1)); copy="$TMP_ROOT/printed-command-$i-$(basename "$repo")"
+    rm -rf "$copy"; cp -a "$repo" "$copy"
+    sha="$(git -C "$copy" rev-parse HEAD)"
+    if [[ "$command" == *'<sha>'* ]]; then
+      git -C "$copy" add -A
+      git -C "$copy" commit -qm 'candidate commit' --allow-empty
+      sha="$(git -C "$copy" rev-parse HEAD)"
+    fi
+    concrete="$(materialize_record_command "$command" "$evidence" "$sha")"
+    concrete="\"$SEAMS\" ${concrete#seams }"
+    (cd "$copy" && eval "$concrete" >/dev/null) || fail "printed record command was rejected: $command"
+  done <<<"$candidates"
+}
+
+assert_recovery_only() {
+  local repo="$1" artifact="$2" audit rejected
+  audit="$(record_out "$repo" "$artifact" --show)"
+  [[ -z "$(grep -oE '`seams record [^`]+`' <<<"$audit" || true)" ]] || fail "recovery audit printed a record command"
+  assert_contains "$audit" 'no verified record is legal at stage' "recovery audit names verified illegality"
+  rejected="$(record_out "$repo" "$artifact" --outcome approved_with_notes --source agent-session:probe --details probe || true)"
+  assert_contains "$rejected" '(no records are legal for this artifact right now)' "rejection states no legal record"
+  grep -Eq '^  recovery: .+' <<<"$rejected" || fail "rejection omits non-empty recovery"
+}
+
+scenario_derived_record_suggestions() {
+  local repo scope srel plan prel report rrel ledger rid sha
+  assert_derived_arm_mapping
+
+  repo="$(make_repo derived-scope)"; approve_master "$repo"
+  scope="$(write_scope "$repo" 0001 2)"; srel="${scope#"$repo"/}"
+  assert_printed_records_accepted "$repo" "$srel"
+
+  repo="$(make_repo derived-implementation)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  assert_printed_records_accepted "$repo" "$prel"
+
+  repo="$(make_repo derived-resume)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  record "$repo" "$prel" --outcome started --source agent-session:impl
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver --evidence "$rid"
+  ledger="$repo/.seams/derived-resume/records/ledger.jsonl"
+  yq -p json -o json -I0 'del(.tree_hash)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
+  assert_printed_records_accepted "$repo" "$prel"
+
+  repo="$(make_repo derived-revision)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  record "$repo" "$prel" --outcome started --source agent-session:impl
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver --evidence "$rid"
+  report="$(write_report "$repo" 0001 2)"; rrel="${report#"$repo"/}"
+  record "$repo" "$rrel" --outcome changes_requested --target implementation --source agent-session:report-rev
+  assert_printed_records_accepted "$repo" "$rrel"
+
+  repo="$(make_repo derived-commit)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  record "$repo" "$prel" --outcome started --source agent-session:impl
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver --evidence "$rid"
+  report="$(write_report "$repo" 0001 2)"; rrel="${report#"$repo"/}"
+  record "$repo" "$rrel" --outcome approved --source agent-session:report-rev
+  assert_printed_records_accepted "$repo" "$rrel"
+
+  repo="$(make_repo derived-master-commit)"
+  record "$repo" docs/plans/master.md --outcome approved --source agent-session:master-rev
+  record "$repo" docs/plans/master.md --outcome approved --source discuss-session:master-human
+  assert_printed_records_accepted "$repo" docs/plans/master.md
+
+  repo="$(make_repo derived-shipped-recovery)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  record "$repo" "$prel" --outcome started --source agent-session:impl
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver --evidence "$rid"
+  report="$(write_report "$repo" 0001 2)"; rrel="${report#"$repo"/}"
+  record "$repo" "$rrel" --outcome approved --source agent-session:report-rev
+  record "$repo" "$rrel" --outcome committing --source agent-session:github
+  git -C "$repo" commit -qm 'ship derived recovery' --allow-empty; sha="$(git -C "$repo" rev-parse HEAD)"
+  record "$repo" "$rrel" --outcome committed --source "commit:$sha"
+  record "$repo" "$rrel" --outcome complete --source pr:2
+  ledger="$repo/.seams/derived-shipped-recovery/records/ledger.jsonl"
+  yq -p json -o json -I0 'del(.tree_hash)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
+  assert_recovery_only "$repo" "$prel"
+
+  repo="$(make_repo derived-superseded-recovery)"; approve_master "$repo"
+  plan="$(write_plan "$repo" 0001 2)"; prel="${plan#"$repo"/}"
+  record "$repo" "$prel" --outcome approved --source agent-session:plan-rev
+  record "$repo" "$prel" --outcome started --source agent-session:impl
+  rid="$(capture_repair "$repo")"
+  record "$repo" "$prel" --outcome verified --source verifier-session:ver --evidence "$rid"
+  record "$repo" "$prel" --outcome superseded --source agent-session:coordinator
+  ledger="$repo/.seams/derived-superseded-recovery/records/ledger.jsonl"
+  yq -p json -o json -I0 'del(.tree_hash)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
+  assert_recovery_only "$repo" "$prel"
+
+  echo "ok: every derived record suggestion is legal and empty stages name recovery"
+}
+
 scenario_verify_and_evidence() {
   local repo rel rid out code
   repo="$(make_repo verify-flow)"; approve_master "$repo"
@@ -1808,6 +1993,7 @@ SLOT
 }
 
 scenario_author_plan_and_report
+scenario_derived_record_suggestions
 scenario_verify_and_evidence
 scenario_projected_binding_surfaces
 scenario_digest_and_staleness
