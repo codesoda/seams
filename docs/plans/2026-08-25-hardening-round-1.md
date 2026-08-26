@@ -29,10 +29,14 @@ Second, the shipped workflows spend real money on work the ledger already
 proves done (drive C: $1.08, mostly re-running Phase 0 and the t1 report check
 on an R14 relaunch).
 
-This is also the first deliberately-babysat seams-on-seams round: the
-coordinator routes t1/t2 seams through the shipped `seam-t1`/`seam-t2`
-workflows, a babysitter observes read-only per `tools/babysitter/PROMPT.md`,
-and each merged CLI/workflow change gets a `tools/fixture-drive/` row.
+Two further defects surfaced during the first live 0.5.0 adoption and were
+appended to this round by the operator as CH-009 (GH-90: a relaunch bakes the
+new routing but not the workflows it routes to) and CH-010 (GH-91: a
+`CONFLICTING` PR can never start CI, and ci-watch reports that as a CI error).
+
+This is also the first seams-on-seams round: the coordinator routes t1/t2 seams
+through the shipped `seam-t1`/`seam-t2` workflows, and each merged CLI/workflow
+change gets a `tools/fixture-drive/` row.
 
 ## Goals
 
@@ -50,6 +54,11 @@ and each merged CLI/workflow change gets a `tools/fixture-drive/` row.
 - `tools/fixture-drive/` has a runbook a fresh operator can follow.
 - The `pi -p` foreground-workflow hang is retested on the updated fork and
   either closed or filed upstream with repro logs.
+- Every `seams` entry path that re-bakes agents for the coordinator installs the
+  same dependency set, so a relaunch can never route to a workflow the runtime
+  cannot resolve.
+- A conflicting PR is named as conflicting immediately, instead of masquerading
+  as a CI failure after ci-watch's grace window.
 
 ## Current State (evidence)
 
@@ -173,6 +182,56 @@ we key shutdown off it" — it backgrounds `pi -p --no-session`, polls
 `records/workflows.jsonl` for `"event":"completed"`, grants a 90s grace, then
 `kill`/`kill -9`. That watchdog is the live repro harness.
 
+**Bake call-site drift (CH-009).** Four paths bake for the coordinator and
+three disagree about what "up to date" means:
+
+- `bin/seams.sh:cmd_build` — `bake_agents`, then (guarded on
+  `template/workflows`) `bake_workflows` + `bake_workflow_settings`.
+- `bin/seams.sh:setup_pi_agents` (provisioning) — `bake_workflows` and
+  `bake_agents`, but **no** `bake_workflow_settings`.
+- `bin/seams.sh:run_state`'s `rebuild=true` auto-path — `bake_agents` +
+  `bake_workflows`, **no** settings.
+- `bin/seams.sh:run` (bare `seams`, immediately before `run_coordinator`) —
+  `bake_agents` only. Its comment states the invariant it is defending: "so the
+  coordinator always launches up-to-date specialists".
+
+Since #79 the saved workflows and their settings *are* part of what the
+coordinator launches, so that invariant moved and three call sites did not.
+Live evidence (GH-90): the first 0.5.0 relaunch of an existing project re-baked
+`.pi/agents` with the new t1/t2 → `workflow('seam-t2', …)` routing while
+`.pi/workflows/saved/` did not exist, so the first t2 launch would have resolved
+nothing. Workaround today is a manual `seams build` before relaunching.
+`bake_workflows` prunes only names in its `.seams-owned` sidecar manifest, so
+project-added workflows are never touched; `bake_workflow_settings` is
+set-when-absent and never overwrites a user's settings file. Coverage:
+`tests/seams-workflows-scenarios.sh:run_build` drives the `cmd_build` path only.
+`tests/seams-record-scenarios.sh:scenario_rebuild_setting_and_state_bake` already
+drives `seams state` with `rebuild=true` and asserts the agent re-bake
+(`baked agents/coordinator.md`, the baked file on disk, and idempotence on a
+second run) — so the `rebuild=true` path is covered **for agents only**. No
+scenario covers the bare-entry path, and no scenario asserts saved workflows or
+workflow settings on any re-bake path.
+
+**Conflicting-PR detection (CH-010).** `bin/seams.sh:cmd_ci_watch` prints one
+`CI_RESULT pr=<n> status=<green|failing|timeout|error>` line (returns 0/1/2/3)
+and never queries `mergeable`/`mergeStateStatus`. GitHub runs no `pull_request`
+workflows for a conflicting PR — no test-merge commit, so no check suite ever
+registers. The polling loop then sees no pending rows and a non-zero `gh` rc,
+tolerates that inside `grace=300`, and finally prints `status=error` carrying
+the raw first line of `gh` output. Live evidence (GH-91): antiburn GH-70 seam
+0008 sat at handoff with `mergeStateStatus: DIRTY`, zero check suites on the
+recorded commit, and a `status=error` that read as "CI broke" when the truth was
+"CI can never start until the base is merged". On the handoff side,
+`bin/seams.sh:resolve_handoff_pr` proves range ownership through
+`gh api repos/<repo>/compare/…` and carries exactly `number,url,state,head_ref,
+head_oid,base_ref,base_oid` into the `HANDOFF_PR_*` fields; `cmd_handoff`'s
+`routing_status`/`next_action` case arms have no unmergeable branch. Coverage:
+no suite exercises `cmd_ci_watch` at all (`grep -rn ci-watch tests/` is empty);
+the reusable fake-`gh`-on-PATH pattern is
+`tests/seams-entry-scenarios.sh:write_gh_stub`. Downstream prompt surface:
+`template/pi/agents/seam-github.md` enumerates the four statuses and maps
+`timeout`/`error` to `ci_inconclusive`.
+
 **Tests / CI.** `tests/run-all-scenarios.sh` runs every `tests/seams-*-scenarios.sh`
 hermetically against `bin/seams.sh` with `SEAMS_NO_DAEMON=1`; no install needed.
 `.github/workflows/ci.yml` runs `bash -n bin/seams.sh install.sh build.sh
@@ -205,6 +264,13 @@ Rust/seamsd/router/web-UI jobs (untouched by this plan).
   `FIXTURE_VERSION` must bump.
 - CH-008 ends as a findings report, plus an upstream issue link if the hang
   reproduces.
+- Every path that re-bakes for the coordinator installs the same set — agents,
+  saved workflows, workflow settings — with identical semantics, so no entry
+  path leaves the routing pointing at an absent workflow.
+- `seams ci-watch` returns immediately on a conflicting PR with a status
+  distinct from `error` and `timeout`, naming the safe recovery; `seams handoff`
+  surfaces the PR's mergeability in its packet so routing states the base merge
+  instead of leaving the discovery to ci-watch.
 
 ## Locked Decisions
 
@@ -347,6 +413,20 @@ Rust/seamsd/router/web-UI jobs (untouched by this plan).
 - **FR-11:** The `pi -p` foreground-workflow hang must be retested on the
   updated fork and either recorded as resolved or filed upstream with the drive
   logs as repro.
+- **FR-12:** Every `seams` entry path that re-bakes agents for the coordinator
+  must also install the saved workflows and workflow settings, with identical
+  semantics across paths.
+- **FR-13:** `seams ci-watch` must detect a conflicting PR before it watches and
+  return at once with `status=unmergeable` in its `CI_RESULT` line and new exit
+  code **4** (0/1/2/3 are taken by green/failing/timeout/error per the ci-watch
+  help text in `bin/seams.sh`), with detail text naming the actual base ref —
+  `PR conflicts with <base>; pull_request workflows cannot run — merge the base
+  branch into the head (never rebase/force-push a recorded commit), then re-run
+  ci-watch`. `seams handoff` must surface the PR's mergeability in its packet as
+  a named field (`pr.mergeable`, plus a merge-state field if one is needed),
+  mapping GitHub's UNKNOWN/null to "not proven conflicting" — never a failure and
+  never `unmergeable` — and must use `routing_status=merge_base_required` to
+  distinguish base-merge-required from watch-ready.
 
 ## Scope Areas (backlog — NOT seams)
 
@@ -488,6 +568,51 @@ chooses seam boundaries.
   produced by this item. Likely touches: `.seams/GH-88/` research report only;
   the repro harness is `tools/fixture-drive/drive.sh`. (Refs: FR-11)
 
+- [ ] **CH-009 (t2) — Bake call sites agree on what the coordinator depends
+  on.** Acceptance: every path that re-bakes for the coordinator (`cmd_build`,
+  `setup_pi_agents`, `run_state`'s `rebuild=true`, the bare-`seams`
+  pre-`run_coordinator` re-bake) installs agents, saved workflows and workflow
+  settings with identical semantics; a relaunch-shaped scenario provisions a
+  project with no `.pi/workflows`, drives the bare-entry bake path, and asserts
+  both `saved/*.json` and `settings.json` land; the existing rebuild-flow
+  scenario in `tests/seams-record-scenarios.sh`
+  (`scenario_rebuild_setting_and_state_bake`, which asserts agents only today) is
+  extended to assert saved workflows and settings on the `rebuild=true` path,
+  plus `bake_workflow_settings`'s set-when-absent rule and idempotence on a
+  second `seams state`; `bake_workflows`' manifest-scoped pruning still holds
+  through the widened paths; the manual `seams build` workaround is no longer
+  needed before a relaunch. Likely touches: `bin/seams.sh:cmd_build`,
+  `setup_pi_agents`, `run_state`, `run`, `bake_workflows`,
+  `bake_workflow_settings`, `tests/seams-workflows-scenarios.sh`,
+  `tests/seams-entry-scenarios.sh`, `tests/seams-record-scenarios.sh`,
+  `CHANGELOG.md`. **Collision:** CH-005
+  changes `cmd_build`'s failure semantics on the same bake sequence, and GH-90
+  suggests fixing both in one seam. That is a carving input, not a mandate —
+  the seam scoper decides the boundary. (Refs: FR-12)
+
+- [ ] **CH-010 (t2) — Conflicting PRs are named upfront.** Acceptance: three
+  gh-stub scenarios pin the contract. (a) `CONFLICTING`/`DIRTY`: `seams ci-watch`
+  returns before any polling or grace wait, prints `status=unmergeable` in its
+  `CI_RESULT` line, exits **4**, and its detail names the actual base ref —
+  `PR conflicts with <base>; pull_request workflows cannot run — merge the base
+  branch into the head (never rebase/force-push a recorded commit), then re-run
+  ci-watch`. (b) `UNKNOWN`/null mergeability: treated as "not proven
+  conflicting" — watching proceeds exactly as today, never `unmergeable`, never a
+  failure. (c) `MERGEABLE`: behaves exactly as today. Additionally, `seams
+  handoff`'s packet carries the mergeability under a named field (`pr.mergeable`,
+  plus a merge-state field if needed) with the same UNKNOWN/null mapping, and
+  emits `routing_status=merge_base_required` when a base merge is required rather
+  than watch-ready; `template/pi/agents/seam-github.md`'s status list and
+  `ci_inconclusive` mapping learn `unmergeable` in the same seam. This
+  remediation is non-record advice, so it stays hand-written (Locked Decision
+  1). **Constraint:** GitHub computes mergeability asynchronously, which is why
+  (b) is a required scenario and not an edge note. Likely touches: `bin/seams.sh:cmd_ci_watch`,
+  `resolve_handoff_pr`, `cmd_handoff`, a ci-watch scenario (new suite, or
+  extending `tests/seams-entry-scenarios.sh`'s `write_gh_stub` pattern),
+  `template/pi/agents/seam-github.md`, `build/pi/agents/seam-github.md`
+  (generated), `manifest.txt`, `checksums.txt` per Locked Decision 6,
+  `CHANGELOG.md`. (Refs: FR-13)
+
 ## Out of Scope (Non-Goals)
 
 - Upstreaming the fork's project-local settings loader (external PR to
@@ -499,11 +624,16 @@ chooses seam boundaries.
 - Weakening or reinterpreting the commit gate's tree equality (Locked
   Decision 3).
 - Simplifying or removing `drive.sh`'s watchdog before CH-008 reports.
+- Workflow-architecture work — tier-graduated in-workflow design, a
+  phase-completion provability protocol, structured context transport between
+  phases, and a `seams state` seam selector. That work is scoped to
+  [GH-102](https://github.com/codesoda/seams/issues/102), lands after this
+  round, and owns any rewrite of CH-004's Phase-0 input boundary. This plan
+  keeps CH-004 at its four-input model (the CH-004 scope area is the authority)
+  and adds no design phase to either workflow.
 - Rust surfaces: `seamsd/`, `router/`, `extension/`, and the web UI.
 - `tools/bakeoff/` and any bake-off work.
 - A version bump or release cut.
-- Acting on babysitter findings inside this round — they are advisory and become
-  next-round issues (issue process contract).
 
 ## Risks & Open Questions
 
@@ -526,6 +656,13 @@ chooses seam boundaries.
   plus one drive per merged workflow change.
 - **CH-008 may not reproduce**, in which case the finding is "resolved on
   3.7.0" — a legitimate deliverable, not a failure.
+- **CH-009 widens paths that currently bake less.** The bare-entry and
+  `rebuild=true` paths run on every relaunch and every `seams state` with
+  `rebuild=true`. A seam must confirm the widened call adds no user-visible
+  cost or overwrite on those hot paths before adopting one shared helper.
+- **CH-010 depends on a field GitHub computes lazily.** A seam that treats
+  unknown mergeability as conflicting will fail legitimate PRs; the negative
+  test for the unknown case matters as much as the `CONFLICTING` one.
 
 ## Verification Strategy & Success Metrics
 
@@ -534,8 +671,14 @@ chooses seam boundaries.
   tests/*.sh` — the two CI gates that cover this plan's surfaces.
 - Suite ownership: `tests/seams-record-scenarios.sh` (CH-001),
   `tests/seams-treebinding-scenarios.sh` (CH-001/CH-002),
-  `tests/seams-workflows-scenarios.sh` (CH-003/CH-005/CH-006),
-  `tests/seams-workflow-run-scenarios.sh` (CH-004).
+  `tests/seams-workflows-scenarios.sh` (CH-003/CH-005/CH-006/CH-009),
+  `tests/seams-entry-scenarios.sh` (CH-009's bare-entry path),
+  `tests/seams-record-scenarios.sh` also owns CH-009's `rebuild=true` path — its
+  existing `scenario_rebuild_setting_and_state_bake` is extended to assert saved
+  workflows, settings, the set-when-absent rule and idempotence on that path —
+  `tests/seams-workflow-run-scenarios.sh` (CH-004). **CH-010 owns no suite
+  today** — no scenario exercises `cmd_ci_watch`, so its seam creates one or
+  extends an existing gh-stub suite; naming that suite is part of its seam plan.
 - `template/` touches additionally verify with
   `SEAMS_HOME=/tmp/seams-throwaway SEAMS_BIN_DIR=/tmp/seams-throwaway/bin
   ./install.sh` followed by `git status --porcelain` showing the regenerated
@@ -557,9 +700,24 @@ chooses seam boundaries.
 
 ## Rollback / Safety
 
-CH-001, CH-002, CH-003, CH-005, CH-006, CH-007 and CH-008 make no schema,
-migration or data-state change: the records ledger format is untouched and no
-record is rewritten.
+CH-001, CH-002, CH-003, CH-005, CH-006, CH-007, CH-008, CH-009 and CH-010 make
+no records-ledger, migration or data-state change: the ledger format is
+untouched and no record is rewritten. Two output-contract changes in that set
+are worth naming. CH-009 changes only what an entry path installs on disk under
+`.pi/`, which a revert re-derives on the next bake.
+
+**CH-010 is an additive public-contract change**, not a contract-free one. It
+extends the versioned handoff packet (`SCHEMA=seams.handoff.v1` in
+`bin/seams.sh`) with a mergeability field and a new `routing_status` value, and
+it widens the closed `CI_RESULT` status enum (`green|failing|timeout|error`)
+with `unmergeable` plus exit code 4. The shipped consumer of that enum is
+`template/pi/agents/seam-github.md`'s status branching, which today handles only
+the four existing statuses. So the consumer prompt learns `unmergeable` **in the
+same seam** as the producer, and a revert must revert producer and consumer
+together — reverting only one leaves a prompt branching on a status the CLI no
+longer emits, or a CLI emitting a status the prompt cannot route. Both surfaces
+are additive for readers that ignore unknown fields/statuses; neither is safe to
+roll back alone.
 
 **CH-004 is a schema change** to the workflow breadcrumb ledger
 (`.seams/<issue>/records/workflows.jsonl`) and, if the brief persists there, to
