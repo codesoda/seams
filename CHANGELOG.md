@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Derive operator-facing `seams record` suggestions from the stage legality matrix and name recovery when no record is legal, preventing state and record-audit guidance from directing operators into rejected transitions (#88).
+
 ## [0.5.0] - 2026-08-25
 
 ### Added

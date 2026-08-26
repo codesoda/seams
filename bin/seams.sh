@@ -4239,30 +4239,77 @@ record_requires_details() {
   case "$1" in changes_requested|approved_with_notes|recorded|escalated|deescalated) return 0 ;; *) return 1 ;; esac
 }
 
+format_legal_record() {
+  local rel="$1" kind="$2" rtype="$3" outcome="$4" target="$5" src="$6" det=""
+  if record_requires_details "$outcome"; then
+    case "$outcome" in
+      recorded) det=' --details "<one-line tier justification>"' ;;
+      escalated|deescalated) det=' --details "<one-line reason>"' ;;
+      *) det=' --details "<findings>"' ;;
+    esac
+  fi
+  if [[ "$rtype" == "slot_commit" ]]; then
+    printf 'seams record %s --outcome %s --slot %s%s --source %s%s%s' \
+      "$rel" "$outcome" "${SLOT_NEXT:-c?}" "${target:+ --target $target}" "$src" \
+      "$([[ "$outcome" == committed ]] && printf ' --evidence <seams-verify-run-id>')" "$det"
+  else
+    printf 'seams record %s --outcome %s%s --source %s%s%s' \
+      "$rel" "$outcome" "${target:+ --target $target}" "$src" \
+      "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report || "$kind" == seam_scope ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det"
+  fi
+}
+
+derived_record_hint() {
+  local rel="$1" stage="$2" kind="$3" wanted="${4:-}" rtype outcome target src use
+  while IFS='|' read -r rtype outcome target src use; do
+    [[ -n "$rtype" ]] || continue
+    if [[ -z "$wanted" || "$outcome" == "$wanted" ]]; then
+      format_legal_record "$rel" "$kind" "$rtype" "$outcome" "$target" "$src"
+      return 0
+    fi
+  done < <(legal_records "$stage" "$kind")
+  return 1
+}
+
+no_legal_records_recovery() {
+  local stage="$1" kind="$2"
+  case "$stage" in
+    plan_locked) printf "act on the matching report; run 'seams state' for its next action" ;;
+    superseded) printf 'carve a fresh seam; this artifact is terminal' ;;
+    complete) printf 'carve a fresh seam; this artifact is complete' ;;
+    master_plan_approved) printf 'carve the next seam from the approved master plan' ;;
+    *) printf "run 'seams state' for the next action" ;;
+  esac
+}
+
+record_show_verified_remediation() {
+  local rel="$1" stage="$2" kind="$3" binding_state="$4" hint
+  if hint="$(derived_record_hint "$rel" "$stage" "$kind" verified)"; then
+    case "$binding_state" in
+      legacy)
+        # TODO @agent: CH-002 will replace this hint with the one-step legacy-binding refresh step.
+        printf 'stale; record a fresh verified: `%s`' "$hint"
+        ;;
+      stale) printf 'record a fresh verified after re-running verification: `%s`' "$hint" ;;
+      *) return 1 ;;
+    esac
+  else
+    printf 'no verified record is legal at stage %s — %s' "$stage" "$(no_legal_records_recovery "$stage" "$kind")"
+  fi
+}
+
 print_legal_records() {
-  local rel="$1" stage="$2" kind="$3" any=0 rtype outcome target src use det
+  local rel="$1" stage="$2" kind="$3" any=0 rtype outcome target src use command
   while IFS='|' read -r rtype outcome target src use; do
     [[ -n "$rtype" ]] || continue
     any=1
-    det=""
-    if record_requires_details "$outcome"; then
-      case "$outcome" in
-        recorded) det=' --details "<one-line tier justification>"' ;;
-        escalated|deescalated) det=' --details "<one-line reason>"' ;;
-        *) det=' --details "<findings>"' ;;
-      esac
-    fi
-    if [[ "$rtype" == "slot_commit" ]]; then
-      printf '  seams record %s --outcome %s --slot %s%s --source %s%s%s\n      use when: %s\n' \
-        "$rel" "$outcome" "${SLOT_NEXT:-c?}" "${target:+ --target $target}" "$src" \
-        "$([[ "$outcome" == committed ]] && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
-    else
-      printf '  seams record %s --outcome %s%s --source %s%s%s\n      use when: %s\n' \
-        "$rel" "$outcome" "${target:+ --target $target}" "$src" \
-        "$([[ "$rtype" == implementation && "$outcome" == verified ]] && { [[ "$kind" == seam_report || "$kind" == seam_scope ]] || [[ "$kind" == seam_plan && -n "$SLOT_TOTAL" ]]; } && printf ' --evidence <seams-verify-run-id>')" "$det" "$use"
-    fi
+    command="$(format_legal_record "$rel" "$kind" "$rtype" "$outcome" "$target" "$src")"
+    printf '  %s\n      use when: %s\n' "$command" "$use"
   done < <(legal_records "$stage" "$kind")
-  [[ "$any" == 1 ]] || printf '  (no records are legal for this artifact right now)\n'
+  if [[ "$any" != 1 ]]; then
+    printf '  (no records are legal for this artifact right now)\n'
+    printf '  recovery: %s\n' "$(no_legal_records_recovery "$stage" "$kind")"
+  fi
 }
 
 record_role_for() {
@@ -4317,7 +4364,9 @@ cmd_record_show() {
   printf '# Record audit — %s\n\nrecords: %s   ledger: %s\n' "$rel" "$n" "${lf#"$root"/}"
   [[ "$n" -eq 0 ]] && return 0
   local ts record role outcome target source sha digest evidence evdigest details slot slot_row dstate estate
-  local bscheme bdigest current_binding bstate rtree tstate cur_tree=""
+  local bscheme bdigest current_binding bstate rtree tstate cur_tree="" audit_stage audit_kind
+  artifact_stage "$root" "$rel"
+  audit_stage="$STAGE"; audit_kind="$ART_KIND"
   cur_tree="$(seam_tree_hash "$root" "$rel")"
   for ((i=0; i<n; i++)); do
     ts="$(printf '%s' "$recs" | yq -p json -oy -r ".[$i].recorded_at // \"\"")"
@@ -4345,11 +4394,11 @@ cmd_record_show() {
     # never the artifact digest — prose edits cannot stale executed evidence.
     if [[ "$outcome" == "verified" ]]; then
       if [[ -z "$rtree" || "$rtree" == "null" ]]; then
-        tstate="legacy (no tree hash) — stale; record a fresh verified"
+        tstate="legacy (no tree hash) — $(record_show_verified_remediation "$rel" "$audit_stage" "$audit_kind" legacy)"
       elif [[ -n "$cur_tree" && "$rtree" == "$cur_tree" ]]; then
         tstate="current (staged/cumulative tree unchanged; prose edits never stale it)"
       else
-        tstate="stale (staged/cumulative tree changed since this run)"
+        tstate="stale (staged/cumulative tree changed since this run) — $(record_show_verified_remediation "$rel" "$audit_stage" "$audit_kind" stale)"
       fi
       printf '    tree binding: %s\n' "$tstate"
     fi
@@ -7419,8 +7468,8 @@ run_state() {
           # Publication: approved plan → plan commit → issue-titled base PR.
           phase="base_pr"; stage="$STAGE"; focus_rel="$plan"; focus_kind=master_plan
           case "$STAGE" in
-            commit) next_action="Publish the approved master plan: record commit intent, commit the plan document on the base branch, then record its SHA — that commit is the diff of the issue-titled base PR." ;;
-            commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress master-plan commit, then record its SHA." ;;
+            commit) next_action="Publish the approved master plan: record commit intent with \`$(derived_record_hint "$plan" "$STAGE" master_plan committing)\`, commit the plan document on the base branch, then record its SHA — that commit is the diff of the issue-titled base PR." ;;
+            commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress master-plan commit, then record its SHA with \`$(derived_record_hint "$plan" "$STAGE" master_plan committed)\`." ;;
             handoff) next_action="Run 'seams handoff' for focused commit-range proof: publish/open the issue-titled base PR when required, or use its exact record-ready command." ;;
           esac ;;
       esac
@@ -7443,38 +7492,38 @@ run_state() {
       stage="$STAGE"; status="$STAGE"; slot_label="$(slot_stage_label)"; focus_kind="$ART_KIND"; legal_stage=""
       [[ -n "$LC_COMMIT_SHA" ]] && commit_disp="${LC_COMMIT_SHA:0:9}"
       case "$STAGE" in
-        scope_open) next_action="Record the seam scope with 'seams record $focus_rel --outcome recorded --source agent-session:<planner-session-id> --details \"<one-line tier justification>\"' (#63: the tier is proposed at scope time and is never a review surface)." ;;
+        scope_open) next_action="Record the seam scope with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" recorded)\` (#63: the tier is proposed at scope time and is never a review surface)." ;;
         scope_recorded)
           case "$tier" in
             2) next_action="Launch the seam planner for seam $cur using scope $focus_rel — t2 minimal ceremony: a brief plan with decidable acceptance criteria; $(tier_cap 2 plan_rounds_max) plan-review round max." ;;
             3) next_action="Launch the seam planner for seam $cur using scope $focus_rel — t3 full ceremony: full plan; up to $(tier_cap 3 plan_rounds_max) plan-review rounds and the /discuss human gate." ;;
             *) next_action="Launch the seam planner for seam $cur using scope $focus_rel." ;;
           esac ;;
-        t1_fix) next_action="Tier 1 fixer seam (#63): make the change directly — no plan or report documents, no review rounds — then run one 'seams verify --seam $cur -- <command>' and record verified on the scope with --evidence <run-id> (the non-negotiable floor). If real complexity appears, escalate free with the tier record below and continue at t2." ;;
+        t1_fix) next_action="Tier 1 fixer seam (#63): make the change directly — no plan or report documents, no review rounds — then run one 'seams verify --seam $cur -- <command>' and bind it with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" verified)\` (the non-negotiable floor). If real complexity appears, escalate free with the tier record below and continue at t2." ;;
         plan_review) next_action="Launch the seam-plan reviewer for $focus_rel; the reviewer records its own verdict as its final act." ;;
         plan_revision) next_action="Resume the seam planner with the recorded findings; editing the plan file automatically reopens review." ;;
         plan_human_review) next_action="Open /discuss for the Tier 3 seam plan, then record the completed session verdict." ;;
         plan_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
-        implementation) next_action="Launch the seam implementer for the approved plan; it records started as its first act." ;;
-        slot_commit) next_action="Run seams verify --seam $cur --slot $SLOT_NEXT, record the slot intent, create its commit, then record the SHA with the captured evidence." ;;
-        slot_commit_reconcile) next_action="Inspect HEAD and record the already-created $SLOT_NEXT commit with its seams verify evidence." ;;
-        slot_blocked) next_action="Restore the recorded slot contract bytes exactly or record the seam superseded." ;;
+        implementation) next_action="Launch the seam implementer for the approved plan; it records started as its first act with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" started)\`." ;;
+        slot_commit) next_action="Run seams verify --seam $cur --slot $SLOT_NEXT, then record the slot intent with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" committing)\` before creating its commit." ;;
+        slot_commit_reconcile) next_action="Inspect HEAD and record the already-created $SLOT_NEXT commit with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" committed)\`." ;;
+        slot_blocked) next_action="Restore the recorded slot contract bytes exactly or supersede the seam with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" superseded)\`." ;;
         implementation_resume)
-          if [[ -n "$SLOT_TOTAL" ]]; then next_action="Finish and stage final slot $SLOT_NEXT (no slot record for the final slot), then launch the seam verifier — it owns both checks below: smoke is an optional commit-local row check, extended is the gate-feeding pass whose run-id is the required verified evidence."
-          else next_action="Resume implementation, then run the seam verifier; the verifier records verified when checks pass."; fi ;;
-        apply_plan_update) next_action="Apply the reviewed plan-only update to the master plan, then record verified." ;;
+          if [[ -n "$SLOT_TOTAL" ]]; then next_action="Finish and stage final slot $SLOT_NEXT (no slot record for the final slot), then launch the seam verifier — it owns both checks below: smoke is an optional commit-local row check, extended is the gate-feeding pass whose run-id is bound by \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" verified)\`."
+          else next_action="Resume implementation, then run the seam verifier; it records success with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" verified)\`."; fi ;;
+        apply_plan_update) next_action="Apply the reviewed plan-only update to the master plan, then record it with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" verified)\`." ;;
         report_write) next_action="Write the seam report for the verified implementation." ;;
         report_blocked) next_action="Repair or complete the matching approved, verified seam plan before this report can advance." ;;
         report_review) next_action="Launch the seam-report reviewer for $focus_rel; the reviewer records its own verdict (changes always carry --target)." ;;
         report_revision) next_action="Revise the seam report per the recorded findings; editing the report automatically reopens review." ;;
-        implementation_revision) next_action="Route the recorded findings to the implementer; after the fix, the verifier re-runs the extended pass and records a fresh verified with --evidence on the report — review outcomes stay illegal until then (FR-15)." ;;
+        implementation_revision) next_action="Route the recorded findings to the implementer; after the fix, the verifier re-runs the extended pass and records a fresh verified with --evidence on the report using \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" verified)\` — review outcomes stay illegal until then (FR-15)." ;;
         report_human_review) next_action="Open /discuss for the Tier 3 seam report, then record the completed session verdict." ;;
         report_human_blocked) next_action="The last /discuss attempt failed or was cancelled. Diagnose once, retry at most once, then stop and ask the user; only a completed /discuss verdict advances this gate." ;;
-        commit) next_action="Record commit intent, create the seam commit, then record its SHA." ;;
-        commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress commit, then record its SHA." ;;
+        commit) next_action="Record commit intent with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" committing)\`, then create the seam commit." ;;
+        commit_reconcile) next_action="Inspect HEAD and the index to recover the in-progress commit, then record its SHA with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" committed)\`." ;;
         handoff) next_action="Run 'seams handoff' and follow its focused route; only a range-proven PR may be watched or recorded after required CI/review is all-clear." ;;
-        research_open) next_action="Record started for $focus_rel to open the inquiry, then investigate the declared question." ;;
-        research_active) next_action="Continue the inquiry; when the question is answered, write the findings into the report and record complete. A refuted hypothesis is a finding." ;;
+        research_open) next_action="Open the inquiry with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" started)\`, then investigate the declared question." ;;
+        research_active) next_action="Continue the inquiry; when the question is answered, write the findings into the report and close it with \`$(derived_record_hint "$focus_rel" "$STAGE" "$focus_kind" complete)\`. A refuted hypothesis is a finding." ;;
         *) next_action="Follow the legal records below for $focus_rel." ;;
       esac
     else

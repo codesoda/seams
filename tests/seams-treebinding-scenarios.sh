@@ -222,6 +222,8 @@ scenario_staged_code_change_stales_verified() {
   out="$(record_out "$repo" "$prel" --show)"
   assert_contains "$out" 'tree binding: stale (staged/cumulative tree changed since this run)' \
     "record --show reports the stale tree binding"
+  assert_contains "$out" "record a fresh verified after re-running verification: \`seams record $prel --outcome verified --source verifier-session:<verifier-session-id>\`" \
+    "stale-tree remediation does not reuse legacy evidence"
   assert_not_contains "$(state_out "$repo")" 'citation satisfied by run' "no citation coverage while stale"
 
   # A fresh verify against the new tree restores currency (re-recording for
@@ -284,6 +286,8 @@ scenario_legacy_records_migration() {
   assert_eq "$(state_field "$repo" stage)" implementation_resume "legacy verified (no tree hash) is stale in flight"
   out="$(record_out "$repo" "$prel" --show)"
   assert_contains "$out" 'tree binding: legacy (no tree hash)' "record --show flags the legacy record"
+  assert_contains "$out" "stale; record a fresh verified: \`seams record $prel --outcome verified --source verifier-session:<verifier-session-id>\`" \
+    "in-flight legacy remediation derives the legal verified record"
   # And the commit gate never accepts a legacy record.
   write_report "$repo" 0001 1 >/dev/null; rrel=".seams/legacy-inflight/0001-CH-001-tree-report.md"
   expect_record_fail "legacy verified cannot reach review" "$repo" "$rrel" --outcome approved --source agent-session:rr-1
@@ -306,6 +310,9 @@ scenario_legacy_records_migration() {
   ledger="$repo/.seams/legacy-shipped/records/ledger.jsonl"
   yq -p json -o json -I0 'del(.tree_hash)' "$ledger" >"$ledger.tmp"; mv "$ledger.tmp" "$ledger"
   assert_eq "$(state_field "$repo" stage)" fresh_seam "shipped seam stays shipped with legacy records"
+  out="$(record_out "$repo" "$prel" --show)"
+  assert_contains "$out" "tree binding: legacy (no tree hash) — no verified record is legal at stage plan_locked — act on the matching report; run 'seams state' for its next action" \
+    "shipped legacy remediation names recovery instead of an illegal record"
   out="$(cd "$repo" && "$SEAMS" progress 2>/dev/null)"
   assert_contains "$out" '## Shipped (1 committed)' "progress keeps the legacy seam shipped"
   echo "ok: legacy verified records are stale in flight but keep shipped seams intact"

@@ -566,7 +566,7 @@ scenario_slot_happy_routing_and_separation() {
   out="$(run "$repo" record "$rel" --outcome committing --slot c2 --source agent-session:slot-implementer)" || fail "c2 intent" "$out"
   assert_contains "$out" 'stage: slot_commit_reconcile' "c2 reconcile stage"
   state="$(run "$repo" state)"; assert_contains "$state" 'committed --slot c2' "reconcile completion command"
-  assert_eq "$(grep -c 'committed --slot c2' <<<"$state")" 1 "exactly one reconcile slot command"
+  assert_eq "$(grep -c 'committed --slot c2' <<<"$state")" 2 "reconcile command appears in next action and Legal Records"
   out="$(run "$repo" record "$rel" --outcome committing --slot c2 --source agent-session:slot-implementer)" || fail "repeat c2 intent" "$out"
   assert_contains "$out" 'already recorded: committing --slot c2' "intent no-op"
   if out="$(run "$repo" record "$rel" --outcome verified --source verifier-session:early)"; then fail "verify at reconcile should reject" "$out"; fi
@@ -962,7 +962,7 @@ scenario_read_surfaces_midloop() {
   assert_eq "$(grep -Fxc '  status:  implementing (c0/c3 committed)' <<<"$state")" 1 "initial state fraction"
   assert_eq "$(grep -Fxc '  verify:  seams verify --seam 0001 --slot c1' <<<"$state")" 1 "initial verify line"
   assert_eq "$(grep -Fxc 'stage:        slot_commit' <<<"$state")" 1 "durable stage unchanged"
-  assert_eq "$(grep -c 'seams record .* --slot ' <<<"$state")" 1 "one slot legal record"
+  assert_eq "$(grep -c 'seams record .* --slot ' <<<"$state")" 2 "slot command appears in next action and Legal Records"
   assert_contains "$state" 'committing --slot c1' "initial legal slot"
 
   out="$TMP_ROOT/read-midloop-zero.diff"; rc="$(capture_cmd "$out" "$repo" diff 0001)"; assert_eq "$rc" 0 "zero-slot diff status"
